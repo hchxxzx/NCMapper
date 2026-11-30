@@ -183,7 +183,7 @@ public sealed class FreeSqlComposeDtoSelector<T1, T2>
         List<TTarget> DegradeCore()
         {
             var tuples = _select.ToList((a, b) => new Tuple<T1, T2>(a, b));
-            return FreeSqlComposeSupport.FilterAndMap2<T1, T2, TTarget>(tuples, "[FreeSql Compose] 降级路径过滤了 {0} 条含 null 实体的行（如 Right/Full Join 产生），被过滤的行将不会出现在结果中");
+            return FreeSqlComposeSupport.FilterAndMap2<T1, T2, TTarget>(tuples, "[FreeSql Compose] 降级路径剔除了 {0} 条主源为 null 的行（如 Right Join 产生，无主源无法产出 DTO）");
         }
 
         // 降级判定 + 自动 Include + 路径分发编排收敛 ComposeTerminal 单点；
@@ -224,7 +224,7 @@ public sealed class FreeSqlComposeDtoSelector<T1, T2>
         async Task<List<TTarget>> DegradeCore()
         {
             var tuples = await _select.ToListAsync((a, b) => new Tuple<T1, T2>(a, b), cancellationToken);
-            return FreeSqlComposeSupport.FilterAndMap2<T1, T2, TTarget>(tuples, "[FreeSql Compose] 降级路径过滤了 {0} 条含 null 实体的行（如 Right/Full Join 产生），被过滤的行将不会出现在结果中");
+            return FreeSqlComposeSupport.FilterAndMap2<T1, T2, TTarget>(tuples, "[FreeSql Compose] 降级路径剔除了 {0} 条主源为 null 的行（如 Right Join 产生，无主源无法产出 DTO）");
         }
 
         // 编排收敛 ComposeTerminalAsync 单点；投影路径经 guard（catch 在 await 外，见 guard 类型注释）
@@ -346,9 +346,10 @@ public sealed class FreeSqlComposeDtoSelector<T1, T2>
     /// <param name="pageSize">每页条数</param>
     /// <returns>分页结果，包含当前页数据和分页信息</returns>
     /// <remarks>
-    /// TotalCount 语义：降级路径下 <c>totalCount = _select.Count()</c> 在 null 行过滤之前计算，
-    /// 统计的是 JOIN 总行数；当 Right/Full Join 产生含 null 实体的行被过滤后，
-    /// TotalCount 可能大于各页实际返回的 DTO 行数之和。投影路径不做 null 过滤，TotalCount 与返回行数一致。
+    /// TotalCount 语义：<c>totalCount = _select.Count()</c> 先统计 JOIN 行数，早于任何内存侧剔除。
+    /// 降级路径只剔除「主源（T1）为 null」的行——Compose 缺少主源无法产出 DTO；附加源为 null 的行保留，
+    /// 其来源字段落默认值。LeftJoin / InnerJoin 下主源恒非空，故 TotalCount 与各页 Items 之和一致；
+    /// 只有 RightJoin（或等价的自定义 JOIN）会让主源出现 null 行，该形态下 TotalCount 仍可能大于实际返回行数。
     /// </remarks>
     [RequiresDynamicCode("ToPagedList uses BuildProjection with MakeGenericMethod. Not supported in AOT. Projection source generator not yet available.")]
     [RequiresUnreferencedCode("ToPagedList scans attributes via reflection. Some types may be trimmed.")]
@@ -362,7 +363,7 @@ public sealed class FreeSqlComposeDtoSelector<T1, T2>
         List<TTarget> DegradeCore()
         {
             var tuples = _select.Page(page, pageSize).ToList((a, b) => new Tuple<T1, T2>(a, b));
-            return FreeSqlComposeSupport.FilterAndMap2<T1, T2, TTarget>(tuples, "[FreeSql Compose] 降级路径过滤了 {0} 条含 null 实体的行（如 Right/Full Join 产生）");
+            return FreeSqlComposeSupport.FilterAndMap2<T1, T2, TTarget>(tuples, "[FreeSql Compose] 降级路径剔除了 {0} 条主源为 null 的行（如 Right Join 产生，无主源无法产出 DTO）");
         }
 
         // 编排收敛 ComposeTerminal 单点；投影路径经 guard 兜底
@@ -396,9 +397,10 @@ public sealed class FreeSqlComposeDtoSelector<T1, T2>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>分页结果，包含当前页数据和分页信息</returns>
     /// <remarks>
-    /// TotalCount 语义：降级路径下 <c>totalCount = await _select.CountAsync()</c> 在 null 行过滤之前计算，
-    /// 统计的是 JOIN 总行数；当 Right/Full Join 产生含 null 实体的行被过滤后，
-    /// TotalCount 可能大于各页实际返回的 DTO 行数之和。投影路径不做 null 过滤，TotalCount 与返回行数一致。
+    /// TotalCount 语义：<c>totalCount = await _select.CountAsync()</c> 先统计 JOIN 行数，早于任何内存侧剔除。
+    /// 降级路径只剔除「主源（T1）为 null」的行——Compose 缺少主源无法产出 DTO；附加源为 null 的行保留，
+    /// 其来源字段落默认值。LeftJoin / InnerJoin 下主源恒非空，故 TotalCount 与各页 Items 之和一致；
+    /// 只有 RightJoin（或等价的自定义 JOIN）会让主源出现 null 行，该形态下 TotalCount 仍可能大于实际返回行数。
     /// </remarks>
     [RequiresDynamicCode("ToPagedListAsync uses BuildProjection with MakeGenericMethod. Not supported in AOT. Projection source generator not yet available.")]
     [RequiresUnreferencedCode("ToPagedListAsync scans attributes via reflection. Some types may be trimmed.")]
@@ -413,7 +415,7 @@ public sealed class FreeSqlComposeDtoSelector<T1, T2>
         async Task<List<TTarget>> DegradeCore()
         {
             var tuples = await _select.Page(page, pageSize).ToListAsync((a, b) => new Tuple<T1, T2>(a, b), cancellationToken);
-            return FreeSqlComposeSupport.FilterAndMap2<T1, T2, TTarget>(tuples, "[FreeSql Compose] 降级路径过滤了 {0} 条含 null 实体的行（如 Right/Full Join 产生）");
+            return FreeSqlComposeSupport.FilterAndMap2<T1, T2, TTarget>(tuples, "[FreeSql Compose] 降级路径剔除了 {0} 条主源为 null 的行（如 Right Join 产生，无主源无法产出 DTO）");
         }
 
         // 编排收敛 ComposeTerminalAsync 单点；投影路径经 guard 兜底
@@ -583,7 +585,7 @@ public sealed class FreeSqlComposeDtoSelector3<T1, T2, T3>
         List<TTarget> DegradeCore()
         {
             var tuples = _select.ToList((a, b, c) => new Tuple<T1, T2, T3>(a, b, c));
-            return FreeSqlComposeSupport.FilterAndMap3<T1, T2, T3, TTarget>(tuples, "[FreeSql Compose3] 降级路径过滤了 {0} 条含 null 实体的行（如 Right/Full Join 产生），被过滤的行将不会出现在结果中");
+            return FreeSqlComposeSupport.FilterAndMap3<T1, T2, T3, TTarget>(tuples, "[FreeSql Compose3] 降级路径剔除了 {0} 条主源为 null 的行（如 Right Join 产生，无主源无法产出 DTO）");
         }
 
         // 降级判定 + 自动 Include + 路径分发编排收敛 ComposeTerminal 单点；
@@ -623,7 +625,7 @@ public sealed class FreeSqlComposeDtoSelector3<T1, T2, T3>
         async Task<List<TTarget>> DegradeCore()
         {
             var tuples = await _select.ToListAsync((a, b, c) => new Tuple<T1, T2, T3>(a, b, c), cancellationToken);
-            return FreeSqlComposeSupport.FilterAndMap3<T1, T2, T3, TTarget>(tuples, "[FreeSql Compose3] 降级路径过滤了 {0} 条含 null 实体的行（如 Right/Full Join 产生），被过滤的行将不会出现在结果中");
+            return FreeSqlComposeSupport.FilterAndMap3<T1, T2, T3, TTarget>(tuples, "[FreeSql Compose3] 降级路径剔除了 {0} 条主源为 null 的行（如 Right Join 产生，无主源无法产出 DTO）");
         }
 
         // 编排收敛 ComposeTerminalAsync 单点；投影路径经 guard（catch 在 await 外）
@@ -744,9 +746,10 @@ public sealed class FreeSqlComposeDtoSelector3<T1, T2, T3>
     /// <param name="pageSize">每页条数</param>
     /// <returns>分页结果，包含当前页数据和分页信息</returns>
     /// <remarks>
-    /// TotalCount 语义：降级路径下 <c>totalCount = _select.Count()</c> 在 null 行过滤之前计算，
-    /// 统计的是 JOIN 总行数；当 Right/Full Join 产生含 null 实体的行被过滤后，
-    /// TotalCount 可能大于各页实际返回的 DTO 行数之和。投影路径不做 null 过滤，TotalCount 与返回行数一致。
+    /// TotalCount 语义：<c>totalCount = _select.Count()</c> 先统计 JOIN 行数，早于任何内存侧剔除。
+    /// 降级路径只剔除「主源（T1）为 null」的行——Compose 缺少主源无法产出 DTO；附加源为 null 的行保留，
+    /// 其来源字段落默认值。LeftJoin / InnerJoin 下主源恒非空，故 TotalCount 与各页 Items 之和一致；
+    /// 只有 RightJoin（或等价的自定义 JOIN）会让主源出现 null 行，该形态下 TotalCount 仍可能大于实际返回行数。
     /// </remarks>
     [RequiresDynamicCode("ToPagedList uses BuildProjection with MakeGenericMethod. Not supported in AOT. Projection source generator not yet available.")]
     [RequiresUnreferencedCode("ToPagedList scans attributes via reflection. Some types may be trimmed.")]
@@ -760,7 +763,7 @@ public sealed class FreeSqlComposeDtoSelector3<T1, T2, T3>
         List<TTarget> DegradeCore()
         {
             var tuples = _select.Page(page, pageSize).ToList((a, b, c) => new Tuple<T1, T2, T3>(a, b, c));
-            return FreeSqlComposeSupport.FilterAndMap3<T1, T2, T3, TTarget>(tuples, "[FreeSql Compose3] 降级路径过滤了 {0} 条含 null 实体的行（如 Right/Full Join 产生）");
+            return FreeSqlComposeSupport.FilterAndMap3<T1, T2, T3, TTarget>(tuples, "[FreeSql Compose3] 降级路径剔除了 {0} 条主源为 null 的行（如 Right Join 产生，无主源无法产出 DTO）");
         }
 
         // 编排收敛 ComposeTerminal 单点；投影路径经 guard 兜底
@@ -794,9 +797,10 @@ public sealed class FreeSqlComposeDtoSelector3<T1, T2, T3>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>分页结果，包含当前页数据和分页信息</returns>
     /// <remarks>
-    /// TotalCount 语义：降级路径下 <c>totalCount = await _select.CountAsync()</c> 在 null 行过滤之前计算，
-    /// 统计的是 JOIN 总行数；当 Right/Full Join 产生含 null 实体的行被过滤后，
-    /// TotalCount 可能大于各页实际返回的 DTO 行数之和。投影路径不做 null 过滤，TotalCount 与返回行数一致。
+    /// TotalCount 语义：<c>totalCount = await _select.CountAsync()</c> 先统计 JOIN 行数，早于任何内存侧剔除。
+    /// 降级路径只剔除「主源（T1）为 null」的行——Compose 缺少主源无法产出 DTO；附加源为 null 的行保留，
+    /// 其来源字段落默认值。LeftJoin / InnerJoin 下主源恒非空，故 TotalCount 与各页 Items 之和一致；
+    /// 只有 RightJoin（或等价的自定义 JOIN）会让主源出现 null 行，该形态下 TotalCount 仍可能大于实际返回行数。
     /// </remarks>
     [RequiresDynamicCode("ToPagedListAsync uses BuildProjection with MakeGenericMethod. Not supported in AOT. Projection source generator not yet available.")]
     [RequiresUnreferencedCode("ToPagedListAsync scans attributes via reflection. Some types may be trimmed.")]
@@ -811,7 +815,7 @@ public sealed class FreeSqlComposeDtoSelector3<T1, T2, T3>
         async Task<List<TTarget>> DegradeCore()
         {
             var tuples = await _select.Page(page, pageSize).ToListAsync((a, b, c) => new Tuple<T1, T2, T3>(a, b, c), cancellationToken);
-            return FreeSqlComposeSupport.FilterAndMap3<T1, T2, T3, TTarget>(tuples, "[FreeSql Compose3] 降级路径过滤了 {0} 条含 null 实体的行（如 Right/Full Join 产生）");
+            return FreeSqlComposeSupport.FilterAndMap3<T1, T2, T3, TTarget>(tuples, "[FreeSql Compose3] 降级路径剔除了 {0} 条主源为 null 的行（如 Right Join 产生，无主源无法产出 DTO）");
         }
 
         // 编排收敛 ComposeTerminalAsync 单点；投影路径经 guard 兜底

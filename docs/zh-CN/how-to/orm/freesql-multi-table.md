@@ -134,6 +134,28 @@ ISelect<T1, T2>.AsDto().ToList<TDto>()
 
 > **降级路径的 Include 行为**：降级路径同样自动 Include 导航属性（FreeSql 侧经 IncludeByPropertyName / EFCore 侧经导航收集器自动追加），无需手动 `.Include()`；`[MapNoAutoInclude]` 可排除指定导航属性。
 
+### 行保全：哪些行会被保留
+
+降级路径把 JOIN 结果按两档判据处理，与投影路径的行数保持一致：
+
+| 情形 | 处置 | 原因 |
+|---|---|---|
+| 主源（`T1`）为 `null` | **剔除** | Compose 缺少主源无法创建 DTO（会抛 `MapConfigurationException`） |
+| 附加源（`T2` / `T3`）为 `null` | **保留** | DTO 照常创建，源出字段落默认值——即 Left Join 无匹配行的固有语义 |
+
+由此：`LeftJoin` / `InnerJoin` 下主源恒非空，降级路径的行数与投影路径、与 `TotalCount` 一致；`RightJoin`（或等价的自定义 JOIN）会让主源出现 `null` 行，这些行会被剔除，`TotalCount` 仍可能大于实际返回行数。
+
+各终端口径一致（同一查询条件给同一答案）：
+
+| 终端 | 附加源为 `null` 的行 |
+|---|---|
+| `ToList` / `ToListAsync` | 保留，产出 DTO |
+| `ToPagedList` / `ToPagedListAsync` | 保留，计入 `Items` |
+| `ToChunkDto` / `ToChunkDtoAsync` | 保留，随所属批次回调 |
+| `First` / `FirstAsync` | 保留，产出 DTO（首行是附加源 `null` 时照常返回，不回退为 `null`） |
+
+> 排查入口：开启 `MapTracer.GloballyEnabled = true` 后，降级路径会分别输出「剔除 N 条主源为 null 的行」与「保留 N 条附加源为 null 的行」，两条 Trace 之和与 JOIN 行数可对账。
+
 ---
 
 ## 4. 多表 WithSql

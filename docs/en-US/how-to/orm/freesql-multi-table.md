@@ -137,6 +137,28 @@ ISelect<T1, T2>.AsDto().ToList<TDto>()
 
 > **`Include` behavior in degradation path**: Navigation properties are still automatically included (via FreeSql’s `IncludeByPropertyName` or EF Core’s navigation collector), without requiring manual `.Include()`. Use `[MapNoAutoInclude]` to exclude specific navigation properties.
 
+### Row Preservation: Which Rows Survive
+
+The degradation path applies two rules to JOIN results, keeping its row count aligned with the projection path:
+
+| Case | Handling | Reason |
+|---|---|---|
+| Primary source (`T1`) is `null` | **Dropped** | Compose cannot create a DTO without the primary source (it would throw `MapConfigurationException`) |
+| Additional source (`T2` / `T3`) is `null` | **Kept** | The DTO is still created; fields sourced from that entity fall back to defaults — the inherent semantics of a Left Join with no match |
+
+Consequently, under `LeftJoin` / `InnerJoin` the primary source is never `null`, so the degradation path returns the same row count as the projection path and as `TotalCount`. `RightJoin` (or an equivalent custom JOIN) can produce rows whose primary source is `null`; those rows are dropped, and `TotalCount` may then still exceed the rows actually returned.
+
+All terminals agree on the same query condition:
+
+| Terminal | Row with `null` additional source |
+|---|---|
+| `ToList` / `ToListAsync` | Kept, produces a DTO |
+| `ToPagedList` / `ToPagedListAsync` | Kept, counted in `Items` |
+| `ToChunkDto` / `ToChunkDtoAsync` | Kept, delivered with its batch |
+| `First` / `FirstAsync` | Kept, produces a DTO (returns it even when the first row's additional source is `null`, rather than falling back to `null`) |
+
+> Diagnostics: with `MapTracer.GloballyEnabled = true`, the degradation path emits both “dropped N rows whose primary source is null” and “kept N rows whose additional source is null”; the two counts reconcile against the JOIN row count.
+
 ---
 
 ## 4. Multi-Table `WithSql`

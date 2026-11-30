@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0-preview.2] - 2026-11-30
+
 ### 架构
 
 - **投影消费面快照化（架构演进，非行为变更）**：ORM 投影（`AsDto`）、降级检测与内存映射管道现统一消费同一份编译期发射的运行时快照——源生成器把 `[MapFrom]` / Fluent 声明发射为 `RuntimeSnapshotStore` 注册元数据（身份段 + 属性明细段 + `ComposeMappings` 跨表明细），投影主链与降级检测器经 `TryGetMappingDetail`（(源, 目标) 精确对）三态分流：①明细命中按快照构建（零反射、零特性读取）②off 态身份键维持 Fluent 通道强制降级（reason 文本逐字不变）③未注册对反射解析兜底（纯运行时模式行为不变）。投影表达式缓存按注册表 `ContentVersion` 版本化，声明变更加载后自动生效。架构口径："投影与映射消费同一快照"——见 [ORM Projection](docs/zh-CN/explanation/orm-projection-design.md#1101-快照消费架构快照优先反射兜底)
@@ -40,6 +42,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **白名单对不再产出 `NCMAP007`**：白名单模式下"源属性未被映射"是声明意图而非缺陷信号，`NCMAP007`（Info）对该对抑制——含类级 `[NCMapperOptions(ReportUnmappedSourceMembers = true)]` 显式开报告的形态；需要未映射源成员审计时请勿对该对开启白名单
 - **`NCMAP019` 家族扩至十一项**：`[MapNoAutoMatch]` 纳入属性级配置家族——所在类无映射声明锚（`[MapFrom]` 或 `cfg.For<S,T>()`）时与其他十项同样报 `NCMAP019`（Error），配置不再静默失效
 - **[用户可观测] EF Core `AsDto().Single<T>()` / `SingleAsync<T>()` 异常消息统一为本库资源文案**：零条或多条记录时抛出的消息不再来自 BCL 英文默认串，改由本库错误资源产出——**含目标 DTO 类型名**并按当前 UI 区域性在中英文之间切换，且与 FreeSql 包在对应场景下**消息文本逐字一致**；**异常类型不变**（仍为 `InvalidOperationException`），`First` / `FirstOrDefault` / `SingleOrDefault` 族口径未变
+
+### 修复（FreeSql 多表 Compose 降级路径行数守恒）
+
+- **[行为变更] FreeSql 多表 Compose 降级路径不再丢弃「附加源为 null」的行**：`AsDto<T1,T2>()` / `AsDto<T1,T2,T3>()` 走内存 Compose 降级时，原实现把「任一源为 null」当作剔除条件，Left Join 无匹配的行被整行丢弃，导致降级路径比投影路径**少行**（`ToList` / `ToPagedList` / `ToChunkDto` 三条终端同时受影响），且 `ToPagedList` 出现「`Items.Count` 小于 `TotalCount`」的分叉。现改为两档判据：**主源为 null → 剔除**（Compose 缺少主源无法创建 DTO），**附加源为 null → 保留**（DTO 照常创建，源出字段落默认值，与单表通道对无匹配行的既有表现一致）。降级 Trace 也由单句「过滤了 N 条含 null 实体的行」拆为「剔除主源为 null」与「保留附加源为 null」两条，行数可对账。
+- **[行为变更] FreeSql 多表 `First` / `FirstAsync` 与列表终端口径对齐**：降级路径的 `First` / `FirstAsync` 原判据为「任一源为 null 即返回 null」，与上述行保全口径相反——同一行数据用 `ToList().FirstOrDefault()` 拿得到 DTO、用 `First()` 却拿到 `null`（查询单条详情时会表现为「记录明明存在却报不存在」）。现改为只跳过主源为 null 的行，附加源缺失的行照常产出 DTO；跳过走按块向后查找，Left Join / Inner Join 形态下首行即命中，往返次数与改造前一致。
+- **两表双层嵌套（内层源未 join）改为构建期 fail-closed**：该形态原会静默保留未 join 的导航链交给 FreeSql 自建 JOIN，多层嵌套时翻译器无限递归直至 **StackOverflow 进程崩溃**（`catch` 不住）。现于构建期抛 `MapConfigurationException`（消息含缺失类型名、源参数集清单与处置建议）；触发条件收窄为嵌套深度大于一跳，单跳嵌套仍由 provider 自建 JOIN 照常工作。
+- **分页 `TotalCount` 语义注释订正**：`ToPagedList` / `ToPagedListAsync`（双表与三表共 4 处）的 XML 注释原称「降级路径 TotalCount 可能大于各页实际返回行数之和」，该表述描述的是修复前的行为；现改为按当前判据说明：`Count()` 统计 JOIN 行数、早于内存侧剔除，Left Join / Inner Join 下与各页 `Items` 之和对齐，仅 Right Join（或等价自定义 JOIN）会让主源出现 null 行而仍可能不一致。
 
 ### 修复（注释与交付面清洁，零行为变更）
 

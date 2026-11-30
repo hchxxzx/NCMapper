@@ -147,3 +147,14 @@ cleanup_winold.ps1
 # 本机 DSH 安装与运维脚本（2026-10-18 订正）：写死 D:\AIData\DSH Desktop、
 # C:\Users\hch\... 等机器本地路径，与 NCMapper 仓库无关。
 /downloads/
+
+# DSH 会话工作区（2026-11-30 订正）：Agent 会话的临时分析产物（探针脚本、IL 转储、
+# 基准中间数据等），与仓库代码无关。会话之间会重建，不入库。
+/.dsh-scratch/
+# 本机基准批次的中间报告（2026-11-30 订正）：单次跑批的排查记录（含机器本地环境描述）。
+# 正式基准报告按批次归档在 benchmarks/reports/<日期>/ 并由人工决定是否入库；
+# 未跟踪的批次目录不应随提交混入。
+/benchmarks/reports/*/
+# 例外：README 说明与已入库的历史批次保持跟踪
+!/benchmarks/reports/README.md
+!/benchmarks/reports/20261127/

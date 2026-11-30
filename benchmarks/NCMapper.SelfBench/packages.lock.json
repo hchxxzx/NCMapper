@@ -242,35 +242,35 @@
       "ncmapper": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.Extensions.Configuration.Abstractions": "[9.0.0, )",
-          "Microsoft.Extensions.Configuration.Binder": "[9.0.0, )",
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.10, )"
+          "Microsoft.Extensions.Configuration.Abstractions": "[9.0.0, 9.0.0]",
+          "Microsoft.Extensions.Configuration.Binder": "[9.0.0, 9.0.0]",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.10, 10.0.10]"
         }
       },
       "ncmapper.benchmarks": {
         "type": "Project",
         "dependencies": {
-          "AutoMapper": "[16.1.1, )",
-          "BenchmarkDotNet": "[0.14.0, )",
+          "AutoMapper": "[16.1.1, 16.1.1]",
+          "BenchmarkDotNet": "[0.14.0, 0.14.0]",
           "Dapper": "[2.1.35, 3.0.0)",
-          "Mapster": "[10.0.9, )",
-          "MemoryPack": "[1.21.4, )",
-          "MessagePack": "[3.1.7, )",
+          "Mapster": "[10.0.9, 10.0.9]",
+          "MemoryPack": "[1.21.4, 1.21.4]",
+          "MessagePack": "[3.1.7, 3.1.7]",
           "Microsoft.CodeAnalysis.CSharp": "[5.6.0, )",
           "Microsoft.Data.Sqlite": "[9.0.0, 10.0.0)",
-          "NCMapper": "[1.0.0-preview.1, )",
-          "NCMapper.Dapper": "[1.0.0-preview.1, )",
-          "NCMapper.EFCore": "[1.0.0-preview.1, )",
-          "NCMapper.SourceGen": "[1.0.0-preview.1, )",
-          "Riok.Mapperly": "[4.3.1, )",
-          "SQLitePCLRaw.bundle_e_sqlite3": "[2.1.13, )"
+          "NCMapper": "[1.0.0-preview.2, )",
+          "NCMapper.Dapper": "[1.0.0-preview.2, )",
+          "NCMapper.EFCore": "[1.0.0-preview.2, )",
+          "NCMapper.SourceGen": "[1.0.0-preview.2, )",
+          "Riok.Mapperly": "[4.3.1, 4.3.1]",
+          "SQLitePCLRaw.bundle_e_sqlite3": "[2.1.13, 2.1.13]"
         }
       },
       "ncmapper.dapper": {
         "type": "Project",
         "dependencies": {
           "Dapper": "[2.1.35, 3.0.0)",
-          "NCMapper": "[1.0.0-preview.1, )"
+          "NCMapper": "[1.0.0-preview.2, )"
         }
       },
       "ncmapper.efcore": {
@@ -278,7 +278,7 @@
         "dependencies": {
           "Microsoft.EntityFrameworkCore": "[9.0.0, 10.0.0)",
           "Microsoft.EntityFrameworkCore.Relational": "[9.0.0, 10.0.0)",
-          "NCMapper": "[1.0.0-preview.1, )"
+          "NCMapper": "[1.0.0-preview.2, )"
         }
       },
       "ncmapper.sourcegen": {
@@ -286,7 +286,7 @@
       },
       "AutoMapper": {
         "type": "CentralTransitive",
-        "requested": "[16.1.1, )",
+        "requested": "[16.1.1, 16.1.1]",
         "resolved": "16.1.1",
         "contentHash": "VNEky8JA15ci+oIDRGHITOGOpV4dILsf8pnn24QhDl2urtqgJ2IXiS/V2EtGU17P/+f6OeFQPJETaZXV9QOIZg==",
         "dependencies": {
@@ -297,7 +297,7 @@
       },
       "BenchmarkDotNet": {
         "type": "CentralTransitive",
-        "requested": "[0.14.0, )",
+        "requested": "[0.14.0, 0.14.0]",
         "resolved": "0.14.0",
         "contentHash": "eIPSDKi3oni734M1rt/XJAwGQQOIf9gLjRRKKJ0HuVy3vYd7gnmAIX1bTjzI9ZbAY/nPddgqqgM/TeBYitMCIg==",
         "dependencies": {
@@ -321,7 +321,7 @@
       },
       "Mapster": {
         "type": "CentralTransitive",
-        "requested": "[10.0.9, )",
+        "requested": "[10.0.9, 10.0.9]",
         "resolved": "10.0.9",
         "contentHash": "UQW0Fquj9czyZHtHq08OaceEvgXhNOY8n5Ezc8BALU6//MFLmM2xPW3mCNzcvrqpMNwvMhEy7MHlRSkkbfpMeQ==",
         "dependencies": {
@@ -330,7 +330,7 @@
       },
       "MemoryPack": {
         "type": "CentralTransitive",
-        "requested": "[1.21.4, )",
+        "requested": "[1.21.4, 1.21.4]",
         "resolved": "1.21.4",
         "contentHash": "wy3JTBNBsO8LfQcBvvYsWr3lm2Oakolrfu0UQ3oSJSEiD+7ye0GUhYTaXuYYBowqsXBXWD9gf2218ae0JRiYVQ==",
         "dependencies": {
@@ -340,7 +340,7 @@
       },
       "MessagePack": {
         "type": "CentralTransitive",
-        "requested": "[3.1.7, )",
+        "requested": "[3.1.7, 3.1.7]",
         "resolved": "3.1.7",
         "contentHash": "gXpifaxbhfBqh8bVToQn9j+OgCnhXWMbRCV7RQIbCVa9CNJG1fY6oHAYYl+ER3Tb9uUIHiQ5QbGiGwwFhoagbA==",
         "dependencies": {
@@ -351,7 +351,7 @@
       },
       "Microsoft.CodeAnalysis.CSharp": {
         "type": "CentralTransitive",
-        "requested": "[4.8.0, )",
+        "requested": "[4.8.0, 4.8.0]",
         "resolved": "5.6.0",
         "contentHash": "r1DrKQ/L0xTw03wJrLr36AMQNslyaeEKBFyFmQcOKa8HX3YvmhY//JEUafb6IR/m0gmaUVCfBTWitKJRNb7YAA==",
         "dependencies": {
@@ -396,7 +396,7 @@
       },
       "Microsoft.Extensions.Configuration.Abstractions": {
         "type": "CentralTransitive",
-        "requested": "[9.0.0, )",
+        "requested": "[9.0.0, 9.0.0]",
         "resolved": "9.0.0",
         "contentHash": "lqvd7W3FGKUO1+ZoUEMaZ5XDJeWvjpy2/M/ptCGz3tXLD4HWVaSzjufsAsjemasBEg+2SxXVtYVvGt5r2nKDlg==",
         "dependencies": {
@@ -405,7 +405,7 @@
       },
       "Microsoft.Extensions.Configuration.Binder": {
         "type": "CentralTransitive",
-        "requested": "[9.0.0, )",
+        "requested": "[9.0.0, 9.0.0]",
         "resolved": "9.0.0",
         "contentHash": "RiScL99DcyngY9zJA2ROrri7Br8tn5N4hP4YNvGdTN/bvg1A3dwvDOxHnNZ3Im7x2SJ5i4LkX1uPiR/MfSFBLQ==",
         "dependencies": {
@@ -414,7 +414,7 @@
       },
       "Microsoft.Extensions.DependencyInjection": {
         "type": "CentralTransitive",
-        "requested": "[9.0.0, )",
+        "requested": "[9.0.0, 9.0.0]",
         "resolved": "9.0.0",
         "contentHash": "MCPrg7v3QgNMr0vX4vzRXvkNGgLg8vKWX0nKCWUxu2uPyMsaRgiRc1tHBnbTcfJMhMKj2slE/j2M9oGkd25DNw==",
         "dependencies": {
@@ -423,19 +423,19 @@
       },
       "Microsoft.Extensions.DependencyInjection.Abstractions": {
         "type": "CentralTransitive",
-        "requested": "[10.0.10, )",
+        "requested": "[10.0.10, 10.0.10]",
         "resolved": "10.0.10",
         "contentHash": "z/2xXlFw2aLGjHyEm6E0tQ+In6VfzQzTrtArbQ2c0TQE16ZbyDCMGPvaUT9I0s8rgy9sRWlU2P9waW37qV04qA=="
       },
       "Riok.Mapperly": {
         "type": "CentralTransitive",
-        "requested": "[4.3.1, )",
+        "requested": "[4.3.1, 4.3.1]",
         "resolved": "4.3.1",
         "contentHash": "oSE+OVLHyiojrws0QVbQaAT2YKsYbyHqJXPdV7EhGseR/dYgeWS2x1T5qY5I4E+RJkJqMSG+FyZOq4SljWgJWQ=="
       },
       "SQLitePCLRaw.bundle_e_sqlite3": {
         "type": "CentralTransitive",
-        "requested": "[2.1.13, )",
+        "requested": "[2.1.13, 2.1.13]",
         "resolved": "2.1.13",
         "contentHash": "NlDixlC7uHmo+ojXRgkNvN0tQtVGpLDZ3x2OpgNj+G07VHh5cXSszFDrAiC4BpUiPwkcaeuQkMV9WQ123xVtmQ==",
         "dependencies": {
@@ -706,35 +706,35 @@
       "ncmapper": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.Extensions.Configuration.Abstractions": "[9.0.0, )",
-          "Microsoft.Extensions.Configuration.Binder": "[9.0.0, )",
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.10, )"
+          "Microsoft.Extensions.Configuration.Abstractions": "[9.0.0, 9.0.0]",
+          "Microsoft.Extensions.Configuration.Binder": "[9.0.0, 9.0.0]",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.10, 10.0.10]"
         }
       },
       "ncmapper.benchmarks": {
         "type": "Project",
         "dependencies": {
-          "AutoMapper": "[16.1.1, )",
-          "BenchmarkDotNet": "[0.14.0, )",
+          "AutoMapper": "[16.1.1, 16.1.1]",
+          "BenchmarkDotNet": "[0.14.0, 0.14.0]",
           "Dapper": "[2.1.35, 3.0.0)",
-          "Mapster": "[10.0.9, )",
-          "MemoryPack": "[1.21.4, )",
-          "MessagePack": "[3.1.7, )",
+          "Mapster": "[10.0.9, 10.0.9]",
+          "MemoryPack": "[1.21.4, 1.21.4]",
+          "MessagePack": "[3.1.7, 3.1.7]",
           "Microsoft.CodeAnalysis.CSharp": "[5.6.0, )",
           "Microsoft.Data.Sqlite": "[9.0.0, 10.0.0)",
-          "NCMapper": "[1.0.0-preview.1, )",
-          "NCMapper.Dapper": "[1.0.0-preview.1, )",
-          "NCMapper.EFCore": "[1.0.0-preview.1, )",
-          "NCMapper.SourceGen": "[1.0.0-preview.1, )",
-          "Riok.Mapperly": "[4.3.1, )",
-          "SQLitePCLRaw.bundle_e_sqlite3": "[2.1.13, )"
+          "NCMapper": "[1.0.0-preview.2, )",
+          "NCMapper.Dapper": "[1.0.0-preview.2, )",
+          "NCMapper.EFCore": "[1.0.0-preview.2, )",
+          "NCMapper.SourceGen": "[1.0.0-preview.2, )",
+          "Riok.Mapperly": "[4.3.1, 4.3.1]",
+          "SQLitePCLRaw.bundle_e_sqlite3": "[2.1.13, 2.1.13]"
         }
       },
       "ncmapper.dapper": {
         "type": "Project",
         "dependencies": {
           "Dapper": "[2.1.35, 3.0.0)",
-          "NCMapper": "[1.0.0-preview.1, )"
+          "NCMapper": "[1.0.0-preview.2, )"
         }
       },
       "ncmapper.efcore": {
@@ -742,7 +742,7 @@
         "dependencies": {
           "Microsoft.EntityFrameworkCore": "[9.0.0, 10.0.0)",
           "Microsoft.EntityFrameworkCore.Relational": "[9.0.0, 10.0.0)",
-          "NCMapper": "[1.0.0-preview.1, )"
+          "NCMapper": "[1.0.0-preview.2, )"
         }
       },
       "ncmapper.sourcegen": {
@@ -750,7 +750,7 @@
       },
       "AutoMapper": {
         "type": "CentralTransitive",
-        "requested": "[16.1.1, )",
+        "requested": "[16.1.1, 16.1.1]",
         "resolved": "16.1.1",
         "contentHash": "VNEky8JA15ci+oIDRGHITOGOpV4dILsf8pnn24QhDl2urtqgJ2IXiS/V2EtGU17P/+f6OeFQPJETaZXV9QOIZg==",
         "dependencies": {
@@ -761,7 +761,7 @@
       },
       "BenchmarkDotNet": {
         "type": "CentralTransitive",
-        "requested": "[0.14.0, )",
+        "requested": "[0.14.0, 0.14.0]",
         "resolved": "0.14.0",
         "contentHash": "eIPSDKi3oni734M1rt/XJAwGQQOIf9gLjRRKKJ0HuVy3vYd7gnmAIX1bTjzI9ZbAY/nPddgqqgM/TeBYitMCIg==",
         "dependencies": {
@@ -785,7 +785,7 @@
       },
       "Mapster": {
         "type": "CentralTransitive",
-        "requested": "[10.0.9, )",
+        "requested": "[10.0.9, 10.0.9]",
         "resolved": "10.0.9",
         "contentHash": "UQW0Fquj9czyZHtHq08OaceEvgXhNOY8n5Ezc8BALU6//MFLmM2xPW3mCNzcvrqpMNwvMhEy7MHlRSkkbfpMeQ==",
         "dependencies": {
@@ -794,7 +794,7 @@
       },
       "MemoryPack": {
         "type": "CentralTransitive",
-        "requested": "[1.21.4, )",
+        "requested": "[1.21.4, 1.21.4]",
         "resolved": "1.21.4",
         "contentHash": "wy3JTBNBsO8LfQcBvvYsWr3lm2Oakolrfu0UQ3oSJSEiD+7ye0GUhYTaXuYYBowqsXBXWD9gf2218ae0JRiYVQ==",
         "dependencies": {
@@ -804,7 +804,7 @@
       },
       "MessagePack": {
         "type": "CentralTransitive",
-        "requested": "[3.1.7, )",
+        "requested": "[3.1.7, 3.1.7]",
         "resolved": "3.1.7",
         "contentHash": "gXpifaxbhfBqh8bVToQn9j+OgCnhXWMbRCV7RQIbCVa9CNJG1fY6oHAYYl+ER3Tb9uUIHiQ5QbGiGwwFhoagbA==",
         "dependencies": {
@@ -815,7 +815,7 @@
       },
       "Microsoft.CodeAnalysis.CSharp": {
         "type": "CentralTransitive",
-        "requested": "[4.8.0, )",
+        "requested": "[4.8.0, 4.8.0]",
         "resolved": "5.6.0",
         "contentHash": "r1DrKQ/L0xTw03wJrLr36AMQNslyaeEKBFyFmQcOKa8HX3YvmhY//JEUafb6IR/m0gmaUVCfBTWitKJRNb7YAA==",
         "dependencies": {
@@ -862,7 +862,7 @@
       },
       "Microsoft.Extensions.Configuration.Abstractions": {
         "type": "CentralTransitive",
-        "requested": "[9.0.0, )",
+        "requested": "[9.0.0, 9.0.0]",
         "resolved": "9.0.0",
         "contentHash": "lqvd7W3FGKUO1+ZoUEMaZ5XDJeWvjpy2/M/ptCGz3tXLD4HWVaSzjufsAsjemasBEg+2SxXVtYVvGt5r2nKDlg==",
         "dependencies": {
@@ -871,7 +871,7 @@
       },
       "Microsoft.Extensions.Configuration.Binder": {
         "type": "CentralTransitive",
-        "requested": "[9.0.0, )",
+        "requested": "[9.0.0, 9.0.0]",
         "resolved": "9.0.0",
         "contentHash": "RiScL99DcyngY9zJA2ROrri7Br8tn5N4hP4YNvGdTN/bvg1A3dwvDOxHnNZ3Im7x2SJ5i4LkX1uPiR/MfSFBLQ==",
         "dependencies": {
@@ -880,7 +880,7 @@
       },
       "Microsoft.Extensions.DependencyInjection": {
         "type": "CentralTransitive",
-        "requested": "[9.0.0, )",
+        "requested": "[9.0.0, 9.0.0]",
         "resolved": "9.0.0",
         "contentHash": "MCPrg7v3QgNMr0vX4vzRXvkNGgLg8vKWX0nKCWUxu2uPyMsaRgiRc1tHBnbTcfJMhMKj2slE/j2M9oGkd25DNw==",
         "dependencies": {
@@ -889,19 +889,19 @@
       },
       "Microsoft.Extensions.DependencyInjection.Abstractions": {
         "type": "CentralTransitive",
-        "requested": "[10.0.10, )",
+        "requested": "[10.0.10, 10.0.10]",
         "resolved": "10.0.10",
         "contentHash": "z/2xXlFw2aLGjHyEm6E0tQ+In6VfzQzTrtArbQ2c0TQE16ZbyDCMGPvaUT9I0s8rgy9sRWlU2P9waW37qV04qA=="
       },
       "Riok.Mapperly": {
         "type": "CentralTransitive",
-        "requested": "[4.3.1, )",
+        "requested": "[4.3.1, 4.3.1]",
         "resolved": "4.3.1",
         "contentHash": "oSE+OVLHyiojrws0QVbQaAT2YKsYbyHqJXPdV7EhGseR/dYgeWS2x1T5qY5I4E+RJkJqMSG+FyZOq4SljWgJWQ=="
       },
       "SQLitePCLRaw.bundle_e_sqlite3": {
         "type": "CentralTransitive",
-        "requested": "[2.1.13, )",
+        "requested": "[2.1.13, 2.1.13]",
         "resolved": "2.1.13",
         "contentHash": "NlDixlC7uHmo+ojXRgkNvN0tQtVGpLDZ3x2OpgNj+G07VHh5cXSszFDrAiC4BpUiPwkcaeuQkMV9WQ123xVtmQ==",
         "dependencies": {
@@ -1172,35 +1172,35 @@
       "ncmapper": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.Extensions.Configuration.Abstractions": "[9.0.0, )",
-          "Microsoft.Extensions.Configuration.Binder": "[9.0.0, )",
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.10, )"
+          "Microsoft.Extensions.Configuration.Abstractions": "[9.0.0, 9.0.0]",
+          "Microsoft.Extensions.Configuration.Binder": "[9.0.0, 9.0.0]",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.10, 10.0.10]"
         }
       },
       "ncmapper.benchmarks": {
         "type": "Project",
         "dependencies": {
-          "AutoMapper": "[16.1.1, )",
-          "BenchmarkDotNet": "[0.14.0, )",
+          "AutoMapper": "[16.1.1, 16.1.1]",
+          "BenchmarkDotNet": "[0.14.0, 0.14.0]",
           "Dapper": "[2.1.35, 3.0.0)",
-          "Mapster": "[10.0.9, )",
-          "MemoryPack": "[1.21.4, )",
-          "MessagePack": "[3.1.7, )",
+          "Mapster": "[10.0.9, 10.0.9]",
+          "MemoryPack": "[1.21.4, 1.21.4]",
+          "MessagePack": "[3.1.7, 3.1.7]",
           "Microsoft.CodeAnalysis.CSharp": "[5.6.0, )",
           "Microsoft.Data.Sqlite": "[9.0.0, 10.0.0)",
-          "NCMapper": "[1.0.0-preview.1, )",
-          "NCMapper.Dapper": "[1.0.0-preview.1, )",
-          "NCMapper.EFCore": "[1.0.0-preview.1, )",
-          "NCMapper.SourceGen": "[1.0.0-preview.1, )",
-          "Riok.Mapperly": "[4.3.1, )",
-          "SQLitePCLRaw.bundle_e_sqlite3": "[2.1.13, )"
+          "NCMapper": "[1.0.0-preview.2, )",
+          "NCMapper.Dapper": "[1.0.0-preview.2, )",
+          "NCMapper.EFCore": "[1.0.0-preview.2, )",
+          "NCMapper.SourceGen": "[1.0.0-preview.2, )",
+          "Riok.Mapperly": "[4.3.1, 4.3.1]",
+          "SQLitePCLRaw.bundle_e_sqlite3": "[2.1.13, 2.1.13]"
         }
       },
       "ncmapper.dapper": {
         "type": "Project",
         "dependencies": {
           "Dapper": "[2.1.35, 3.0.0)",
-          "NCMapper": "[1.0.0-preview.1, )"
+          "NCMapper": "[1.0.0-preview.2, )"
         }
       },
       "ncmapper.efcore": {
@@ -1208,7 +1208,7 @@
         "dependencies": {
           "Microsoft.EntityFrameworkCore": "[9.0.0, 10.0.0)",
           "Microsoft.EntityFrameworkCore.Relational": "[9.0.0, 10.0.0)",
-          "NCMapper": "[1.0.0-preview.1, )"
+          "NCMapper": "[1.0.0-preview.2, )"
         }
       },
       "ncmapper.sourcegen": {
@@ -1216,7 +1216,7 @@
       },
       "AutoMapper": {
         "type": "CentralTransitive",
-        "requested": "[16.1.1, )",
+        "requested": "[16.1.1, 16.1.1]",
         "resolved": "16.1.1",
         "contentHash": "VNEky8JA15ci+oIDRGHITOGOpV4dILsf8pnn24QhDl2urtqgJ2IXiS/V2EtGU17P/+f6OeFQPJETaZXV9QOIZg==",
         "dependencies": {
@@ -1227,7 +1227,7 @@
       },
       "BenchmarkDotNet": {
         "type": "CentralTransitive",
-        "requested": "[0.14.0, )",
+        "requested": "[0.14.0, 0.14.0]",
         "resolved": "0.14.0",
         "contentHash": "eIPSDKi3oni734M1rt/XJAwGQQOIf9gLjRRKKJ0HuVy3vYd7gnmAIX1bTjzI9ZbAY/nPddgqqgM/TeBYitMCIg==",
         "dependencies": {
@@ -1251,7 +1251,7 @@
       },
       "Mapster": {
         "type": "CentralTransitive",
-        "requested": "[10.0.9, )",
+        "requested": "[10.0.9, 10.0.9]",
         "resolved": "10.0.9",
         "contentHash": "UQW0Fquj9czyZHtHq08OaceEvgXhNOY8n5Ezc8BALU6//MFLmM2xPW3mCNzcvrqpMNwvMhEy7MHlRSkkbfpMeQ==",
         "dependencies": {
@@ -1260,7 +1260,7 @@
       },
       "MemoryPack": {
         "type": "CentralTransitive",
-        "requested": "[1.21.4, )",
+        "requested": "[1.21.4, 1.21.4]",
         "resolved": "1.21.4",
         "contentHash": "wy3JTBNBsO8LfQcBvvYsWr3lm2Oakolrfu0UQ3oSJSEiD+7ye0GUhYTaXuYYBowqsXBXWD9gf2218ae0JRiYVQ==",
         "dependencies": {
@@ -1270,7 +1270,7 @@
       },
       "MessagePack": {
         "type": "CentralTransitive",
-        "requested": "[3.1.7, )",
+        "requested": "[3.1.7, 3.1.7]",
         "resolved": "3.1.7",
         "contentHash": "gXpifaxbhfBqh8bVToQn9j+OgCnhXWMbRCV7RQIbCVa9CNJG1fY6oHAYYl+ER3Tb9uUIHiQ5QbGiGwwFhoagbA==",
         "dependencies": {
@@ -1281,7 +1281,7 @@
       },
       "Microsoft.CodeAnalysis.CSharp": {
         "type": "CentralTransitive",
-        "requested": "[4.8.0, )",
+        "requested": "[4.8.0, 4.8.0]",
         "resolved": "5.6.0",
         "contentHash": "r1DrKQ/L0xTw03wJrLr36AMQNslyaeEKBFyFmQcOKa8HX3YvmhY//JEUafb6IR/m0gmaUVCfBTWitKJRNb7YAA==",
         "dependencies": {
@@ -1328,7 +1328,7 @@
       },
       "Microsoft.Extensions.Configuration.Abstractions": {
         "type": "CentralTransitive",
-        "requested": "[9.0.0, )",
+        "requested": "[9.0.0, 9.0.0]",
         "resolved": "9.0.0",
         "contentHash": "lqvd7W3FGKUO1+ZoUEMaZ5XDJeWvjpy2/M/ptCGz3tXLD4HWVaSzjufsAsjemasBEg+2SxXVtYVvGt5r2nKDlg==",
         "dependencies": {
@@ -1337,7 +1337,7 @@
       },
       "Microsoft.Extensions.Configuration.Binder": {
         "type": "CentralTransitive",
-        "requested": "[9.0.0, )",
+        "requested": "[9.0.0, 9.0.0]",
         "resolved": "9.0.0",
         "contentHash": "RiScL99DcyngY9zJA2ROrri7Br8tn5N4hP4YNvGdTN/bvg1A3dwvDOxHnNZ3Im7x2SJ5i4LkX1uPiR/MfSFBLQ==",
         "dependencies": {
@@ -1346,7 +1346,7 @@
       },
       "Microsoft.Extensions.DependencyInjection": {
         "type": "CentralTransitive",
-        "requested": "[9.0.0, )",
+        "requested": "[9.0.0, 9.0.0]",
         "resolved": "9.0.0",
         "contentHash": "MCPrg7v3QgNMr0vX4vzRXvkNGgLg8vKWX0nKCWUxu2uPyMsaRgiRc1tHBnbTcfJMhMKj2slE/j2M9oGkd25DNw==",
         "dependencies": {
@@ -1355,19 +1355,19 @@
       },
       "Microsoft.Extensions.DependencyInjection.Abstractions": {
         "type": "CentralTransitive",
-        "requested": "[10.0.10, )",
+        "requested": "[10.0.10, 10.0.10]",
         "resolved": "10.0.10",
         "contentHash": "z/2xXlFw2aLGjHyEm6E0tQ+In6VfzQzTrtArbQ2c0TQE16ZbyDCMGPvaUT9I0s8rgy9sRWlU2P9waW37qV04qA=="
       },
       "Riok.Mapperly": {
         "type": "CentralTransitive",
-        "requested": "[4.3.1, )",
+        "requested": "[4.3.1, 4.3.1]",
         "resolved": "4.3.1",
         "contentHash": "oSE+OVLHyiojrws0QVbQaAT2YKsYbyHqJXPdV7EhGseR/dYgeWS2x1T5qY5I4E+RJkJqMSG+FyZOq4SljWgJWQ=="
       },
       "SQLitePCLRaw.bundle_e_sqlite3": {
         "type": "CentralTransitive",
-        "requested": "[2.1.13, )",
+        "requested": "[2.1.13, 2.1.13]",
         "resolved": "2.1.13",
         "contentHash": "NlDixlC7uHmo+ojXRgkNvN0tQtVGpLDZ3x2OpgNj+G07VHh5cXSszFDrAiC4BpUiPwkcaeuQkMV9WQ123xVtmQ==",
         "dependencies": {

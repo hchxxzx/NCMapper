@@ -325,6 +325,85 @@ internal static class FreeSqlComposeSupport
     }
 
     /// <summary>
+    /// First 降级路径取值内核 — 首行主源为 null 时向后按块查找首个可产出 DTO 的行。
+    /// <para><b>为何需要</b>：<c>ISelect.First</c> 只取结果集第一行；Right Join（或等价自定义 JOIN）下
+    /// 首行可能主源为 null，Compose 无主源无法产出 DTO。若据此直接返回 null，就会出现
+    /// 「ToList 能拿到 DTO、First 拿到 null」的同条件口径分叉。本内核让 First 与行保全内核
+    /// （<see cref="FilterAndMap2"/> 等，只剔除主源为 null）的判据完全同源。</para>
+    /// <para><b>为何不下推成 SQL 条件</b>：把「主源非空」写成 <c>Where(a =&gt; a != null)</c> 需要主源有主键
+    /// 才能翻译，对无主键的主源会引入新的翻译失败面；按块取回内存元组只依赖既有取数能力。</para>
+    /// <para><b>开销边界</b>：调用方先用单行查询试探首行（与改造前逐字同形、零额外开销）；
+    /// 只有首行主源为 null 才进入本内核，按 <see cref="FirstSkipBlockSize"/> 行一块向后推进。
+    /// LeftJoin / InnerJoin 恒首行命中，永远不会进入本内核。</para>
+    /// </summary>
+    /// <param name="fetchWindow">按 (skip, take) 取元组窗口（调用方闭包 _select.Skip/Take）</param>
+    /// <param name="hasPrimary">主源是否存在的判定（与行保全内核同一判据）</param>
+    /// <param name="nullPrimaryTrace">整块主源为 null 时的 Trace 文案（{0} 为本次跳过的行数）</param>
+    /// <returns>首个主源非 null 的元组；结果集内全为主源 null 时返回 null</returns>
+    /// <remarks>
+    /// 窗口从 <see cref="FirstSkipStart"/>（首行之后）开始，而不是从一块之前开始：
+    /// 首行已由调用方单独取过，从 0 重取会重复扫描已判定的行，从一块之后开始则会漏掉紧随首行的行。
+    /// </remarks>
+    internal static TTuple? FirstWithPrimary<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] TTuple>(
+        Func<int, int, List<TTuple>> fetchWindow, Func<TTuple, bool> hasPrimary, string nullPrimaryTrace)
+        where TTuple : class
+    {
+        var skip = FirstSkipStart;
+        while (true)
+        {
+            var rows = fetchWindow(skip, FirstSkipBlockSize);
+            foreach (var row in rows)
+                if (hasPrimary(row)) return row;
+
+            if (rows.Count > 0 && MapTracer.GloballyEnabled)
+                MapTracer.Write(string.Format(nullPrimaryTrace, rows.Count));
+            if (rows.Count < FirstSkipBlockSize) return null;
+            skip += FirstSkipBlockSize;
+        }
+    }
+
+    /// <summary>
+    /// First 降级路径取值内核（异步镜像 <see cref="FirstWithPrimary"/>）— 语义逐项同构。
+    /// <para>取消传播：每块取数前 <c>ThrowIfCancellationRequested</c>，并把令牌透传到底层查询。</para>
+    /// </summary>
+    /// <param name="fetchWindow">按 (skip, take) 异步取元组窗口（调用方闭包 _select.Skip/Take）</param>
+    /// <param name="hasPrimary">主源是否存在的判定（与行保全内核同一判据）</param>
+    /// <param name="nullPrimaryTrace">整块主源为 null 时的 Trace 文案（{0} 为本次跳过的行数）</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>首个主源非 null 的元组；结果集内全为主源 null 时返回 null</returns>
+    internal static async Task<TTuple?> FirstWithPrimaryAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] TTuple>(
+        Func<int, int, Task<List<TTuple>>> fetchWindow, Func<TTuple, bool> hasPrimary, string nullPrimaryTrace,
+        CancellationToken cancellationToken)
+        where TTuple : class
+    {
+        var skip = FirstSkipStart;
+        while (true)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var rows = await fetchWindow(skip, FirstSkipBlockSize);
+            foreach (var row in rows)
+                if (hasPrimary(row)) return row;
+
+            if (rows.Count > 0 && MapTracer.GloballyEnabled)
+                MapTracer.Write(string.Format(nullPrimaryTrace, rows.Count));
+            if (rows.Count < FirstSkipBlockSize) return null;
+            skip += FirstSkipBlockSize;
+        }
+    }
+
+    /// <summary>
+    /// 向后查找的起始偏移 —— 首行已被调用方取过并按判据判定，故从第 2 行（索引 1）开始，
+    /// 既不重复扫描首行，也不跳过紧随首行的有效行。
+    /// </summary>
+    private const int FirstSkipStart = 1;
+
+    /// <summary>
+    /// 向后查找的块大小 —— 只在「首行主源为 null」的形态下生效，
+    /// 用于把跳过成本从「每行一次往返」压到「每块一次往返」。
+    /// </summary>
+    private const int FirstSkipBlockSize = 32;
+
+    /// <summary>
     /// 降级路径自动 Include（Compose 多源版，P-02）— FreeSql ISelect 多表不支持 IncludeByPropertyName，
     /// 仅输出 Trace 提示用户手动 Include（风险 R1 缓解）。Trace 文案保持逐类前缀与 ISelect 泛型描述。
     /// </summary>

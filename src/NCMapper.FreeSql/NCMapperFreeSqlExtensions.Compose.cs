@@ -261,12 +261,14 @@ public sealed class FreeSqlComposeDtoSelector<T1, T2>
         {
             var tuple = _select.First((a, b) => new Tuple<T1, T2>(a, b));
             if (tuple is null) return null;
-            if (tuple.Item1 is null || tuple.Item2 is null)
-            {
-                if (MapTracer.GloballyEnabled) MapTracer.Write(
-                    $"[FreeSql Compose] 降级路径 First 遇到含 null 实体的行（如 Right/Full Join 产生），返回 null");
-                return null;
-            }
+            // 首行主源缺失时向后查找：附加源为 null 的行必须产出 DTO（与行保全内核同判据），
+            // 只有主源为 null 才跳过——直接返回 null 会与 ToList 形成同条件口径分叉。
+            if (tuple.Item1 is null)
+                tuple = FreeSqlComposeSupport.FirstWithPrimary(
+                    (skip, take) => _select.Skip(skip).Take(take).ToList((a, b) => new Tuple<T1, T2>(a, b)),
+                    t => t.Item1 != null,
+                    "[FreeSql Compose] 降级路径 First 跳过了 {0} 条主源为 null 的行（如 Right Join 产生）");
+            if (tuple is null) return null;
             return Mapper.Compose<TTarget>(tuple.Item1, tuple.Item2);
         }
 
@@ -305,12 +307,14 @@ public sealed class FreeSqlComposeDtoSelector<T1, T2>
         {
             var tuple = await _select.FirstAsync((a, b) => new Tuple<T1, T2>(a, b), cancellationToken);
             if (tuple is null) return null;
-            if (tuple.Item1 is null || tuple.Item2 is null)
-            {
-                if (MapTracer.GloballyEnabled) MapTracer.Write(
-                    $"[FreeSql Compose] 降级路径 First 遇到含 null 实体的行（如 Right/Full Join 产生），返回 null");
-                return null;
-            }
+            // 同同步版：只有主源为 null 才向后查找，附加源为 null 的行照常产出 DTO
+            if (tuple.Item1 is null)
+                tuple = await FreeSqlComposeSupport.FirstWithPrimaryAsync(
+                    (skip, take) => _select.Skip(skip).Take(take).ToListAsync((a, b) => new Tuple<T1, T2>(a, b), cancellationToken),
+                    t => t.Item1 != null,
+                    "[FreeSql Compose] 降级路径 FirstAsync 跳过了 {0} 条主源为 null 的行（如 Right Join 产生）",
+                    cancellationToken);
+            if (tuple is null) return null;
             return Mapper.Compose<TTarget>(tuple.Item1, tuple.Item2);
         }
 
@@ -655,12 +659,14 @@ public sealed class FreeSqlComposeDtoSelector3<T1, T2, T3>
         {
             var tuple = _select.First((a, b, c) => new Tuple<T1, T2, T3>(a, b, c));
             if (tuple is null) return null;
-            if (tuple.Item1 is null || tuple.Item2 is null || tuple.Item3 is null)
-            {
-                if (MapTracer.GloballyEnabled) MapTracer.Write(
-                    $"[FreeSql Compose3] 降级路径 First 遇到含 null 实体的行（如 Right/Full Join 产生），返回 null");
-                return null;
-            }
+            // 首行主源缺失时向后查找：附加源为 null 的行必须产出 DTO（与行保全内核同判据），
+            // 只有主源为 null 才跳过——直接返回 null 会与 ToList 形成同条件口径分叉。
+            if (tuple.Item1 is null)
+                tuple = FreeSqlComposeSupport.FirstWithPrimary(
+                    (skip, take) => _select.Skip(skip).Take(take).ToList((a, b, c) => new Tuple<T1, T2, T3>(a, b, c)),
+                    t => t.Item1 != null,
+                    "[FreeSql Compose3] 降级路径 First 跳过了 {0} 条主源为 null 的行（如 Right Join 产生）");
+            if (tuple is null) return null;
             return Mapper.Compose<TTarget>(tuple.Item1, tuple.Item2, tuple.Item3);
         }
 
@@ -699,12 +705,14 @@ public sealed class FreeSqlComposeDtoSelector3<T1, T2, T3>
         {
             var tuple = await _select.FirstAsync((a, b, c) => new Tuple<T1, T2, T3>(a, b, c), cancellationToken);
             if (tuple is null) return null;
-            if (tuple.Item1 is null || tuple.Item2 is null || tuple.Item3 is null)
-            {
-                if (MapTracer.GloballyEnabled) MapTracer.Write(
-                    $"[FreeSql Compose3] 降级路径 First 遇到含 null 实体的行（如 Right/Full Join 产生），返回 null");
-                return null;
-            }
+            // 同同步版：只有主源为 null 才向后查找，附加源为 null 的行照常产出 DTO
+            if (tuple.Item1 is null)
+                tuple = await FreeSqlComposeSupport.FirstWithPrimaryAsync(
+                    (skip, take) => _select.Skip(skip).Take(take).ToListAsync((a, b, c) => new Tuple<T1, T2, T3>(a, b, c), cancellationToken),
+                    t => t.Item1 != null,
+                    "[FreeSql Compose3] 降级路径 FirstAsync 跳过了 {0} 条主源为 null 的行（如 Right Join 产生）",
+                    cancellationToken);
+            if (tuple is null) return null;
             return Mapper.Compose<TTarget>(tuple.Item1, tuple.Item2, tuple.Item3);
         }
 

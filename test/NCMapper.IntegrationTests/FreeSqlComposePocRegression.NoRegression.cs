@@ -327,21 +327,22 @@ namespace NCMapper.IntegrationTests
             var repoRoot = FindRepositoryRoot();
             Assert.NotNull(repoRoot);
 
-            // ① FreeSqlComposeNullFilterTests：8 个 [Fact]
+            // ① FreeSqlComposeNullFilterTests：14 个 [Fact]（First 口径一致性 3 条 + 内核级 3 条）
             var nullFilterPath = Path.Combine(
                 repoRoot!, "test", "NCMapper.IntegrationTests", "FreeSqlComposeNullFilterTests.cs");
             Assert.True(File.Exists(nullFilterPath), $"找不到被保护文件：{nullFilterPath}");
 
             var nullFilterText = File.ReadAllText(nullFilterPath);
             var nullFilterFacts = CountOccurrences(nullFilterText, "[Fact]");
-            Assert.Equal(8, nullFilterFacts);
+            Assert.Equal(14, nullFilterFacts);
 
             // ② 关键断言必须仍在（防「删断言」与「改成恒真」两种削弱方式）
-            //    这些是 C4 改造时同步过的断言，每一条都对应一个具体业务事实
+            //    这些是行保全改造时同步过的断言，每一条都对应一个具体业务事实
             Assert.Contains("Assert.Equal(5, dtos.Count)", nullFilterText);          // Active 5 条保留
             Assert.Contains("Assert.Contains(dtos, d => d.Id == 6)", nullFilterText); // orphan 必须在
             Assert.Contains("降级路径保留 1 条附加源为 null 的行", nullFilterText);    // 保留语义 Trace
-            Assert.Contains("Assert.Null(dto)", nullFilterText);                      // First 命中 null 行返回 null
+            Assert.Contains("Assert.NotNull(dto)", nullFilterText);                   // First 命中附加源 null 行照常产出
+            Assert.Contains("Assert.Equal(list[0].Id, dto!.Id)", nullFilterText);     // First 与 ToList 口径一致
             Assert.Contains("Assert.Equal(new[] { 6, 4, 3, 2, 1 }", nullFilterText);  // chunk 完整序列
 
             // ③ freesqlcomposesupporttests：3 个 [Fact]

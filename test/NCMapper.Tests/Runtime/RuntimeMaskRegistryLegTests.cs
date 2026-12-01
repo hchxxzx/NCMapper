@@ -152,8 +152,19 @@ public class RuntimeMaskRegistryLegTests
             // MapTracer.WriteTrace :152), so on Linux the actual trace ends with "\n" while this
             // baseline literal uses "\r\n". Repo precedent: ReplaceLineEndings() both sides
             // (MapperGenerationResultAssertions.cs:50/:69, GeneratedSnapshotBaselineTests.cs:134-135).
-            var actual = sw.ToString();
-            Assert.True(actual.ReplaceLineEndings() == GateBBaselineTrace.ReplaceLineEndings(),
+            //
+            // 环境噪音隔离：GlobalMapConfig 冻结会扫描 AppDomain 全部已加载程序集，其中
+            // T64_T001 注入的畸形 [MapDefaults] 程序集无法卸载（动态程序集永久驻留），
+            // 冻结时必然补一行「程序集 X 的 [MapDefaults] 特性查询异常，已跳过」。
+            // 该行与被测类型对的映射行为无关，若纳入全文比对，结论会随「其它测试是否先跑」
+            // 而变（xunit 4 调整执行顺序后即现形）。故先滤掉以 [NCMapper] GlobalMapConfig 开头的
+            // 冻结噪音行，再比对——本用例真正要锁的是「该类型对不产生任何映射 trace」。
+            var actual = string.Join("\n", sw.ToString()
+                .ReplaceLineEndings("\n")
+                .Split('\n')
+                .Where(line => !line.StartsWith("[NCMapper] GlobalMapConfig", StringComparison.Ordinal)));
+            if (actual.Length > 0 && !actual.EndsWith("\n", StringComparison.Ordinal)) actual += "\n";
+            Assert.True(actual == GateBBaselineTrace.ReplaceLineEndings("\n"),
                 "trace mismatch; actual trace:\n" + actual);
         }
         finally

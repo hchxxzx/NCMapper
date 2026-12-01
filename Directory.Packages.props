@@ -23,10 +23,12 @@
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="[4.8.0]" />
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="[10.0.301]" />
   </ItemGroup>
-  <!-- 测试依赖（全库仅 xunit.v3，ci-only） -->
+  <!-- 测试依赖（全库仅 xunit.v3，ci-only）
+       ★ 实验分支：xunit 3.x → 4.x 全家桶迁移。xunit.v3 4.0.3 依赖 xunit.v3.mtp-v2（MTP 2.x），
+         因此 CodeCoverage 与 FsCheck 必须同步升到要求 MTP 2.x 的版本。 -->
   <ItemGroup>
-    <PackageVersion Include="xunit.v3" Version="[3.2.2]" />
-    <PackageVersion Include="xunit.runner.visualstudio" Version="[3.1.5]" />
+    <PackageVersion Include="xunit.v3" Version="[4.0.3]" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="[4.0.1]" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="[18.12.0]" />
     <PackageVersion Include="FreeSql" Version="[3.5.103, 4.0.0)" />
     <PackageVersion Include="FreeSql.Provider.Sqlite" Version="[3.5.103, 4.0.0)" />
@@ -37,18 +39,11 @@
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="[9.0.0, 10.0.0)" />
     <!-- 区间意图：锁定 lock 文件时候选版本范围，实际版本由 lock 文件确定 -->
     <PackageVersion Include="Microsoft.Extensions.Configuration" Version="[9.0.0]" />
-    <!-- Microsoft.Testing.Extensions.CodeCoverage 停在 18.0.6：
-         18.12.0 要求 Microsoft.Testing.Platform 2.5.0，而本项目 MTP 1.9.1（见各 test csproj 的
-         Microsoft.Testing.Platform 传递版本）。跨主版本升 CodeCoverage 会在测试宿主启动时抛
-         TypeLoadException（IDataConsumer 类型在 MTP 2.x 才存在），须与 MTP 2.x 迁移一并做。
-         MTP 1.9.1 满足 18.0.6 的 >=1.8.4；覆盖率链路经 MTP 原生扩展落地（coverlet.msbuild 路线不可行）。ci-only -->
-    <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="[18.0.6]" />
+    <!-- CodeCoverage 随 xunit 4.x 迁移升到 18.12.0（要求 MTP 2.x；xunit.v3 4.0.3 带来的 xunit.v3.mtp-v2 提供 MTP 2.5.0）。ci-only -->
+    <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="[18.12.0]" />
     <PackageVersion Include="PublicApiGenerator" Version="[11.1.0]" />
-    <!-- FsCheck.Xunit.v3 停在 3.3.3：3.6.0 起依赖 xunit.v3.extensibility.core [4.0.0, 5.0.0)，
-         而本项目钉 xunit.v3 3.2.2（见上），升级会强制把 xunit 拖到 4.x 并触发
-         CollectionBehaviorAttribute.DisableTestParallelization 过时报错。
-         升 FsCheck 须与 xunit 4.x 迁移一并评估，不能作为独立的 patch 升级。 -->
-    <PackageVersion Include="FsCheck.Xunit.v3" Version="[3.3.3]" />
+    <!-- FsCheck 随 xunit 4.x 迁移升到 3.6.0（其 3.6.0 起要求 xunit.v3.extensibility.core [4.0.0, 5.0.0)）。 -->
+    <PackageVersion Include="FsCheck.Xunit.v3" Version="[3.6.0]" />
     <!-- CVE-2025-6965 覆盖（2026-08-24）：EF Core Sqlite / Microsoft.Data.Sqlite 传递锁 bundle_e_sqlite3 2.1.10（内置 SQLite <3.50.2 受影响），
          显式升至 2.1.13（2.x 末版，内置 SQLite 3.53.x，同大版本零 API 风险）；上游约束为下限式（>=2.1.10），显式引用无冲突 -->
     <PackageVersion Include="SQLitePCLRaw.bundle_e_sqlite3" Version="[2.1.13]" />

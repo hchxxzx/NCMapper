@@ -916,7 +916,7 @@ if ($Phase -contains 'pack') {
 
         Push-Location $smokeRoot
         try {
-            dotnet new console -n PackSmoke -f net10.0 | Out-Null
+            dotnet new console -n PackSmoke -f net11.0 | Out-Null
             if ($LASTEXITCODE -ne 0) { throw "packsmoke: dotnet new console 失败" }
             dotnet add PackSmoke package NCMapper --source "$nupkgDir" --prerelease | Out-Null
             if ($LASTEXITCODE -ne 0) { throw "packsmoke: add package NCMapper 失败（NU1101 族——依赖解析或包元数据问题）" }

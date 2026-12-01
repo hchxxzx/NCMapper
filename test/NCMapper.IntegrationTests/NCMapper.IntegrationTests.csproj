@@ -24,17 +24,10 @@
     <PackageReference Include="Dapper" />
     <!-- CVE-2025-6965 覆盖（2026-08-24）：EF Core Sqlite 传递锁 bundle_e_sqlite3 2.1.10 → 2.1.13（内置 SQLite 3.53.x 已修复） -->
     <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" />
-  </ItemGroup>
-  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
-    <!-- 与 NCMapper.EFCore 引用的核心包 Microsoft.EntityFrameworkCore 9.0.0 保持一致（EF Core 9 支持 net8.0）；
-         此前用 8.0.11 会与 9.0.0 核心包冲突，运行时抛 TypeLoadException(AdHocMapper) -->
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" VersionOverride="9.0.0" />
-  </ItemGroup>
-  <ItemGroup Condition="'$(TargetFramework)' == 'net9.0'">
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" VersionOverride="9.0.0" />
-  </ItemGroup>
-  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" VersionOverride="10.0.0-preview.4.25258.110" />
+    <!-- T2（2026-12-01）：以裸引用替代原 net8/net9/net10 三档 Condition 块（含逐腿版本覆盖写法）；
+         版本由 Directory.Packages.props 按 TFM 分档（net8/9 → 9.0.0、net10 → 10.0.0、net11 → 11.0.0），
+         net11 腿因此获得 Sqlite 包声明（原三块不含 net11，曾致该腿 CS0234/CS0246） -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\NCMapper\NCMapper.csproj" />

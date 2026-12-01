@@ -9,7 +9,7 @@ title: 项目结构
 
 ```
 src/
-├── NCMapper/                              — 核心库（net8.0;net9.0;net10.0，113 个 .cs：顶层 64 + Internal 11 + Runtime 9 + Shared 10 + Strategies 19）
+├── NCMapper/                              — 核心库（net8.0;net9.0;net10.0;net11.0，113 个 .cs：顶层 64 + Internal 11 + Runtime 9 + Shared 10 + Strategies 19）
 │   ├── Mapper.cs                           — 公共入口 + JIT 泛型缓存 + 策略分发
 │   ├── IMapper.cs                          — DI 接口
 │   ├── NCMapperMapper.cs                   — IMapper 默认实现（Singleton）

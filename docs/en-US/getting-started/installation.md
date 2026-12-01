@@ -27,7 +27,7 @@ dotnet add package NCMapper.FreeSql    # Optional
 
 ## Target Frameworks
 
-Supports net8.0 / net9.0 / net10.0.
+Supports net8.0 / net9.0 / net10.0 / net11.0.
 
 ## Enabling the Source Generator
 

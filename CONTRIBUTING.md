@@ -4,7 +4,7 @@ Thank you for your interest in NCMapper! This document describes the development
 
 ## Development Environment
 
-- .NET SDK 10.0 (see `global.json` for the pinned version; the library multi-targets `net8.0` / `net9.0` / `net10.0`)
+- .NET SDK 11.0 (see `global.json` for the pinned version; the library multi-targets `net8.0` / `net9.0` / `net10.0` / `net11.0`)
 - Visual Studio 2026, Visual Studio Code, or any editor with C# tooling
 - Git
 
@@ -13,7 +13,7 @@ Thank you for your interest in NCMapper! This document describes the development
 ```
 NCMapper/
 ├── src/
-│   ├── NCMapper/                          # Core runtime library (net8.0/net9.0/net10.0)
+│   ├── NCMapper/                          # Core runtime library (net8.0/net9.0/net10.0/net11.0)
 │   │   ├── Mapper.cs                      # Public entry points + JIT generic caches
 │   │   ├── Mapper.Compose.cs              # Multi-source Compose engine
 │   │   ├── Mapper.Pipeline.cs             # PostMap pipeline hooks
@@ -139,8 +139,8 @@ The stages are `restore` → `build` (Lib filter, `--warnaserror`) → `build sa
 
 | Requirement | Why |
 |---|---|
-| .NET SDK matching `global.json` (10.0.403) | `rollForward` is `disable` — a different SDK fails resolution outright |
-| .NET **runtimes** 8.0.x, 9.0.x and 10.0.x | The test stage runs every test project on all three TFMs; an SDK-only install ships the 10.x runtime alone and the net8/net9 runs abort with "You must install or update .NET" |
+| .NET SDK matching `global.json` (11.0.100) | `rollForward` is `disable` — a different SDK fails resolution outright |
+| .NET **runtimes** 8.0.x, 9.0.x, 10.0.x and 11.0.x | The test stage runs every test project on all four TFMs; an SDK-only install ships the 11.x runtime alone and the net8/net9/net10 runs abort with "You must install or update .NET" |
 | PowerShell 7 (`pwsh`) | The `generated-baseline` stage shells out to `verify-generated-baseline.ps1`. Without it that stage **fails** rather than silently skipping — see the note below |
 | `python3`, `rsync` | `check-doc-anchors.py` / `check-fluent-legacy-scan.py`, and the ext4 shadow tree |
 | A `.git` directory in the working tree | The build stage uses `--warnaserror`; SourceLink emits "repository not found" warnings in a non-git tree, and those warnings become errors |

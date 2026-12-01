@@ -131,13 +131,13 @@ The repository is organized into three layers: core + source generator, three OR
 
 | Project | Target Frameworks | Description |
 |---------|-------------------|-------------|
-| `NCMapper` | net8.0 / net9.0 / net10.0 | Core library — mapping logic depends only on BCL and `System.Linq.Expressions`; also references `Microsoft.Extensions.*` abstractions (DI and configuration) |
+| `NCMapper` | net8.0 / net9.0 / net10.0 / net11.0 | Core library — mapping logic depends only on BCL and `System.Linq.Expressions`; also references `Microsoft.Extensions.*` abstractions (DI and configuration) |
 | `NCMapper.SourceGen` | netstandard2.0 | Roslyn incremental generator — distributed as an analyzer asset bundled with the core package |
-| `NCMapper.FreeSql` | net8.0 / net9.0 / net10.0 | FreeSql projection extension |
-| `NCMapper.EFCore` | net8.0 / net9.0 / net10.0 | EF Core projection extension |
-| `NCMapper.Dapper` | net8.0 / net9.0 / net10.0 | Dapper integration and SQL dialect adaptation |
-| `samples/NCMapper.Samples` | net10.0 | Interactive sample project covering 18 real-world scenarios |
-| `samples/NCMapper.AotSample` | net10.0 | Minimal AOT deployment sample (`PublishAot`) |
+| `NCMapper.FreeSql` | net8.0 / net9.0 / net10.0 / net11.0 | FreeSql projection extension |
+| `NCMapper.EFCore` | net8.0 / net9.0 / net10.0 / net11.0 | EF Core projection extension |
+| `NCMapper.Dapper` | net8.0 / net9.0 / net10.0 / net11.0 | Dapper integration and SQL dialect adaptation |
+| `samples/NCMapper.Samples` | net10.0 / net11.0 | Interactive sample project covering 18 real-world scenarios |
+| `samples/NCMapper.AotSample` | net10.0 / net11.0 | Minimal AOT deployment sample (`PublishAot`) |
 | `test/` (six test projects) | — | Unit tests, source generator output validation, integration tests, fuzz testing, and AOT compilation compatibility verification |
 
 ## Minimal Working Example

@@ -5,7 +5,7 @@
 [![CI](https://github.com/hchxxzx/NCMapper/actions/workflows/ci.yml/badge.svg)](https://github.com/hchxxzx/NCMapper/actions/workflows/ci.yml)
 [![NuGet](https://img.shields.io/nuget/v/NCMapper.svg)](https://www.nuget.org/packages/NCMapper)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![.NET](https://img.shields.io/badge/.NET-8.0%20%7C%209.0%20%7C%2010.0-512bd4)](#installation)
+[![.NET](https://img.shields.io/badge/.NET-8.0%20%7C%209.0%20%7C%2010.0%20%7C%2011.0-512bd4)](#installation)
 
 A fast, **free forever** (Apache-2.0) and **AOT-ready** object mapper for .NET, with built-in **EF Core / FreeSql / Dapper projection** — a practical alternative for teams migrating from AutoMapper's commercial license.
 
@@ -96,7 +96,7 @@ Package matrix and selection:
 | `NCMapper.EFCore` | EF Core integration (`AsDto<T>()` projection, degradation detection) | When using EF Core |
 | `NCMapper.Dapper` | Dapper integration (`AsDto` column-name mapping, `ToPagedList`, `ToTreeList`) | When using Dapper |
 
-Target frameworks: **net8.0 / net9.0 / net10.0**.
+Target frameworks: **net8.0 / net9.0 / net10.0 / net11.0**.
 
 The source generator is built into the `NCMapper` NuGet package (distributed as an Analyzer asset) — referencing the package activates it automatically, no manual install or registration; it can be tuned via csproj properties:
 
@@ -251,6 +251,8 @@ public class MyService
 
 (Hand-written reference: 87.0 / 84.4 / 70.6 ns)
 
+> net11 benchmark figures pending — the tables above cover net8.0–net10.0 only.
+
 **Against alternatives (mean per single operation, net10.0)**:
 
 | Scenario | NCMapper (direct) | Mapperly | Mapster | AutoMapper | Hand-written |
@@ -323,7 +325,7 @@ Scenario domains: 01-Fluent (101–108) · 02-Declarative (201–202) · 03-Comp
 
 ```
 src/
-├── NCMapper/            — core library (net8.0;net9.0;net10.0)
+├── NCMapper/            — core library (net8.0;net9.0;net10.0;net11.0)
 ├── NCMapper.SourceGen/  — source generator (netstandard2.0, Roslyn IIncrementalGenerator)
 ├── NCMapper.FreeSql/    — FreeSql projection extension package
 ├── NCMapper.EFCore/     — EF Core projection extension package

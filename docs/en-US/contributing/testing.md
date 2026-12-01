@@ -5,7 +5,7 @@
 
 ## 19. Test Infrastructure
 
-NCMapper employs a layered, multi-TFM test strategy. The full test suite—including parameterized test cases across three TFMs (net8.0, net9.0, and net10.0)—covers the core library, source generators, ORM integrations, fuzz testing, and AOT compilation:
+NCMapper employs a layered, multi-TFM test strategy. The full test suite—including parameterized test cases across four TFMs (net8.0, net9.0, net10.0, and net11.0)—covers the core library, source generators, ORM integrations, fuzz testing, and AOT compilation:
 
 | Test Project                      | Topic              | Description                                                                                                                                                                                                 |
 | --------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

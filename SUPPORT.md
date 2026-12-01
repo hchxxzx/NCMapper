@@ -16,7 +16,7 @@
 
 **Supported**
 
-- The `net8.0`, `net9.0`, and `net10.0` target frameworks, with the .NET SDK version pinned in `global.json`.
+- The `net8.0`, `net9.0`, `net10.0`, and `net11.0` target frameworks, with the .NET SDK version pinned in `global.json`.
 - The public API surface as published in the released NuGet packages.
 - The documented configuration channels: the Fluent configuration class, the attribute channel, and the ORM integrations.
 

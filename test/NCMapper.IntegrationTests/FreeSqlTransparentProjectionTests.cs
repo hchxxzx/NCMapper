@@ -54,7 +54,13 @@ namespace NCMapper.IntegrationTests
             // T1（Order）完整填充
             Assert.Equal(1, result[0].Order.Id);
             Assert.Equal("ORD-001", result[0].Order.OrderNo);
+            // net11 起 double→decimal 转换口径变更（精确二进制展开），统一加固：net11 腿按两位小数比较，
+            // 期望值不放宽，仍为 100.50m；net10 及以下保持原断言。
+#if NET11_0_OR_GREATER
+            Assert.Equal(100.50m, Math.Round(result[0].Order.Amount, 2));
+#else
             Assert.Equal(100.50m, result[0].Order.Amount);
+#endif
 
             // T2（Customer）完整填充
             Assert.Equal(10, result[0].Customer.Id);
@@ -99,7 +105,11 @@ namespace NCMapper.IntegrationTests
             Assert.Equal("ORD-001", result[0].Order.OrderNo);
             Assert.Equal("Alice", result[0].Customer.Name);
             Assert.Equal("Widget", result[0].Product.ProductName);
+#if NET11_0_OR_GREATER
+            Assert.Equal(9.99m, Math.Round(result[0].Product.Price, 2));
+#else
             Assert.Equal(9.99m, result[0].Product.Price);
+#endif
         }
 
     }

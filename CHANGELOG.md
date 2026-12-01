@@ -50,6 +50,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **两表双层嵌套（内层源未 join）改为构建期 fail-closed**：该形态原会静默保留未 join 的导航链交给 FreeSql 自建 JOIN，多层嵌套时翻译器无限递归直至 **StackOverflow 进程崩溃**（`catch` 不住）。现于构建期抛 `MapConfigurationException`（消息含缺失类型名、源参数集清单与处置建议）；触发条件收窄为嵌套深度大于一跳，单跳嵌套仍由 provider 自建 JOIN 照常工作。
 - **分页 `TotalCount` 语义注释订正**：`ToPagedList` / `ToPagedListAsync`（双表与三表共 4 处）的 XML 注释原称「降级路径 TotalCount 可能大于各页实际返回行数之和」，该表述描述的是修复前的行为；现改为按当前判据说明：`Count()` 统计 JOIN 行数、早于内存侧剔除，Left Join / Inner Join 下与各页 `Items` 之和对齐，仅 Right Join（或等价自定义 JOIN）会让主源出现 null 行而仍可能不一致。
 
+### 构建与测试基础设施（不进发布包）
+
+- **依赖版本统一改为精确锁定**：`Directory.Packages.props` 全部 32 个包由裸版本号改为 `[x.y.z]`。裸版本号（如 `18.7.0`）在 NuGet 中等于浮动范围 `[18.7.0, )`：本机有缓存时取缓存版本，全新 CI runner 却会取范围内最新版，与 `packages.lock.json` 记录值冲突后报 `NU1004` 直接失败——上游一发版，任何推送都会无故转红。锁文件与 `RestoreLockedMode=true` 本意是「版本不许漂」，裸版本号让这道防线失效。改后依赖升级成为显式动作（改文件 + 重新生成 lock）。
+- **测试工具链主版本迁移**：`xunit.v3` 3.2.2 → 4.0.3、`xunit.runner.visualstudio` 3.1.5 → 4.0.1、`Microsoft.Testing.Extensions.CodeCoverage` 18.0.6 → 18.12.0、`FsCheck.Xunit.v3` 3.3.3 → 3.6.0。三处破坏性变更逐一处置：`CollectionBehaviorAttribute.DisableTestParallelization` 已废弃（改 `[assembly: Parallelization(Mode = ParallelMode.None)]`，命名空间 `Xunit.v3`）；MTP 2.x 在 .NET 10 SDK 上拒绝 VSTest 模式（`global.json` 增 `"test": { "runner": "Microsoft.Testing.Platform" }`）；xunit 4 传递 `xunit.v3.mtp-v2`（MTP 2.5.0），故 CodeCoverage 与 FsCheck 须同步升——四项成套升级后约束自洽。
+- **测试隔离缺陷修正（换序后暴露）**：某用例用 `AssemblyBuilder.DefineDynamicAssembly` 注入畸形 `[MapDefaults]` 程序集，动态程序集进程级永久驻留、无法卸载；`GlobalMapConfig` 冻结时扫描全部已加载程序集，必然再扫到它并补一行留痕，污染后续用例的「trace 全文精确相等」断言。xunit 3 下靠执行顺序侥幸避开，xunit 4 换序后稳定复现（实测加 `--parallel none` 与 `MaxThreads=1` 仍失败，证明与并发无关）。修法为在两个用例之间隔离该环境噪音（过滤冻结扫描行再比对），未改动产品代码——全量扫描是冻结语义的既有设计要求，不应为测试让步。
+- **CI 输出格式变化**：MTP 2.x 下 `dotnet test` 汇总行由「已通过! - 失败: 0，通过: N」变为「测试运行摘要: 已通过! / 失败: 0」。`ci.yml` 的断言正则（`已通过!|Passed!|failed:|失败:`）仍匹配，无需改动。
+
 ### 修复（注释与交付面清洁，零行为变更）
 
 - **源码注释去过程信息**：XML doc（IntelliSense 与 docfx API 页的文本源）、实现层 `//` 注释、示例工程注释中残留的任务编号、需求 / 评审条目号、批次标记、内部文档章节引用与日期全部清除；语义主体逐条保留——线程语义、AOT 形态、容量与淘汰策略、异常行为、缓存清除口径等契约一字未改（公共 API 快照门与逐字节生成基线门双重证明零行为变更）。

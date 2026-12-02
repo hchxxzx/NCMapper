@@ -233,7 +233,14 @@ namespace NCMapper.IntegrationTests
             Assert.Equal(3, dtos.Count);
 
             Assert.Equal("ORD-001", dtos[0].OrderNumber);
+            // net11 起 Convert.ToDecimal(double)/Expression.Convert(double→decimal) 由「15 位有效数字」
+            // 改为「精确二进制展开」（299.99 转出的 decimal 尾部带二进制误差），故按运行时精度口径分叉断言；
+            // 期望值不放宽，仍为 299.99m。
+#if NET11_0_OR_GREATER
+            Assert.Equal(299.99m, Math.Round(dtos[0].TotalAmount, 2));
+#else
             Assert.Equal(299.99m, dtos[0].TotalAmount);
+#endif
             Assert.Equal("ZhangSan", dtos[0].CustomerName);
             Assert.Equal("VIP", dtos[0].CustomerLevel);
             Assert.Equal("13800000001", dtos[0].CustomerPhone);
@@ -283,7 +290,11 @@ namespace NCMapper.IntegrationTests
 
             Assert.Equal(1, dto.OrderId);
             Assert.Equal("ORD-001", dto.OrderNumber);
+#if NET11_0_OR_GREATER
+            Assert.Equal(299.99m, Math.Round(dto.TotalAmount, 2));
+#else
             Assert.Equal(299.99m, dto.TotalAmount);
+#endif
             Assert.Equal("ZhangSan", dto.CustomerName);
             Assert.Equal("VIP", dto.CustomerLevel);
             Assert.Equal("13800000001", dto.CustomerPhone);
@@ -318,7 +329,11 @@ namespace NCMapper.IntegrationTests
             Assert.Equal(3, dtos.Count);
 
             Assert.Equal("ORD-001", dtos[0].OrderNumber);
+#if NET11_0_OR_GREATER
+            Assert.Equal(299.99m, Math.Round(dtos[0].TotalAmount, 2));
+#else
             Assert.Equal(299.99m, dtos[0].TotalAmount);
+#endif
             Assert.Equal("ZhangSan", dtos[0].CustomerName);
             Assert.Equal("VIP", dtos[0].CustomerLevel);
             Assert.Equal("13800000001", dtos[0].CustomerPhone);
@@ -389,7 +404,11 @@ namespace NCMapper.IntegrationTests
             {
                 Assert.Equal(navDtos[i].OrderId, composeDtos[i].OrderId);
                 Assert.Equal(navDtos[i].OrderNumber, composeDtos[i].OrderNumber);
+#if NET11_0_OR_GREATER
+                Assert.Equal(Math.Round(navDtos[i].TotalAmount, 2), Math.Round(composeDtos[i].TotalAmount, 2));
+#else
                 Assert.Equal(navDtos[i].TotalAmount, composeDtos[i].TotalAmount);
+#endif
                 Assert.Equal(navDtos[i].CustomerName, composeDtos[i].CustomerName);
                 Assert.Equal(navDtos[i].CustomerLevel, composeDtos[i].CustomerLevel);
                 Assert.Equal(navDtos[i].CustomerPhone, composeDtos[i].CustomerPhone);
@@ -519,7 +538,11 @@ namespace NCMapper.IntegrationTests
 
             Assert.NotNull(dto);
             Assert.Equal("ORD-001", dto!.OrderNumber);
+#if NET11_0_OR_GREATER
+            Assert.Equal(299.99m, Math.Round(dto.TotalAmount, 2));
+#else
             Assert.Equal(299.99m, dto.TotalAmount);
+#endif
             Assert.Equal("ZhangSan", dto.CustomerName);
             Assert.Equal("VIP", dto.CustomerLevel);
         }

@@ -29,9 +29,9 @@ fi
 lang="$1"
 tfm="${2:-net8.0}"
 case "$tfm" in
-  net8.0|net9.0|net10.0) ;;
+  net8.0|net9.0|net10.0|net11.0) ;;
   *)
-    echo "[ERROR] 不支持的 TFM：$tfm（可选 net8.0 / net9.0 / net10.0）" >&2
+    echo "[ERROR] 不支持的 TFM：$tfm（可选 net8.0 / net9.0 / net10.0 / net11.0）" >&2
     exit 2
     ;;
 esac

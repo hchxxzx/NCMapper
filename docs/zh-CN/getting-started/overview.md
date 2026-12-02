@@ -130,13 +130,13 @@ dotnet add package NCMapper
 
 | 项目 | 目标框架 | 说明 |
 | ---- | -------- | ---- |
-| `NCMapper` | net8.0 / net9.0 / net10.0 | 核心库，映射本体依赖 BCL 与 `System.Linq.Expressions`；另引 `Microsoft.Extensions.*` 抽象包（DI 与配置） |
+| `NCMapper` | net8.0 / net9.0 / net10.0 / net11.0 | 核心库，映射本体依赖 BCL 与 `System.Linq.Expressions`；另引 `Microsoft.Extensions.*` 抽象包（DI 与配置） |
 | `NCMapper.SourceGen` | netstandard2.0 | Roslyn 增量生成器，随核心包以 analyzer 资产分发 |
-| `NCMapper.FreeSql` | net8.0 / net9.0 / net10.0 | FreeSql 投影扩展 |
-| `NCMapper.EFCore` | net8.0 / net9.0 / net10.0 | EF Core 投影扩展 |
-| `NCMapper.Dapper` | net8.0 / net9.0 / net10.0 | Dapper 集成与 SQL 方言适配 |
-| `samples/NCMapper.Samples` | net10.0 | 交互式示例工程，18 个场景 |
-| `samples/NCMapper.AotSample` | net10.0 | 最小 AOT 部署示例（`PublishAot`） |
+| `NCMapper.FreeSql` | net8.0 / net9.0 / net10.0 / net11.0 | FreeSql 投影扩展 |
+| `NCMapper.EFCore` | net8.0 / net9.0 / net10.0 / net11.0 | EF Core 投影扩展 |
+| `NCMapper.Dapper` | net8.0 / net9.0 / net10.0 / net11.0 | Dapper 集成与 SQL 方言适配 |
+| `samples/NCMapper.Samples` | net10.0 / net11.0 | 交互式示例工程，18 个场景 |
+| `samples/NCMapper.AotSample` | net10.0 / net11.0 | 最小 AOT 部署示例（`PublishAot`） |
 | `test/`（六个测试工程） | — | 单元、源生成器输出、集成、模糊与 AOT 编译兼容验证 |
 
 ## 最小可用示例

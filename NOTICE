@@ -87,7 +87,7 @@ the following transitive packages may be resolved at build time. NCMapper does
 not redistribute any of them; they are listed so that the full picture is
 available from one place.
 
-  Microsoft.Extensions.DependencyInjection  — MIT (net8.0/net9.0 stable, net10.0 preview)
+  Microsoft.Extensions.DependencyInjection  — MIT (net8.0/net9.0 stable, net10.0 preview, net11.0 preview)
   Microsoft.Extensions.Configuration         — MIT (test-only surface)
   SQLitePCLRaw.bundle_e_sqlite3             — Apache-2.0  (see the CVE note below)
   Microsoft.Data.Sqlite                     — MIT         (ORM integration tests)

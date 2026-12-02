@@ -50,7 +50,7 @@ var dto = Mapper.Map<UserEntity, UserDto>(user);   // code generated at compile 
 
 ## Target frameworks
 
-net8.0 / net9.0 / net10.0
+net8.0 / net9.0 / net10.0 / net11.0
 
 ---
 

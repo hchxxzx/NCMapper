@@ -49,7 +49,7 @@ var dto = Mapper.Map<UserEntity, UserDto>(user);   // 编译期生成代码，�
 
 ## 目标框架
 
-net8.0 / net9.0 / net10.0
+net8.0 / net9.0 / net10.0 / net11.0
 
 ---
 

@@ -13,7 +13,7 @@ title: Project Structure
 
 ```
 src/
-├── NCMapper/                              — Core library (targeting net8.0;net9.0;net10.0, 113 .cs files: top-level 64 + Internal 11 + Runtime 9 + Shared 10 + Strategies 19)
+├── NCMapper/                              — Core library (targeting net8.0;net9.0;net10.0;net11.0, 113 .cs files: top-level 64 + Internal 11 + Runtime 9 + Shared 10 + Strategies 19)
 │   ├── Mapper.cs                           — Public entry point + JIT generic caching + strategy dispatch
 │   ├── IMapper.cs                          — DI interface
 │   ├── NCMapperMapper.cs                   — Default implementation of IMapper (Singleton)

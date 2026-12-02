@@ -5,7 +5,7 @@
 [![CI](https://github.com/hchxxzx/NCMapper/actions/workflows/ci.yml/badge.svg)](https://github.com/hchxxzx/NCMapper/actions/workflows/ci.yml)
 [![NuGet](https://img.shields.io/nuget/v/NCMapper.svg)](https://www.nuget.org/packages/NCMapper)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![.NET](https://img.shields.io/badge/.NET-8.0%20%7C%209.0%20%7C%2010.0-512bd4)](#%E5%AE%89%E8%A3%85)
+[![.NET](https://img.shields.io/badge/.NET-8.0%20%7C%209.0%20%7C%2010.0%20%7C%2011.0-512bd4)](#%E5%AE%89%E8%A3%85)
 
 .NET 高性能对象映射库——**永久免费**（Apache-2.0）、**AOT 友好**，单库内置 **EF Core / FreeSql / Dapper 投影**——为受 AutoMapper 商业许可影响的团队提供务实的替代选择。
 
@@ -96,7 +96,7 @@ dotnet add package NCMapper
 | `NCMapper.EFCore` | EF Core 集成（`AsDto<T>()` 投影、降级检测） | 使用 EF Core 时 |
 | `NCMapper.Dapper` | Dapper 集成（`AsDto` 列名映射、`ToPagedList`、`ToTreeList`） | 使用 Dapper 时 |
 
-目标框架：**net8.0 / net9.0 / net10.0**。
+目标框架：**net8.0 / net9.0 / net10.0 / net11.0**。
 
 源生成器已内置于 `NCMapper` NuGet 包（以 Analyzer 资产随包分发），引用即自动生效，无需手动安装与注册；可经 csproj 属性调优：
 
@@ -251,6 +251,8 @@ public class MyService
 
 （手写参照：87.0 / 84.4 / 70.6 ns）
 
+> net11 性能数据待测——上表仅覆盖 net8.0–net10.0。
+
 **对比替代方案（单次操作均值，net10.0）**：
 
 | 场景 | NCMapper（直调） | Mapperly | Mapster | AutoMapper | 手写 |
@@ -323,7 +325,7 @@ dotnet run --all            # 运行全部场景
 
 ```
 src/
-├── NCMapper/            — 核心库（net8.0;net9.0;net10.0）
+├── NCMapper/            — 核心库（net8.0;net9.0;net10.0;net11.0）
 ├── NCMapper.SourceGen/  — 源生成器（netstandard2.0，Roslyn IIncrementalGenerator）
 ├── NCMapper.FreeSql/    — FreeSql 投影扩展包
 ├── NCMapper.EFCore/     — EF Core 投影扩展包

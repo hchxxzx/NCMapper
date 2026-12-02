@@ -30,7 +30,7 @@ jobs:
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: '10.0.403'
+        dotnet-version: '11.0.100'
         global-json-file: global.json
 
     - name: Build offline package (linux-x64)
@@ -61,7 +61,7 @@ jobs:
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: '10.0.403'
+        dotnet-version: '11.0.100'
         global-json-file: global.json
 
     - name: Build offline package (win-x64)

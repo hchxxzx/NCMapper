@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
+    <TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
     <RootNamespace>NCMapper.FreeSql</RootNamespace>
     <AssemblyName>NCMapper.FreeSql</AssemblyName>
     <Description>NCMapper FreeSql integration — AsDto terminal operation with automatic projection/downgrade</Description>

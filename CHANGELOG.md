@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 新增
+
+- **支持 .NET 11（`net11.0` 目标框架）**：核心库与全部扩展包新增 `net11.0` 目标框架（多目标顺序 `net8.0;net9.0;net10.0;net11.0`），SDK 由 `global.json` 锁定 11.0.100。
+
+### 变更
+
+- **[行为变更] 浮点数 → 小整型的窄化映射结果在 .NET 11 下由「模截断」变为「饱和」**（`.NET 11` 行为变更，上游说明：[Floating-point to integer conversions now saturate](https://learn.microsoft.com/en-us/dotnet/core/compatibility/jit/11/fp-to-small-int)）。NCMapper 的可空条件转换路径（`double?/float?` → `sbyte/byte/short/ushort/char` 等小整型目标）经由 `Expression.Convert`（`src/NCMapper/Strategies/ConvertStrategy.cs` 的 `BuildNullableConditionalValue`）编译为非检查窄化指令，转换语义随目标运行时变化：`.NET 8/9/10` 越界值按模截断（例：`298.0 → byte` 得 `42`，`65578.0 → short` 得 `42`）；`.NET 11` 越界值饱和到目标类型边界（例：`298.0 → byte` 得 `255`，`65578.0 → short` 得 `32767`）。同一映射结果在不同目标框架下可能不同，依赖越界窄化具体值的用法请按目标框架核对。回归覆盖见 `test/NCMapper.Tests/ConvertSaturationTests.cs`。
+- **`Convert.ChangeType` 行为零差异**：`double → byte` 越界经 `Convert.ChangeType` 在 `.NET 10` 与 `.NET 11` 下均抛 `OverflowException`（走 checked 语义），不受上条行为变更影响——差异仅存在于 `Expression.Convert` 编译出的非检查窄化路径（即 NCMapper 的可空条件转换）。
+
 ## [1.0.0-preview.2] - 2026-11-30
 
 ### 架构

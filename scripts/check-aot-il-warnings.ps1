@@ -33,9 +33,17 @@ publish 配置（默认 Release）。
 需在 IL 警告中出现的成员路径（支持通配，如 *DeepCopyRuntimeOnly*、*Validate*）；缺省仅断言
 IL2026+IL3050 各至少一条，不限定具体成员。可传逗号分隔多个。
 
+.PARAMETER TargetFramework
+要检查的目标框架（如 net10.0、net11.0），以 `-f` 形式透传给底层命令。留空（默认）则不加
+`-f`，适用于单 TFM 工程；多 TFM 工程（如 AotTests）需按腿分别传入。
+
 .EXAMPLE
 .\scripts\check-aot-il-warnings.ps1                                    # 默认断言 IL2026+IL3050 各至少一条
+.EXAMPLE
 .\scripts\check-aot-il-warnings.ps1 -RequiredMembers '*DeepCopyRuntimeOnly*,*Validate*'
+.EXAMPLE
+.\scripts\check-aot-il-warnings.ps1 -TargetFramework net11.0           # 多 TFM 工程按腿检查
+.EXAMPLE
 .\scripts\check-aot-il-warnings.ps1 -RepoRoot 'D:\OpenCode\ncmapper'
 #>
 [CmdletBinding()]
@@ -43,7 +51,8 @@ param(
     [string]$RepoRoot = "",
     [string]$AotProject = "test/NCMapper.AotTests/NCMapper.AotTests.csproj",
     [string]$Configuration = "Release",
-    [string[]]$RequiredMembers = @()
+    [string[]]$RequiredMembers = @(),
+    [string]$TargetFramework = ""        # 新增；空则不加 -f（向后兼容单 TFM）
 )
 
 $ErrorActionPreference = 'Stop'
@@ -62,19 +71,23 @@ Write-Host "=== check-aot-il-warnings.ps1 ==="
 Write-Host "工程: $projPath"
 Write-Host "配置: $Configuration"
 
+# -TargetFramework 透传参数：空则不加 -f（向后兼容单 TFM 工程），非空则三处调用统一带 -f <TFM>。
+$frameworkArg = if ([string]::IsNullOrWhiteSpace($TargetFramework)) { @() } else { @('-f', $TargetFramework) }
+Write-Host ("目标框架: {0}" -f $(if ($frameworkArg.Count -gt 0) { $TargetFramework } else { '(未指定，使用工程默认)' }))
+
 # 1) 捕获 publish 输出（含 IL2026/IL3050 警告）。
 #    关键：增量 publish 不会重发 IL 警告（ILC 步骤被跳过），会漏检。故先 dotnet clean 清掉
 #    obj/bin 中间产物（含源生成代码），强制全量重编译——保证 IL 警告每次都在输出中。
 #    --no-restore 复用已有还原避免 CI 网络抖动；若还原缺失由下方兜底重试带 restore。
-& dotnet clean $projPath --configuration $Configuration 2>&1 | Out-Null
+& dotnet clean $projPath --configuration $Configuration @frameworkArg 2>&1 | Out-Null
 
-$publishOut = & dotnet publish $projPath --configuration $Configuration --no-restore 2>&1
+$publishOut = & dotnet publish $projPath --configuration $Configuration --no-restore @frameworkArg 2>&1
 $publishExit = $LASTEXITCODE
 
 if ($publishExit -ne 0) {
     # 兜底：--no-restore 失败（如锁文件缺 RID）时重试带 restore
     Write-Host "[WARN] publish 首次退出码 $publishExit（疑似还原问题），重试带 restore..."
-    $publishOut = & dotnet publish $projPath --configuration $Configuration 2>&1
+    $publishOut = & dotnet publish $projPath --configuration $Configuration @frameworkArg 2>&1
     $publishExit = $LASTEXITCODE
 }
 

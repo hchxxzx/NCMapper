@@ -24,7 +24,7 @@ dotnet add package NCMapper.FreeSql    # 按需
 
 ## 目标框架
 
-支持 net8.0 / net9.0 / net10.0。
+支持 net8.0 / net9.0 / net10.0 / net11.0。
 
 ## 源生成器启用
 

@@ -4,7 +4,7 @@
     "net10.0": {
       "PublicApiGenerator": {
         "type": "Direct",
-        "requested": "[11.1.0, )",
+        "requested": "[11.1.0, 11.1.0]",
         "resolved": "11.1.0",
         "contentHash": "iHU9N149uYirtVxGZh8dKIGv1CpecHD+5E2NVx1c490LqGyWCORZ52DpVqgjNs1rGluT1LNasRNBBjARssGcIg==",
         "dependencies": {

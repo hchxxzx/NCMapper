@@ -29,7 +29,7 @@
 -->
 
 - [ ] `dotnet build NCMapper.Lib.slnf -c Release --warnaserror` passes
-- [ ] `dotnet test NCMapper.slnx -c Release` passes on net8.0 / net9.0 / net10.0
+- [ ] `dotnet test NCMapper.slnx -c Release` passes on net8.0 / net9.0 / net10.0 / net11.0
 - [ ] `dotnet test NCMapper.slnx` (full solution, all phases) passes
 - [ ] Public API snapshot updated if the public surface changed (`PublicApiTests`)
 - [ ] Generated-code byte baseline updated if codegen output changed

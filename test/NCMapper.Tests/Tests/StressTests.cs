@@ -697,19 +697,20 @@ namespace NCMapper.Tests.Tests
     }
 
     // ================================================================
-    // 双计数器递归防护专项测试
-    // 验证 s_depthIn/s_depthOut 在异常、循环引用、并发场景下的正确性
+    // 递归深度守卫专项测试
+    // 验证单深度计数器在异常、循环引用、并发场景下的正确性
     // ================================================================
 
     /// <summary>
-    /// 双计数器递归防护测试 — 验证无 try-finally 方案的正确性
+    /// 递归深度守卫测试 — 验证单深度计数器（进入映射调用 +1、退出 -1，
+    /// 回减位于既有 try/finally 内，异常路径同样平衡）的行为正确性
     /// </summary>
     [Collection("DeepCopyGlobalState")]
-    public class DualCounterRecursionTests : IDisposable
+    public class RecursionDepthGuardTests : IDisposable
     {
         private readonly int _originalMaxRecursionDepth;
 
-        public DualCounterRecursionTests()
+        public RecursionDepthGuardTests()
         {
             _originalMaxRecursionDepth = Mapper.MaxRecursionDepth;
             Mapper.ClearGenerated();
@@ -722,10 +723,10 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// 正常 3 层嵌套映射后，后续映射不受影响 — 验证计数器差值归零
+        /// 正常 3 层嵌套映射后，后续映射不受影响 — 验证映射结束后深度计数归零
         /// </summary>
         [Fact]
-        public void Normal_Nesting_Counters_Reset_After_Completion()
+        public void Normal_Nesting_Depth_Resets_After_Completion()
         {
             var root = DeepNestingStressTests.BuildDeepNode(3);
             var dto = Mapper.Map<StressNode, StressNodeDto>(root)!;
@@ -733,7 +734,7 @@ namespace NCMapper.Tests.Tests
             Assert.Equal(3, dto.Id);
             Assert.NotNull(dto.Child);
 
-            // 紧接着做一次平铺映射，应该正常工作（计数器差值应为 0）
+            // 紧接着做一次平铺映射，应该正常工作（嵌套调用的深度已逐层归还为 0）
             var flat = new FullTypeEntity { IntProp = 42, StringProp = "OK" };
             var flatDto = Mapper.Map<FullTypeEntity, SameTypeDto>(flat)!;
             Assert.Equal(42, flatDto.IntProp);
@@ -741,7 +742,7 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// 循环引用触发异常后，计数器重置归零，后续映射正常工作
+        /// 循环引用触发异常后，深度计数逐层归还归零，后续映射正常工作
         /// </summary>
         [Fact]
         public void CircularReference_Exception_Then_Normal_Map_Works()
@@ -758,7 +759,7 @@ namespace NCMapper.Tests.Tests
             Assert.True(ex.Message.Contains("递归") || ex.Message.Contains("recursion"),
                 $"Expected '递归' or 'recursion' in: {ex.Message}");
 
-            // 异常后计数器已重置，后续映射必须正常
+            // 异常沿栈向外传播时各层 finally 已归还自己那次递增，后续映射必须正常
             var flat = new FullTypeEntity { IntProp = 99, StringProp = "AfterException" };
             var flatDto = Mapper.Map<FullTypeEntity, SameTypeDto>(flat)!;
             Assert.Equal(99, flatDto.IntProp);
@@ -766,7 +767,7 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// 连续多次触发循环引用异常，每次都正确抛异常 + 重置 + 恢复
+        /// 连续多次触发循环引用异常，每次都正确抛异常 + 深度归零 + 恢复
         /// </summary>
         [Fact]
         public void CircularReference_Repeated_Exceptions_All_Recover()
@@ -791,7 +792,7 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// 异常后嵌套映射仍然正常 — 验证差值残留不影响嵌套深度计算
+        /// 异常后嵌套映射仍然正常 — 验证异常路径的深度归还未残留
         /// </summary>
         [Fact]
         public void Exception_Then_Deep_Nesting_Still_Works()

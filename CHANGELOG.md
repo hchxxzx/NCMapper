@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **[行为变更] 浮点数 → 小整型的窄化映射结果在 .NET 11 下由「模截断」变为「饱和」**（`.NET 11` 行为变更，上游说明：[Floating-point to integer conversions now saturate](https://learn.microsoft.com/en-us/dotnet/core/compatibility/jit/11/fp-to-small-int)）。NCMapper 的可空条件转换路径（`double?/float?` → `sbyte/byte/short/ushort/char` 等小整型目标）经由 `Expression.Convert`（`src/NCMapper/Strategies/ConvertStrategy.cs` 的 `BuildNullableConditionalValue`）编译为非检查窄化指令，转换语义随目标运行时变化：`.NET 8/9/10` 越界值按模截断（例：`298.0 → byte` 得 `42`，`65578.0 → short` 得 `42`）；`.NET 11` 越界值饱和到目标类型边界（例：`298.0 → byte` 得 `255`，`65578.0 → short` 得 `32767`）。同一映射结果在不同目标框架下可能不同，依赖越界窄化具体值的用法请按目标框架核对。回归覆盖见 `test/NCMapper.Tests/ConvertSaturationTests.cs`。
 - **`Convert.ChangeType` 行为零差异**：`double → byte` 越界经 `Convert.ChangeType` 在 `.NET 10` 与 `.NET 11` 下均抛 `OverflowException`（走 checked 语义），不受上条行为变更影响——差异仅存在于 `Expression.Convert` 编译出的非检查窄化路径（即 NCMapper 的可空条件转换）。
 
+### 缺陷修复
+
+- **递归深度守卫在长驻进程中失效（虚假「递归深度超过 64，可能存在循环引用」异常）**：`MapperBase` 的递归防护原用两个每线程静态计数器（入计数 / 出计数）表达「当前活跃递归深度 = 入计数 − 出计数」。两者只在深度超限时一并归零，正常路径上从不回落到起点——每完成一次映射，入计数与出计数各加一次、差值归零，但两个计数的**绝对值随累计调用量单调增长**。同一线程累计调用超过 2^31 次后入计数 `int` 回绕为负值，而出计数仍停在正值，「出计数不得超过入计数」的配对钳制从此恒不成立、出计数不再回减；差值于是每调用一次就 +1 累积，不再等于真实嵌套深度——数十次正常调用后差值即越过 `MaxRecursionDepth`，只有一两层的普通映射被判为循环引用并抛 `MapException`（抛后计数器归零，故表现为「跑到某个点突然开始抛」）。长驻线程（如基准跑批复用的工作线程）上即表现为跑批中段起误抛异常、性能数据点被静默吞掉。修法改为**单深度计数器**：进入映射调用 +1、退出 −1，回减写在既有的 `try/finally` 中（异常路径同样平衡），计数器因此恒等于当前活跃递归深度、不随累计调用量累积；超限时归零并抛 `MapException` 的自清洁语义不变。影响：长驻线程与长时间跑批不再误抛虚假的循环引用异常，`Mapper.MaxRecursionDepth`（默认 64、上限 4096）恢复为「只约束真实嵌套深度」。
+
 ## [1.0.0-preview.2] - 2026-11-30
 
 ### 架构

@@ -90,7 +90,7 @@ wiki-id: explanation/semantics/mapping-rules
 
 **索引路径段**（`A.B[0].C`）：路径中途经过集合时用索引段 `[n]` 取第 n 个元素继续取属性，索引段可位于任意段位。语义为 `ElementAtOrDefault(n)`：集合 null、空集合、越界均返回 `default`，不抛异常。四引擎形态：运行时 `Mapper.Map` 与源生成器一致（`ElementAtOrDefault` + null 守卫短路）；EFCore 投影翻译为 `LIMIT 1 OFFSET n` 子查询（SQL 无 ORDER BY，语义是**无序取一**，空集合返回 NULL）；FreeSql 投影 SQL 侧不可翻译、自动降级为内存映射（值正确，失去 SQL 侧列裁剪）。连续索引 `A[0][1]` 不支持（全引擎登记限制）；反向方向集合索引路径不参与写回（跳过 + Trace）。段解析失败：源生成器报 `NCMAP001`（含失败段名）、运行时抛 `MapConfigurationException`。
 
-**递归嵌套映射防护**（同类型对自引用结构，如树形 DTO）：编译期内联深度上限 `Mapper.MaxInlineDepth`（默认 5），超限停止内联回退 `MapperBase<T>.Map` 委托调用；运行期双计数器深度检查，超限重置归零并抛 `MapException`；递归深度上限 `Mapper.MaxRecursionDepth`（默认 64，上限 4096，配置方式见 [DI 集成](../../how-to/infrastructure/di.md)）。深层递归（超过上限）会抛 `MapException`，请按实际结构深度配置或调整映射结构。
+**递归嵌套映射防护**（同类型对自引用结构，如树形 DTO）：编译期内联深度上限 `Mapper.MaxInlineDepth`（默认 5），超限停止内联回退 `MapperBase<T>.Map` 委托调用；运行期单深度计数器检查——进入映射调用时 +1、退出时 -1（`try/finally` 保证异常路径同样回减），计数超过上限时归零并抛 `MapException`；递归深度上限 `Mapper.MaxRecursionDepth`（默认 64，上限 4096，配置方式见 [DI 集成](../../how-to/infrastructure/di.md)）。深层递归（超过上限）会抛 `MapException`，请按实际结构深度配置或调整映射结构。
 
 ### 嵌套导航由调用方负责（内存映射不加载导航）
 

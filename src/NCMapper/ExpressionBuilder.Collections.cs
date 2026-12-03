@@ -74,7 +74,8 @@ internal static partial class ExpressionBuilder
 
         // W2-1 ④（P1-SHOULD-1 消除）：Fallback 路径 — 委托工厂按实际类型对（嵌套属性类型对）
         // Resolve 后构造 Map(src, null) 调用表达式（null 守卫 testItem 保留原处——MapFallback 仅构造调用，
-        // Map 入口为双计数器递归深度检查，超限抛 MapException——语义随 MapperBase.Map 委托承载）
+        // Map 入口用单深度计数器做递归守卫：进入 +1、退出 -1（回减在 finally 内，异常路径同样归还），
+        // 深度超过上限时抛 MapException——语义随 MapperBase.Map 委托承载）
         var mapperDelegate = MapperDelegateRegistry.Resolve(sourceType, targetType);
         var iftrue = mapperDelegate.MapFallback(sourceProperty);
         return Condition(testItem, iftrue, Constant(null, targetType));

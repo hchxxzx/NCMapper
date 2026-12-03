@@ -10,7 +10,7 @@ namespace NCMapper.Tests.Tests
     /// <summary>
     /// MapperBase core method tests — targets surviving Stryker mutants in MapperBase.cs
     /// <para>Covers: null guards, action callbacks, MapList code paths, recursion depth tracking,
-    /// dual-counter (s_depthIn/s_depthOut) accumulation, and exception recovery.</para>
+    /// depth-counter balance (every entered call returns its own increment), and exception recovery.</para>
     /// </summary>
     [Collection("DeepCopyGlobalState")]
     public class MapperBaseTests : IDisposable
@@ -34,7 +34,7 @@ namespace NCMapper.Tests.Tests
         // ================================================================
 
         /// <summary>
-        /// Map(null) returns default(TTarget) — null source guard at line 91.
+        /// Map(null) returns default(TTarget) — verifies the null source guard.
         /// Kills mutant: null return removed.
         /// </summary>
         [Fact]
@@ -45,7 +45,7 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// Map(source, action) invokes action with correct source and target — line 106.
+        /// Map(source, action) invokes action with correct source and target.
         /// Kills mutant: action?.Invoke removed.
         /// </summary>
         [Fact]
@@ -69,9 +69,10 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// Map(source) without action returns correctly mapped result — verifies s_depthOut++ at line 105.
-        /// 70 sequential calls: if s_depthOut++ is removed, diff accumulates and call 65 throws.
-        /// Kills mutants: s_depthOut++ removed (L105), s_depthOut-- instead of ++ (PostDecrement).
+        /// Map(source) without action returns correctly mapped result — verifies the depth increment
+        /// taken on entry is returned on exit.
+        /// 70 sequential calls: if the exit decrement is removed, depth accumulates and call 65 throws.
+        /// Kills mutants: exit decrement removed, exit decrement turned into an increment.
         /// </summary>
         [Fact]
         public void Map_Many_Sequential_Calls_Do_Not_Accumulate_Depth()
@@ -90,7 +91,7 @@ namespace NCMapper.Tests.Tests
         // ================================================================
 
         /// <summary>
-        /// Map(null, null) does not throw — null guard at line 124.
+        /// Map(null, null) does not throw — verifies the null guard.
         /// Kills mutant: null guard removed (statement removal).
         /// </summary>
         [Fact]
@@ -102,10 +103,10 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// Map(null, target) does not throw, target unchanged — line 124 || vs &amp;&amp;.
-        /// With &amp;&amp; mutant: source==null is true but target!=null, so condition is false
-        /// and code continues to s_depthIn++ — would not crash but corrupts depth.
-        /// Kills mutant: || → &amp;&amp; (L124).
+        /// Map(null, target) does not throw, target unchanged — verifies || vs &amp;&amp; in the null guard.
+        /// With &amp;&amp; mutant: source==null is true but target!=null, so the condition is false
+        /// and code continues into the depth guard — would not crash but corrupts depth.
+        /// Kills mutant: || → &amp;&amp;.
         /// </summary>
         [Fact]
         public void Map_SourceNull_TargetNonNull_No_Exception()
@@ -120,10 +121,10 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// Map(source, null) does not throw — line 124 || vs &amp;&amp;.
+        /// Map(source, null) does not throw — verifies || vs &amp;&amp; in the null guard.
         /// With &amp;&amp; mutant: source!=null and target==null, condition false,
         /// code continues to MapAction(source, null) which crashes with NullReferenceException.
-        /// Kills mutant: || → &amp;&amp; (L124), null guard removed (statement removal).
+        /// Kills mutant: || → &amp;&amp;, null guard removed (statement removal).
         /// </summary>
         [Fact]
         public void Map_SourceNonNull_TargetNull_No_Exception()
@@ -137,9 +138,9 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// Map(source, target, action) updates target and invokes action — lines 136-138.
-        /// Kills mutants: MapAction removed (L136), action?.Invoke removed (L138),
-        /// s_depthOut++ removed (L137).
+        /// Map(source, target, action) updates target and invokes action.
+        /// Kills mutants: MapAction removed, action?.Invoke removed,
+        /// exit decrement removed.
         /// </summary>
         [Fact]
         public void Map_UpdateOverload_Action_Is_Called()
@@ -165,9 +166,10 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// Map(source, target) updates target correctly without action — verifies s_depthOut++ at L137.
-        /// 70 sequential calls: if s_depthOut++ removed, diff accumulates and call 65 throws.
-        /// Kills mutants: s_depthOut++ removed (L137), s_depthOut-- (PostDecrement).
+        /// Map(source, target) updates target correctly without action — verifies the depth increment
+        /// taken on entry is returned on exit.
+        /// 70 sequential calls: if the exit decrement is removed, depth accumulates and call 65 throws.
+        /// Kills mutants: exit decrement removed, exit decrement turned into an increment.
         /// </summary>
         [Fact]
         public void Map_UpdateOverload_Many_Sequential_Calls_Do_Not_Accumulate()
@@ -187,7 +189,7 @@ namespace NCMapper.Tests.Tests
         // ================================================================
 
         /// <summary>
-        /// MapList(null) returns null — null guard at line 149.
+        /// MapList(null) returns null — verifies the null guard.
         /// Kills mutant: null return removed.
         /// </summary>
         [Fact]
@@ -198,9 +200,9 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// MapList with action invokes action for each element — lines 210, 245.
-        /// Also verifies action != null bypasses fast paths (L163, L171 conditions are false).
-        /// Kills mutants: action removed from MapListWithCapacity / MapListSlow.
+        /// MapList with action invokes action for each element.
+        /// Also verifies action != null bypasses the fast paths (their conditions are false).
+        /// Kills mutants: action removed from the ICollection path / MapListSlow.
         /// </summary>
         [Fact]
         public void MapList_With_Action_Each_Element()
@@ -231,9 +233,9 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// MapList with List source (ICollection) and no action — exercises fast path at L163
+        /// MapList with List source (ICollection) and no action — exercises the List fast path
         /// (action==null + List + MapListFunc!=null). Verifies correct mapping.
-        /// Kills mutant: MapListFunc == null → != null (L163) — if MapListFunc IS non-null
+        /// Kills mutant: MapListFunc == null → != null — if MapListFunc IS non-null
         /// and mutant changes condition to MapListFunc==null (false), code falls through.
         /// </summary>
         [Fact]
@@ -250,7 +252,7 @@ namespace NCMapper.Tests.Tests
                 new FullTypeEntity { IntProp = 30, StringProp = "Z" }
             };
 
-            // No action + List → should take fast path (L163-168)
+            // No action + List → should take the List fast path
             var result = MapperBase<FullTypeEntity, SameTypeDto>.MapList(sources);
 
             Assert.NotNull(result);
@@ -262,7 +264,7 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// MapList with IEnumerable (not ICollection, not List, not array) — exercises slow path at L187.
+        /// MapList with IEnumerable (not ICollection, not List, not array) — exercises the slow path.
         /// Kills mutant: slow path statement removal.
         /// </summary>
         [Fact]
@@ -287,9 +289,9 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// MapList with array source and no action — exercises array fast path at L171-175.
+        /// MapList with array source and no action — exercises the array fast path.
         /// Verifies array → List via MapArrayFunc.
-        /// Kills mutant: action == null → != null at L171 (array fast path bypassed).
+        /// Kills mutant: action == null → != null (array fast path bypassed).
         /// </summary>
         [Fact]
         public void MapList_Array_FastPath()
@@ -304,7 +306,7 @@ namespace NCMapper.Tests.Tests
                 new Post { Title = "Gamma", Views = 30 }
             };
 
-            // No action + array → should take array fast path (L171-175)
+            // No action + array → should take the array fast path
             var result = MapperBase<Post, PostDto>.MapList(sources);
 
             Assert.NotNull(result);
@@ -319,7 +321,7 @@ namespace NCMapper.Tests.Tests
 
         /// <summary>
         /// MapList with null elements in list — null elements preserved as null.
-        /// Verifies null handling in MapListWithCapacity (L204-207).
+        /// Verifies null handling in the ICollection path.
         /// </summary>
         [Fact]
         public void MapList_With_Null_Elements()
@@ -369,10 +371,10 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// MapList sequential calls verify s_depthOut++ at L166 (fast path).
-        /// If s_depthOut++ removed, diff accumulates across calls.
+        /// MapList sequential calls verify the depth increment is returned on exit (List fast path).
+        /// If the exit decrement is removed, depth accumulates across calls.
         /// 70 calls should succeed; with mutant, call 65 throws MapException.
-        /// Kills mutants: s_depthOut++ removed (L166), s_depthOut-- (PostDecrement).
+        /// Kills mutants: exit decrement removed, exit decrement turned into an increment.
         /// </summary>
         [Fact]
         public void MapList_Many_Sequential_Calls_Do_Not_Accumulate()
@@ -395,9 +397,9 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// MapList array fast path sequential calls verify s_depthOut++ at L174.
-        /// If s_depthOut++ removed, diff accumulates across calls.
-        /// Kills mutants: s_depthOut++ removed (L174), s_depthOut-- (PostDecrement).
+        /// MapList array fast path sequential calls verify the depth increment is returned on exit.
+        /// If the exit decrement is removed, depth accumulates across calls.
+        /// Kills mutants: exit decrement removed, exit decrement turned into an increment.
         /// </summary>
         [Fact]
         public void MapList_Array_Many_Sequential_Calls_Do_Not_Accumulate()
@@ -421,9 +423,117 @@ namespace NCMapper.Tests.Tests
         // ================================================================
 
         /// <summary>
-        /// Circular reference exceeds MaxRecursionDepth, throws MapException — lines 132-134.
-        /// Kills mutants: throw statement removed (L132-134), s_depthIn++ removed (L127),
-        /// s_depthIn-- (PostDecrement at L127).
+        /// Acyclic flat object mapped 100 times in a row: the depth counter never exceeds 1 during a
+        /// call, returns to 0 after each call, and no MapException is thrown.
+        /// <para>This is the regression that the depth counter must not accumulate across calls —
+        /// a counter that only ever increments would eventually report a depth above the limit on a
+        /// perfectly acyclic object graph.</para>
+        /// </summary>
+        [Fact]
+        public void RecursionDepth_AcyclicFlatObject_100Calls_DepthStaysWithinOne()
+        {
+            Assert.Equal(0, MapperBase<FullTypeEntity, SameTypeDto>.CurrentRecursionDepth);
+
+            int maxDepth = 0;
+            for (int i = 0; i < 100; i++)
+            {
+                var entity = new FullTypeEntity { IntProp = i };
+                var dto = MapperBase<FullTypeEntity, SameTypeDto>.Map(entity, (_, _) =>
+                {
+                    // action 在深度守卫已进入、尚未退出时回调——此处读到的是本次调用的活跃深度
+                    int depth = MapperBase<FullTypeEntity, SameTypeDto>.CurrentRecursionDepth;
+                    if (depth > maxDepth) maxDepth = depth;
+                });
+
+                Assert.NotNull(dto);
+                Assert.Equal(i, dto!.IntProp);
+                Assert.Equal(0, MapperBase<FullTypeEntity, SameTypeDto>.CurrentRecursionDepth);
+            }
+
+            Assert.Equal(1, maxDepth);
+        }
+
+        /// <summary>
+        /// A real circular reference still throws MapException, and the message names both types
+        /// plus the depth wording — the depth guard is not weakened by the counter rework.
+        /// </summary>
+        [Fact]
+        public void RecursionDepth_RealCycle_StillThrowsWithDepthMessage()
+        {
+            var originalUi = System.Globalization.CultureInfo.CurrentUICulture;
+            try
+            {
+                System.Globalization.CultureInfo.CurrentUICulture = new System.Globalization.CultureInfo("zh-CN");
+
+                var node = new SelfRefNode { Value = 1 };
+                node.Self = node; // circular
+
+                var ex = Assert.Throws<MapException>(() =>
+                    MapperBase<SelfRefNode, SelfRefNodeDto>.Map(node));
+
+                Assert.Contains("递归深度超过", ex.Message);
+                Assert.Contains(nameof(SelfRefNode), ex.Message);
+                Assert.Contains(nameof(SelfRefNodeDto), ex.Message);
+                Assert.Equal(typeof(SelfRefNode), ex.SourceType);
+                Assert.Equal(typeof(SelfRefNodeDto), ex.TargetType);
+            }
+            finally
+            {
+                System.Globalization.CultureInfo.CurrentUICulture = originalUi;
+            }
+        }
+
+        /// <summary>
+        /// After a circular-reference exception, the next mapping of the same type pair succeeds —
+        /// the depth counter is back to 0, so the entered-guard semantics still hold.
+        /// </summary>
+        [Fact]
+        public void RecursionDepth_AfterCycleException_SameTypePairMapsAgain()
+        {
+            var node = new SelfRefNode { Value = 1 };
+            node.Self = node; // circular
+
+            Assert.Throws<MapException>(() =>
+                MapperBase<SelfRefNode, SelfRefNodeDto>.Map(node));
+
+            Assert.Equal(0, MapperBase<SelfRefNode, SelfRefNodeDto>.CurrentRecursionDepth);
+
+            // 同类型对、无环的普通对象——深度守卫不得因上一次异常而误判
+            var acyclic = new SelfRefNode { Value = 7, Self = new SelfRefNode { Value = 8 } };
+            var dto = MapperBase<SelfRefNode, SelfRefNodeDto>.Map(acyclic);
+
+            Assert.NotNull(dto);
+            Assert.Equal(7, dto!.Value);
+            Assert.NotNull(dto.Self);
+            Assert.Equal(8, dto.Self!.Value);
+            Assert.Equal(0, MapperBase<SelfRefNode, SelfRefNodeDto>.CurrentRecursionDepth);
+        }
+
+        /// <summary>
+        /// An exception thrown from the user action still returns the depth increment taken on entry —
+        /// the exit decrement lives in the existing finally, not on the success path only.
+        /// </summary>
+        [Fact]
+        public void RecursionDepth_ActionThrows_DepthStillReturnsToZero()
+        {
+            var entity = new FullTypeEntity { IntProp = 1 };
+
+            Assert.Throws<InvalidOperationException>(() =>
+                MapperBase<FullTypeEntity, SameTypeDto>.Map(entity, (_, _) =>
+                    throw new InvalidOperationException("action failure")));
+
+            Assert.Equal(0, MapperBase<FullTypeEntity, SameTypeDto>.CurrentRecursionDepth);
+
+            // 深度已归还——后续映射正常
+            var dto = MapperBase<FullTypeEntity, SameTypeDto>.Map(new FullTypeEntity { IntProp = 2 });
+            Assert.NotNull(dto);
+            Assert.Equal(2, dto!.IntProp);
+        }
+
+        /// <summary>
+        /// Circular reference exceeds MaxRecursionDepth, throws MapException.
+        /// Kills mutants: throw statement removed, depth increment removed,
+        /// depth increment turned into a decrement.
         /// </summary>
         [Fact]
         public void RecursionDepth_Exceeded_Throws_MapException()
@@ -441,9 +551,9 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// Circular reference via update overload throws MapException — lines 132-134.
+        /// Circular reference via update overload throws MapException.
         /// Targets the Map(source, target) overload specifically.
-        /// Kills mutants: throw statement removed (L132-134).
+        /// Kills mutants: throw statement removed.
         /// </summary>
         [Fact]
         public void RecursionDepth_UpdateOverload_Exceeded_Throws()
@@ -457,35 +567,31 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// Boundary test for &gt; vs &gt;= mutant at line 128.
-        /// MaxRecursionDepth=2, make 2 sequential MapList calls (diff reaches 2 but does not exceed).
-        /// With &gt;=: diff=2 >= 2 → throws on 2nd call.
-        /// With &gt;:   diff=2 &gt; 2 is false → 2nd call succeeds.
-        /// Kills mutant: &gt; → &gt;= (L153).
+        /// Boundary test for the depth check: with MaxRecursionDepth=1 a single-level MapList call
+        /// sits exactly at the limit (1 &gt; 1 is false) and must succeed — three times in a row.
+        /// Each call enters at depth 1 and returns to 0, so the limit is never crossed.
+        /// Kills mutant: exit decrement removed (the 2nd call would enter at depth 2 and throw).
         /// </summary>
         [Fact]
         public void RecursionDepth_MapList_Boundary_Exactly_At_Limit()
         {
-            Mapper.MaxRecursionDepth = 2;
+            Mapper.MaxRecursionDepth = 1;
 
-            // First call: s_depthIn=1, s_depthOut=0, diff=1. 1 > 2 = false → OK
-            var sources1 = new List<FullTypeEntity> { new FullTypeEntity { IntProp = 1 } };
-            var result1 = MapperBase<FullTypeEntity, SameTypeDto>.MapList(sources1);
-            Assert.NotNull(result1);
-            Assert.Equal(1, result1![0].IntProp);
+            for (int i = 1; i <= 3; i++)
+            {
+                // 每次调用都进入深度 1（恰好等于上限），1 > 1 为 false → 正常返回并归还到 0
+                var sources = new List<FullTypeEntity> { new FullTypeEntity { IntProp = i } };
+                var result = MapperBase<FullTypeEntity, SameTypeDto>.MapList(sources);
 
-            // Second call: s_depthIn=2, s_depthOut=0, diff=2. 2 > 2 = false → OK
-            // With >= mutant: 2 >= 2 = true → THROWS
-            var sources2 = new List<FullTypeEntity> { new FullTypeEntity { IntProp = 2 } };
-            var result2 = MapperBase<FullTypeEntity, SameTypeDto>.MapList(sources2);
-            Assert.NotNull(result2);
-            Assert.Equal(2, result2![0].IntProp);
+                Assert.NotNull(result);
+                Assert.Equal(i, result![0].IntProp);
+                Assert.Equal(0, MapperBase<FullTypeEntity, SameTypeDto>.CurrentRecursionDepth);
+            }
         }
 
         /// <summary>
-        /// After recursion exception, counters reset to 0 and subsequent maps work —
-        /// verifies s_depthIn=0; s_depthOut=0 at lines 130-131.
-        /// Kills mutant: counter reset removed.
+        /// After a recursion exception, the depth returns to 0 and subsequent maps work.
+        /// Kills mutant: depth not returned on the throw path.
         /// </summary>
         [Fact]
         public void RecursionDepth_Reset_After_Exception()
@@ -511,8 +617,8 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// MapList with circular-reference elements throws MapException — lines 157-159.
-        /// Kills mutants: throw statement removed in MapList, s_depthIn++ removed (L152).
+        /// MapList with circular-reference elements throws MapException.
+        /// Kills mutants: throw statement removed in MapList, depth increment removed.
         /// </summary>
         [Fact]
         public void MapList_RecursionDepth_Exceeded_Throws()
@@ -528,8 +634,8 @@ namespace NCMapper.Tests.Tests
 
         /// <summary>
         /// Recursion exception in MapList, then subsequent MapList calls work —
-        /// verifies counter reset at lines 155-156.
-        /// Kills mutant: counter reset removed in MapList.
+        /// verifies the depth returns to 0 after the throw.
+        /// Kills mutant: depth not returned in MapList.
         /// </summary>
         [Fact]
         public void MapList_RecursionDepth_Reset_After_Exception()
@@ -553,9 +659,9 @@ namespace NCMapper.Tests.Tests
 
         /// <summary>
         /// Chain-style recursion (LinkNode) within depth limit maps correctly.
-        /// Verifies correct depth tracking (s_depthIn++ and s_depthOut++) for nested calls.
-        /// Kills mutants: s_depthIn++ removed (would allow deeper recursion than limit),
-        /// s_depthIn-- (would prevent depth tracking entirely).
+        /// Verifies correct depth tracking for nested calls (increment on enter, decrement on exit).
+        /// Kills mutants: depth increment removed (would allow deeper recursion than limit),
+        /// depth increment turned into a decrement (would prevent depth tracking entirely).
         /// </summary>
         [Fact]
         public void RecursionDepth_ChainWithinLimit_MapsCorrectly()
@@ -593,10 +699,9 @@ namespace NCMapper.Tests.Tests
 
         /// <summary>
         /// Low MaxRecursionDepth with circular reference — verifies exception is thrown
-        /// and the depth check condition (s_depthIn - s_depthOut > MaxRecursionDepth).
+        /// and the depth check condition (depth &gt; MaxRecursionDepth).
         /// With MaxRecursionDepth=1, a self-referencing node should eventually throw.
-        /// Kills mutants: arithmetic s_depthIn + s_depthOut (diff formula broken for recursion),
-        /// comparison operator changes.
+        /// Kills mutants: depth check removed, comparison operator changes.
         /// </summary>
         [Fact]
         public void RecursionDepth_LowLimit_CircularRef_Throws()
@@ -617,11 +722,11 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// Multiple sequential Map calls with update overload — verifies s_depthIn++/s_depthOut++
-        /// correctly track depth for the update overload specifically (L127, L137).
-        /// If s_depthIn++ changed to s_depthIn--, diff goes negative and never exceeds limit,
-        /// even with circular references.
-        /// Kills mutants: s_depthIn-- (PostDecrement at L127).
+        /// Multiple sequential Map calls with update overload — verifies the depth counter
+        /// tracks depth for the update overload specifically.
+        /// If the depth increment were turned into a decrement, depth would go negative and never
+        /// exceed the limit, even with circular references.
+        /// Kills mutants: depth increment turned into a decrement.
         /// </summary>
         [Fact]
         public void Map_UpdateOverload_CircularRef_Throws_Even_With_LowDepth()
@@ -643,7 +748,7 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// MapList with non-ICollection IEnumerable + action — exercises slow path with action (L235-249).
+        /// MapList with non-ICollection IEnumerable + action — exercises the slow path with action.
         /// Verifies action is called for each element in the slow path.
         /// </summary>
         [Fact]
@@ -669,10 +774,10 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// MapList with array + action — action is non-null, so fast path at L171 is skipped
-        /// (action == null is false). Exercises ICollection path for array.
+        /// MapList with array + action — action is non-null, so the array fast path is skipped
+        /// (action == null is false). Exercises the ICollection path for array.
         /// Verifies action called for each element.
-        /// Kills mutant: action == null → != null at L171 (would incorrectly enter array fast path).
+        /// Kills mutant: action == null → != null (would incorrectly enter the array fast path).
         /// </summary>
         [Fact]
         public void MapList_Array_With_Action_Skips_FastPath()
@@ -703,9 +808,9 @@ namespace NCMapper.Tests.Tests
         // ================================================================
 
         /// <summary>
-        /// MapAction property returns same delegate on repeated access — verifies lazy init at L30.
-        /// With mutant (s_mapAction = GetMapAction() without ??=), each access recompiles.
-        /// Kills mutant: CoalesceAssignment removed (L30).
+        /// MapAction property returns same delegate on repeated access — verifies the lazy init.
+        /// Without the cached Lazy value, each access would recompile the delegate.
+        /// Kills mutant: lazy delegate caching removed.
         /// </summary>
         [Fact]
         public void MapAction_LazyInit_Returns_Same_Delegate()
@@ -718,9 +823,9 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// MapList with null elements in non-ICollection IEnumerable — exercises L230 slow path.
+        /// MapList with null elements in non-ICollection IEnumerable — exercises the slow path.
         /// Verifies null elements are preserved as null in the result.
-        /// Kills mutant: item == null ? null! : MapFunc(item) → false ? null! : MapFunc(item) (L230).
+        /// Kills mutant: item == null ? null! : MapFunc(item) → false ? null! : MapFunc(item).
         /// </summary>
         [Fact]
         public void MapList_NullElements_In_NonICollection_Enumerable()
@@ -744,9 +849,9 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// Simple same-type mapping uses MemberInit optimization path — verifies L282-286.
+        /// Simple same-type mapping uses the MemberInit optimization path.
         /// FullTypeEntity → SameTypeDto has all same-type properties, should use MemberInit.
-        /// Kills mutant: TryBuildMemberInit returns null (shouldFallback negated at L326).
+        /// Kills mutant: TryBuildMemberInit returns null (shouldFallback negated).
         /// </summary>
         [Fact]
         public void MemberInit_SimpleMapping_Works()
@@ -769,10 +874,10 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// Recursion depth EXACTLY at MaxRecursionDepth should NOT throw — boundary test for L153.
-        /// Uses SelfRefNode chain of 3 with MaxRecursionDepth=3.
-        /// Level 1: diff=1, Level 2: diff=2, Level 3: diff=3, 3 > 3 = false → all succeed.
-        /// Kills mutant: > → >= (L153) — with >=, diff=3 >= 3 would throw incorrectly.
+        /// Recursion depth EXACTLY at MaxRecursionDepth should NOT throw — boundary test for the
+        /// depth comparison. Uses SelfRefNode chain of 3 with MaxRecursionDepth=3.
+        /// Level 1: depth=1, Level 2: depth=2, Level 3: depth=3, 3 &gt; 3 = false → all succeed.
+        /// Kills mutant: &gt; → &gt;= — with &gt;=, depth 3 &gt;= 3 would throw incorrectly.
         /// </summary>
         [Fact]
         public void RecursionDepth_Exactly_At_Limit_Succeeds()
@@ -801,10 +906,10 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// Recursion depth exceeding MaxRecursionDepth SHOULD throw — verifies L153 condition.
+        /// Recursion depth exceeding MaxRecursionDepth SHOULD throw — verifies the depth check.
         /// Uses circular reference (SelfRefNode.Self = SelfRefNode) with MaxRecursionDepth=2.
         /// The circular reference causes infinite recursive Map calls, hitting the depth limit.
-        /// Kills mutant: throw statement removed (L155-159), > → >= (L153).
+        /// Kills mutant: throw statement removed, &gt; → &gt;=.
         /// </summary>
         [Fact]
         public void RecursionDepth_One_Over_Limit_Throws()
@@ -824,8 +929,8 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// MapFunc property returns same delegate on repeated access — verifies lazy init at L41.
-        /// Kills mutant: CoalesceAssignment removed for s_mapFunc.
+        /// MapFunc property returns same delegate on repeated access — verifies the lazy init.
+        /// Kills mutant: lazy delegate caching removed.
         /// </summary>
         [Fact]
         public void MapFunc_LazyInit_Returns_Same_Delegate()
@@ -838,7 +943,7 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// MapList with ICollection path and null elements — verifies L204-207 null handling.
+        /// MapList with ICollection path and null elements — verifies null handling in that path.
         /// This specifically tests the ICollection path (not List fast path) with null elements.
         /// </summary>
         [Fact]
@@ -864,9 +969,9 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// MapList sequential calls with non-ICollection IEnumerable — verifies s_depthOut++ at L188.
-        /// If s_depthOut++ removed, diff accumulates and eventually throws.
-        /// Kills mutant: s_depthOut++ removed in slow path (L188).
+        /// MapList sequential calls with non-ICollection IEnumerable — verifies the depth increment is
+        /// returned on exit. If the exit decrement is removed, depth accumulates and eventually throws.
+        /// Kills mutant: exit decrement removed in the slow path.
         /// </summary>
         [Fact]
         public void MapList_NonICollection_Many_Sequential_Calls_Do_Not_Accumulate()

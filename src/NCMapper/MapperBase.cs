@@ -129,17 +129,21 @@ internal partial class MapperBase<TSource, TTarget> where TTarget : class
     /// </summary>
     private static int MaxRecursionDepth => Mapper.MaxRecursionDepth;
     /// <summary>
-    /// 进入递归防护— 双计数器循环引用守卫；超限归零并抛 MapException（自清洁）。
-    /// 泛型参数用于异常消息类型名；AggressiveInlining 保持热路径内联（禁用时零额外开销）。
+    /// 进入递归防护 — 当前线程活跃递归深度 +1；超过 <see cref="MaxRecursionDepth"/> 视为循环引用，
+    /// 归还本次递增后抛 MapException。
+    /// <para>超限时只归还本次递增、不归零整个计数：异常沿调用栈向外传播时，各层 entered=true 的
+    /// finally 会依次归还自己那一次递增，恰好把深度还原为 0；若在此处归零，中间层的归还就没有
+    /// 对应的递增可抵消，深度会变负而让后续的深度检查失效。</para>
+    /// <para>类型参数仅用于异常消息中的类型名；AggressiveInlining 保持热路径内联（禁用时零额外开销）。</para>
     /// </summary>
+    /// <param name="sourceType">源类型（仅用于异常消息）</param>
+    /// <param name="targetType">目标类型（仅用于异常消息）</param>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private static void EnterRecursion(Type sourceType, Type targetType)
     {
-        s_depthIn++;
-        if (s_depthIn - s_depthOut > MaxRecursionDepth)
+        if (++s_depth > MaxRecursionDepth)
         {
-            s_depthIn = 0;
-            s_depthOut = 0;
+            s_depth--;
             throw new MapException(
                 ErrorMessages.RecursionDepthExceeded(MaxRecursionDepth, sourceType.Name, targetType.Name),
                 sourceType, targetType);
@@ -147,34 +151,29 @@ internal partial class MapperBase<TSource, TTarget> where TTarget : class
     }
 
     /// <summary>
-    /// 退出递归防护— 平衡 s_depthIn 计数
-    /// <para>钳制：out 不得超过 in。深度超限时 EnterRecursion 归零双计数器并抛异常，
-    /// 异常传播过程中间层（entered=true）的 finally 仍会调用本方法——若直接 ++，
-    /// out 将越过归零后的 in 造成差值负数，深度检查（差值 &gt; MaxRecursionDepth）永久失效
-    /// （回归， 修复）。钳制保证差值恒 ≥0，
-    /// 正常路径 in/out 同步递增行为不变（分支几乎恒真，分支预测友好）。</para>
+    /// 退出递归防护 — 当前线程活跃递归深度 -1，以 0 为下限。
+    /// <para>调用点全部位于 finally 内且受 entered 守卫，正常返回与异常路径都恰好归还一次；
+    /// 0 下限是防御性钳制，保证任何失配都不会把深度减成负数（负数会让深度检查永久失效）。</para>
     /// </summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private static void ExitRecursion()
     {
-        // 正常路径 out < in 恒真（先 Enter 后 Exit）；异常归零后 out ≥ in 时不加，防止负差值
-        if (s_depthOut < s_depthIn) s_depthOut++;
+        if (s_depth > 0) s_depth--;
     }
 
     /// <summary>
-    /// 进入计数器 — 每次 Map 调用 +1，无需 try-finally 保证回退
+    /// 当前线程活跃递归深度 — 进入 +1、退出 -1，没有映射在进行时为 0。
+    /// <para>取值恒在 [0, MaxRecursionDepth] 区间内：深度只反映"此刻嵌套了几层"，
+    /// 不随累计映射次数增长，因此不存在整数回绕导致的深度失真。</para>
     /// </summary>
     [ThreadStatic]
-    private static int s_depthIn;
+    private static int s_depth;
 
     /// <summary>
-    /// 退出计数器 — 每次 Map 调用退出时 +1（含异常路径：ExitRecursion 已移入 finally，B3 修复后异常也配对）
-    /// <para>差值 s_depthIn - s_depthOut = 当前活跃递归深度</para>
-    /// <para>in/out 同步配对，差值恒定，无异常残留（ExitRecursion 钳制见上）</para>
-    /// <para>差值超过 MaxRecursionDepth 时重置归零并抛异常（自清洁）</para>
+    /// 当前线程活跃递归深度（internal 测试钩子 — s_depth 为 private，InternalsVisibleTo 仅放行
+    /// internal 成员；验收测试经此断言调用结束后深度归零、调用期间深度不超过 1）
     /// </summary>
-    [ThreadStatic]
-    private static int s_depthOut;
+    internal static int CurrentRecursionDepth => s_depth;
 
     #endregion 定义
 
@@ -197,12 +196,12 @@ internal partial class MapperBase<TSource, TTarget> where TTarget : class
         // Depth 共享计数：任何时刻仅最外层（Depth 归 0）执行 Clear；try-finally 保证异常安全
         var ctx = Mapper.GetOrCreateDeepCopyCtx();
         ctx.Depth++;
-        // entered 守护——EnterRecursion 自身超限抛异常时
-        // 双计数器已归零，finally 不得再 Exit（否则差值反向 -1）；仅正常返回后置 true
+        // entered 守护——EnterRecursion 自身超限抛异常时它已自行归还本次递增，
+        // finally 不得再 Exit（否则多减一次）；仅正常进入后置 true
         bool entered = false;
         try
         {
-            // 双计数器循环引用防护（H-02 收敛）
+            // 递归深度守卫（循环引用防护）
             EnterRecursion(typeof(TSource), typeof(TTarget));
             entered = true;
             var target = MapFunc(source);
@@ -211,7 +210,7 @@ internal partial class MapperBase<TSource, TTarget> where TTarget : class
         }
         finally
         {
-            // B3 修复：ExitRecursion 移入已有 finally——MapFunc/action 抛异常时差值不残留
+            // ExitRecursion 在已有 finally 内——MapFunc/action 抛异常时深度同样归还
             if (entered) ExitRecursion();
             ctx.Depth--;
             if (ctx.Depth == 0) ctx.CycleCache?.Clear();
@@ -238,7 +237,7 @@ internal partial class MapperBase<TSource, TTarget> where TTarget : class
         bool entered = false;
         try
         {
-            // 双计数器循环引用防护（H-02 收敛）
+            // 递归深度守卫（循环引用防护）
             EnterRecursion(typeof(TSource), typeof(TTarget));
             entered = true;
             MapAction(source, target);
@@ -246,7 +245,7 @@ internal partial class MapperBase<TSource, TTarget> where TTarget : class
         }
         finally
         {
-            // B3 修复：ExitRecursion 移入已有 finally——MapAction/action 抛异常时差值不残留
+            // ExitRecursion 在已有 finally 内——MapAction/action 抛异常时深度同样归还
             if (entered) ExitRecursion();
             ctx.Depth--;
             if (ctx.Depth == 0) ctx.CycleCache?.Clear();
@@ -273,7 +272,7 @@ internal partial class MapperBase<TSource, TTarget> where TTarget : class
         bool entered = false;
         try
         {
-            // 双计数器循环引用防护（H-02 收敛）
+            // 递归深度守卫（循环引用防护）
             EnterRecursion(typeof(TSource), typeof(TTarget));
             entered = true;
 
@@ -305,7 +304,7 @@ internal partial class MapperBase<TSource, TTarget> where TTarget : class
         }
         finally
         {
-            // B3四个分支内的 ExitRecursion 统一移入 finally，恰好执行一次（不得双重配对）
+            // 四个分支的 ExitRecursion 统一在 finally 内，恰好执行一次（不得双重归还）
             if (entered) ExitRecursion();
             ctx.Depth--;
             if (ctx.Depth == 0) ctx.CycleCache?.Clear();
@@ -314,7 +313,7 @@ internal partial class MapperBase<TSource, TTarget> where TTarget : class
 
     /// <summary>
     /// 批量就地映射回退— 将 sources 逐元素填充进预分配 destination（仅覆盖映射字段）
-    /// <para>ctx 生命周期协议与 MapList（:248-290）同构：ctx.Depth / EnterRecursion / ExitRecursion 各一次，
+    /// <para>ctx 生命周期协议与 MapList 同构：ctx.Depth / EnterRecursion / ExitRecursion 各一次，
     /// 元素直接 MapAction 不走 Map 入口（逐元素调 MapperBase.Map 会增加每元素 ctx 协议固定开销，
     /// 未注册类型下 MapListInto 会慢于 MapList）。</para>
     /// <para>null 语义：src==null → 槽位保持原值；destination[i]==null → no-op 跳过。</para>
@@ -337,7 +336,7 @@ internal partial class MapperBase<TSource, TTarget> where TTarget : class
         bool entered = false;
         try
         {
-            // 双计数器循环引用防护（H-02 收敛）——批量就地同 MapList：防护一次，元素不重复进出
+            // 递归深度守卫（循环引用防护）——批量就地同 MapList：防护一次，元素不重复进出
             EnterRecursion(typeof(TSource), typeof(TTarget));
             entered = true;
 
@@ -353,7 +352,7 @@ internal partial class MapperBase<TSource, TTarget> where TTarget : class
         }
         finally
         {
-            // B3 修复：ExitRecursion 移入 finally，恰好执行一次（不得双重配对）
+            // ExitRecursion 在 finally 内，恰好执行一次（不得双重归还）
             if (entered) ExitRecursion();
             ctx.Depth--;
             if (ctx.Depth == 0) ctx.CycleCache?.Clear();

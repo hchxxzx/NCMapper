@@ -227,8 +227,8 @@ internal static partial class CodeGenerator
 
         // 范围扩大：P0 自引用递归 MapList 深度保护
         // 集合属性元素对 == mapping 自身（树形 DTO，如 Category.Children: List<Category>→List<CategoryDto>）
-        // 时，生成 MapList 方法会对自引用集合直接递归且无深度保护（运行时 MapperBase 有 s_depthIn/s_depthOut
-        // 双计数器保护，生成侧没有）→ 成环数据栈溢出崩溃（实测 Category 测试进程 Stack overflow）。
+        // 时，生成 MapList 方法会对自引用集合直接递归且无深度保护（运行时 MapperBase 有
+        // 线程静态深度计数守卫，生成侧没有）→ 成环数据栈溢出崩溃（实测 Category 测试进程 Stack overflow）。
         // 为递归 MapList 方法生成 ThreadStatic 深度字段 + 入口检查 + try-finally（仅递归方法生成，
         // 常规 MapList 零开销；深度语义与运行时 MaxRecursionDepth 对齐）
         var isSelfRecursive = IsSelfRecursiveMapping(mapping);
@@ -257,7 +257,7 @@ internal static partial class CodeGenerator
         if (isSelfRecursive)
         {
             var depthField = $"s_depth_{methodName}";
-            // 入口深度检查（与运行时 MapperBase.Map 的 s_depthIn/s_depthOut 语义对齐：
+            // 入口深度检查（与运行时 MapperBase 的深度守卫语义对齐：
             // 超过 MaxRecursionDepth 视为循环引用，抛 MapException 防栈溢出）
             sb.AppendLine($"            if (++{depthField} > NCMapper.Mapper.MaxRecursionDepth)");
             sb.AppendLine($"            {{");
@@ -956,7 +956,7 @@ internal static partial class CodeGenerator
     /// 检测映射是否存在自引用递归（对象嵌套或集合元素对 == mapping 自身）
     /// <para>范围扩大生成 Map/MapList 对自引用结构
     /// （树形 DTO 如 Category.Children / SelfRefNode.Next）直接递归且无深度保护——
-    /// 运行时 MapperBase 有 s_depthIn/s_depthOut 双计数器保护，生成侧没有 → 成环数据栈溢出崩溃
+    /// 运行时 MapperBase 有线程静态深度计数守卫，生成侧没有 → 成环数据栈溢出崩溃
     /// （实测 Category MapList / SelfRefNode Map 测试进程 Stack overflow）。递归方法生成
     /// ThreadStatic 深度字段 + 入口检查 + try-finally（仅递归方法生成，常规映射零开销）。</para>
     /// </summary>

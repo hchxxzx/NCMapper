@@ -4,12 +4,11 @@ using Xunit;
 namespace NCMapper.Tests.Tests;
 
 /// <summary>
-/// 双计数器残留回归测试（C18 补测 + 修订）
-/// <para>报告 §五 C18 断言形态：同类型对残留处置 + 跨类型对隔离 SUCCESS。
-/// MapperBase 双计数器（s_depthIn/s_depthOut，MapperBase.cs:134-148）为泛型实例
-/// [ThreadStatic]：B3 修复前异常后差值残留（in+1 但 out 不+1），可被同类型对操纵放大
-/// （安全审计 A-002-F2，累积性故障）；修复后 ExitRecursion 移入 finally，
-/// 异常也配对、差值不残留（修订断言——原"放大触发"用例编码缺陷行为）。
+/// 递归深度守卫残留回归测试
+/// <para>断言形态：同类型对异常后深度不残留 + 跨类型对隔离 SUCCESS。
+/// MapperBase 的深度计数器为泛型实例 [ThreadStatic]：退出递减若漏掉异常路径，
+/// 异常后深度会永久残留，并被同类型对的连续调用放大成虚假的「递归深度超限」；
+/// 退出递减位于 finally 内，异常路径同样归还，深度不残留。
 /// 跨类型对因泛型隔离始终不受影响。</para>
 /// <para>本类修改全局 <see cref="Mapper.MaxRecursionDepth"/>，须与 StressTests 等
 /// 改全局状态的测试串行（DeepCopyGlobalState 集合），避免并行竞态（验收发现）。</para>
@@ -82,13 +81,11 @@ public class RecursionGuardResidualTests
     }
 
     /// <summary>
-    /// 同类型对残留不再放大（修订）— B3 修复后异常也经 finally 配对
+    /// 同类型对残留不再放大 — 异常路径也经 finally 归还深度
     /// <para>MaxRecursionDepth=5；连续以非法值（Bad 转换失败）对类型对 A 调用 Map：
-    /// 每次异常 in/out 均配对（ExitRecursion 已移入 finally），差值不累积；
-    /// 守卫不应提前触发（单次调用真实深度仅 1，远小于上限 5）。
-    /// <b>修订说明</b>：原用例断言"残留放大触发守卫"编码了 B3 缺陷行为（异常后差值永久 +1，
-    /// 累积性故障——报告-20260818-010 B3），修复后该行为消除；改为
-    /// 验证"不放大 + 正常映射不受误伤"（MapperBase.cs:173-175/205-207 修复）。</para>
+    /// 每次异常深度都归还，不累积；守卫不应提前触发（单次调用真实深度仅 1，远小于上限 5）。
+    /// 原用例断言"残留放大触发守卫"，编码的是缺陷行为（异常后深度永久 +1，累积性故障）；
+    /// 该行为已消除，本用例改为验证"不放大 + 正常映射不受误伤"。</para>
     /// </summary>
     [Fact]
     public void RecursionGuard_SameTypePair_NoResidualAmplification_MapSucceeds()
@@ -97,7 +94,7 @@ public class RecursionGuardResidualTests
         Mapper.MaxRecursionDepth = 5;
         try
         {
-            // B3 修复后：深度 1 的异常调用连续执行，差值不累积，守卫不提前触发
+            // 深度 1 的异常调用连续执行，深度不累积，守卫不提前触发
             MapException? guardException = null;
             for (int i = 0; i < Mapper.MaxRecursionDepth + 5; i++)
             {
@@ -130,9 +127,9 @@ public class RecursionGuardResidualTests
     }
 
     /// <summary>
-    /// 跨类型对隔离 — 类型对 A 残留不影响类型对 B（泛型 ThreadStatic 独立）
-    /// <para>A 残留 10 之后，B（独立计数器）浅映射 SUCCESS（差值 0），
-    /// 证明残留被隔离在各自类型对的 [ThreadStatic] 槽内。</para>
+    /// 跨类型对隔离 — 类型对 A 的计数不影响类型对 B（泛型 ThreadStatic 独立）
+    /// <para>A 连续异常调用之后，B（独立计数器）浅映射 SUCCESS（深度 0），
+    /// 证明计数被隔离在各自类型对的 [ThreadStatic] 槽内。</para>
     /// </summary>
     [Fact]
     public void RecursionGuard_CrossTypePair_Isolated_Succeeds()
@@ -141,7 +138,7 @@ public class RecursionGuardResidualTests
         Mapper.MaxRecursionDepth = 5;
         try
         {
-            // 先污染类型对 A（残留 MaxRecursionDepth 次，见放大测试同逻辑）
+            // 先对类型对 A 连续触发异常（次数同放大用例）
             for (int i = 0; i < Mapper.MaxRecursionDepth; i++)
             {
                 Assert.NotNull(Record.Exception(() =>

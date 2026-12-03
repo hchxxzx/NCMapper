@@ -6,9 +6,9 @@ namespace NCMapper.Tests.Tests
     /// <summary>
     /// MapperBase depth-tracking and MapList dispatch mutant-killing tests
     /// — targets surviving Stryker mutants in MapperBase.cs
-    /// Covers: s_depthIn/s_depthOut dual-counter system, > to >= boundary,
-    /// s_depthOut++ removal, MapList dispatch chains (action==null && sources is List && MapListFunc!=null),
-    /// MapListWithCapacity null elements, MapListSlow paths
+    /// Covers: single depth counter (increment on enter, decrement on exit), > to >= boundary,
+    /// exit decrement removal, MapList dispatch chains (action==null && sources is List && MapListFunc!=null),
+    /// ICollection path null elements, MapListSlow paths
     /// </summary>
     [Collection("DeepCopyGlobalState")]
     public class MapperBaseDepthMutantTests : IDisposable
@@ -43,18 +43,18 @@ namespace NCMapper.Tests.Tests
         }
 
         // ================================================================
-        // Dual-counter depth tracking — s_depthIn/s_depthOut
-        // Kills: s_depthIn++ removal, s_depthOut++ removal, > to >=
+        // Depth tracking — increment on enter, decrement on exit
+        // Kills: depth increment removal, exit decrement removal, > to >=
         // ================================================================
 
         /// <summary>
-        /// Single Map call increments both depth counters — no accumulation.
-        /// Kills mutant: s_depthIn++ removal (counter would stay 0, no depth protection).
+        /// Sequential Map calls each enter and leave at depth 1 — no accumulation.
+        /// Kills mutant: depth increment removal (counter would stay 0, no depth protection).
         /// </summary>
         [Fact]
         public void Map_SingleCall_NoDepthAccumulation()
         {
-            // Make multiple sequential calls — if s_depthIn++ is removed,
+            // Make multiple sequential calls — if the depth increment is removed,
             // depth protection never triggers even with deep recursion
             Mapper.MaxRecursionDepth = 5;
 
@@ -68,18 +68,18 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// s_depthOut++ is essential — without it, sequential calls accumulate depth.
-        /// This test makes many sequential calls; if s_depthOut++ is removed at L105,
+        /// The exit decrement is essential — without it, sequential calls accumulate depth.
+        /// This test makes many sequential calls; if the exit decrement is removed,
         /// after MaxRecursionDepth calls, the next call would falsely trigger depth protection.
-        /// Kills mutant: s_depthOut++ removal at L105.
+        /// Kills mutant: exit decrement removal.
         /// </summary>
         [Fact]
         public void Map_ManySequentialCalls_NoFalseDepthTrigger()
         {
             Mapper.MaxRecursionDepth = 10;
 
-            // Make 20 sequential calls — if s_depthOut++ is removed,
-            // after 10 calls s_depthIn-s_depthOut = 11 > 10, would throw
+            // Make 20 sequential calls — if the exit decrement is removed,
+            // after 10 calls depth = 11 > 10, would throw
             for (int i = 0; i < 20; i++)
             {
                 var source = new FullTypeEntity { IntProp = i };
@@ -89,7 +89,7 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// s_depthOut++ removal in update Map overload (L137).
+        /// Exit decrement removal in the update Map overload.
         /// Same pattern: many sequential update calls.
         /// </summary>
         [Fact]
@@ -107,10 +107,8 @@ namespace NCMapper.Tests.Tests
         }
 
         /// <summary>
-        /// MaxRecursionDepth = 1 with recursive type → triggers depth protection.
-        /// Kills mutant: > to >= (with depth=1, first recursive call has diff=2,
-        /// both > 1 and >= 1 would trigger; but for MaxRecursionDepth=2, diff=2,
-        /// > 2 would NOT trigger while >= 2 would).
+        /// Tightened MaxRecursionDepth with a recursive type — a plain non-recursive call still
+        /// succeeds, i.e. the depth guard does not misfire on single-level mappings.
         /// </summary>
         [Fact]
         public void Map_RecursiveType_ExceedsDepth_Throws()
@@ -135,11 +133,11 @@ namespace NCMapper.Tests.Tests
         }
 
         // ================================================================
-        // Map null guards — L92, L124
+        // Map null guards
         // ================================================================
 
         /// <summary>
-        /// Map(null, target, action) — both null guards at L124.
+        /// Map(null, target, action) — both null guards.
         /// Kills mutant: source == null || target == null removal.
         /// </summary>
         [Fact]
@@ -173,7 +171,7 @@ namespace NCMapper.Tests.Tests
 
         /// <summary>
         /// MapList with List source and no action → fast path (MapListFunc).
-        /// Kills mutant: sources is List<TSource> check removal at L163.
+        /// Kills mutant: sources is List<TSource> check removal.
         /// </summary>
         [Fact]
         public void MapList_ListSource_NoAction_FastPath()
@@ -196,7 +194,7 @@ namespace NCMapper.Tests.Tests
 
         /// <summary>
         /// MapList with array source and no action → array fast path.
-        /// Kills mutant: sources is TSource[] check removal at L171.
+        /// Kills mutant: sources is TSource[] check removal.
         /// </summary>
         [Fact]
         public void MapList_ArraySource_NoAction_FastPath()
@@ -244,7 +242,7 @@ namespace NCMapper.Tests.Tests
 
         /// <summary>
         /// MapList with ICollection (non-List) source → capacity-optimized path.
-        /// Kills mutant: sources is ICollection<TSource> check at L179.
+        /// Kills mutant: sources is ICollection<TSource> check removal.
         /// </summary>
         [Fact]
         public void MapList_ICollection_NonList_Source()
@@ -285,7 +283,7 @@ namespace NCMapper.Tests.Tests
 
         /// <summary>
         /// MapList slow path with action → action is called per element.
-        /// Kills mutant: action invocation removal in slow path L246.
+        /// Kills mutant: action invocation removal in the slow path.
         /// </summary>
         [Fact]
         public void MapList_SlowPath_WithAction()
@@ -307,7 +305,7 @@ namespace NCMapper.Tests.Tests
 
         /// <summary>
         /// MapList slow path without action → uses optimized no-action loop.
-        /// Kills mutant: action == null branch at L225 in MapListSlow.
+        /// Kills mutant: action == null branch in MapListSlow.
         /// </summary>
         [Fact]
         public void MapList_SlowPath_NoAction()
@@ -327,12 +325,12 @@ namespace NCMapper.Tests.Tests
         }
 
         // ================================================================
-        // MapListWithCapacity null elements — L204-207
+        // ICollection path null elements
         // ================================================================
 
         /// <summary>
         /// MapList with null elements preserves them in the result.
-        /// Kills mutant: null element handling removal at L204-207.
+        /// Kills mutant: null element handling removal.
         /// </summary>
         [Fact]
         public void MapList_NullElements_Preserved()
@@ -356,7 +354,7 @@ namespace NCMapper.Tests.Tests
 
         /// <summary>
         /// MapList with action and null elements — null element skips action.
-        /// Kills mutant: null check in action path at L239.
+        /// Kills mutant: null check in the action path.
         /// </summary>
         [Fact]
         public void MapList_WithAction_NullElements_SkipAction()
@@ -379,14 +377,14 @@ namespace NCMapper.Tests.Tests
         }
 
         // ================================================================
-        // MapList s_depthOut++ — L166, L174, L182, L188
-        // Kills: s_depthOut++ removal at each return path
+        // MapList exit decrement on every return path
+        // Kills: exit decrement removal at each return path
         // ================================================================
 
         /// <summary>
-        /// MapList sequential calls — if s_depthOut++ is removed at any return path,
+        /// MapList sequential calls — if the exit decrement is removed at any return path,
         /// subsequent calls accumulate false depth and eventually throw.
-        /// Kills mutant: s_depthOut++ removal at L166 (List fast path).
+        /// Kills mutant: exit decrement removal (List fast path).
         /// </summary>
         [Fact]
         public void MapList_ListPath_ManySequential_NoAccumulation()
@@ -404,7 +402,7 @@ namespace NCMapper.Tests.Tests
 
         /// <summary>
         /// MapList array path sequential calls.
-        /// Kills mutant: s_depthOut++ removal at L174 (array fast path).
+        /// Kills mutant: exit decrement removal (array fast path).
         /// </summary>
         [Fact]
         public void MapList_ArrayPath_ManySequential_NoAccumulation()
@@ -422,7 +420,7 @@ namespace NCMapper.Tests.Tests
 
         /// <summary>
         /// MapList ICollection path sequential calls.
-        /// Kills mutant: s_depthOut++ removal at L182.
+        /// Kills mutant: exit decrement removal (ICollection path).
         /// </summary>
         [Fact]
         public void MapList_ICollectionPath_ManySequential_NoAccumulation()
@@ -439,7 +437,7 @@ namespace NCMapper.Tests.Tests
 
         /// <summary>
         /// MapList slow path sequential calls.
-        /// Kills mutant: s_depthOut++ removal at L188.
+        /// Kills mutant: exit decrement removal (slow path).
         /// </summary>
         [Fact]
         public void MapList_SlowPath_ManySequential_NoAccumulation()
@@ -455,12 +453,12 @@ namespace NCMapper.Tests.Tests
         }
 
         // ================================================================
-        // MapList null source — L149
+        // MapList null source
         // ================================================================
 
         /// <summary>
         /// MapList(null) returns null.
-        /// Kills mutant: null guard removal at L149.
+        /// Kills mutant: null guard removal.
         /// </summary>
         [Fact]
         public void MapList_NullSource_Returns_Null()

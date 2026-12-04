@@ -22,6 +22,7 @@
   </Folder>
   <Folder Name="/benchmarks/">
     <Project Path="benchmarks/NCMapper.Benchmarks/NCMapper.Benchmarks.csproj" />
+    <Project Path="benchmarks/NCMapper.LoadBench/NCMapper.LoadBench.csproj" />
     <Project Path="benchmarks/NCMapper.SelfBench/NCMapper.SelfBench.csproj" />
   </Folder>
 </Solution>

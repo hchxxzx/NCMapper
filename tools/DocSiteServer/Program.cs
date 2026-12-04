@@ -17,6 +17,11 @@ using Microsoft.Extensions.Logging;
 //   * 站点根 = exe 所在目录下 site/（或上级目录 site/，兼容打包两种布局）
 //   * 默认文件 index.html；路径穿越防护由 ASP.NET 静态文件中间件内置
 // 用法：DocSiteServer [端口]
+//
+// 门禁边界：本工程有意不收录进 NCMapper.slnx——CI 与本地门禁均不构建它。
+// 构建只发生在离线包出货链（scripts/build-offline-docs.sh 的 dotnet publish），
+// 而仓库级 RestoreLockedMode=true 使这条出货链同时充当本工程的锁文件一致性门：
+// packages.lock.json 与中央包管理一旦漂移，发布构建当场 NU1004 失败。
 
 int port = ResolvePort(args);
 

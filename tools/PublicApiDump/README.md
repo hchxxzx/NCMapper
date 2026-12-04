@@ -78,6 +78,8 @@ IDENTICAL  core (1075) / Dapper (278) / SourceGen (23) / EFCore (112) / FreeSql 
 本工程**不入** `NCMapper.slnx` / `NCMapper.Lib.slnf`，CI 与本地门禁也不构建它
 （同 `tools/DocSiteServer` 先例）；`IsPackable=false`，不参与打包与发布链。
 PublicApi 基线的**判定门**始终是 `PublicApiTests` 快照门，本工具只负责生成。
+锁文件一致性不经全量门禁（不在 `NCMapper.slnx` 即不被 `dotnet restore NCMapper.slnx --locked-mode` 覆盖），
+由 §3 的人工重锁规程兜底：改依赖后显式 `dotnet restore -p:RestoreLockedMode=false` 重生成，并随改动同批提交。
 
 ## 相关文档
 

@@ -3,34 +3,52 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
-  <!-- 核心库依赖 — 按 TFM 分档（T2，2026-12-01）：每包 3 条（net8/9 合并、net10、net11），Condition 见各行 -->
+  <!-- 核心库依赖 — 按 TFM 分档：每包 4 条（net8、net9、net10、net11 各一档），Condition 见各行 -->
   <!--
-    版本写法约定：一律使用精确版本 "[x.y.z]"。
-    裸版本号（如 "9.0.0"）在 NuGet 里等于浮动范围 [9.0.0, )，restore 会取范围内最新版：
-    本机有缓存时看不出问题，全新 CI runner 却会取到上游新发布的版本，与 lock 文件记录的
-    版本不一致 → RestoreLockedMode 下报 NU1004。曾因此导致 CI 在依赖上游发版后无故转红。
-    升级依赖时改这里并重新生成 lock 文件，让版本变更是显式动作，而不是 restore 时的隐式漂移。
+    版本写法约定（2026-12-04 修订，推翻旧约定）：
+    · 会打进 nupkg 的依赖（本表 M.E. 五包 + EF Core 四件套）一律写「下限式」裸版本，
+      即只声明最低可用版本，不加上界、不加方括号。
+      原因：方括号 "[x.y.z]" 是精确锁定，会原样写进 nuspec，强制下游只能用这一个版本。
+      同一大版本内锁定会与下游自己的 M.E./EF Core 引用打架——轻则 NU1608 警告
+      （下游已直接引用更高版），重则 NU1107 硬错误（下游靠传递依赖拿到更高版，还原失败）。
+    · 下限按 TFM 对齐该框架的最低大版本（net8→8.0.0、net9→9.0.0、net10→10.0.0、
+      net11→11.0.0），不把下游抬到更高大版本。
+    · 可复现性不靠锁版本号，靠 packages.lock.json + RestoreLockedMode（见 Directory.Build.props）：
+      lock 记录 requested 区间与 resolved 实际版本，CI 上不会隐式漂移。
+    · 旧注释曾称「裸版本 = 浮动取最新版」——该说法经实测为误：裸版本取的是满足条件的
+      最低可用版本（裸写 10.0.0 解析到 10.0.0；真正浮动的是 10.* 星号写法）。
   -->
   <ItemGroup>
-    <!-- T2（2026-12-01）：M.E. 五包按 TFM 分档（net8/9 合并、net10、net11 三档）。
-         DI.Abstractions 的 net8/9/10 三档维持 [10.0.10] 不降级（CVE-2025-6965 覆盖口径），仅 net11 升 [11.0.0]。 -->
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="[10.0.10]" Condition="'$(TargetFramework)' == 'net8.0' OR '$(TargetFramework)' == 'net9.0'" />
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="[10.0.10]" Condition="'$(TargetFramework)' == 'net10.0'" />
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="[11.0.0]" Condition="'$(TargetFramework)' == 'net11.0'" />
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="[9.0.0]" Condition="'$(TargetFramework)' == 'net8.0' OR '$(TargetFramework)' == 'net9.0'" />
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="[10.0.0]" Condition="'$(TargetFramework)' == 'net10.0'" />
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="[11.0.0]" Condition="'$(TargetFramework)' == 'net11.0'" />
-    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="[9.0.0]" Condition="'$(TargetFramework)' == 'net8.0' OR '$(TargetFramework)' == 'net9.0'" />
-    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="[10.0.0]" Condition="'$(TargetFramework)' == 'net10.0'" />
-    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="[11.0.0]" Condition="'$(TargetFramework)' == 'net11.0'" />
-    <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="[9.0.0]" Condition="'$(TargetFramework)' == 'net8.0' OR '$(TargetFramework)' == 'net9.0'" />
-    <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="[10.0.0]" Condition="'$(TargetFramework)' == 'net10.0'" />
-    <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="[11.0.0]" Condition="'$(TargetFramework)' == 'net11.0'" />
-    <!-- DI 版本分裂历史：net10 预览 vs net8/9 稳定已统一为 10.0.10；本表分档现仅表达 net11 升级 -->
+    <!-- M.E. 五包：下限式，按 TFM 逐档对齐最低大版本（net8 与 net9 不再合并——两者下限不同）。
+         旧值 net8/9/10 三档曾一律 [10.0.10]（注释称 CVE-2025-6965 覆盖口径）；
+         经核 NVD，CVE-2025-6965 属 SQLite（<3.50.2 聚合项数越界），与 M.E. 无关，该归因不成立。 -->
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.0" Condition="'$(TargetFramework)' == 'net8.0'" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.0" Condition="'$(TargetFramework)' == 'net9.0'" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.0" Condition="'$(TargetFramework)' == 'net10.0'" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.0" Condition="'$(TargetFramework)' == 'net11.0'" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="8.0.0" Condition="'$(TargetFramework)' == 'net8.0'" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="9.0.0" Condition="'$(TargetFramework)' == 'net9.0'" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" Condition="'$(TargetFramework)' == 'net10.0'" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" Condition="'$(TargetFramework)' == 'net11.0'" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="8.0.0" Condition="'$(TargetFramework)' == 'net8.0'" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="9.0.0" Condition="'$(TargetFramework)' == 'net9.0'" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.0" Condition="'$(TargetFramework)' == 'net10.0'" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="11.0.0" Condition="'$(TargetFramework)' == 'net11.0'" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="8.0.0" Condition="'$(TargetFramework)' == 'net8.0'" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="9.0.0" Condition="'$(TargetFramework)' == 'net9.0'" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.0" Condition="'$(TargetFramework)' == 'net10.0'" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="11.0.0" Condition="'$(TargetFramework)' == 'net11.0'" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration" Version="8.0.0" Condition="'$(TargetFramework)' == 'net8.0'" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration" Version="9.0.0" Condition="'$(TargetFramework)' == 'net9.0'" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration" Version="10.0.0" Condition="'$(TargetFramework)' == 'net10.0'" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration" Version="11.0.0" Condition="'$(TargetFramework)' == 'net11.0'" />
   </ItemGroup>
   <!-- 源生成器依赖 -->
   <ItemGroup>
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="[4.8.0]" />
+    <!-- 下限式（同 M.E. 口径）：本包经 PrivateAssets="all" 不外传给下游，
+         但本仓自测工程（SourceGen.Tests / Benchmarks）用 VersionOverride 升到 5.6.0，
+         精确锁定会触发 NU1608；改下限式后自测工程可自由升版。 -->
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" />
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="[10.0.301]" />
   </ItemGroup>
   <!-- 测试依赖（全库仅 xunit.v3，ci-only）
@@ -43,22 +61,26 @@
     <PackageVersion Include="FreeSql" Version="[3.5.103, 4.0.0)" />
     <PackageVersion Include="FreeSql.Provider.Sqlite" Version="[3.5.103, 4.0.0)" />
     <PackageVersion Include="Dapper" Version="[2.1.35, 3.0.0)" />
-    <!-- T2（2026-12-01）：EF Core 四件套按 TFM 分档（原 [9.0.0, 10.0.0) 区间），net8/9 合并、net10、net11 -->
-    <PackageVersion Include="Microsoft.Data.Sqlite" Version="[9.0.0]" Condition="'$(TargetFramework)' == 'net8.0' OR '$(TargetFramework)' == 'net9.0'" />
-    <PackageVersion Include="Microsoft.Data.Sqlite" Version="[10.0.0]" Condition="'$(TargetFramework)' == 'net10.0'" />
-    <PackageVersion Include="Microsoft.Data.Sqlite" Version="[11.0.0]" Condition="'$(TargetFramework)' == 'net11.0'" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="[9.0.0]" Condition="'$(TargetFramework)' == 'net8.0' OR '$(TargetFramework)' == 'net9.0'" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="[10.0.0]" Condition="'$(TargetFramework)' == 'net10.0'" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="[11.0.0]" Condition="'$(TargetFramework)' == 'net11.0'" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="[9.0.0]" Condition="'$(TargetFramework)' == 'net8.0' OR '$(TargetFramework)' == 'net9.0'" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="[10.0.0]" Condition="'$(TargetFramework)' == 'net10.0'" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="[11.0.0]" Condition="'$(TargetFramework)' == 'net11.0'" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="[9.0.0]" Condition="'$(TargetFramework)' == 'net8.0' OR '$(TargetFramework)' == 'net9.0'" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="[10.0.0]" Condition="'$(TargetFramework)' == 'net10.0'" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="[11.0.0]" Condition="'$(TargetFramework)' == 'net11.0'" />
-    <PackageVersion Include="Microsoft.Extensions.Configuration" Version="[9.0.0]" Condition="'$(TargetFramework)' == 'net8.0' OR '$(TargetFramework)' == 'net9.0'" />
-    <PackageVersion Include="Microsoft.Extensions.Configuration" Version="[10.0.0]" Condition="'$(TargetFramework)' == 'net10.0'" />
-    <PackageVersion Include="Microsoft.Extensions.Configuration" Version="[11.0.0]" Condition="'$(TargetFramework)' == 'net11.0'" />
+    <!-- EF Core 四件套：下限式，按 TFM 逐档对齐最低大版本（net8 与 net9 不再合并——两者下限不同）。
+         旧值 net8/9 合并 [9.0.0]、net10 [10.0.0]、net11 [11.0.0]，方括号会锁死下游。
+         注意：EF Core 各包之间存在严格的同版本约束（Relational 不得高于主包），
+         下限式在这里是安全的——下游若统一升到更高版，五包一起升仍满足各自下限。 -->
+    <PackageVersion Include="Microsoft.Data.Sqlite" Version="8.0.0" Condition="'$(TargetFramework)' == 'net8.0'" />
+    <PackageVersion Include="Microsoft.Data.Sqlite" Version="9.0.0" Condition="'$(TargetFramework)' == 'net9.0'" />
+    <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.0" Condition="'$(TargetFramework)' == 'net10.0'" />
+    <PackageVersion Include="Microsoft.Data.Sqlite" Version="11.0.0" Condition="'$(TargetFramework)' == 'net11.0'" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="8.0.0" Condition="'$(TargetFramework)' == 'net8.0'" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="9.0.0" Condition="'$(TargetFramework)' == 'net9.0'" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.0" Condition="'$(TargetFramework)' == 'net10.0'" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="11.0.0" Condition="'$(TargetFramework)' == 'net11.0'" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="8.0.0" Condition="'$(TargetFramework)' == 'net8.0'" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="9.0.0" Condition="'$(TargetFramework)' == 'net9.0'" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.0" Condition="'$(TargetFramework)' == 'net10.0'" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.0" Condition="'$(TargetFramework)' == 'net11.0'" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.0" Condition="'$(TargetFramework)' == 'net8.0'" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.0" Condition="'$(TargetFramework)' == 'net9.0'" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.0" Condition="'$(TargetFramework)' == 'net10.0'" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.0" Condition="'$(TargetFramework)' == 'net11.0'" />
     <!-- CodeCoverage 随 xunit 4.x 迁移升到 18.12.0（要求 MTP 2.x；xunit.v3 4.0.3 带来的 xunit.v3.mtp-v2 提供 MTP 2.5.0）。ci-only -->
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="[18.12.0]" />
     <PackageVersion Include="PublicApiGenerator" Version="[11.1.0]" />

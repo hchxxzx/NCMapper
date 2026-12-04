@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0-preview.3] - 2026-12-04
+
 ### 新增
 
 - **支持 .NET 11（`net11.0` 目标框架）**：核心库与全部扩展包新增 `net11.0` 目标框架（多目标顺序 `net8.0;net9.0;net10.0;net11.0`），SDK 由 `global.json` 锁定 11.0.100。

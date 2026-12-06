@@ -61,10 +61,10 @@ AsDto 终端方法内部通过各扩展包自有的降级检测器（`FreeSqlDeg
 | NCMapper 命名空间特性未实现 `IProjectionPolicy`                   | 安全兜底：未声明的特性默认降级                                                     |
 | 集合类型不可投影（C-1）                                            | DTO 属性为 `T[]` / `HashSet<T>` 等不可翻译类型时降级                             |
 | 嵌套 DTO 无无参构造器（C-3）                                       | record 类型等无 Default Ctor 时降级                                        |
-| 全局忽略清单命中（目标侧或源侧）                                      | DTO 属性命中忽略清单，或异名 `[MapProperty].FromField` 源字段命中清单时降级（映射对级豁免 `OverrideIgnore=true` 不降级） |
+| 全局忽略清单命中（目标侧或源侧）                                      | DTO 属性命中忽略清单，或异名 `[MapProperty].FromField` 源字段命中清单时，由投影构建器剔除该属性的数据绑定（SQL 中该列以常量占位）——**不触发降级**；映射对级豁免 `OverrideIgnore=true` 时该判定跳过 |
 | Pipeline PostMap 注册                                      | `HasPostMapFor(sourceType, targetType)` 为 true，触发降级，切换为内存映射路径 |
 
-> **扁平化/点路径叶节点命中忽略清单不触发降级**：降级检测器静态判定的“源侧命中”仅覆盖可预检的异名 `FromField` 源字段；命名约定扁平化（`AuthorName → Author.Name`）与点路径（`Author.Name`）的叶节点命中发生在投影表达式构建期（`TryBuildFlattenedExpression` / `TryBuildDotPathExpression` 叶节点判定），命中后投影直接跳过该属性——与内存映射同形态（属性留空），**非数据丢失路径**，无需降级。判定粒度=叶节点，中间导航节点命中不判定（与源生成器值模型管线一致）。
+> **忽略清单命中一律不触发降级**：无论判定发生在降级检测器静态预检（可预检的异名 `FromField` 源字段）还是投影表达式构建期（命名约定扁平化 `AuthorName → Author.Name` 与点路径 `Author.Name` 的叶节点），命中后均由投影构建器剔除该属性的数据绑定——属性不再从源实体列读取，SQL 中该列以常量占位（值为该属性在 DTO 构造完成后的初值），**非数据丢失路径**。扁平化/点路径的判定粒度=叶节点，中间导航节点命中不判定（与源生成器值模型管线一致）。
 
 各扩展包降级检测器均带缓存（`ConcurrentDictionary`，key 含 Pipeline 版本号），Pipeline 注册新回调后旧缓存自动失效。降级时通过 `MapTracer.Write` 输出诊断（需 `MapTracer.GloballyEnabled = true`）。
 

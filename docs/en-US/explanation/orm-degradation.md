@@ -51,14 +51,17 @@ The degradation detector (`DegradationDetectorBase`) scans source/target types i
 | Parameterless constructor missing on top-level DTO | Types like `record` cannot support projection expression construction | Top-level |
 | Class-/property-level attribute with `RequiresDowngrade` | e.g., `[Convert]`, `[Mask]`, `[MapProperty(IsFromJson = true)]` | Class-/property-level |
 | Unknown NCMapper attribute | Attributes without declared projection strategy fall back safely to degradation | Class-/property-level |
-| Match against global ignore list | DTO property matches ignore list (bypassed if `OverrideIgnore = true`) | Top-level |
 | Non-projectable collection type | e.g., `T[]`, `HashSet<T>` | EFCore-specific |
 | Collection navigation / cross-table nested access | FreeSql translation limitation (conservative policy) | FreeSql-specific |
 | Parameterless constructor missing on nested DTO | Nested levels impose same constructibility requirement | Nested |
 | Pipeline `PostMap` registered | `HasPostMapFor` returns `true` | Top-level/nested |
 | Nesting depth exceeded | EFCore = 8, FreeSql = 3 | Nested |
 
-> **Property-level `[MapIgnore]` and the global ignore list are two different concepts**: a property-level `[MapIgnore]` annotation (effective per mapping direction) causes the projection builder to drop that property's **data binding** — the property is no longer read from the source entity column, and the column appears in SQL as a constant placeholder (the property's initial value after DTO construction, e.g. `NULL` or `""`), so a **property-level `[MapIgnore]` does not trigger degradation** (property-level annotations no longer trigger degradation, whereas they previously could be misjudged as matching the ignore-list check); a DTO property name matching the **global ignore list** still triggers degradation. The `OverrideIgnore=true` exemption can be declared through either the attribute or the Fluent channel — both are honored with identical semantics, read precisely per `(source type, target type, property name)` mapping pair. Note also that this check is **asymmetric across ORMs** (cross-ORM asymmetry): a global ignore list hit is a FreeSql-specific check and is not part of the EFCore detector — the same mapping configuration may produce different degradation verdicts on different ORMs.
+> **Neither property-level `[MapIgnore]` nor the global ignore list triggers degradation**: both operate on **projection column exclusion** — properties matched by a property-level `[MapIgnore]` (effective per mapping direction) or by the global ignore list have their **data binding** dropped by the projection builder; the property is no longer read from the source entity column, and the column appears in SQL as a constant placeholder (the property's initial value after DTO construction, e.g. `NULL` or `""`). Degradation is only needed when projection cannot exclude a column; both of these exclusions are completed at projection time, hence no degradation.
+>
+> The `OverrideIgnore=true` exemption can be declared through either the attribute or the Fluent channel — both are honored with identical semantics, read precisely per `(source type, target type, property name)` mapping pair. That is, when one DTO is mapped from multiple sources, an exemption declared on one source does not also release the sensitive properties of the other sources.
+>
+> **Historical note**: a global ignore list match used to trigger degradation (because projection could not truly exclude that column at the time); that check has been retired now that projection-level column trimming is in place.
 
 Degradation strategy differences across ORM extension packages:
 
@@ -66,7 +69,7 @@ Degradation strategy differences across ORM extension packages:
 |-----------|--------|---------|
 | Max nesting depth | 8 | 3 |
 | Collection projection | Supports projectable collections | Any collection element triggers degradation |
-| ORM-specific checks | Non-projectable collections | Global ignore list / collection navigation / cross-table nested access |
+| ORM-specific checks | Non-projectable collections | Collection navigation / cross-table nested access |
 
 These differences stem from varying SQL translation capabilities: FreeSql adopts a conservative limit (depth 3), while EFCore is more aggressive (depth 8). Dapper has no degradation detector and always uses full in-memory mapping (user fully controls `SELECT`; no SQL-side projection capability).
 
@@ -214,7 +217,7 @@ Same pattern: `NCMapperEFCoreGuardExtensions` marks `AsDto` chains following `Gr
 | Concept | Description |
 |---------|-------------|
 | Degradation definition | Automatic fallback to two-step mapping (SQL entity query + in-memory mapping) when SQL translation fails |
-| Trigger conditions | Missing parameterless constructor / `[Convert]` / `[Mask]` / global ignore list match / collections / nesting depth / `PostMap` |
+| Trigger conditions | Missing parameterless constructor / `[Convert]` / `[Mask]` / collections / nesting depth / `PostMap` (property-level `[MapIgnore]` and the global ignore list **do not** trigger degradation — handled by projection column exclusion) |
 | ORM differences | EFCore max depth = 8, FreeSql max depth = 3, Dapper has no detector |
 | Degradation behavior | Result-consistent + auto `Include` + trace-observable |
 | Observation method | Set `MapTracer.GloballyEnabled = true` to view degradation reasons |

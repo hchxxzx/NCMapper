@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **FreeSql 投影不裁剪 SELECT 列导致敏感列泄露**：FreeSql 的 `ToList(Expression)` 在根层按「目标 DTO 的属性集合」决定 SELECT 列，不按表达式里赋了哪些属性——DTO 上有该属性、表达式没赋值时自动补列。因此 `[MapIgnore]` 标注的列虽被投影表达式剔除，SQL 仍会查出并回填。修法为给被忽略属性绑一条占位常量（取该属性在 DTO 构造完成后的初值），堵死隐式补列。该缺陷此前被「误降级」掩盖（降级走内存映射会正确忽略该属性），属性级忽略不再误触发降级后才暴露。EFCore 走 LINQ Select 投影本就严格裁剪，不受影响（`ProjectionStrategy.BindIgnoredAsDefaultConstant` 开关控制，EFCore 侧为 false）。
 - **两个属性映射同一源时生成 CS0128**：集合映射临时变量名原为 `_list_{目标属性名}`，反向映射时两个源属性映射到同一目标属性会在同一方法体内重复定义。现加源属性名后缀保证唯一。
 - **`[MapIgnore]` 三方向契约与投影列锁定补测**：`Direction.Both` / `ToDto` / `ToEntity` 三态均不降级，`ToEntity` 标注的属性仍在投影列内；负向覆盖全局清单命中场景。
+- **Fluent 投影明细腿敏感列泄露（占位绑定遗漏）**：全局忽略清单不再触发降级后，快照明细腿（Fluent 映射走投影的路径）命中忽略清单或属性级映射缺失时仍用「跳过不绑定」老写法——FreeSql 根层隐式补列会把被压掉的敏感列照样 SELECT 出来并回填进 DTO。现改绑占位常量（与兜底腿 / slot 差集同形态；EFCore 通道经 `BindIgnoredAsDefaultConstant=false` 开关不受影响）。新增「两源同 DTO、仅一源声明 overrideIgnore」SQL 级用例锁定精确对判别：豁免源 SQL 含列且结果有值，未豁免源 SQL 不含列且结果占位 null；变异验证（并集注入）确认用例能抓住精确对→并集回归。
 
 ## [1.0.0-preview.3] - 2026-12-04
 

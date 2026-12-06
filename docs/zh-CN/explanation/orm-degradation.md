@@ -55,6 +55,8 @@ NCMapper 的选择是：**能投影就投影，不能投影就降级，保证所
 | Pipeline PostMap 注册 | `HasPostMapFor` 为 true | 顶层/嵌套 |
 | 嵌套深度超限 | EFCore=8 / FreeSql=3 | 嵌套 |
 
+> **属性级 `[MapIgnore]` 与全局忽略清单是两个不同概念**：属性级 `[MapIgnore]` 标注（按映射方向生效）由投影构建器在构建投影时自行剔除对应列，**属性级 `[MapIgnore]` 不触发降级**（属性级标注不再触发降级，此前属性级忽略会被误判命中忽略清单检查）；而 DTO 属性名命中**全局忽略清单**仍会触发降级。豁免位 `OverrideIgnore=true` 通过特性与 Fluent 两条通道均可声明，二者同语义生效，按（源类型, 目标类型, 属性名）映射对精确读取。另注意这一检查**跨 ORM 不对称**：全局忽略清单命中属 FreeSql 特有检查，EFCore 检测器不含该项——同一份映射配置在不同 ORM 下的降级结论可能不同。
+
 两个 ORM 扩展包的降级策略差异：
 
 | 维度 | EFCore | FreeSql |
@@ -114,6 +116,7 @@ NCMapper 的选择是：**能投影就投影，不能投影就降级，保证所
 
 - **结果一致**：内存映射执行全部特性（`[Convert]`、`[Mask]`、PostMap 全量生效），与 `Mapper.MapList` 结果相同
 - **自动 Include**：降级路径自动分析 DTO 的跨表字段依赖并追加导航 `Include`，避免 N+1 查询（[orm-projection-design 自动 Include](./orm-projection-design.md#自动-include-机制)）
+- **子表按名匹配填充**：降级路径中集合导航的子表数据按「DTO 属性名 ↔ 实体导航名」同名匹配填充；**异名集合属性需配 `[MapProperty]` 声明来源导航，否则子表集合留空**。开启 Trace 后，名称不一致会输出「DTO 属性 X ← 实体导航 Y，名称不一致，内存映射按名匹配将留空」的诊断行
 - **多一次查询**：代价是 SQL 查实体 + 内存映射两步，数据量大时可观测
 
 ### 3.2 可观测性

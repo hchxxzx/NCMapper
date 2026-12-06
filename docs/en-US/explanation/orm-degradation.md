@@ -58,6 +58,8 @@ The degradation detector (`DegradationDetectorBase`) scans source/target types i
 | Pipeline `PostMap` registered | `HasPostMapFor` returns `true` | Top-level/nested |
 | Nesting depth exceeded | EFCore = 8, FreeSql = 3 | Nested |
 
+> **Property-level `[MapIgnore]` and the global ignore list are two different concepts**: a property-level `[MapIgnore]` annotation (effective per mapping direction) is stripped by the projection builder when constructing the projection, so a **property-level `[MapIgnore]` does not trigger degradation** (property-level annotations no longer trigger degradation, whereas they previously could be misjudged as matching the ignore-list check); a DTO property name matching the **global ignore list** still triggers degradation. The `OverrideIgnore=true` exemption can be declared through either the attribute or the Fluent channel — both are honored with identical semantics, read precisely per `(source type, target type, property name)` mapping pair. Note also that this check is **asymmetric across ORMs** (cross-ORM asymmetry): a global ignore list hit is a FreeSql-specific check and is not part of the EFCore detector — the same mapping configuration may produce different degradation verdicts on different ORMs.
+
 Degradation strategy differences across ORM extension packages:
 
 | Dimension | EFCore | FreeSql |
@@ -117,6 +119,7 @@ Key behaviors of the degraded path:
 
 - **Result consistency**: In-memory mapping applies *all* features (`[Convert]`, `[Mask]`, `PostMap`) fully — identical to `Mapper.MapList` output.
 - **Auto `Include`**: The degraded path automatically analyzes cross-table field dependencies in the DTO and appends required navigation `Include`s — eliminating N+1 queries ([see orm-projection-design Auto-Include Mechanism](./orm-projection-design.md#automatic-include-mechanism)).
+- **Child tables are filled by name matching**: in the degraded path, collection-navigation child data is filled by matching the DTO property name against the entity navigation name; **a renamed (aliased) collection property must be declared with `[MapProperty]` pointing at its source navigation — otherwise the child collection is left empty**. With Trace enabled, a name mismatch emits the diagnostic line “DTO property X ← entity navigation Y: names differ; in-memory name matching will leave it empty”.
 - **One extra query**: Cost is two steps — SQL entity fetch + in-memory mapping — observable under high-volume scenarios.
 
 ### 3.2 Observability

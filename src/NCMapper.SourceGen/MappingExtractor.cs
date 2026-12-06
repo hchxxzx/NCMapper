@@ -214,6 +214,10 @@ namespace NCMapper.SourceGen;
             // NCMAP010：检测枚举映射成员无重叠
             DetectEnumNoOverlap(info);
 
+            // NCMAP010a/b/c：检测集合属性漏配——元素带 [MapFrom] 的目标集合属性
+            // 无同名源属性且无 [MapProperty] 时，按源侧导航三态给可执行诊断
+            DetectCollectionFillDiagnostics(info, sourceType);
+
             // NCMAP026：[Mask] 标注位置非规范（源侧）诊断
             // 触发条件：[Mask] 标注所在类 ≠ [MapFrom] 标注类（Mask 标在源侧 = 非规范位置）
             // Mask 语义单向（目标 string 脱敏），源侧标注不生效——仅诊断不消费（方案语义点②a）。
@@ -1452,6 +1456,162 @@ namespace NCMapper.SourceGen;
                     sb.Append($"[{n}]");
             }
             return sb.ToString();
+        }
+
+        /// <summary>
+        /// 检测集合属性漏配 — NCMAP010a/b/c 三分支
+        /// <para>触发前置（三条同时成立）：目标属性是集合类型且元素类型带 [MapFrom]（或注册表已有该对）；
+        /// 属性名在源类型属性里找不到同名项；该属性上没有 [MapProperty] 声明。
+        /// 分支：源类型存在未被占用的同元素类型导航 → 010a（Warning，消息含可照抄
+        /// [MapProperty(typeof(S), nameof(S.Z))]）；存在但全部被显式 [MapProperty] 占用 →
+        /// 010b（Warning，禁止照抄建议——照抄会触发 NCMAP009 重复映射警告，Warning 级非编译失败；
+        /// 建议拆独立查询 / Mapper.Pipeline.AddPostMap 回调）；不存在 → 010c（Info，框架无法自动填充 +
+        /// 当前投影 SQL 仅主表一条 + 两条出路：建导航 / 拆查询）。</para>
+        /// </summary>
+        /// <param name="info">映射信息（诊断追加到 info.Diagnostics）</param>
+        /// <param name="sourceType">源类型（[MapFrom] 构造参数）</param>
+        private static void DetectCollectionFillDiagnostics(MappingInfo info, INamedTypeSymbol sourceType)
+        {
+            foreach (var prop in info.AllTargetProperties)
+            {
+                // 前置③：属性上没有 [MapProperty] 声明（显式声明 = 开发者已点名来源，不报）
+                if (HasExplicitMapPropertyDeclaration(prop)) continue;
+
+                // 前置②：属性名在源类型属性里找不到同名项（与主链同名匹配同口径 OrdinalIgnoreCase）
+                if (FindProperty(sourceType, prop.Name) != null) continue;
+
+                // 前置①：目标属性是集合类型，且元素类型带 [MapFrom]（或已在注册表）
+                var elemType = TryGetCollectionElementType(prop.Type);
+                if (elemType is not INamedTypeSymbol elemNamed) continue;
+                if (!IsMapFromRegisteredPair(elemNamed)) continue;
+
+                // 树构建自引用集合排除：元素类型 == 本目标类型（自引用树形态）由
+                // TreeBuilder 递归填充，不属「漏配」；且本诊断仅挂特性通道提取链、
+                // Fluent 通道无对应发射——排除后双通道诊断面一致，等价门（A-17）不破
+                if (SymbolEqualityComparer.Default.Equals(elemNamed, info.TargetType)) continue;
+
+                // 分支判据：「同元素类型导航」= 源侧导航的集合元素类型 == 目标 DTO 元素的
+                // [MapFrom] 源实体类型（源侧导航天然是实体元素 List<EntityItem>，DTO 元素
+                // List<EntityItemDto> 的镜像）——不可用 DTO 元素直接比对，否则恒无导航。
+                var mappedEntityElem = GetMapFromSourceType(elemNamed) ?? elemNamed;
+                var entityElemNonNullable = UnwrapNullableElementType(mappedEntityElem);
+                var navs = new List<IPropertySymbol>();
+                foreach (var t in GetTypeAndBaseTypes(sourceType))
+                {
+                    foreach (var sp in t.GetMembers().OfType<IPropertySymbol>())
+                    {
+                        // 源侧 [MapIgnore] 双向跳过（与主链收集口径一致——标记忽略的导航不参与填充）
+                        if (ShouldIgnoreInDirection(sp, toDto: true) && ShouldIgnoreInDirection(sp, toDto: false))
+                            continue;
+                        var spElem = TryGetCollectionElementType(sp.Type);
+                        if (spElem is not INamedTypeSymbol spNamed) continue;
+                        if (!SymbolEqualityComparer.Default.Equals(UnwrapNullableElementType(spNamed), entityElemNonNullable))
+                            continue;
+                        navs.Add(sp);
+                    }
+                }
+
+                var location = prop.Locations.FirstOrDefault();
+                if (navs.Count == 0)
+                {
+                    // 010c：源类型不存在同元素类型导航
+                    info.Diagnostics.Add(new DiagnosticInfo
+                    {
+                        Descriptor = DiagnosticDescriptors.CollectionFillNoNavRule,
+                        Args = new object[] { prop.Name, elemNamed.Name, sourceType.Name },
+                        Location = location,
+                    });
+                    continue;
+                }
+
+                // 占用判定：导航属性 Z 是否已被本映射对内其他属性的显式 [MapProperty]（同名源字段
+                // FromField == Z）声明消费——按属性通道如实判定（Fluent 通道声明物化不携带符号，
+                // 检测仅特征通道口径，Fluent 占用形态漏判 010b→010a 降级为提示形态，如实备案）
+                var occupied = new List<string>();
+                var available = new List<string>();
+                foreach (var nav in navs)
+                {
+                    var consumed = info.AllTargetProperties.Any(p =>
+                        !SymbolEqualityComparer.Default.Equals(p, prop)
+                        && p.GetAttributes().Any(a =>
+                            AttrSymbolCache.DisplayName(a.AttributeClass) == AttributeNames.MapProperty
+                            && TryGetMapPropertyFromField(a, out var f)
+                            && string.Equals(f, nav.Name, StringComparison.OrdinalIgnoreCase)));
+                    (consumed ? occupied : available).Add(nav.Name);
+                }
+
+                if (available.Count > 0)
+                {
+                    // 010a：存在未被占用的同元素类型导航 → 给可照抄写法（Z 取第一个可用导航）
+                    var z = available[0];
+                    info.Diagnostics.Add(new DiagnosticInfo
+                    {
+                        Descriptor = DiagnosticDescriptors.CollectionFillNavAvailableRule,
+                        Args = new object[] { prop.Name, elemNamed.Name, sourceType.Name, z },
+                        Location = location,
+                    });
+                }
+                else
+                {
+                    // 010b：同元素类型导航全部被占用 → 禁止 [MapProperty] 建议，给出真实出路
+                    info.Diagnostics.Add(new DiagnosticInfo
+                    {
+                        Descriptor = DiagnosticDescriptors.CollectionFillNavOccupiedRule,
+                        Args = new object[] { prop.Name, elemNamed.Name, sourceType.Name, string.Join(", ", occupied) },
+                        Location = location,
+                    });
+                }
+            }
+        }
+
+        /// <summary>
+        /// 判定元素类型是否带 [MapFrom] — W-9 前置①的元素形态判定（保守口径，如实备案）
+        /// <para>沿继承层次查 [MapFrom] 即 true。「或在注册表」边界：提取期（per-pair ExtractMappingCore）
+        /// 不可见运行时注册表与 Fluent [MapperConfig] 声明物化（后者经独立提取管线，不进本符号态）——
+        /// 仅 [MapFrom] 标注的元素进入本诊断；Fluent 独占声明的元素 DTO 漏判不报（fail-quiet 方向：
+        /// 少报不误报，负向用例「元素不带 [MapFrom] 不报」同口径）。</para>
+        /// </summary>
+        /// <param name="elemType">集合元素类型符号</param>
+        /// <returns>元素类型带 [MapFrom] 返回 true</returns>
+        private static bool IsMapFromRegisteredPair(INamedTypeSymbol elemType)
+        {
+            foreach (var t in GetTypeAndBaseTypes(elemType))
+            {
+                if (t.GetAttributes().Any(a => AttrSymbolCache.DisplayName(a.AttributeClass) == AttributeNames.MapFrom))
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// 去除元素类型的值类型可空包装（Nullable&lt;T&gt; 值类型 → T）
+        /// <para>引用类型可空注解（Item? / Item）为同一符号，由
+        /// <see cref="SymbolEqualityComparer.Default"/> 比较天然对齐，无需处理。</para>
+        /// </summary>
+        /// <param name="type">元素类型符号</param>
+        /// <returns>底层类型符号</returns>
+        private static INamedTypeSymbol UnwrapNullableElementType(INamedTypeSymbol type)
+            => type.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T
+                ? (INamedTypeSymbol)type.TypeArguments[0]
+                : type;
+
+        /// <summary>
+        /// 读取类型 [MapFrom] 声明的源实体类型 — 供 010a/b「同元素类型导航」比对
+        /// <para>取 [MapFrom] 构造第 1 参数（typeof(S)）的 ITypeSymbol，沿继承层次查
+        /// （派生 DTO 继承基类 [MapFrom] 形态同覆盖）。无 [MapFrom] 返回 null。</para>
+        /// </summary>
+        /// <param name="type">目标类型符号（通常为集合元素 DTO）</param>
+        /// <returns>声明的源实体类型符号；未声明返回 null</returns>
+        private static INamedTypeSymbol? GetMapFromSourceType(INamedTypeSymbol type)
+        {
+            foreach (var t in GetTypeAndBaseTypes(type))
+            {
+                var attr = t.GetAttributes().FirstOrDefault(
+                    a => AttrSymbolCache.DisplayName(a.AttributeClass) == AttributeNames.MapFrom);
+                if (attr?.ConstructorArguments.Length >= 1 && attr.ConstructorArguments[0].Value is INamedTypeSymbol src)
+                    return src;
+            }
+            return null;
         }
 
         /// <summary>

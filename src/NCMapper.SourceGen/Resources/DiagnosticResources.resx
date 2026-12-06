@@ -135,6 +135,33 @@
   <data name="NCMAP010_Description" xml:space="preserve">
     <value>For enum-to-enum mapping, the source and target enums have completely different member names. Casting by underlying value may produce unexpected enum values. Check the enum definitions or use [Convert] for a custom conversion.</value>
   </data>
+  <data name="NCMAP010a_Title" xml:space="preserve">
+    <value>Collection property has an available navigation of the same element type on the source type</value>
+  </data>
+  <data name="NCMAP010a_Message" xml:space="preserve">
+    <value>Collection property '{0}' has no same-named source property and no [MapProperty] declaration; its element type '{1}' is [MapFrom]-registered, and source type '{2}' has an unoccupied navigation '{3}' of the same element type. Map it explicitly: [MapProperty(typeof({2}), nameof({2}.{3}))]</value>
+  </data>
+  <data name="NCMAP010a_Description" xml:space="preserve">
+    <value>The collection property cannot be filled automatically, but the source type exposes a navigation property of the same element type that is not yet consumed by any explicit [MapProperty] declaration. Copy the suggested [MapProperty] attribute verbatim to map it; without it the collection stays default (empty/null) in generated mapping code.</value>
+  </data>
+  <data name="NCMAP010b_Title" xml:space="preserve">
+    <value>Collection property maps to no source property; same-element-type navigations are all occupied</value>
+  </data>
+  <data name="NCMAP010b_Message" xml:space="preserve">
+    <value>Collection property '{0}' has no same-named source property and no explicit source declaration; its element type '{1}' is [MapFrom]-registered, but every same-element-type navigation on source type '{2}' ({3}) is already consumed by other target properties. Declaring another mapping onto the same navigation would trigger NCMAP009 duplicate-mapping warnings. Consider a separate query for this collection, or post-process it with a Mapper.Pipeline.AddPostMap callback.</value>
+  </data>
+  <data name="NCMAP010b_Description" xml:space="preserve">
+    <value>The source type's navigations of this element type are all bound to other target properties. Declaring another mapping onto the same navigation would trigger NCMAP009 duplicate-mapping warnings (Warning level); prefer a separate query or a Mapper.Pipeline.AddPostMap callback to fill the collection afterwards.</value>
+  </data>
+  <data name="NCMAP010c_Title" xml:space="preserve">
+    <value>Collection property cannot be filled: source type has no navigation of the element type</value>
+  </data>
+  <data name="NCMAP010c_Message" xml:space="preserve">
+    <value>Collection property '{0}' cannot be filled: its element type '{1}' is [MapFrom]-registered, but source type '{2}' has no navigation property of that element type. The framework cannot fill it automatically (auto-matching a navigation would guess semantics). The current projection SQL reads only the main table, so '{0}' stays default (empty/null). Options: add a navigation property of '{1}' on source type '{2}', or split a separate query for this collection.</value>
+  </data>
+  <data name="NCMAP010c_Description" xml:space="preserve">
+    <value>Without a source navigation of the element type, the framework cannot fill the collection automatically and the current projection SQL reads only the main table. Declare a navigation property on the source type or split a separate query for this collection.</value>
+  </data>
   <data name="NCMAP011_Title" xml:space="preserve">
     <value>Non-public type skipped by source generator</value>
   </data>

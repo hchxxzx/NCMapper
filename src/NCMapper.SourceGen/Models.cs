@@ -97,6 +97,9 @@ internal enum ConditionShape
                 [UnmappedSourceMemberRule.Id] = UnmappedSourceMemberRule,
                 [DuplicateFieldMappingRule.Id] = DuplicateFieldMappingRule,
                 [EnumNoOverlapRule.Id] = EnumNoOverlapRule,
+                [CollectionFillNavAvailableRule.Id] = CollectionFillNavAvailableRule,
+                [CollectionFillNavOccupiedRule.Id] = CollectionFillNavOccupiedRule,
+                [CollectionFillNoNavRule.Id] = CollectionFillNoNavRule,
                 [NonPublicTypeSkippedRule.Id] = NonPublicTypeSkippedRule,
                 [RecordCircularReferenceRule.Id] = RecordCircularReferenceRule,
                 [DeepCopyGraphUnknownRule.Id] = DeepCopyGraphUnknownRule,
@@ -259,6 +262,50 @@ internal enum ConditionShape
             defaultSeverity: DiagnosticSeverity.Warning,
             isEnabledByDefault: true,
             description: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP010_Description), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)));
+
+        /// <summary>
+        /// 集合漏配·可用导航 — 目标集合属性元素带 [MapFrom]、属性名无同名源属性、无 [MapProperty]，
+        /// 且源类型存在未被占用的同元素类型导航
+        /// <para>给出可直接照抄的 [MapProperty(typeof(S), nameof(S.Z))] 修法；
+        /// 与既有 NCMAP010（枚举成员无重叠）是不同 ID，无冲突。</para>
+        /// </summary>
+        public static readonly DiagnosticDescriptor CollectionFillNavAvailableRule = new(
+            id: "NCMAP010a",
+            title: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP010a_Title), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)),
+            messageFormat: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP010a_Message), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)),
+            category: "NCMapper",
+            defaultSeverity: DiagnosticSeverity.Warning,
+            isEnabledByDefault: true,
+            description: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP010a_Description), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)));
+
+        /// <summary>
+        /// 集合漏配·导航被占用 — 触发前置同上，但源类型的同元素类型导航已全部被其他属性的
+        /// 显式 [MapProperty] 占用
+        /// <para>禁止给出 [MapProperty] 建议（照抄会触发 NCMAP009 重复映射
+        /// 警告——Warning 级非编译失败，文案措辞遵守该口径）；改建议拆独立查询 / PostMap 回调筛选。</para>
+        /// </summary>
+        public static readonly DiagnosticDescriptor CollectionFillNavOccupiedRule = new(
+            id: "NCMAP010b",
+            title: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP010b_Title), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)),
+            messageFormat: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP010b_Message), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)),
+            category: "NCMapper",
+            defaultSeverity: DiagnosticSeverity.Warning,
+            isEnabledByDefault: true,
+            description: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP010b_Description), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)));
+
+        /// <summary>
+        /// 集合漏配·无可用导航 — 触发前置同上，且源类型不存在同元素类型导航
+        /// <para>框架无法自动填充（自动连导航属猜测语义，已裁定不做），
+        /// 明确当前投影 SQL 仅主表一条，两条出路：源类型建导航属性 / 拆独立查询。</para>
+        /// </summary>
+        public static readonly DiagnosticDescriptor CollectionFillNoNavRule = new(
+            id: "NCMAP010c",
+            title: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP010c_Title), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)),
+            messageFormat: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP010c_Message), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)),
+            category: "NCMapper",
+            defaultSeverity: DiagnosticSeverity.Info,
+            isEnabledByDefault: true,
+            description: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP010c_Description), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)));
 
         /// <summary>
         /// 非 public 类型跳过源生成器 — internal/private 类型标注 [MapFrom] 时跳过代码生成

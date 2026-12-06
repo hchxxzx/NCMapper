@@ -244,6 +244,78 @@ namespace NCMapper.SourceGen.Resources
             }
         }
 
+        internal static string NCMAP010a_Title
+        {
+            get
+            {
+                return ResourceManager.GetString("NCMAP010a_Title", resourceCulture);
+            }
+        }
+
+        internal static string NCMAP010a_Message
+        {
+            get
+            {
+                return ResourceManager.GetString("NCMAP010a_Message", resourceCulture);
+            }
+        }
+
+        internal static string NCMAP010a_Description
+        {
+            get
+            {
+                return ResourceManager.GetString("NCMAP010a_Description", resourceCulture);
+            }
+        }
+
+        internal static string NCMAP010b_Title
+        {
+            get
+            {
+                return ResourceManager.GetString("NCMAP010b_Title", resourceCulture);
+            }
+        }
+
+        internal static string NCMAP010b_Message
+        {
+            get
+            {
+                return ResourceManager.GetString("NCMAP010b_Message", resourceCulture);
+            }
+        }
+
+        internal static string NCMAP010b_Description
+        {
+            get
+            {
+                return ResourceManager.GetString("NCMAP010b_Description", resourceCulture);
+            }
+        }
+
+        internal static string NCMAP010c_Title
+        {
+            get
+            {
+                return ResourceManager.GetString("NCMAP010c_Title", resourceCulture);
+            }
+        }
+
+        internal static string NCMAP010c_Message
+        {
+            get
+            {
+                return ResourceManager.GetString("NCMAP010c_Message", resourceCulture);
+            }
+        }
+
+        internal static string NCMAP010c_Description
+        {
+            get
+            {
+                return ResourceManager.GetString("NCMAP010c_Description", resourceCulture);
+            }
+        }
+
         internal static string NCMAP011_Title
         {
             get

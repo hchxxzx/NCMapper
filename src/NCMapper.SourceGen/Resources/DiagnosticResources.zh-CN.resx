@@ -135,6 +135,33 @@
   <data name="NCMAP010_Description" xml:space="preserve">
     <value>枚举↔枚举映射时，源和目标枚举的成员名称完全不同。按底层值强转可能产生非预期的枚举值。建议检查枚举定义或使用 [Convert] 自定义转换.</value>
   </data>
+  <data name="NCMAP010a_Title" xml:space="preserve">
+    <value>集合属性在源类型上存在可用的同元素类型导航</value>
+  </data>
+  <data name="NCMAP010a_Message" xml:space="preserve">
+    <value>集合属性 '{0}' 在源类型中找不到同名属性且未声明 [MapProperty]；其元素类型 '{1}' 已标注 [MapFrom]，且源类型 '{2}' 上存在未被占用的同元素类型导航 '{3}'。可显式声明：[MapProperty(typeof({2}), nameof({2}.{3}))]</value>
+  </data>
+  <data name="NCMAP010a_Description" xml:space="preserve">
+    <value>该集合属性无法被自动填充，但源类型上存在同元素类型的导航属性，且该导航尚未被任何显式 [MapProperty] 声明占用。按提示逐字复制 [MapProperty] 特性即可完成映射；不声明时生成代码中该集合保持默认值（空集合/null）.</value>
+  </data>
+  <data name="NCMAP010b_Title" xml:space="preserve">
+    <value>集合属性无对应源属性；同元素类型导航均已被占用</value>
+  </data>
+  <data name="NCMAP010b_Message" xml:space="preserve">
+    <value>集合属性 '{0}' 在源类型中找不到同名属性且未显式声明来源；其元素类型 '{1}' 已标注 [MapFrom]，但源类型 '{2}' 上的同元素类型导航（{3}）均已被其他目标属性占用。再对同一导航添加映射声明会触发 NCMAP009 重复映射警告（Warning 级）。建议为该集合拆独立查询，或用 Mapper.Pipeline.AddPostMap 回调后处理填充.</value>
+  </data>
+  <data name="NCMAP010b_Description" xml:space="preserve">
+    <value>源类型上该元素类型的导航已全部绑定到其他目标属性。再对同一导航添加映射声明会触发 NCMAP009 重复映射警告（Warning 级）；建议拆独立查询，或用 Mapper.Pipeline.AddPostMap 回调在映射后填充该集合.</value>
+  </data>
+  <data name="NCMAP010c_Title" xml:space="preserve">
+    <value>集合属性无法填充：源类型不存在该元素类型的导航</value>
+  </data>
+  <data name="NCMAP010c_Message" xml:space="preserve">
+    <value>集合属性 '{0}' 无法填充：其元素类型 '{1}' 已标注 [MapFrom]，但源类型 '{2}' 上不存在该元素类型的导航属性。框架无法自动填充（自动连接导航属猜测语义）。当前投影 SQL 仅读取主表一条，'{0}' 将保持默认值（空集合/null）。两条出路：在源类型 '{2}' 上声明 '{1}' 类型的导航属性，或为该集合拆独立查询.</value>
+  </data>
+  <data name="NCMAP010c_Description" xml:space="preserve">
+    <value>源类型不存在该元素类型的导航时，框架无法自动填充集合，且当前投影 SQL 仅读取主表。请在源类型上声明导航属性，或为该集合拆独立查询.</value>
+  </data>
   <data name="NCMAP011_Title" xml:space="preserve">
     <value>非 public 类型跳过源生成器</value>
   </data>

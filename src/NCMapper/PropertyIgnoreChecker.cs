@@ -192,23 +192,60 @@ internal static class PropertyIgnoreChecker
             : s_mapFormatAttrCache.GetOrAdd(prop, p => p.GetCustomAttribute<MapFormatAttribute>());
 
     /// <summary>
-    /// 检测目标属性是否声明了映射对级豁免（OverrideIgnore=true 显式特性）
-    /// <para>覆盖 [MapProperty]/[Convert]/[Mask]/[ConvertBack] 四特性（覆盖范围
-    /// + 补齐反向豁免门）；
-    /// 任一特性带 OverrideIgnore=true 即豁免。豁免作用于映射对整体，
-    /// 双侧判定处（ShouldIgnore(source)||ShouldIgnore(target)）任一命中即整对忽略，豁免时两侧全局判定均跳过。</para>
-    /// <para>② 枢纽深化：[Convert]/[Mask]/[ConvertBack] 查询改用缓存方法（与 Plan 共享缓存）。</para>
+    /// 检测目标属性是否声明了映射对级豁免（OverrideIgnore=true 显式特性）——
+    /// **旧重载**，等价于 <c>HasOverrideIgnore(prop, null)</c>（无源上下文，快照腿按并集查）。
+    /// <para>仅供**提示/诊断**场景（MapTracer、MapValidator 统计等）——并集语义会让
+    /// 「A 源声明豁免」放行「B 源同名敏感列」，属 fail-open，**不得用于 fail-closed 判定**。</para>
+    /// <para>fail-closed 消费点（投影构建 / 源侧忽略判定 / 降级检测）一律转调带源类型的重载。</para>
     /// </summary>
     /// <param name="prop">目标属性信息</param>
     /// <returns>声明了豁免返回 true</returns>
     public static bool HasOverrideIgnore(PropertyInfo prop)
+        => HasOverrideIgnore(prop, null);
+
+    /// <summary>
+    /// 检测目标属性是否声明了映射对级豁免（<c>overrideIgnore</c> / <c>OverrideIgnore=true</c>）——
+    /// **精确对**口径（W-2）。
+    /// <para><b>判定序（顺序不可调换）</b>：</para>
+    /// <para>① <paramref name="sourceType"/> 非 null → 按 <c>(sourceType, prop.DeclaringType)</c>
+    /// 精确对查快照里该目标属性的 <c>Target.HasOverrideIgnore</c>，命中即 true。
+    /// <b>此腿必须置于锚门之前</b>：锚门（<see cref="RuntimeAnchorGate.HasAttributeAnchor"/>）对
+    /// Fluent 对恒 false，放它之后就永远执行不到——这正是本缺陷（证据 8：Fluent 的
+    /// <c>overrideIgnore</c> 在降级判定中完全失效）的成因。</para>
+    /// <para>② <paramref name="sourceType"/> 为 null → 按目标类型 + 属性名查**任一**源条目
+    /// （并集语义，仅供提示场景）。</para>
+    /// <para>③ 以上未命中 → 落既有特性腿（锚门 + 五特性 OR），原逻辑不动。</para>
+    /// <para><b>目标类型一律取 <c>prop.DeclaringType</c></b>（硬约束 B）——禁止按属性名全局并集，
+    /// 否则实体属性会命中 DTO slot 的豁免位（fail-open：敏感列直接进 SQL）。</para>
+    /// <para>覆盖 [MapProperty]/[Convert]/[Mask]/[ConvertBack]/[MapFormat] 五特性（特性腿）与
+    /// Fluent 四终端 <c>overrideIgnore</c> 实参（快照腿）；任一命中即豁免。豁免作用于映射对整体，
+    /// 双侧判定处（ShouldIgnore(source)||ShouldIgnore(target)）任一命中即整对忽略，豁免时两侧全局判定均跳过。</para>
+    /// </summary>
+    /// <param name="prop">目标属性信息（其 <c>DeclaringType</c> 即精确对的目标侧）</param>
+    /// <param name="sourceType">源（实体）类型——精确对的源侧；null 表示无源上下文（并集腿）</param>
+    /// <returns>声明了豁免返回 true</returns>
+    public static bool HasOverrideIgnore(PropertyInfo prop, Type? sourceType)
     {
+        var declaringType = prop.DeclaringType!;
+
+        // ① / ② 快照腿——**必须在锚门之前**（锚门对 Fluent 对恒 false）
+        if (sourceType != null)
+        {
+            if (RuntimeSnapshotStore.TryGetTargetSlotOverrideIgnore(sourceType, declaringType, prop.Name))
+                return true;
+        }
+        else if (RuntimeSnapshotStore.TryGetTargetSlotOverrideIgnoreAnySource(declaringType, prop.Name))
+        {
+            return true;
+        }
+
+        // ③ 既有特性腿（锚门 + 五特性 OR）——原逻辑不动
         // MapProperty 查询收敛缓存族
         // （原每属性 GetCustomAttribute 裸反射，与三特性查询缓存分叉）
         // T5 锚门化：任一特性命中且所在类无锚 → 不豁免
         //（豁免语义仅对有锚映射对有意义；无锚类上的标注一律不消费）
         // 收紧：豁免门准入改**特性锚**——Fluent 对不因属性级标注产豁免语义
-        if (!RuntimeAnchorGate.HasAttributeAnchor(prop.DeclaringType!))
+        if (!RuntimeAnchorGate.HasAttributeAnchor(declaringType))
             return false;
         return (GetMapPropertyAttribute(prop)?.OverrideIgnore ?? false)
             || (GetConvertAttribute(prop)?.OverrideIgnore ?? false)

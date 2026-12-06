@@ -400,9 +400,11 @@ namespace NCMapper.Internal
 
                 // ── 兜底腿（三态②条目命中明细不可达 / 三态③miss——现状逻辑原样，D2 保留原调用）──
                 // 属性级 [MapIgnore] 或全局忽略（投影恒为 Entity→DTO 方向 → isToDto=true）；
-                // 映射对级豁免（目标属性带 OverrideIgnore=true 显式特性）时跳过全局判定；
+                // 映射对级豁免（目标属性带 OverrideIgnore=true 显式特性 / Fluent overrideIgnore 实参）
+                // 时跳过全局判定；转调带源类型的重载——Fluent 的豁免位只在快照里，
+                // 旧重载（sourceType=null）读不到（W-2 硬约束 C 的三个 fail-closed 消费点之一）。
                 if (IsMapIgnoreDefined(targetProp)) continue;
-                if (PropertyMatcher.ShouldIgnore(targetProp, isToDto: true, PropertyIgnoreChecker.HasOverrideIgnore(targetProp))) continue;
+                if (PropertyMatcher.ShouldIgnore(targetProp, isToDto: true, PropertyIgnoreChecker.HasOverrideIgnore(targetProp, sourceType))) continue;
 
                 var valueExpr = BuildProjectionValueExpression(targetProp, sourceType, srcParam, sourceProps, strategy, fluentPmByName: null);
                 if (valueExpr == null)
@@ -491,6 +493,11 @@ namespace NCMapper.Internal
         /// 源侧全局忽略判定—— 异名 FromField 源字段命中全局忽略
         /// 清单时剔除映射对，对齐运行时双侧判定形态（ExpressionBuilder.cs:108 ShouldIgnore(source) || ShouldIgnore(target)）；
         /// 豁免与目标侧共用同一映射对级豁免（目标属性 OverrideIgnore=true）。
+        /// <para>豁免腿转调带源类型的重载（W-2 硬约束 C）：源类型取
+        /// <paramref name="sourceProp"/> 的 <c>DeclaringType</c>——即该源字段实际声明所在的类型。
+        /// 这样 Fluent 声明的 <c>overrideIgnore</c>（快照 <c>Target.HasOverrideIgnore</c>）在
+        /// <c>(sourceProp.DeclaringType, targetProp.DeclaringType)</c> 精确对上命中，
+        /// 不会跨源串味（并集口径会 fail-open 放行其他源的同名敏感列）。</para>
         /// <para>边界：点路径（"Address.City"）与命名约定扁平化（AddressCity）为扩展匹配，已纳入源侧判定
         /// 判定粒度为叶节点（最终选中路径的末段）；中间导航节点仍不纳入
         /// 判定（与源生成器值模型管线一致，CR-2/F1 登记范围更新）。</para>
@@ -500,7 +507,7 @@ namespace NCMapper.Internal
         /// <returns>源侧判定命中忽略清单时为 true</returns>
         [RequiresUnreferencedCode("ShouldIgnoreSource triggers global config freeze via reflection. Some members may be trimmed.")]
         internal static bool ShouldIgnoreSource(PropertyInfo sourceProp, PropertyInfo targetProp)
-            => PropertyMatcher.ShouldIgnore(sourceProp, isToDto: true, PropertyIgnoreChecker.HasOverrideIgnore(targetProp));
+            => PropertyMatcher.ShouldIgnore(sourceProp, isToDto: true, PropertyIgnoreChecker.HasOverrideIgnore(targetProp, sourceProp.DeclaringType));
 
         /// <summary>
         /// 注册表路径索引段重建——将 <see cref="Runtime.RuntimePropertyMapping.SourceIndexes"/>

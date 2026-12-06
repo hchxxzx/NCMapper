@@ -245,7 +245,7 @@ namespace NCMapper.FreeSql
                 // 方向感知：ToEntity 标注在投影（ToDto）方向不命中 → 不剥离，继续走全局判定。
                 if (PropertyMatcher.ShouldIgnoreAttributeOnly(prop, isToDto: true))
                     continue;
-                var globalIgnoreExempt = PropertyIgnoreChecker.HasOverrideIgnore(prop);
+                var globalIgnoreExempt = PropertyIgnoreChecker.HasOverrideIgnore(prop, sourceType);
                 // 目标侧判定（原逻辑）
                 if (PropertyMatcher.ShouldIgnore(prop, isToDto: true, globalIgnoreExempt))
                     return true;

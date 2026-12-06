@@ -282,6 +282,84 @@ public static class RuntimeSnapshotStore
     }
 
     /// <summary>
+    /// 查询目标属性在快照明细里的映射对级豁免位（<c>Target.HasOverrideIgnore</c>）——
+    /// **精确对**口径（W-2 硬约束 B：禁止按属性名全局并集）。
+    /// <para>用途：<see cref="PropertyIgnoreChecker.HasOverrideIgnore(PropertyInfo, Type?)"/> 的
+    /// 快照腿取数入口——Fluent 声明的 <c>overrideIgnore</c> 由源生成器物化在本位
+    /// （<see cref="RuntimeTargetPropertySlot.HasOverrideIgnore"/>），属性级特性腿读不到它。</para>
+    /// <para><b>targetType 必须由调用方传 <c>prop.DeclaringType</c></b>——目标属性所在类型。
+    /// 传源侧属性（如 <c>assignmentplanner</c>/<c>ExpressionBuilder.Paths</c> 的源属性入参）会
+    /// 命中无关 DTO 的豁免位 → fail-open（敏感列放行），故调用点须自行保证语义。</para>
+    /// <para>多源同目标类型场景：按 <c>(sourceType, targetType)</c> 精确对查，不跨源并集——
+    /// 仅一源声明豁免时另一源不受影响。</para>
+    /// </summary>
+    /// <param name="sourceType">源（实体）类型——精确对的源侧</param>
+    /// <param name="targetType">目标（DTO）类型——应取 <c>prop.DeclaringType</c></param>
+    /// <param name="propertyName">目标属性名（序数精确匹配）</param>
+    /// <returns>该精确对存在且该目标属性声明了豁免位时为 true；未注册/未命中/未声明时为 false</returns>
+    internal static bool TryGetTargetSlotOverrideIgnore(Type sourceType, Type targetType, string propertyName)
+    {
+        // 读侧无锁（C-1 前提：s_byPair 条目不可变，合并经整替换）
+        if (sourceType == null || targetType == null || propertyName == null) return false;
+        if (!s_byPair.TryGetValue((sourceType, targetType), out var meta)) return false;
+
+        // pm 级明细承载（生成端对每条 pm 的目标 slot 回填豁免位）
+        foreach (var p in meta.Properties)
+        {
+            if (p.Target != null
+                && string.Equals(p.Target.Name, propertyName, StringComparison.Ordinal)
+                && p.Target.HasOverrideIgnore)
+            {
+                return true;
+            }
+        }
+
+        // AllTargetSlots 兜底（pm 未命中形态——如 Compose-only 目标属性仍带豁免声明）
+        foreach (var slot in meta.AllTargetSlots)
+        {
+            if (string.Equals(slot.Name, propertyName, StringComparison.Ordinal) && slot.HasOverrideIgnore)
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// 查询目标属性在**任一**源注册条目里的豁免位（并集语义，**仅供提示/诊断场景**）。
+    /// <para>W-2 旧重载专用腿（<c>sourceType == null</c>）：无源上下文时按目标类型 + 属性名查，
+    /// 任一源条目命中即 true。**不得用于 fail-closed 判定**——并集会让「A 源声明豁免」放行
+    /// 「B 源的同名敏感列」，属 fail-open（方案书 R-3 已裁定不可接受）。</para>
+    /// </summary>
+    /// <param name="targetType">目标（DTO）类型——应取 <c>prop.DeclaringType</c></param>
+    /// <param name="propertyName">目标属性名（序数精确匹配）</param>
+    /// <returns>任一注册条目里该目标属性声明了豁免位时为 true</returns>
+    internal static bool TryGetTargetSlotOverrideIgnoreAnySource(Type targetType, string propertyName)
+    {
+        // 读侧无锁——内层不可变数组（写侧整替换），锁外 foreach 无撕裂面
+        if (targetType == null || propertyName == null) return false;
+        if (!s_byTarget.TryGetValue(targetType, out var arr)) return false;
+
+        foreach (var meta in arr)
+        {
+            foreach (var p in meta.Properties)
+            {
+                if (p.Target != null
+                    && string.Equals(p.Target.Name, propertyName, StringComparison.Ordinal)
+                    && p.Target.HasOverrideIgnore)
+                {
+                    return true;
+                }
+            }
+            foreach (var slot in meta.AllTargetSlots)
+            {
+                if (string.Equals(slot.Name, propertyName, StringComparison.Ordinal) && slot.HasOverrideIgnore)
+                    return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>
     /// 对级白名单开关查询（门面）—— **方向无关**判定：
     /// 该 (S,T) 对是否禁用自动匹配（未声明同名配对 / 配置感知补匹配 / 自动扁平化三样）。
     /// <para><b>两腿口径</b>：①注册表腿——<b>无序对探测 + 按对校验</b>：<c>s_byPair[(S,T)]</c> 与

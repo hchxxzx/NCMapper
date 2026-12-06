@@ -83,7 +83,10 @@ internal static partial class CodeGenerator
         TypeRef elemSrc, TypeRef elemTgt, GenerationContext? ctx = null)
     {
         var elemTgtStr = elemTgt.FullName;
-        var tmpVar = $"_list_{pm.Target.Name}";
+        // tmpVar 加源属性名后缀保证同方法内唯一——两个属性显式映射同一源集合属性时
+        //（正向两 [MapProperty] 同源 / 反向两 DTO 属性同写一实体集合，反向 pm 的 Target 同名），
+        // 原名 _list_{Target} 重复定义触发 CS0128；pm.Source 为 null（[Convert] 无源形态）兜底 "src"。
+        var tmpVar = $"_list_{pm.Target.Name}_{pm.Source?.Name ?? "src"}";
         // 元素对后缀改对级查表（同嵌套站点口径；注册性判定
         // isRegisteredPair 维持 typeNameMap.ContainsKey 存在性语义——明文不扩大改动面）
         var pairSuffix = GetPairSuffix(elemSrc!, elemTgt!, ctx?.Preparation?.MethodSuffixMap);

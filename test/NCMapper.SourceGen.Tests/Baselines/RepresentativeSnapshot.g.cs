@@ -339,8 +339,8 @@ namespace NCMapper.Generated
             dst.Name = src.Name;
             dst.Note = src.Note;
             dst.Score = src.Score;
-            var _list_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
-            dst.Tags = _list_Tags;
+            var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
+            dst.Tags = _list_Tags_Tags;
             var _dict_Counts = src.Counts == null ? null : new System.Collections.Generic.Dictionary<string, int>();
             if (src.Counts != null)
             {
@@ -383,8 +383,8 @@ namespace NCMapper.Generated
             dst.Name = src.Name;
             dst.Note = src.Note;
             dst.Score = src.Score;
-            var _list_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
-            dst.Tags = _list_Tags;
+            var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
+            dst.Tags = _list_Tags_Tags;
             var _dict_Counts = src.Counts == null ? null : new System.Collections.Generic.Dictionary<string, int>();
             if (src.Counts != null)
             {
@@ -431,8 +431,8 @@ namespace NCMapper.Generated
                     dst.Name = src.Name;
                     dst.Note = src.Note;
                     dst.Score = src.Score;
-                    var _list_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
-                    dst.Tags = _list_Tags;
+                    var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
+                    dst.Tags = _list_Tags_Tags;
                     var _dict_Counts = src.Counts == null ? null : new System.Collections.Generic.Dictionary<string, int>();
                     if (src.Counts != null)
                     {
@@ -469,8 +469,8 @@ namespace NCMapper.Generated
                     dst.Name = src.Name;
                     dst.Note = src.Note;
                     dst.Score = src.Score;
-                    var _list_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
-                    dst.Tags = _list_Tags;
+                    var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
+                    dst.Tags = _list_Tags_Tags;
                     var _dict_Counts = src.Counts == null ? null : new System.Collections.Generic.Dictionary<string, int>();
                     if (src.Counts != null)
                     {
@@ -506,8 +506,8 @@ namespace NCMapper.Generated
                     dst.Name = src.Name;
                     dst.Note = src.Note;
                     dst.Score = src.Score;
-                    var _list_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
-                    dst.Tags = _list_Tags;
+                    var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
+                    dst.Tags = _list_Tags_Tags;
                     var _dict_Counts = src.Counts == null ? null : new System.Collections.Generic.Dictionary<string, int>();
                     if (src.Counts != null)
                     {
@@ -555,8 +555,8 @@ namespace NCMapper.Generated
                 dst.Name = src.Name;
                 dst.Note = src.Note;
                 dst.Score = src.Score;
-                var _list_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
-                dst.Tags = _list_Tags;
+                var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
+                dst.Tags = _list_Tags_Tags;
                 var _dict_Counts = src.Counts == null ? null : new System.Collections.Generic.Dictionary<string, int>();
                 if (src.Counts != null)
                 {
@@ -602,8 +602,8 @@ namespace NCMapper.Generated
                     dst.Name = src.Name;
                     dst.Note = src.Note;
                     dst.Score = src.Score;
-                    var _list_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
-                    dst.Tags = _list_Tags;
+                    var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
+                    dst.Tags = _list_Tags_Tags;
                     var _dict_Counts = src.Counts == null ? null : new System.Collections.Generic.Dictionary<string, int>();
                     if (src.Counts != null)
                     {
@@ -635,8 +635,8 @@ namespace NCMapper.Generated
                 dst.Name = src.Name;
                 dst.Note = src.Note;
                 dst.Score = src.Score;
-                var _list_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
-                dst.Tags = _list_Tags;
+                var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
+                dst.Tags = _list_Tags_Tags;
                 var _dict_Counts = src.Counts == null ? null : new System.Collections.Generic.Dictionary<string, int>();
                 if (src.Counts != null)
                 {
@@ -670,8 +670,8 @@ namespace NCMapper.Generated
             dst.Name = src.Name;
             dst.Note = src.Note;
             dst.Score = src.Score;
-            var _list_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
-            dst.Tags = _list_Tags;
+            var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
+            dst.Tags = _list_Tags_Tags;
             var _dict_Counts = src.Counts == null ? null : new System.Collections.Generic.Dictionary<string, int>();
             if (src.Counts != null)
             {
@@ -714,8 +714,8 @@ namespace NCMapper.Generated
             dst.Name = src.Name;
             dst.Note = src.Note;
             dst.Score = src.Score;
-            var _list_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
-            dst.Tags = _list_Tags;
+            var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
+            dst.Tags = _list_Tags_Tags;
             var _dict_Counts = src.Counts == null ? null : new System.Collections.Generic.Dictionary<string, int>();
             if (src.Counts != null)
             {
@@ -762,8 +762,8 @@ namespace NCMapper.Generated
                     dst.Name = src.Name;
                     dst.Note = src.Note;
                     dst.Score = src.Score;
-                    var _list_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
-                    dst.Tags = _list_Tags;
+                    var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
+                    dst.Tags = _list_Tags_Tags;
                     var _dict_Counts = src.Counts == null ? null : new System.Collections.Generic.Dictionary<string, int>();
                     if (src.Counts != null)
                     {
@@ -800,8 +800,8 @@ namespace NCMapper.Generated
                     dst.Name = src.Name;
                     dst.Note = src.Note;
                     dst.Score = src.Score;
-                    var _list_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
-                    dst.Tags = _list_Tags;
+                    var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
+                    dst.Tags = _list_Tags_Tags;
                     var _dict_Counts = src.Counts == null ? null : new System.Collections.Generic.Dictionary<string, int>();
                     if (src.Counts != null)
                     {
@@ -837,8 +837,8 @@ namespace NCMapper.Generated
                     dst.Name = src.Name;
                     dst.Note = src.Note;
                     dst.Score = src.Score;
-                    var _list_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
-                    dst.Tags = _list_Tags;
+                    var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
+                    dst.Tags = _list_Tags_Tags;
                     var _dict_Counts = src.Counts == null ? null : new System.Collections.Generic.Dictionary<string, int>();
                     if (src.Counts != null)
                     {
@@ -886,8 +886,8 @@ namespace NCMapper.Generated
                 dst.Name = src.Name;
                 dst.Note = src.Note;
                 dst.Score = src.Score;
-                var _list_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
-                dst.Tags = _list_Tags;
+                var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
+                dst.Tags = _list_Tags_Tags;
                 var _dict_Counts = src.Counts == null ? null : new System.Collections.Generic.Dictionary<string, int>();
                 if (src.Counts != null)
                 {

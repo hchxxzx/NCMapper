@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 新增
+
+- **跨 ORM 体检统一入口**：`Mapper.Validate()` 现在一次调用即覆盖所有已安装 ORM 的降级判定。`MapValidationResult` 新增 `OrmVerdicts`（各 ORM 的 `OrmDowngradeVerdict` 结论）与 `Notices`（报告级提示）。扩展包在自身静态构造里向核心库登记判定函数（核心库不引用扩展包），探测用程序集名 + `RuntimeHelpers.RunClassConstructor` 触碰静态构造；提示区分四种状态：未检测到扩展包 / 已加载但初始化失败 / 已加载但未登记判定函数 / AOT 下不做判定。Dapper 无表达式树投影能力，结论恒为需降级并在原因中说明。
+- **集合属性漏配诊断 NCMAP010a/b/c**：DTO 集合属性「元素带 `[MapFrom]` + 属性名对不上同名源属性 + 无 `[MapProperty]`」时，按源侧导航的三种情况分别给诊断——010a（有可用导航，给出可照抄的 `[MapProperty]` 写法）、010b（导航已被其他属性占用，禁止给 `[MapProperty]` 建议，改建议拆查询）、010c（源无该类型导航，说明框架无法自动填充）。此前该形态静默 0 条、编译期零警告。
+
+### 变更
+
+- **属性级 `[MapIgnore]` 不再触发 FreeSql 降级**：此前给 DTO 属性标 `[MapIgnore]` 会被误判为「命中全局忽略清单」，导致整个 DTO 放弃 SQL 投影、回落到查实体整行 + 内存映射——`PlatformPassword`、`IdentityCard` 这类敏感列全被 `SELECT` 进内存，字段越敏感代价越大。现属性级忽略由投影构建器剔除该属性的数据绑定，不触发降级。方向感知：`[MapIgnore(Direction.ToEntity)]` 在投影（ToDto）方向不生效时其属性仍在投影列内，命中全局清单时照旧降级。
+- **全局忽略清单不再触发 FreeSql 降级（检查已退役）**：该检查原本存在的理由是「投影排除不了该列，只能降级绕过」。投影列裁剪能力就位后，命中清单的属性由投影构建器剔除数据绑定（SQL 中该列以常量占位，值为该属性在 DTO 构造完成后的初值），不再需要降级。豁免位 `OverrideIgnore=true` 经特性与 Fluent 两通道同语义生效，按（源类型, 目标类型, 属性名）映射对精确读取。
+- **Fluent `overrideIgnore` 在降级判定中生效**：此前 Fluent 用户显式写的 `overrideIgnore: true` 在降级判定里完全失效（内存映射认它、降级判定不认，两边结论相反）。现新增带源类型的重载读取快照里物化的豁免位，按映射对精确匹配——并集口径会 fail-open 把未豁免源的敏感列放行进 SQL，故用精确对。
+- **集合降级原因文案如实化**：原文案「FreeSql 不支持集合子查询投影，需降级为内存映射」只说了一半。现补齐三件事：降级后走「实体查询 + Include + 内存映射」；子表按 DTO 属性名与实体导航名匹配填充；异名集合属性需配 `[MapProperty]` 否则留空。名称不一致时会输出 Trace 诊断行。
+
+### 缺陷修复
+
+- **FreeSql 投影不裁剪 SELECT 列导致敏感列泄露**：FreeSql 的 `ToList(Expression)` 在根层按「目标 DTO 的属性集合」决定 SELECT 列，不按表达式里赋了哪些属性——DTO 上有该属性、表达式没赋值时自动补列。因此 `[MapIgnore]` 标注的列虽被投影表达式剔除，SQL 仍会查出并回填。修法为给被忽略属性绑一条占位常量（取该属性在 DTO 构造完成后的初值），堵死隐式补列。该缺陷此前被「误降级」掩盖（降级走内存映射会正确忽略该属性），属性级忽略不再误触发降级后才暴露。EFCore 走 LINQ Select 投影本就严格裁剪，不受影响（`ProjectionStrategy.BindIgnoredAsDefaultConstant` 开关控制，EFCore 侧为 false）。
+- **两个属性映射同一源时生成 CS0128**：集合映射临时变量名原为 `_list_{目标属性名}`，反向映射时两个源属性映射到同一目标属性会在同一方法体内重复定义。现加源属性名后缀保证唯一。
+- **`[MapIgnore]` 三方向契约与投影列锁定补测**：`Direction.Both` / `ToDto` / `ToEntity` 三态均不降级，`ToEntity` 标注的属性仍在投影列内；负向覆盖全局清单命中场景。
+
 ## [1.0.0-preview.3] - 2026-12-04
 
 ### 新增

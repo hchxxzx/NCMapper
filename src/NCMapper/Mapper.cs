@@ -319,6 +319,9 @@ public partial class Mapper
                 clear();
             }
         });
+        // ORM 探测结果随 ClearCache 失效：探测含程序集加载与静态构造触碰，
+        // 测试动态替换探测面后必须能重新解析
+        CacheRegistry.Register("orm-degradation-probes", CacheLayer.Full, ClearOrmProbeCache);
     }
 
     /// <summary>
@@ -388,6 +391,260 @@ public partial class Mapper
     /// 投影缓存清理委托字典（内部，多槽位）— EFCore/FreeSql 扩展静态构造注册，ClearCache 遍历执行
     /// </summary>
     private static readonly ConcurrentDictionary<Type, Action> s_projectionCacheClears = new();
+
+    /// <summary>
+    /// 注册「某个 ORM 的投影降级判定器」— 各 ORM 扩展包在自己的静态构造里调用，
+    /// 核心库由此获得该 ORM 的判定能力而无需反向引用扩展包（依赖方向：扩展 → 核心）。
+    /// <para>键为 ORM 名（消费方在 <see cref="MapValidationResult.OrmVerdicts"/> 按此键取值）。
+    /// 同键重复注册幂等覆盖，便于扩展包在静态构造重入或测试替换时不留残影。</para>
+    /// <para>注册只写字典、不做任何探测：探测时机由 <see cref="Validate()"/> 出口控制，
+    /// 保证「只注册不初始化」不会连带触发扩展包的其它缓存。</para>
+    /// </summary>
+    /// <param name="ormName">ORM 名（FreeSql / EFCore / Dapper）</param>
+    /// <param name="probe">判定委托：入参为（源实体类型，目标 DTO 类型），返回是否需要降级与原因</param>
+    internal static void RegisterOrmDegradationProbe(
+        string ormName,
+        Func<Type, Type, (bool NeedsDowngrade, string Reason)> probe)
+    {
+        if (string.IsNullOrEmpty(ormName) || probe == null) return;
+        s_ormDegradationProbes[ormName] = probe;
+    }
+
+    /// <summary>
+    /// 已注册的 ORM 投影降级判定器 — 键为 ORM 名
+    /// </summary>
+    private static readonly ConcurrentDictionary<string, Func<Type, Type, (bool NeedsDowngrade, string Reason)>> s_ormDegradationProbes = new();
+
+    /// <summary>
+    /// 默认探测表：ORM 名 →（程序集名，触发静态构造的类型全名）。
+    /// <para>程序集名用于判定「装了没装」；类型全名仅供 <see cref="System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor"/>
+    /// 触碰静态构造——注册动作发生在扩展包的静态构造里，不触发静态构造就等于没注册。
+    /// 刻意用字符串而非 <c>typeof</c>：核心库不能引用扩展包（依赖方向），且 <c>typeof</c> 只取编译期元数据、
+    /// 不触发静态构造。</para>
+    /// </summary>
+    private static readonly (string Orm, string AssemblyName, string TriggerTypeName)[] s_ormProbeTargets =
+    {
+        ("FreeSql", "NCMapper.FreeSql", "NCMapper.FreeSql.FreeSqlDegradationDetector"),
+        ("EFCore", "NCMapper.EFCore", "NCMapper.EFCore.NCMapperEFCoreExtensions"),
+        ("Dapper", "NCMapper.Dapper", "NCMapper.Dapper.NCMapperDapperExtensions"),
+    };
+
+    /// <summary>
+    /// 生效的探测程序集名列表（默认取 <see cref="s_ormProbeTargets"/> 的程序集名列；测试可整体替换）
+    /// </summary>
+    private static volatile string[] s_ormProbeAssemblies = s_ormProbeTargets.Select(t => t.AssemblyName).ToArray();
+
+    /// <summary>
+    /// 探测结果缓存锁 — 探测含程序集加载与静态构造触碰，只做一次
+    /// </summary>
+    private static readonly object s_ormProbeLock = new();
+
+    /// <summary>
+    /// 探测是否已解析（<see cref="ClearOrmProbeCache"/> 与注入口置回 false）
+    /// </summary>
+    private static bool s_ormProbeResolved;
+
+    /// <summary>
+    /// 已解析的可用判定器（ORM 名 + 委托）与报告级提示
+    /// </summary>
+    private static IReadOnlyList<(string Orm, Func<Type, Type, (bool NeedsDowngrade, string Reason)> Probe)> s_ormProbeResolvedProbes
+        = Array.Empty<(string, Func<Type, Type, (bool, string)>)>();
+
+    /// <summary>
+    /// 已解析的报告级提示（未检测到 / 初始化失败 / 未注册 / AOT 下不做判定）
+    /// </summary>
+    private static IReadOnlyList<string> s_ormProbeResolvedNotices = Array.Empty<string>();
+
+    /// <summary>
+    /// 重置探测缓存 — ClearCache 与本类可测试性注入口共用
+    /// </summary>
+    private static void ClearOrmProbeCache()
+    {
+        lock (s_ormProbeLock)
+        {
+            s_ormProbeResolved = false;
+            s_ormProbeResolvedProbes = Array.Empty<(string, Func<Type, Type, (bool, string)>)>();
+            s_ormProbeResolvedNotices = Array.Empty<string>();
+        }
+    }
+
+    /// <summary>
+    /// 替换探测程序集名列表并重置缓存 — 供测试构造「未装 ORM」与「恢复」两种形态。
+    /// <para>生产代码不调用；null 表示恢复默认探测表。测试须在 Dispose 中传 null 复原，
+    /// 否则进程内其余用例会继承被掏空的探测面。</para>
+    /// </summary>
+    /// <param name="assemblyNames">替换用的程序集名列表；null 表示恢复默认</param>
+    internal static void OverrideOrmProbeAssemblies(IReadOnlyList<string>? assemblyNames)
+    {
+        s_ormProbeAssemblies = assemblyNames == null
+            ? s_ormProbeTargets.Select(t => t.AssemblyName).ToArray()
+            : assemblyNames.ToArray();
+        ClearOrmProbeCache();
+    }
+
+    /// <summary>
+    /// 解析可用探测面（只做一次）— 逐程序集名判定是否存在，触碰其静态构造完成注册，
+    /// 再断言注册表确有该 ORM 的判定器。
+    /// <para>三种失败形态分别成文，避免「没装」与「没查到」在报告里混为一谈：
+    /// 未检测到程序集 / 检测到但初始化失败 / 检测到但未注册判定器。AOT 下不触碰反射，直接给提示。</para>
+    /// </summary>
+    /// <returns>可用判定器清单与报告级提示</returns>
+    private static (IReadOnlyList<(string Orm, Func<Type, Type, (bool NeedsDowngrade, string Reason)> Probe)> Probes, IReadOnlyList<string> Notices) ResolveOrmProbes()
+    {
+        lock (s_ormProbeLock)
+        {
+            if (s_ormProbeResolved) return (s_ormProbeResolvedProbes, s_ormProbeResolvedNotices);
+
+            var probes = new List<(string Orm, Func<Type, Type, (bool NeedsDowngrade, string Reason)> Probe)>();
+            var notices = new List<string>();
+
+            // AOT/裁剪下不做 ORM 特异性判定：判定器本身靠反射扫类型成员，
+            // 强行调用只会抛出裁剪后的运行时异常；给提示比给假结论安全。
+            if (!System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported)
+            {
+                notices.Add(ErrorMessages.ValidatorOrmAotSkipped());
+                s_ormProbeResolvedProbes = probes;
+                s_ormProbeResolvedNotices = notices;
+                s_ormProbeResolved = true;
+                return (s_ormProbeResolvedProbes, s_ormProbeResolvedNotices);
+            }
+
+            var requested = s_ormProbeAssemblies;
+            if (requested.Length == 0)
+            {
+                notices.Add(ErrorMessages.ValidatorOrmNotDetected());
+                s_ormProbeResolvedProbes = probes;
+                s_ormProbeResolvedNotices = notices;
+                s_ormProbeResolved = true;
+                return (s_ormProbeResolvedProbes, s_ormProbeResolvedNotices);
+            }
+
+            foreach (var assemblyName in requested)
+            {
+                var target = s_ormProbeTargets.FirstOrDefault(t => string.Equals(t.AssemblyName, assemblyName, StringComparison.Ordinal));
+                var ormName = target.Orm ?? assemblyName;
+
+                // 判定「装了没装」：先用已加载程序集，避免为探测而强行加载；未加载时按名加载一次
+                var assembly = FindLoadedAssembly(assemblyName);
+                if (assembly == null)
+                {
+                    try
+                    {
+                        assembly = System.Reflection.Assembly.Load(new System.Reflection.AssemblyName(assemblyName));
+                    }
+                    catch (Exception ex)
+                    {
+                        // 未装扩展包属正常形态（只装了核心库），不产生异常噪音
+                        MapTracer.Write($"[NCMapper] ORM 探测：程序集 {assemblyName} 未加载（{ex.GetType().Name}），跳过该 ORM 的特异性判定");
+                        continue;
+                    }
+                }
+
+                if (target.TriggerTypeName == null || assembly == null)
+                {
+                    notices.Add(ErrorMessages.ValidatorOrmNotDetectedSpecified(ormName));
+                    continue;
+                }
+
+                // 触碰静态构造——注册动作在扩展包的静态构造里，不跑它注册表就是空的。
+                // 类型名来自本文件的固定探测表（非外部输入），按名解析在此是可控的；
+                // 反射解析方式本身会触发裁剪分析告警，故精确抑制：
+                // 该路径只在动态代码可用时执行（上方已判 RuntimeFeature.IsDynamicCodeSupported），
+                // 且失败只降级为一条提示，不影响报告其余部分。
+                try
+                {
+#pragma warning disable IL2026 // Assembly.GetType(string)：探测表内的固定类型名
+#pragma warning disable IL2059 // RunClassConstructor：探测表内的固定类型
+                    var triggerType = assembly.GetType(target.TriggerTypeName);
+                    if (triggerType != null)
+                        System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(triggerType.TypeHandle);
+#pragma warning restore IL2059
+#pragma warning restore IL2026
+                }
+                catch (Exception ex)
+                {
+                    notices.Add(ErrorMessages.ValidatorOrmInitFailed(ormName, ex.Message));
+                    MapTracer.Write($"[NCMapper] ORM 探测：{ormName} 静态构造执行失败（{ex.GetType().Name}: {ex.Message}）");
+                    continue;
+                }
+
+                // 触碰后断言注册表确有该 ORM 的判定器：缺失即扩展包没在静态构造里注册
+                if (!s_ormDegradationProbes.TryGetValue(ormName, out var probe))
+                {
+                    notices.Add(ErrorMessages.ValidatorOrmNotRegistered(ormName));
+                    MapTracer.Write($"[NCMapper] ORM 探测：程序集 {assemblyName} 已加载，但未注册 {ormName} 的降级判定器");
+                    continue;
+                }
+
+                probes.Add((ormName, probe));
+            }
+
+            if (probes.Count == 0)
+                notices.Add(ErrorMessages.ValidatorOrmNotDetected());
+
+            s_ormProbeResolvedProbes = probes;
+            s_ormProbeResolvedNotices = notices;
+            s_ormProbeResolved = true;
+            return (s_ormProbeResolvedProbes, s_ormProbeResolvedNotices);
+        }
+    }
+
+    /// <summary>
+    /// 按简单名在已加载程序集中查（不触发加载）
+    /// </summary>
+    /// <param name="assemblyName">程序集简单名</param>
+    /// <returns>已加载的程序集；未加载时为 null</returns>
+    private static System.Reflection.Assembly? FindLoadedAssembly(string assemblyName)
+    {
+        foreach (var loaded in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            if (string.Equals(loaded.GetName().Name, assemblyName, StringComparison.Ordinal))
+                return loaded;
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// 为验证结果行补齐各 ORM 的降级结论（<see cref="Validate()"/> 两条腿共用的出口 enrich）。
+    /// <para>逐行逐 ORM 调用判定器：判定器自带按（源，目标）对的缓存，重复调用不重复扫属性。
+    /// 单个 ORM 在某一行抛异常时该行不写该 ORM 的结论并追加提示，其余行与其余 ORM 不受影响。</para>
+    /// </summary>
+    /// <param name="rows">待补齐的结果行（原地替换元素）</param>
+    /// <returns>同一列表实例（便于两条 return 直接返回）</returns>
+    private static List<MapValidationResult> EnrichWithOrmVerdicts(List<MapValidationResult> rows)
+    {
+        if (rows.Count == 0) return rows;
+
+        var (probes, baseNotices) = ResolveOrmProbes();
+
+        for (var i = 0; i < rows.Count; i++)
+        {
+            var row = rows[i];
+            var verdicts = new Dictionary<string, OrmDowngradeVerdict>(StringComparer.Ordinal);
+            List<string>? rowNotices = null;
+
+            foreach (var (ormName, probe) in probes)
+            {
+                try
+                {
+                    // 源/目标类型在结果行里恒非空（构造时赋值）；缺省行跳过该 ORM 而非把 null 传进判定器
+                    if (row.SourceType == null || row.TargetType == null) continue;
+                    var (needs, reason) = probe(row.SourceType, row.TargetType);
+                    verdicts[ormName] = new OrmDowngradeVerdict(needs, needs ? reason ?? "" : "");
+                }
+                catch (Exception ex)
+                {
+                    // 单行单 ORM 的判定失败不牵连整份报告
+                    (rowNotices ??= new List<string>(baseNotices)).Add(ErrorMessages.ValidatorOrmInitFailed(ormName, ex.Message));
+                    MapTracer.Write($"[NCMapper] ORM 探测：{ormName} 对 ({row.SourceType?.Name} → {row.TargetType?.Name}) 判定失败（{ex.GetType().Name}: {ex.Message}）");
+                }
+            }
+
+            rows[i] = row.WithOrmVerdicts(verdicts, (IReadOnlyList<string>?)rowNotices ?? baseNotices);
+        }
+
+        return rows;
+    }
 
     /// <summary>
     /// 总映射调用次数 — 每次 Map/MapList 公共入口被调用时 +1（Interlocked 原子递增）
@@ -933,9 +1190,9 @@ public partial class Mapper
         // （public API 手工注册可能返回 null，聚合 SelectMany 遇 null 会抛 ArgumentNullException，
         // 防御后行为对齐旧单槽位"不因单个委托返回 null 而崩"）
         if (s_generatedValidateFuncs.Count > 0)
-            return s_generatedValidateFuncs.Values
+            return EnrichWithOrmVerdicts(s_generatedValidateFuncs.Values
                 .SelectMany(f => f() ?? new List<MapValidationResult>())
-                .ToList();
+                .ToList());
 
         // 层2：无源生成器 → 走运行时反射路径
         // R2-MapValidator.Validate() 已带 Requires* 标注（反射扫描程序集）。此处为运行时回退
@@ -944,7 +1201,7 @@ public partial class Mapper
         // （[UnconditionalSuppressMessage] 仅作用于发布期 ILLink/ILC，对编译期分析器无效， 已实证）。
 #pragma warning disable IL2026 // RequiresUnreferencedCode
 #pragma warning disable IL3050 // RequiresDynamicCode
-        return MapValidator.Validate();
+        return EnrichWithOrmVerdicts(MapValidator.Validate());
 #pragma warning restore IL3050
 #pragma warning restore IL2026
     }
@@ -963,7 +1220,7 @@ public partial class Mapper
     public static List<MapValidationResult> Validate(params System.Reflection.Assembly[] assemblies)
     {
         if (!ValidationEnabled) return new List<MapValidationResult>();
-        return MapValidator.Validate(assemblies);
+        return EnrichWithOrmVerdicts(MapValidator.Validate(assemblies));
     }
 
     /// <summary>

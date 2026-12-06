@@ -77,6 +77,9 @@ namespace NCMapper.Tests.Tests
             ("runtime-noautomatch-probe", CacheLayer.Full),
             // Full 层 —— 运行时注册表明细腿新增（脱敏类型名解析缓存纳入 Mapper.ClearCache 全链）
             ("mask-type-name-resolver", CacheLayer.Full),
+            // Full 层 —— Mapper 静态构造登记：ORM 降级判定器的探测结果缓存
+            // （探测面可被测试替换，替换后必须能重新解析，故随 ClearCache 失效）
+            ("orm-degradation-probes", CacheLayer.Full),
         };
 
         /// <summary>

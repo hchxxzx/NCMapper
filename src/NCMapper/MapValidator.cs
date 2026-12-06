@@ -25,6 +25,15 @@ public enum MapValidationLevel
 }
 
 /// <summary>
+/// 单个 ORM 在某个映射对上的投影降级结论
+/// <para>与 <see cref="MapValidationResult.RequiresProjectionDowngrade"/>（ORM 无关判定层）互补：
+/// 本记录装载某具体 ORM 自身的特异性检查结论。</para>
+/// </summary>
+/// <param name="NeedsDowngrade">该 ORM 下是否需要降级为内存映射</param>
+/// <param name="Reason">降级原因（<paramref name="NeedsDowngrade"/> 为 true 时非空）</param>
+public readonly record struct OrmDowngradeVerdict(bool NeedsDowngrade, string Reason);
+
+/// <summary>
 /// 单个映射对的验证结果
 /// </summary>
 public sealed class MapValidationResult
@@ -79,6 +88,47 @@ public sealed class MapValidationResult
     public string ProjectionDowngradeReason { get; init; } = "";
 
     /// <summary>
+    /// 各 ORM 投影下该映射对是否降级 —— 键为 ORM 名（FreeSql / EFCore / Dapper）
+    /// <para>与 <see cref="RequiresProjectionDowngrade"/> 的分工：后者是 ORM 无关判定层结论，
+    /// 本属性是每个已加载 ORM 各自特异性检查的结论，二者可能不一致（某 ORM 需降级而另一 ORM 不需要）。
+    /// 键集 = 本次验证时探测到的 ORM，未装扩展包时为空字典且 <see cref="Notices"/> 说明原因。</para>
+    /// </summary>
+    public IReadOnlyDictionary<string, OrmDowngradeVerdict> OrmVerdicts { get; init; }
+        = new Dictionary<string, OrmDowngradeVerdict>();
+
+    /// <summary>
+    /// 报告级提示（未检测到扩展包 / 检测到但初始化失败 / AOT 下不做判定）
+    /// <para>与 <see cref="OrmVerdicts"/> 配套：空字典可能是「没装 ORM」也可能是「AOT 下没查」，
+    /// 由本列表区分，避免消费方把「未判定」误读为「无需降级」。</para>
+    /// </summary>
+    public IReadOnlyList<string> Notices { get; init; } = Array.Empty<string>();
+
+    /// <summary>
+    /// 携带 ORM 降级结论重建结果行（internal）—— 同 <see cref="WithProjectionDowngrade"/>
+    /// 的约束：sealed class + init-only 属性无法 <c>with</c> 表达式，同值重建后填充两字段。
+    /// </summary>
+    /// <param name="verdicts">各 ORM 降级结论（键为 ORM 名）</param>
+    /// <param name="notices">报告级提示（与 verdicts 配套）</param>
+    /// <returns>ORM 维度已填充的新实例（其余字段与当前实例值等价）</returns>
+    internal MapValidationResult WithOrmVerdicts(
+        IReadOnlyDictionary<string, OrmDowngradeVerdict> verdicts,
+        IReadOnlyList<string> notices) => new()
+    {
+        SourceType = SourceType,
+        TargetType = TargetType,
+        Level = Level,
+        MappedCount = MappedCount,
+        TotalCount = TotalCount,
+        UnmappedProperties = UnmappedProperties,
+        TypeMismatchProperties = TypeMismatchProperties,
+        Message = Message,
+        RequiresProjectionDowngrade = RequiresProjectionDowngrade,
+        ProjectionDowngradeReason = ProjectionDowngradeReason,
+        OrmVerdicts = verdicts,
+        Notices = notices,
+    };
+
+    /// <summary>
     /// 携带降级维度重建结果行（internal）—— <see cref="MapValidationResult"/> 为 sealed class
     /// 且属性 init-only，无法 <c>with</c> 表达式；同值重建后填充降级字段
     /// （internal 成员不出现在 PublicApi 快照）
@@ -98,6 +148,8 @@ public sealed class MapValidationResult
         Message = Message,
         RequiresProjectionDowngrade = requires,
         ProjectionDowngradeReason = reason,
+        OrmVerdicts = OrmVerdicts,
+        Notices = Notices,
     };
 
     /// <summary>

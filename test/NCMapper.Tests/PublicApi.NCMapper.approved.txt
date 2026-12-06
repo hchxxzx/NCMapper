@@ -399,6 +399,8 @@ namespace NCMapper
         public NCMapper.MapValidationLevel Level { get; init; }
         public int MappedCount { get; init; }
         public string Message { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string> Notices { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, NCMapper.OrmDowngradeVerdict> OrmVerdicts { get; init; }
         public string ProjectionDowngradeReason { get; init; }
         public bool RequiresProjectionDowngrade { get; init; }
         public System.Type SourceType { get; init; }
@@ -827,6 +829,12 @@ namespace NCMapper
         CaseSensitive = 1,
         SnakeCase = 2,
         UpperSnakeCase = 3,
+    }
+    public readonly struct OrmDowngradeVerdict : System.IEquatable<NCMapper.OrmDowngradeVerdict>
+    {
+        public OrmDowngradeVerdict(bool NeedsDowngrade, string Reason) { }
+        public bool NeedsDowngrade { get; init; }
+        public string Reason { get; init; }
     }
     public sealed class PagedList<T>
     {

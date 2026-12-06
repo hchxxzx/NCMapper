@@ -16,6 +16,18 @@ namespace NCMapper.Dapper;
 public static class NCMapperDapperExtensions
 {
     /// <summary>
+    /// 静态构造 —— 向核心库登记本 ORM 的降级判定器
+    /// <para>Dapper 没有表达式树投影：SQL 由调用方书写，结果总是先实体化再在内存里映射。
+    /// 因此「是否降级」的答案恒为是，原因文案说明这一点，不给调用方留「也许能投影」的错觉。</para>
+    /// </summary>
+    static NCMapperDapperExtensions()
+    {
+        NCMapper.Mapper.RegisterOrmDegradationProbe(
+            "Dapper",
+            static (_, _) => (true, NCMapper.ErrorMessages.DapperAlwaysMemoryMappingReason()));
+    }
+
+    /// <summary>
     /// 返回 DTO 选择器 — AsDto 是终端操作的入口
     /// <para>用法：connection.AsDto&lt;User&gt;().Query&lt;UserDto&gt;(sql)</para>
     /// <para>方言自动检测：从 IDbConnection 类型名推断（SqlConnection→SqlServer 等），无法识别时回退 MySQL</para>

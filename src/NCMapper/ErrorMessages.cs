@@ -986,6 +986,67 @@ public static class ErrorMessages
         => UseEnglish
             ? $"    ⤵ Downgrade reason: {reason}"
             : $"    ⤵ 降级原因: {reason}";
+
+    /// <summary>
+    /// Dapper 的降级原因（Dapper 扩展包注册判定器时使用）
+    /// <para>Dapper 没有表达式树投影能力：SQL 由调用方书写，行总是先实体化再在内存里映射，
+    /// 因此该 ORM 下的结论恒为「降级」，原因据此说明。</para>
+    /// </summary>
+    /// <returns>格式化后的消息</returns>
+    internal static string DapperAlwaysMemoryMappingReason()
+        => UseEnglish
+            ? "Dapper has no expression-tree projection: rows are always materialized first and mapped in memory, so every pair runs on the memory-mapping path."
+            : "Dapper 没有表达式树投影能力：查询结果总是先实体化再在内存中映射，所有映射对都走内存映射路径。";
+
+    /// <summary>
+    /// ORM 探测提示：本次验证没有发现任何 ORM 扩展包
+    /// <para>与「发现了但不需要降级」严格区分——后者字典非空、值为 false；本提示只在字典为空时出现。</para>
+    /// </summary>
+    /// <returns>格式化后的消息</returns>
+    internal static string ValidatorOrmNotDetected()
+        => UseEnglish
+            ? "No ORM extension package detected: only the ORM-agnostic downgrade verdict is available (RequiresProjectionDowngrade). Install NCMapper.FreeSql / NCMapper.EFCore / NCMapper.Dapper to get per-ORM verdicts."
+            : "未检测到 ORM 扩展包：本次只给出与 ORM 无关的降级判定（RequiresProjectionDowngrade）。装 NCMapper.FreeSql / NCMapper.EFCore / NCMapper.Dapper 之一即可获得各 ORM 的判定结论。";
+
+    /// <summary>
+    /// ORM 探测提示：指定 ORM 的程序集未加载或加载失败
+    /// </summary>
+    /// <param name="orm">ORM 名</param>
+    /// <returns>格式化后的消息</returns>
+    internal static string ValidatorOrmNotDetectedSpecified(string orm)
+        => UseEnglish
+            ? $"ORM '{orm}' not detected: its extension assembly is not loaded, skipped."
+            : $"未检测到 {orm}：扩展包程序集未加载，本次跳过该 ORM 的判定。";
+
+    /// <summary>
+    /// ORM 探测提示：程序集在、但静态构造抛异常（初始化失败）
+    /// </summary>
+    /// <param name="orm">ORM 名</param>
+    /// <param name="detail">异常摘要</param>
+    /// <returns>格式化后的消息</returns>
+    internal static string ValidatorOrmInitFailed(string orm, string detail)
+        => UseEnglish
+            ? $"ORM '{orm}' detected but initialization failed: {detail}. Its verdict is omitted; the remaining ORMs and the ORM-agnostic verdict are unaffected."
+            : $"{orm} 已检测到但初始化失败：{detail}。该 ORM 的结论被省略，其余 ORM 与 ORM 无关判定不受影响。";
+
+    /// <summary>
+    /// ORM 探测提示：程序集在、静态构造跑过，但注册表里没有该 ORM 的判定器
+    /// </summary>
+    /// <param name="orm">ORM 名</param>
+    /// <returns>格式化后的消息</returns>
+    internal static string ValidatorOrmNotRegistered(string orm)
+        => UseEnglish
+            ? $"ORM '{orm}' assembly is loaded but registered no downgrade probe: the extension did not register during type initialization. Its verdict is omitted."
+            : $"{orm} 的程序集已加载，但未注册降级判定器：扩展包未在类型初始化时完成注册，本次省略该 ORM 的结论。";
+
+    /// <summary>
+    /// ORM 探测提示：AOT/裁剪运行时不做 ORM 特异性判定
+    /// </summary>
+    /// <returns>格式化后的消息</returns>
+    internal static string ValidatorOrmAotSkipped()
+        => UseEnglish
+            ? "Dynamic code is unavailable (AOT/trimmed runtime): per-ORM verdicts are not computed. Only the ORM-agnostic verdict is available."
+            : "当前运行时不可用动态代码（AOT/裁剪）：不计算各 ORM 的判定结论，只给出与 ORM 无关的判定。";
 }
 
 /// <summary>

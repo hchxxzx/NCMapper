@@ -22,6 +22,19 @@ namespace NCMapper.FreeSql
         static FreeSqlDegradationDetector()
         {
             NCMapper.Internal.CacheRegistry.Register("free-sql-degradation-detector", NCMapper.Internal.CacheLayer.Full, ClearCache);
+            // 向核心库登记本 ORM 的降级判定器：核心库的 Mapper.Validate() 由此在不引用
+            // 本扩展包的前提下汇总各 ORM 结论（依赖方向：扩展 → 核心）。
+            // 判定器靠反射扫类型成员，裁剪后不成立——核心库只在动态代码可用时调用它，
+            // 并在此前的探测阶段给出「AOT 下不做判定」的提示，故此处精确抑制裁剪告警。
+#pragma warning disable IL2026 // NeedsDegradation 经反射扫类型成员；调用时机由核心库按运行时能力把关
+            NCMapper.Mapper.RegisterOrmDegradationProbe(
+                "FreeSql",
+                static (src, tgt) =>
+                {
+                    var needs = NeedsDegradation(src, tgt, out var reason);
+                    return (needs, reason);
+                });
+#pragma warning restore IL2026
         }
 
         /// <summary>

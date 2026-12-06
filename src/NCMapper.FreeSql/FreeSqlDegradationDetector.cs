@@ -1,5 +1,5 @@
 // NCMapper FreeSql 扩展包 —— 降级检测器（薄壳子类）
-// 继承共享内核 DegradationDetectorBase，，注入 FreeSql 4 项特有检查
+// 继承共享内核 DegradationDetectorBase，，注入 FreeSql 3 项特有检查
 // + 嵌套集合降级；NeedsDegradationCompose 为 FreeSql 特有入口，保留本文件。
 // 提取前行为由 T-A 双端一致性矩阵锁定。
 #pragma warning disable NCMapper001 // 内部实现使用 [Experimental] 的 Pipeline API
@@ -13,8 +13,8 @@ using NCMapper.Runtime;
 namespace NCMapper.FreeSql
 {
     /// <summary>
-    /// FreeSql 降级检测器 —— 公共骨架（内核）+ 4 项特有检查
-    /// <para>特有检查：全局忽略属性 / 集合导航 / 嵌套深度（MaxNestingDepth=3）/ 嵌套跨表 [MapProperty]</para>
+    /// FreeSql 降级检测器 —— 公共骨架（内核）+ 3 项特有检查
+    /// <para>特有检查：集合导航 / 嵌套深度（MaxNestingDepth=3）/ 嵌套跨表 [MapProperty]</para>
     /// </summary>
     internal sealed class FreeSqlDegradationDetector : DegradationDetectorBase
     {
@@ -102,12 +102,6 @@ namespace NCMapper.FreeSql
         [RequiresUnreferencedCode("RunExtraChecks scans type members and attributes via reflection. Some members may be trimmed.")]
         protected override bool RunExtraChecks(Type sourceType, Type targetType, out string reason)
         {
-            if (HasGlobalIgnoredProperty(targetType, sourceType))
-            {
-                reason = $"目标类型 {targetType.Name} 存在命中全局忽略清单的属性（目标侧或源侧），投影无法排除忽略列，需降级为内存映射";
-                return true;
-            }
-
             if (HasCollectionNavigation(targetType, sourceType))
             {
                 reason = CollectionNavigationReason($"目标类型 {targetType.Name}");
@@ -244,54 +238,6 @@ namespace NCMapper.FreeSql
             }
 
             reason = "";
-            return false;
-        }
-
-        /// <summary>
-        /// 检测目标 DTO 是否存在命中全局忽略清单的属性（触发冻结；映射对级豁免不降级）。
-        /// <para>判定面双侧（AUD-6 归并 CR-2/F1）：目标侧（属性名/类型命中）与源侧
-        /// （异名 FromField 源字段命中，按源类型解析后判定）任一命中即降级；
-        /// 豁免（目标属性 OverrideIgnore=true）时两侧全局判定均跳过。</para>
-        /// <para>判定面只含<b>全局忽略清单</b>（本方法名即契约）：属性级 <c>[MapIgnore]</c> 命中
-        /// （该方向生效）<b>不构成降级依据</b>——投影构建器自身已剔除该列（
-        /// <c>ProjectionExpressionFactory</c> 快照腿 slot 差集重建 / pm 方向声明），强行降级反而把
-        /// 实体整行读进内存（含敏感列），比投影更不安全。剥离口径 = 方向感知（
-        /// <see cref="PropertyMatcher.ShouldIgnoreAttributeOnly"/>）而非「有标注即跳过」——
-        /// <c>[MapIgnore(Direction.ToEntity)]</c> 在投影（ToDto）方向不生效，其属性仍在投影列内，
-        /// 命中全局清单时照旧降级。</para>
-        /// </summary>
-        [RequiresUnreferencedCode("HasGlobalIgnoredProperty triggers global config freeze via reflection. Some members may be trimmed.")]
-        private static bool HasGlobalIgnoredProperty(Type targetType, Type sourceType)
-        {
-            var targetProps = TypeHelper.GetPublicProperties(targetType);
-            var sourceProps = TypeHelper.GetPublicProperties(sourceType);
-            foreach (var prop in targetProps)
-            {
-                // 属性级 [MapIgnore]（该方向生效）不构成降级依据——投影构建器自身已剔除该列，
-                // 强行降级反而把实体整行读进内存（含敏感列），比投影更不安全。
-                // 方向感知：ToEntity 标注在投影（ToDto）方向不命中 → 不剥离，继续走全局判定。
-                if (PropertyMatcher.ShouldIgnoreAttributeOnly(prop, isToDto: true))
-                    continue;
-                var globalIgnoreExempt = PropertyIgnoreChecker.HasOverrideIgnore(prop, sourceType);
-                // 目标侧判定（原逻辑）
-                if (PropertyMatcher.ShouldIgnore(prop, isToDto: true, globalIgnoreExempt))
-                    return true;
-                // 源侧判定：异名 FromField 源字段命中忽略 → 降级
-                PropertyMatcher.TryGetMapPropertyInfo(prop, sourceType,
-                    out var srcFieldName, out var fieldSourceType, out _);
-                if (fieldSourceType == sourceType)
-                {
-                    var srcProp = ProjectionNameResolver.Resolve(sourceProps, srcFieldName);
-                    if (srcProp != null)
-                    {
-                        // 源侧同口径剥离：属性级 [MapIgnore]（该方向生效）不算全局清单命中
-                        if (PropertyMatcher.ShouldIgnoreAttributeOnly(srcProp, isToDto: true))
-                            continue;
-                        if (PropertyMatcher.ShouldIgnore(srcProp, isToDto: true, globalIgnoreExempt))
-                            return true;
-                    }
-                }
-            }
             return false;
         }
 

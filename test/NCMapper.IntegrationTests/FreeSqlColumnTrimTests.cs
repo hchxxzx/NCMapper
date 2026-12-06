@@ -273,34 +273,42 @@ public class FreeSqlColumnTrimTests : IDisposable
     }
 
     /// <summary>
-    /// 全局忽略清单命中时的现状锁定（非裁剪判据）。
-    /// <para><b>为什么不按「列不出现」判据</b>：全局忽略清单命中目前仍走降级路径
-    /// （<c>NeedsDegradation</c> 为 true，该行为由降级检测器的既有设计锁定），
-    /// 而降级路径是「查实体整表 + 内存映射」——按定义就会 SELECT 全部实体列。
-    /// 列裁剪只作用于 SQL 投影路径，故本场景无法用「SQL 不含该列」作为判据。</para>
-    /// <para><b>本用例锁定的是什么</b>：降级后该敏感列不会回填进 DTO（内存映射按忽略判定跳过），
-    /// 即「读进内存但不落到 DTO」。这是当前交付态的真实安全边界，如实记录在此，
-    /// 避免后续误以为全局清单路径也已裁剪。</para>
+    /// 全局忽略清单命中时的列裁剪 —— 清单类忽略与属性级 <c>[MapIgnore]</c> 同判据。
+    /// <para>清单命中不再触发降级（<c>NeedsDegradation</c> 为 false），该对走 SQL 投影路径；
+    /// 投影把被忽略属性绑成占位常量，于是该列在 SELECT 里被替换成字面量而非源字段。</para>
+    /// <para><b>判据是列名，不是字面量形态</b>：占位常量取 DTO 构造后的初值，
+    /// <c>= ""</c> 的声明渲染成空串、无初值的引用类型渲染成 <c>NULL</c>——
+    /// 断言字面量形态会随 DTO 声明方式漂移，故只断言列名不出现。</para>
+    /// <para><b>为什么要同时断言不降级</b>：只断言「SQL 不含该列」不够——降级路径整表查后
+    /// 内存映射同样能让结果该字段为空，两者安全等级不同，必须证明真的走了投影。
+    /// 反过来只断言不降级也不够——那证明不了列没被查出来。</para>
     /// </summary>
     [Fact]
-    public void GlobalIgnore_DegradePath_DoesNotFillDto()
+    public void GlobalIgnore_ProjectionPath_ColumnTrimmed()
     {
         Mapper.RegisterGeneratedConfig(
             new GeneratedMapConfig { IgnoreNames = [nameof(TrimStaff.PlatformPassword)] },
             "ColumnTrimGlobalIgnore");
         Mapper.ClearCache();
 
+        // 锚①：确实走了投影而不是降级（否则下面的 SQL 断言没有意义）
+        Assert.False(FreeSqlDegradationDetector.NeedsDegradation(
+                typeof(TrimStaff), typeof(TrimGlobalIgnoreDto), out var reason),
+            $"全局忽略清单命中的对不应降级，否则走整表查（实际触发：{reason}）");
+
         ClearSqls();
         var list = _fsql.Select<TrimStaff>().AsDto().ToList<TrimGlobalIgnoreDto>();
 
         Assert.Single(list);
-        // 敏感值不落到 DTO（降级 + 内存映射按忽略判定跳过）
+        // 敏感值不落到 DTO（投影侧绑占位常量，初值为 null）
         Assert.Null(list[0].PlatformPassword);
         Assert.Equal("Alice", list[0].Name);
-        // 如实记录：该路径走降级，SQL 仍是实体整表查询——列裁剪不覆盖此路径
+
+        // 锚②：核心判据 —— 实际执行的 SQL 里没有该列名
         var sqls = SnapshotSqls();
         Assert.NotEmpty(sqls);
-        Assert.Contains(sqls, s => s.Contains("\"PlatformPassword\"", StringComparison.Ordinal));
+        Assert.All(sqls, sql =>
+            Assert.DoesNotContain("\"PlatformPassword\"", sql, StringComparison.Ordinal));
     }
 
     /// <summary>

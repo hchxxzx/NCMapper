@@ -1,13 +1,15 @@
 // W-1（TB-20261206-01）：特性侧剥离 [MapIgnore] —— 属性级忽略不再触发 FreeSql 降级。
-// 缺陷形态（方案书 20261205-001 证据 1/2/4）：FreeSqlDegradationDetector.HasGlobalIgnoredProperty
-// 名为「全局忽略清单命中」，内部却调双层合并判定 PropertyMatcher.ShouldIgnore（含属性级 [MapIgnore]），
+// 缺陷形态（方案书 20261205-001 证据 1/2/4）：降级检测器名为「全局忽略清单命中」，
+// 内部却调双层合并判定 PropertyMatcher.ShouldIgnore（含属性级 [MapIgnore]），
 // 于是「投影已自行剔除该列」的正常声明被判成「投影无法排除忽略列」→ 降级为内存映射 →
 // 实体整行读进内存（含 PlatformPassword / IdentityCard 等敏感列），比投影更不安全。
 // 断言方向：
 //     · [MapIgnore]（Both）/ [MapIgnore(ToDto)]：NeedsDegradation=false（正向——本次修复的主体）；
 //     · [MapIgnore(ToEntity)]：不降级，且该属性仍在投影列内（方向不命中正向，应照常映射）；
-//     · 负向：无 [MapIgnore] 但命中 IgnoreNames 清单 → 仍降级（锁定 W-3 落地前的行为）；
-//     · 投影列不回归：Build<Student, StudentListDto> 恰好绑定 1 列且为 Name。
+//     · 全局忽略清单命中：同样不降级（清单类忽略也由投影剔列，不再靠降级兜底）；
+//     · 投影列不回归：忽略列不得被绑成源实体字段（占位常量绑定是允许的形态）。
+// 说明：本套件不含 SQLite provider，抓不到真实 SQL，故「SQL 里确实没有该列」由
+// FreeSqlColumnTrimTests（IntegrationTests，有 provider + AOP）覆盖；本套件只锁定降级判定与表达式形态。
 // 隔离范式（本仓 AssemblyInfo 已全局 [assembly: Parallelization(Mode = ParallelMode.None)]，
 // 故不需要 [Collection] 标注——照抄 ProjectionGlobalConfigConsistencyTests 的 [Collection("PipelineGlobalState")
 // 会因 NCMapper.Tests 内无该 CollectionDefinition 而编译/运行失败）：构造函数与 Dispose 各调一次
@@ -242,15 +244,14 @@ public class DegradationMapIgnoreFalsePositiveTests : IDisposable
     }
 
     /// <summary>
-    /// AC-2c（方向感知的判别位，防「有标注即跳过」的方向盲写法）：
-    /// <c>[MapIgnore(Direction.ToEntity)]</c> 属性在投影方向不生效，因此它**仍然参与全局忽略判定**——
-    /// 一旦它命中 <c>IgnoreNames</c> 清单，必须照旧降级。
-    /// <para>为什么必须有这一条：前两条（AC-1/AC-2a）用 Both/ToDto 标注，方向盲的写法（只查
-    /// 「有没有 [MapIgnore] 标注」而不查 Direction）同样会通过；本用例是该写法唯一会红的形态——
-    /// 方向盲会把 ToEntity 标注也当成「投影已剔除该列」，从而对命中全局清单的敏感列放行（fail-open）。</para>
+    /// 全局忽略清单命中时不再降级，且与 <c>[MapIgnore]</c> 的方向无关——
+    /// <c>[MapIgnore(Direction.ToEntity)]</c> 在投影方向不生效，其属性照常映射，
+    /// 命中 <c>IgnoreNames</c> 清单后同样改由投影剔除该列，不再降级。
+    /// <para>判据 = <see cref="FreeSqlDegradationDetector.NeedsDegradation"/> 为 false
+    /// （SQL 层的「列确实不在 SELECT 里」由 <c>FreeSqlColumnTrimTests</c> 覆盖）。</para>
     /// </summary>
     [Fact]
-    public void FreeSql_MapIgnore_ToEntity_GlobalIgnoreHit_StillDegrades()
+    public void FreeSql_MapIgnore_ToEntity_GlobalIgnoreHit_NoLongerDegrades()
     {
         Mapper.RegisterGeneratedConfig(
             new GeneratedMapConfig { IgnoreNames = [nameof(Student.PlatformPassword)] },
@@ -260,20 +261,25 @@ public class DegradationMapIgnoreFalsePositiveTests : IDisposable
         var needs = FreeSqlDegradationDetector.NeedsDegradation(
             typeof(Student), typeof(StudentToEntityIgnoreDto), out var reason);
 
-        Assert.True(needs,
-            "[MapIgnore(ToEntity)] 在投影方向不生效 → 该列仍在投影内 → 命中全局清单时仍须降级" +
-            $"（方向盲写法会错误放行，实际触发：{reason}）");
-        Assert.Contains("全局忽略清单", reason);
+        Assert.False(needs,
+            "全局忽略清单不再构成降级依据——无论属性上是否有方向性 [MapIgnore] 标注，" +
+            $"该列都由投影替换成占位常量（实际触发：{reason}）");
+        Assert.DoesNotContain("全局忽略清单", reason);
     }
 
     // ══════════════════════════ 负向：全局清单仍降级 ══════════════════════════
 
     /// <summary>
-    /// AC-4（负向，锁定 W-3 落地前的行为）：无 <c>[MapIgnore]</c> 但命中 <c>IgnoreNames</c> 清单时
-    /// 仍降级——本次修复只剥离属性级标注，不得顺带把全局清单判定也去掉。
+    /// 全局忽略清单命中不再触发降级（清单类忽略改由投影自行剔除该列）。
+    /// <para>判据 = <see cref="FreeSqlDegradationDetector.NeedsDegradation"/> 为 false，
+    /// 即该对走 SQL 投影路径；「SQL 里确实没有该列」由
+    /// <c>FreeSqlColumnTrimTests</c> 用 AOP 抓实际语句覆盖（本套件无 SQLite provider，
+    /// 抓不到真实 SQL，故此处只锁定「不降级」这一半）。</para>
+    /// <para>为什么不写成「表达式 Bindings 不含该属性」：被忽略属性会绑一条占位常量
+    /// 以堵住 ORM 根层隐式补列，因此它仍在 Bindings 里，那条判据会被误伤。</para>
     /// </summary>
     [Fact]
-    public void FreeSql_GlobalIgnoreName_StillDegrades()
+    public void FreeSql_GlobalIgnoreName_NoLongerDegrades()
     {
         Mapper.RegisterGeneratedConfig(
             new GeneratedMapConfig { IgnoreNames = [nameof(Student.PlatformPassword)] },
@@ -283,9 +289,10 @@ public class DegradationMapIgnoreFalsePositiveTests : IDisposable
         var needs = FreeSqlDegradationDetector.NeedsDegradation(
             typeof(Student), typeof(StudentGlobalIgnoreDto), out var reason);
 
-        Assert.True(needs,
-            "命中全局忽略清单仍须降级（W-1 只剥离属性级 [MapIgnore]，不得连带剥掉全局清单判定）");
-        Assert.Contains("全局忽略清单", reason);
+        Assert.False(needs,
+            "命中全局忽略清单不再构成降级依据——投影自身会把该列替换成占位常量，" +
+            $"降级反而把实体整行读进内存（实际触发：{reason}）");
+        Assert.DoesNotContain("全局忽略清单", reason);
     }
 
     // ══════════════════════════ 投影列不回归 ══════════════════════════

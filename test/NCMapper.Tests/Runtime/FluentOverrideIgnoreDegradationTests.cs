@@ -239,12 +239,14 @@ public class FluentOverrideIgnoreDegradationTests : IDisposable
     }
 
     /// <summary>
-    /// AC-2（对照）：同场景去掉 <c>overrideIgnore</c> 后**仍降级**。
-    /// <para>本用例是 AC-1 的反向锚——没有它，一个「HasGlobalIgnoredProperty 恒 false」的
-    /// 破坏性改法也能让 AC-1 通过。</para>
+    /// AC-2（对照）：同场景去掉 <c>overrideIgnore</c> 后，结论与声明豁免时一致——都不降级。
+    /// <para>全局忽略清单已不再构成降级依据，故豁免位在此场景不再改变降级结论；
+    /// 豁免位真正的作用点是投影层（决定该列绑源字段还是占位常量），由
+    /// <c>FreeSqlColumnTrimTests</c> 的 SQL 断言覆盖。本用例锁定的是「免不免都不降级」这一事实，
+    /// 防止有人误把降级恢复到清单命中上（那会让无豁免的一侧整表查）。</para>
     /// </summary>
     [Fact]
-    public void Fluent_NoOverrideIgnore_StillDegrades()
+    public void Fluent_NoOverrideIgnore_NoLongerDegrades()
     {
         RegisterGlobalIgnorePassword();
         RegisterFluent(typeof(OvEntity), typeof(OvFluentNoExemptDto), exemptProperty: null);
@@ -258,9 +260,10 @@ public class FluentOverrideIgnoreDegradationTests : IDisposable
         var needs = FreeSqlDegradationDetector.NeedsDegradation(
             typeof(OvEntity), typeof(OvFluentNoExemptDto), out var reason);
 
-        Assert.True(needs,
-            "未声明 overrideIgnore 时全局忽略清单命中必须仍降级（否则 AC-1 可能是假绿）");
-        Assert.Contains("全局忽略清单", reason);
+        Assert.False(needs,
+            "全局忽略清单不再构成降级依据——未声明 overrideIgnore 也不降级" +
+            $"（实际触发：{reason}）");
+        Assert.DoesNotContain("全局忽略清单", reason);
     }
 
     /// <summary>
@@ -288,12 +291,15 @@ public class FluentOverrideIgnoreDegradationTests : IDisposable
     // ══════════════════════════ 负向：精确对 / 按 DeclaringType ══════════════════════════
 
     /// <summary>
-    /// AC-4（负向，fail-open 防护）：同一 DTO 被两源映射、**仅一源**声明豁免时，另一源仍触发降级。
-    /// <para>本用例是「精确对 vs 并集」的判别位：并集口径下只要任一源声明豁免就整对放行，
-    /// 于是 <c>OvSourceB.Password</c> 这条敏感列会直接进 SQL——比原缺陷更危险（方案书 R-3 已裁定不可接受）。</para>
+    /// AC-4（fail-open 防护）：同一 DTO 被两源映射、仅一源声明豁免时，两侧都不降级，
+    /// 但**两源各自的投影必须都把该列替换成占位常量**。
+    /// <para>全局忽略清单不再触发降级后，本用例的价值从「哪一侧降级」转为「两侧都不降级」：
+    /// 只要有一侧被误判成需降级，那侧就会整表查（含敏感列）。
+    /// 豁免位本身仍在投影层消费（决定该列是否绑源字段），由
+    /// <c>FreeSqlColumnTrimTests</c> 的 SQL 断言覆盖。</para>
     /// </summary>
     [Fact]
-    public void MultiSource_OnlyOneExempt_OtherStillDegrades()
+    public void MultiSource_OnlyOneExempt_BothNoLongerDegrade()
     {
         RegisterGlobalIgnorePassword();
         // 同一 DTO 两条 Fluent 声明：OvEntity 侧豁免，OvSourceB 侧不豁免
@@ -314,11 +320,11 @@ public class FluentOverrideIgnoreDegradationTests : IDisposable
         var otherSourceNeeds = FreeSqlDegradationDetector.NeedsDegradation(
             typeof(OvSourceB), typeof(OvMultiDto), out var otherReason);
 
-        Assert.False(exemptSourceNeeds, $"声明豁免的源应不降级（实际触发：{exemptReason}）");
-        Assert.True(otherSourceNeeds,
-            "未声明豁免的源必须仍降级——并集口径会 fail-open 把该源的敏感列放行进 SQL" +
-            $"（实际：不降级，reason={otherReason}）");
-        Assert.Contains("全局忽略清单", otherReason);
+        Assert.False(exemptSourceNeeds, $"声明豁免的源不降级（实际触发：{exemptReason}）");
+        Assert.False(otherSourceNeeds,
+            "未声明豁免的源同样不降级——全局忽略清单已不构成降级依据；" +
+            $"若此处降级会整表查并把敏感列读进内存（实际触发：{otherReason}）");
+        Assert.DoesNotContain("全局忽略清单", otherReason);
     }
 
     /// <summary>

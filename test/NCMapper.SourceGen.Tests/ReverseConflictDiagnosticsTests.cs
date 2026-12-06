@@ -18,7 +18,9 @@ namespace NCMapper.SourceGen.Tests;
 /// </summary>
 public class ReverseConflictDiagnosticsTests
 {
-    /// <summary>NCMAP009 诊断码（断言取值用；生产代码侧一律走 DescriptorId 常量，禁字面量）。</summary>
+    /// <summary>
+    /// NCMAP009 诊断码（断言取值用；生产代码侧一律走 DescriptorId 常量，禁字面量）。
+    /// </summary>
     private const string DuplicateMappingCode = "NCMAP009";
 
     /// <summary>

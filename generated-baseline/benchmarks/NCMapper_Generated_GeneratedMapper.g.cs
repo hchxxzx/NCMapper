@@ -4758,8 +4758,8 @@ namespace NCMapper.Generated
             dst.Id = src.Id;
             dst.Name = src.Name;
             dst.Child = src.Child;
-            var _list_Tags = src.Tags == null ? null : new System.Collections.Generic.List<int>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
-            dst.Tags = _list_Tags;
+            var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<int>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
+            dst.Tags = _list_Tags_Tags;
             return dst;
         }
 
@@ -4784,8 +4784,8 @@ namespace NCMapper.Generated
             dst.Id = src.Id;
             dst.Name = src.Name;
             dst.Child = src.Child;
-            var _list_Tags = src.Tags == null ? null : new System.Collections.Generic.List<int>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
-            dst.Tags = _list_Tags;
+            var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<int>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
+            dst.Tags = _list_Tags_Tags;
             action?.Invoke(src, dst);
         }
 
@@ -4814,8 +4814,8 @@ namespace NCMapper.Generated
                     dst.Id = src.Id;
                     dst.Name = src.Name;
                     dst.Child = src.Child;
-                    var _list_Tags = src.Tags == null ? null : new System.Collections.Generic.List<int>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
-                    dst.Tags = _list_Tags;
+                    var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<int>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
+                    dst.Tags = _list_Tags_Tags;
                     list.Add(dst);
                 }
                 return list;
@@ -4834,8 +4834,8 @@ namespace NCMapper.Generated
                     dst.Id = src.Id;
                     dst.Name = src.Name;
                     dst.Child = src.Child;
-                    var _list_Tags = src.Tags == null ? null : new System.Collections.Generic.List<int>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
-                    dst.Tags = _list_Tags;
+                    var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<int>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
+                    dst.Tags = _list_Tags_Tags;
                     list.Add(dst);
                 }
                 return list;
@@ -4853,8 +4853,8 @@ namespace NCMapper.Generated
                     dst.Id = src.Id;
                     dst.Name = src.Name;
                     dst.Child = src.Child;
-                    var _list_Tags = src.Tags == null ? null : new System.Collections.Generic.List<int>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
-                    dst.Tags = _list_Tags;
+                    var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<int>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
+                    dst.Tags = _list_Tags_Tags;
                     list.Add(dst);
                 }
                 return list;
@@ -4884,8 +4884,8 @@ namespace NCMapper.Generated
                 dst.Id = src.Id;
                 dst.Name = src.Name;
                 dst.Child = src.Child;
-                var _list_Tags = src.Tags == null ? null : new System.Collections.Generic.List<int>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
-                dst.Tags = _list_Tags;
+                var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<int>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
+                dst.Tags = _list_Tags_Tags;
                 action(src, dst);
                 list.Add(dst);
             }
@@ -4913,8 +4913,8 @@ namespace NCMapper.Generated
                     dst.Id = src.Id;
                     dst.Name = src.Name;
                     dst.Child = src.Child;
-                    var _list_Tags = src.Tags == null ? null : new System.Collections.Generic.List<int>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
-                    dst.Tags = _list_Tags;
+                    var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<int>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
+                    dst.Tags = _list_Tags_Tags;
                     action?.Invoke(src, dst);
                 }
                 return;
@@ -4928,8 +4928,8 @@ namespace NCMapper.Generated
                 dst.Id = src.Id;
                 dst.Name = src.Name;
                 dst.Child = src.Child;
-                var _list_Tags = src.Tags == null ? null : new System.Collections.Generic.List<int>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
-                dst.Tags = _list_Tags;
+                var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<int>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
+                dst.Tags = _list_Tags_Tags;
                 action?.Invoke(src, dst);
             }
         }
@@ -4945,8 +4945,8 @@ namespace NCMapper.Generated
             dst.Id = src.Id;
             dst.Name = src.Name;
             dst.Child = src.Child;
-            var _list_Tags = src.Tags == null ? null : new System.Collections.Generic.List<int>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
-            dst.Tags = _list_Tags;
+            var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<int>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
+            dst.Tags = _list_Tags_Tags;
             return dst;
         }
 
@@ -4971,8 +4971,8 @@ namespace NCMapper.Generated
             dst.Id = src.Id;
             dst.Name = src.Name;
             dst.Child = src.Child;
-            var _list_Tags = src.Tags == null ? null : new System.Collections.Generic.List<int>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
-            dst.Tags = _list_Tags;
+            var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<int>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
+            dst.Tags = _list_Tags_Tags;
             action?.Invoke(src, dst);
         }
 
@@ -5001,8 +5001,8 @@ namespace NCMapper.Generated
                     dst.Id = src.Id;
                     dst.Name = src.Name;
                     dst.Child = src.Child;
-                    var _list_Tags = src.Tags == null ? null : new System.Collections.Generic.List<int>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
-                    dst.Tags = _list_Tags;
+                    var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<int>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
+                    dst.Tags = _list_Tags_Tags;
                     list.Add(dst);
                 }
                 return list;
@@ -5021,8 +5021,8 @@ namespace NCMapper.Generated
                     dst.Id = src.Id;
                     dst.Name = src.Name;
                     dst.Child = src.Child;
-                    var _list_Tags = src.Tags == null ? null : new System.Collections.Generic.List<int>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
-                    dst.Tags = _list_Tags;
+                    var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<int>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
+                    dst.Tags = _list_Tags_Tags;
                     list.Add(dst);
                 }
                 return list;
@@ -5040,8 +5040,8 @@ namespace NCMapper.Generated
                     dst.Id = src.Id;
                     dst.Name = src.Name;
                     dst.Child = src.Child;
-                    var _list_Tags = src.Tags == null ? null : new System.Collections.Generic.List<int>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
-                    dst.Tags = _list_Tags;
+                    var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<int>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
+                    dst.Tags = _list_Tags_Tags;
                     list.Add(dst);
                 }
                 return list;
@@ -5071,8 +5071,8 @@ namespace NCMapper.Generated
                 dst.Id = src.Id;
                 dst.Name = src.Name;
                 dst.Child = src.Child;
-                var _list_Tags = src.Tags == null ? null : new System.Collections.Generic.List<int>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
-                dst.Tags = _list_Tags;
+                var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<int>(System.Linq.Enumerable.Select(src.Tags, _e => _e));
+                dst.Tags = _list_Tags_Tags;
                 action(src, dst);
                 list.Add(dst);
             }

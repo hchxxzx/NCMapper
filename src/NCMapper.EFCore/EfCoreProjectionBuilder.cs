@@ -15,12 +15,16 @@ internal static class EfCoreProjectionBuilder
 {
     /// <summary>
     /// 投影策略（EFCore 深度上限 8）
+    /// <para><c>BindIgnoredAsDefaultConstant: false</c> —— EF Core 按表达式严格裁剪 SELECT 列，
+    /// 不存在 FreeSql 那条根层隐式补列规则，故无需用「默认常量绑定」堵列。保持 false 可让
+    /// EF Core 生成的 SQL 形态与本改动前逐字一致（不多出 NULL 占位列）。</para>
     /// </summary>
     private static readonly ProjectionStrategy Strategy = new(
         MaxNestingDepth: 8,
         WarningDepth: 5,
         EnableCollectionProjection: true,
-        TracePrefix: "[NCMapper.EFCore] Projection:");
+        TracePrefix: "[NCMapper.EFCore] Projection:",
+        BindIgnoredAsDefaultConstant: false);
 
     /// <summary>
     /// 静态构造 —— 向 Mapper 注册投影缓存清理委托（ClearCache 链接口；

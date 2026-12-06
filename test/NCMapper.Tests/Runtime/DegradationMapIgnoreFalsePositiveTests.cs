@@ -291,16 +291,31 @@ public class DegradationMapIgnoreFalsePositiveTests : IDisposable
     // ══════════════════════════ 投影列不回归 ══════════════════════════
 
     /// <summary>
-    /// AC-5：投影列不回归 —— <c>Build&lt;Student, StudentListDto&gt;()</c> 恰好绑定 1 列且为 Name。
-    /// <para>这是 W-1 的安全前提：不降级之所以安全，是因为投影自己已经把 [MapIgnore] 列剔除了；
-    /// 本断言锁定「剔除仍然发生」，否则「不降级」就变成敏感列直接进 SQL。</para>
+    /// AC-5：投影列不回归 —— <c>Build&lt;Student, StudentListDto&gt;()</c> 不得把忽略列绑成源实体字段。
+    /// <para>这是 W-1 的安全前提：不降级之所以安全，是因为投影自己不会从源实体读该列；
+    /// 本断言锁定「忽略列不参与源字段读取」，否则「不降级」就变成敏感列直接进 SQL。</para>
+    /// <para><b>形态说明</b>：被忽略属性现在会绑一条<b>占位常量</b>（堵 FreeSql 根层隐式补列——
+    /// 该规则下「DTO 有该属性且表达式未赋值」会自动把同名列加进 SELECT），故它仍出现在
+    /// <c>MemberInit.Bindings</c> 里，但绑定的值不是源实体字段而是常量。判据因此从
+    /// 「绑定列表不含该属性」改为「该属性未被绑成源字段」——前者会被占位绑定误伤，
+    /// 后者才是真正要守的安全性质。<b>SQL 层的硬判据</b>由
+    /// <c>FreeSqlColumnTrimTests</c> 用 AOP 抓实际执行的 SQL 覆盖，本用例只做表达式形态自检。</para>
     /// </summary>
     [Fact]
     public void FreeSql_MapIgnore_ProjectionDropsColumn()
     {
-        var bound = BoundTargetNames(FreeSqlProjectionBuilder.Build<Student, StudentListDto>());
+        var expr = FreeSqlProjectionBuilder.Build<Student, StudentListDto>();
+        var init = Assert.IsType<MemberInitExpression>(expr.Body);
 
-        Assert.Equal(new[] { nameof(StudentListDto.Name) }, bound);
-        Assert.DoesNotContain(nameof(StudentListDto.PlatformPassword), bound);
+        // 正常列照常绑定源实体字段
+        var nameBinding = Assert.IsType<MemberAssignment>(
+            Assert.Single(init.Bindings, b => b.Member.Name == nameof(StudentListDto.Name)));
+        Assert.IsAssignableFrom<MemberExpression>(nameBinding.Expression);
+
+        // 忽略列不得绑成源实体字段（占位常量绑定是允许的形态）
+        var ignoredBinding = Assert.IsType<MemberAssignment>(
+            Assert.Single(init.Bindings, b => b.Member.Name == nameof(StudentListDto.PlatformPassword)));
+        Assert.IsNotAssignableFrom<MemberExpression>(ignoredBinding.Expression);
+        Assert.IsAssignableFrom<ConstantExpression>(ignoredBinding.Expression);
     }
 }

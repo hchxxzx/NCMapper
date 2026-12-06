@@ -181,6 +181,143 @@ namespace NCMapper.Internal
         }
 
         /// <summary>
+        /// 被忽略属性「未赋值时的取值」缓存 —— key: (目标类型, 属性名)。
+        /// <para>给被忽略属性补占位常量时用它取占位值，使结果与「不绑定」等价
+        /// （即 DTO 构造器跑完后的属性初值），避免显式绑 null 抹掉 <c>= ""</c> 这类声明初值。</para>
+        /// </summary>
+        private static readonly ConcurrentDictionary<(Type Target, string Property), object?> s_ignoredInitialValueCache = new();
+
+        /// <summary>
+        /// 取目标属性在 DTO 未赋值时的取值（构造器执行完后的初值）。
+        /// <para>该值与「该属性从未被赋值」完全等价，故与不绑定时 ORM 留下的结果一致。</para>
+        /// </summary>
+        /// <param name="targetType">目标 DTO 类型（投影构建本身要求其具无参构造器）</param>
+        /// <param name="prop">目标属性</param>
+        /// <returns>属性初值（引用类型可为 null）</returns>
+        [RequiresUnreferencedCode("GetIgnoredPropertyInitialValue instantiates the DTO via Activator.CreateInstance and reads a property by name; both are trimmed away under trimming.")]
+        private static object? GetIgnoredPropertyInitialValue(Type targetType, PropertyInfo prop)
+            => s_ignoredInitialValueCache.GetOrAdd((targetType, prop.Name), static key =>
+            {
+                try
+                {
+                    var instance = Activator.CreateInstance(key.Target);
+                    return instance?.GetType().GetProperty(key.Property)?.GetValue(instance);
+                }
+                catch (Exception ex)
+                {
+                    // 不静默退化：取不到初值会让「声明了 = "" 的属性」退成 null，两条通道结果不等价。
+                    // 该异常在 AOT/裁剪场景最可能出现（构造器被裁掉 → NotSupportedException），
+                    // 生产环境很难排查，故留一条可诊断痕迹。
+                    MapTracer.Write(
+                        $"[NCMapper] 取被忽略属性 {key.Target.Name}.{key.Property} 的初值失败，"
+                        + $"占位值退化为类型默认值。原始异常: {ex.GetType().Name}: {ex.Message}");
+                    return null;
+                }
+            });
+
+        /// <summary>
+        /// 为「被忽略的目标属性」补一条占位常量绑定，堵住 FreeSql 根层隐式补列。
+        /// <para><b>背景</b>：FreeSql 的 <c>ToList(Expression)</c> 在根层 MemberInit 上有隐式补列规则——
+        /// 「目标 DTO 有该属性」∧「属性名与源实体某列同名」∧「表达式没给它赋值」时自动把该列加进 SELECT。
+        /// 因此「跳过不绑定」这种原本用于排除列的写法，反而把被忽略的列查了出来并回填（敏感字段照常进内存）。
+        /// 显式绑一个占位常量后，该属性在表达式里已有赋值，补列规则不再触发。</para>
+        /// <para><b>占位值取什么</b>：取「该属性在 DTO 构造完成后、未被赋值时的初值」
+        /// （见 <see cref="GetIgnoredPropertyInitialValue"/>）。这样结果与「不绑定」完全等价——
+        /// 声明了 <c>= ""</c> 的属性仍是空串，未声明初值的引用类型仍是 null。</para>
+        /// <para><b>为什么不用 <see cref="Expression.Default"/></b>：FreeSql 把引用类型的 default
+        /// 渲染成空串而非 <c>NULL</c>，生成 <c>SELECT a."Id", a."Name",  as3</c> 这类非法 SQL 并报
+        /// <c>SQL logic error</c>；该异常被投影 guard 捕获后转降级路径查实体整表，敏感列照样被读出（实测踩到）。</para>
+        /// <para><b>为什么不能一律绑 null</b>：那会抹掉 <c>= ""</c> 这类声明初值，
+        /// 使 FreeSql 与 EF Core 两条通道结果不等价（实测踩到）。</para>
+        /// <para><b>只处理被忽略的属性</b>：不能把「所有属性」都改成常量绑定——投影表达式里本来就可能
+        /// 有用户写的常量，改成绑定会破坏语义（且 WithTempQuery 那条路会把常量当列名翻译，
+        /// SQLite 报 no such column）。</para>
+        /// </summary>
+        /// <param name="bindings">绑定列表（追加目标）</param>
+        /// <param name="targetProp">被忽略的目标属性</param>
+        /// <param name="targetType">目标 DTO 类型（取初值用）</param>
+        /// <param name="strategy">投影策略（开关关闭时不追加）</param>
+        /// <param name="reason">忽略原因（仅用于 Trace 文案，区分是哪条判定命中的）</param>
+        [RequiresUnreferencedCode("AddIgnoredPlaceholderBinding reads the DTO property initial value via reflection (GetIgnoredPropertyInitialValue). Some members may be trimmed.")]
+        private static void AddIgnoredPlaceholderBinding(
+            List<MemberBinding> bindings, PropertyInfo targetProp, Type targetType,
+            ProjectionStrategy strategy, string reason)
+        {
+            if (!strategy.BindIgnoredAsDefaultConstant)
+            {
+                // EF Core 通道：按表达式严格裁剪，无补列规则——保持跳过，SQL 形态与本改动前逐字一致
+                return;
+            }
+
+            var propType = targetProp.PropertyType;
+            var placeholder = GetIgnoredPropertyInitialValue(targetType, targetProp);
+
+            // 类型兜底：初值与声明类型不符（构造器内赋了派生类型等）或为 null 而属性是值类型时，
+            // 退回类型默认值，防 Expression.Constant 抛类型异常。
+            if (placeholder == null || !propType.IsInstanceOfType(placeholder))
+            {
+                placeholder = DefaultValueOf(targetProp);
+            }
+
+            bindings.Add(Expression.Bind(targetProp, Expression.Constant(placeholder, propType)));
+            MapTracer.Write($"{strategy.TracePrefix} 忽略目标属性 {targetProp.Name}（{reason}）→ 绑定占位常量以堵住 ORM 隐式补列");
+        }
+
+        /// <summary>
+        /// 取属性的默认值（值类型为 <c>default(T)</c>，引用类型与可空值类型为 null）。
+        /// <para><b>为什么不用 <see cref="Activator.CreateInstance(Type)"/></b>：该 API 要求类型具公共无参构造器，
+        /// 会触发 IL2072/IL2077 裁剪分析警告，破坏 AOT 门禁。</para>
+        /// <para><b>为什么不直接用 <see cref="Expression.Default"/></b>：见
+        /// <see cref="AddIgnoredPlaceholderBinding"/> 注释——FreeSql 把引用类型的 default 渲染成空串，
+        /// 生成非法 SQL。</para>
+        /// <para><b>为什么安全</b>：本方法只对**被忽略属性**取值，且值类型分支仅覆盖
+        /// 「属性类型是值类型」这一常见情形；引用类型一律 null，不构造实例。</para>
+        /// </summary>
+        /// <param name="prop">目标属性</param>
+        /// <returns>该属性类型的默认值</returns>
+        private static object? DefaultValueOf(PropertyInfo prop)
+        {
+            var type = prop.PropertyType;
+            if (!type.IsValueType || Nullable.GetUnderlyingType(type) != null) return null;
+
+            return Type.GetTypeCode(type) switch
+            {
+                TypeCode.Boolean => default(bool),
+                TypeCode.Byte => default(byte),
+                TypeCode.SByte => default(sbyte),
+                TypeCode.Char => default(char),
+                TypeCode.Int16 => default(short),
+                TypeCode.UInt16 => default(ushort),
+                TypeCode.Int32 => default(int),
+                TypeCode.UInt32 => default(uint),
+                TypeCode.Int64 => default(long),
+                TypeCode.UInt64 => default(ulong),
+                TypeCode.Single => default(float),
+                TypeCode.Double => default(double),
+                TypeCode.Decimal => default(decimal),
+                TypeCode.DateTime => default(DateTime),
+                // enum / Guid / TimeSpan / 自定义 struct：装箱 default 由 Expression.Default 承载，
+                // 在下面 Compile 前被 Expression.Constant 取代——此处返回 null 让调用方跳过兜底，
+                // 由初值分支（构造器已给出）承担；确无初值则用结构体零值占位。
+                _ => StructDefault(type),
+            };
+        }
+
+        /// <summary>
+        /// 取非基元值类型的零值（enum / Guid / TimeSpan / 自定义 struct）。
+        /// <para>用 <c>Expression.Default(t)</c> 编译后执行取得装箱值——不经
+        /// <see cref="Activator.CreateInstance(Type)"/>，故不触发裁剪警告；
+        /// 这里求的是**值**（不是把 default 写进投影表达式），不会出现 FreeSql 渲染成空串的问题。</para>
+        /// </summary>
+        /// <param name="type">非基元值类型</param>
+        /// <returns>该类型的零值</returns>
+        private static object? StructDefault(Type type)
+            => Expression.Lambda<Func<object?>>(
+                    Expression.Convert(Expression.Default(type), typeof(object)))
+                .Compile()
+                .Invoke();
+
+        /// <summary>
         /// 构建 Projection 属性绑定列表 —— 遍历目标属性，匹配源属性并生成 MemberBinding
         /// <para> 决策点 1/2/3/4/7：双分支
         /// 快照腿（明细命中：`TryGetMappingDetail(sourceType, targetType)` 按对精确 + 三态判据
@@ -239,9 +376,11 @@ namespace NCMapper.Internal
                 {
                     // ① slot 差集重建（:205 语义保持）：可写目标属性不在 AllTargetSlots =
                     // Ignore(Both)（发射零痕迹）或矛盾门/Compose 空组剔除 → 绑定跳过
+                    // 忽略点改走 AddIgnoredPlaceholderBinding：不绑定时 FreeSql 根层隐式补列
+                    // 会把该列重新查出来（详见该方法注释）。
                     if (!detailSlotNames.Contains(targetProp.Name))
                     {
-                        MapTracer.Write($"{strategy.TracePrefix} 跳过目标属性 {targetProp.Name}（原因：明细声明面忽略/矛盾门剔除——slot 差集重建）");
+                        AddIgnoredPlaceholderBinding(bindings, targetProp, targetType, strategy, "明细声明面忽略/矛盾门剔除——slot 差集重建");
                         continue;
                     }
                     // ② 方向声明（pm 物化面——投影恒正向：Both/ToDto 跳过，ToEntity 照常绑定）
@@ -250,7 +389,7 @@ namespace NCMapper.Internal
                         && dirPm.Target.HasMapIgnore
                         && dirPm.Target.MapIgnoreDirection != 2) // 0=Both/1=ToDto → 正向跳过；2=ToEntity → 照常
                     {
-                        MapTracer.Write($"{strategy.TracePrefix} 跳过目标属性 {targetProp.Name}（原因：明细 Ignore 方向声明命中正向）");
+                        AddIgnoredPlaceholderBinding(bindings, targetProp, targetType, strategy, "明细 Ignore 方向声明命中正向");
                         continue;
                     }
                     // ③ 跨表分流（决策点 2）：ComposeMappings 命中（按 TargetPropertyName）
@@ -403,8 +542,18 @@ namespace NCMapper.Internal
                 // 映射对级豁免（目标属性带 OverrideIgnore=true 显式特性 / Fluent overrideIgnore 实参）
                 // 时跳过全局判定；转调带源类型的重载——Fluent 的豁免位只在快照里，
                 // 旧重载（sourceType=null）读不到（W-2 硬约束 C 的三个 fail-closed 消费点之一）。
-                if (IsMapIgnoreDefined(targetProp)) continue;
-                if (PropertyMatcher.ShouldIgnore(targetProp, isToDto: true, PropertyIgnoreChecker.HasOverrideIgnore(targetProp, sourceType))) continue;
+                // 两条忽略判定均改走 AddIgnoredPlaceholderBinding：不再「跳过不绑定」，而是显式绑默认常量，
+                // 否则 FreeSql 根层隐式补列会把该列重新查出来（详见该方法注释）。
+                if (IsMapIgnoreDefined(targetProp))
+                {
+                    AddIgnoredPlaceholderBinding(bindings, targetProp, targetType, strategy, "属性级 [MapIgnore]");
+                    continue;
+                }
+                if (PropertyMatcher.ShouldIgnore(targetProp, isToDto: true, PropertyIgnoreChecker.HasOverrideIgnore(targetProp, sourceType)))
+                {
+                    AddIgnoredPlaceholderBinding(bindings, targetProp, targetType, strategy, "命中全局忽略清单");
+                    continue;
+                }
 
                 var valueExpr = BuildProjectionValueExpression(targetProp, sourceType, srcParam, sourceProps, strategy, fluentPmByName: null);
                 if (valueExpr == null)

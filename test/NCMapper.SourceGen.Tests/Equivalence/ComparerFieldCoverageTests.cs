@@ -27,7 +27,7 @@ namespace NCMapper.SourceGen.Tests.Equivalence;
 /// <para>类型 → 方法映射读 <see cref="SnapshotFieldRegistry.ComparerMethodByType"/>（不在本类内硬编码）；
 /// 映射值为 null 的类型（顶层 <c>MappingSnapshot</c>——反射枚举 + denylist 派生，无手写投影体）两臂跳过，
 /// 扫描面矩阵见。</para>
-/// <para><b>计数守门</b>：checkedCompared == 83 ∧ checkedStripped == 33 ∧ 映射类型数 == 7（B-4 后态；
+/// <para><b>计数守门</b>：checkedCompared == 84 ∧ checkedStripped == 33 ∧ 映射类型数 == 7（B-4 后态；
 /// 基准 = 口径表定案值，非本类自证派生）——护栏自身不得成为下一个 A-2（001）。
 /// 键集与 <see cref="SnapshotFieldRegistry.All"/> 类型集集合相等亦在此护栏内。</para>
 /// <para><b>交付形态（H5）</b>：先红（落地即检出 FormatString 两处，红态单独 commit 记 failure 清单原文）
@@ -41,8 +41,9 @@ public class ComparerFieldCoverageTests
 
     private const string ComparerClassName = "SnapshotEquivalenceComparer";
 
-    // 计数守门基准（口径表 B-4 后态：Compared 83 / Stripped 33 / 手写 Compare* 方法 7 个）
-    private const int ExpectedCheckedCompared = 83;
+    // 计数守门基准（口径表 B-4 后态：Compared 84 / Stripped 33 / 手写 Compare* 方法 7 个）
+    // 84 = 83 + DiagnosticSnapshot.SeverityOverride（TB-20261206-02 W-1 新增，归 Compared）
+    private const int ExpectedCheckedCompared = 84;
     private const int ExpectedCheckedStripped = 33;
     private const int ExpectedMappedTypeCount = 7;
 
@@ -223,7 +224,7 @@ public class ComparerFieldCoverageTests
     /// <summary>
     /// B-3 纯核查：双向臂 + 计数守门 + 键集一致性。输入为"类型 → 字段名集"与"类型 → 方法声明"
     /// 两张表（真实核查传注册表 + 真实语法树，自证传合成片段），输出 failure 清单（空 = 通过）。
-    /// 计数基准由调用方传入（真实核查传方案书定案值 83/33/7，不得由输入派生——防恒真）。
+    /// 计数基准由调用方传入（真实核查传方案书定案值 84/33/7，不得由输入派生——防恒真）。
     /// </summary>
     internal static List<string> RunComparerCoverageCheck(
         IReadOnlyDictionary<string, IReadOnlyList<string>> comparedByType,

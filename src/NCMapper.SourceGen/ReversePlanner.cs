@@ -58,6 +58,15 @@ internal static class ReversePlanner
                 {
                     reverse = ApplyReverseGlobalIgnoreFilter(reverse, mapping, globalConfig, out var filterDiagnostics);
                     diagnostics.AddRange(mapping, filterDiagnostics);
+                    // D1：冲突检测落在「全局忽略过滤后的最终反向快照」——过滤前会把全局忽略清单
+                    // 本要剔除的写入误判为冲突；过滤后为空（reverse == null）不检测。
+                    var filtered = reverse;
+                    if (filtered != null)
+                    {
+                        var conflictDiagnostics = DetectReverseWriteConflicts(mapping, filtered);
+                        if (conflictDiagnostics.Count > 0)
+                            diagnostics.AddRange(mapping, conflictDiagnostics);
+                    }
                 }
                 table[mapping] = reverse;
             }
@@ -440,6 +449,145 @@ internal static class ReversePlanner
             // 运行时注册表无 (Dto,Entity) 反向条目，透传非运行时反向腿必要条件）。
             NoAutoInclude = forward.NoAutoInclude,
         };
+    }
+
+    /// <summary>
+    /// 反向同源写目标冲突检测（NCMAP009 提级 Error）— 在「全局忽略过滤后的最终反向快照」上判定：
+    /// 同一写目标分组内若存在 ≥2 条反向 pm 的源属性类型相同（同型覆盖冲突），逐对发 Error 级 NCMAP009。
+    /// <para>判据三条（D3）：① 来源为正向推导扁平化（<see cref="PathOrigin.DerivedFlatten"/>）的反向 pm
+    /// 排除分组——反转时 PathOrigin 恒置 Direct、来源信息被抹掉，故从正向映射构建 DTO 属性名集合携带；
+    /// ② 组内按源属性类型（反向 pm 的 Source.Type，DTO 侧）两两比对，仅同型对计入；
+    /// ③ Source == null（ReverseOnly 无源转换器）条目不参与分组（已知漏报，任务书 §六.5 备案）。</para>
+    /// <para>跨型扇出（组内无同型对）不提级——维持提取期 Warning 语义，与 D6 夹具零改动一致。</para>
+    /// </summary>
+    /// <param name="forward">正向映射快照（取 SourceType 简单名与 DerivedFlatten 来源集合）</param>
+    /// <param name="reverse">过滤后的反向映射快照（分组判定对象）</param>
+    /// <returns>冲突诊断集合（同型对逐对一条；Args 四参与提取期同极性，仅 SeverityOverride 提级）</returns>
+    private static List<DiagnosticSnapshot> DetectReverseWriteConflicts(
+        MappingSnapshot forward, MappingSnapshot reverse)
+    {
+        var result = new List<DiagnosticSnapshot>();
+
+        // D3①：正向推导扁平化的 DTO 属性名集合。反向 pm 的 Source 恒为正向 pm 的 Target
+        // （普通反向分支 revSource = pm.Target、写回分支 wbSource = pm.Target，两分支口径统一），
+        // 故按属性名匹配即可判定来源；反转期 PathOrigin 已被抹平为 Direct，无法就地识别。
+        var derivedFlattenNames = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var fpm in forward.PropertyMappings)
+        {
+            if (fpm.PathOrigin != PathOrigin.DerivedFlatten) continue;
+            if (fpm.Target == null) continue;
+            derivedFlattenNames.Add(fpm.Target.Name);
+        }
+
+        // D2：按写目标属性分组；order 保分组首次出现序（诊断发射序稳定，增量缓存友好）
+        var groups = new Dictionary<string, List<PropertyMappingSnapshot>>(StringComparer.Ordinal);
+        var order = new List<string>();
+        foreach (var pm in reverse.PropertyMappings)
+        {
+            // D3③：无源条目（ReverseOnly 无源转换器）不参与分组与判据
+            if (pm.Source == null) continue;
+            // D3①：推导扁平化来源排除（与正向豁免口径一致——自动行为重复无意义）
+            if (derivedFlattenNames.Contains(pm.Source.Name)) continue;
+
+            var key = BuildReverseWriteTargetKey(pm);
+            if (!groups.TryGetValue(key, out var members))
+            {
+                members = new List<PropertyMappingSnapshot>();
+                groups[key] = members;
+                order.Add(key);
+            }
+            members.Add(pm);
+        }
+
+        foreach (var key in order)
+        {
+            var members = groups[key];
+            if (members.Count < 2) continue;
+
+            // D3②：组内同型对，对序与提取期一致（member0 vs member1、member0 vs member2…），
+            // 仅双同型对计入——跨型对不计入，避免把「string→int / string→long」类跨型扇出误提级。
+            var head = members[0];
+            var headSourceType = head.Source!.Type.NonNullableFullName;
+            for (var i = 1; i < members.Count; i++)
+            {
+                var other = members[i];
+                if (!string.Equals(other.Source!.Type.NonNullableFullName, headSourceType, StringComparison.Ordinal))
+                    continue;
+
+                // D8：Args 与提取期同极性——{0}/{1} = 两个 DTO（写入方）属性名、
+                // {2} = 实体类型简单名（与提取期同粒度）、{3} = 写目标路径键。
+                result.Add(new DiagnosticSnapshot
+                {
+                    DescriptorId = DiagnosticDescriptors.DuplicateFieldMappingRule.Id,
+                    SeverityOverride = DiagnosticSeverity.Error,
+                    Args = new[]
+                    {
+                        head.Source!.Name,
+                        other.Source!.Name,
+                        forward.SourceType.SimpleName,
+                        BuildReverseWriteTargetPathKey(head),
+                    },
+                    Location = head.Target.Location,
+                });
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// 反向写目标分组键（D2）— 普通形态（ReverseWritePath 为 null 或单段）取
+    /// 「容器类型全名 + 目标属性名 + 目标类型 NonNullableFullName」；
+    /// 写回形态（ReverseWritePath 多段）以 ReverseWritePath 逐段（名 + 类型）序列替代后两段。
+    /// <para>写回形态并入中间段序列的目的：同一叶属性经两条同型导航（Child1.X / Child2.X）
+    /// 写的是不同子对象、互不覆盖，仅按末段叶分组会误并成冲突。</para>
+    /// <para>容器类型缺失（ContainingType 为 null）以空串占位——未知容器归一类，键形态统一无分支；
+    /// 类型段一律 NonNullableFullName，消除 string/string? 可空注解抖动导致的拆组漏报。</para>
+    /// </summary>
+    /// <param name="pm">反向属性映射快照</param>
+    /// <returns>分组键字符串（形态前缀 D/W 隔离两种形态，防跨形态键碰撞）</returns>
+    private static string BuildReverseWriteTargetKey(PropertyMappingSnapshot pm)
+    {
+        var writePath = pm.ReverseWritePath;
+        var isWriteBack = writePath != null && writePath.Count > 1;
+        var root = (isWriteBack ? writePath![0] : pm.Target).ContainingType;
+
+        var sb = new System.Text.StringBuilder();
+        sb.Append(root?.FullName ?? "");
+        sb.Append('\u0001');
+        sb.Append(isWriteBack ? 'W' : 'D');
+        sb.Append('\u0001');
+        if (!isWriteBack)
+        {
+            sb.Append(pm.Target.Name);
+            sb.Append('\u0001');
+            sb.Append(pm.Target.Type.NonNullableFullName);
+        }
+        else
+        {
+            for (var i = 0; i < writePath!.Count; i++)
+            {
+                if (i > 0) sb.Append('\u0002');
+                sb.Append(writePath[i].Name);
+                sb.Append('\u0003');
+                sb.Append(writePath[i].Type.NonNullableFullName);
+            }
+        }
+        return sb.ToString();
+    }
+
+    /// <summary>
+    /// 反向写目标路径键（D8 的 Args[3]）— 普通形态取目标属性名；写回形态取 ReverseWritePath
+    /// 点连全路径（如 <c>Child1.X</c>），与提取期 <c>GetDuplicateDetectionPathKey</c> 的路径键口径一致，
+    /// 防同一 DTO 属性在不同写回链下失去区分度。
+    /// </summary>
+    /// <param name="pm">反向属性映射快照</param>
+    /// <returns>写目标路径键</returns>
+    private static string BuildReverseWriteTargetPathKey(PropertyMappingSnapshot pm)
+    {
+        var writePath = pm.ReverseWritePath;
+        if (writePath == null || writePath.Count <= 1) return pm.Target.Name;
+        return string.Join(".", writePath.Select(p => p.Name));
     }
 
     /// <summary>

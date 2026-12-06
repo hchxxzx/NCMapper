@@ -375,14 +375,15 @@ internal static class SnapshotEquivalenceComparer
     }
 
     // ----------------------------------------------------------------
-    // Table 5: DiagnosticSnapshot — DescriptorId + Args + IsExplicit (Location stripped)
+    // Table 5: DiagnosticSnapshot — DescriptorId + Args + IsExplicit + SeverityOverride
+    // (Location stripped)
     // Implementation: CompareDiagnostic
     // N1 conclusion: Location stripped; Args comparability guaranteed by S/T class name convention
     // ----------------------------------------------------------------
 
     /// <summary>
     /// Table 5: DiagnosticSnapshot projection
-    /// DescriptorId / Args / IsExplicit — direct comparison (Location stripped)
+    /// DescriptorId / Args / IsExplicit / SeverityOverride — direct comparison (Location stripped)
     /// Q4 open question: if Diagnostics order unstable, switch to sort-by-(DescriptorId+Args) normalization
     /// </summary>
     private static void CompareDiagnostic(DiagnosticSnapshot? expected, DiagnosticSnapshot? actual, List<EquivalenceDifference> differences, string path)
@@ -405,6 +406,10 @@ internal static class SnapshotEquivalenceComparer
         // IsExplicit — direct
         if (expected.IsExplicit != actual.IsExplicit)
             differences.Add(new EquivalenceDifference(path + ".IsExplicit", expected.IsExplicit.ToString(), actual.IsExplicit.ToString(), "Table 5"));
+
+        // SeverityOverride — direct（null 与具体级别均为可观测差异：提级与否决定发射级别）
+        if (expected.SeverityOverride != actual.SeverityOverride)
+            differences.Add(new EquivalenceDifference(path + ".SeverityOverride", expected.SeverityOverride?.ToString(), actual.SeverityOverride?.ToString(), "Table 5"));
 
         // Location — STRIPPED (Table 5 #2)
     }

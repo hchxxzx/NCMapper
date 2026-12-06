@@ -385,6 +385,8 @@ public class CollectionIndexGenerationTests
     /// <summary>
     /// 场景 11i-2：两条相同索引路径（均 Items[0].Name）→ 仍报 NCMAP009（真重复不漏报）
     /// <para>判重键升级不得放过路径完全一致的重复——索引段参与相等性判定。</para>
+    /// <para>级别口径（TB-20261206-02 W-1）：两条源同为 string、写同一叶 → 反向同型覆盖冲突成立，
+    /// 实际级别为 Error；本用例只验存在性与消息路径键，不提级别。</para>
     /// </summary>
     [Fact]
     public void S11i2_SameIndex_StillReportsNCMAP009()

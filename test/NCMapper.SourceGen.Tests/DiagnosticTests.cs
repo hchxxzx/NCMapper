@@ -460,14 +460,17 @@ namespace NCMapper.SourceGen.Tests
         }
 
         // ================================================================
-        // NCMAP009 — 重复映射源属性
+        // NCMAP009 — 重复映射源属性（方向感知：正向 Warning / 反向同型冲突 Error）
         // ================================================================
 
         /// <summary>
-        /// NCMAP009 — 多个目标属性指向同一源属性时产生警告
+        /// NCMAP009 — 多个目标属性指向同一源属性时产生诊断
+        /// <para>方向感知口径（TB-20261206-02 W-1）：正向提取期恒为 Warning；反向快照中同源同型的
+        /// 覆盖冲突提级 Error。本用例只验「诊断存在」，不锁级别——正向 Warning 与反向提级两态
+        /// 分别由 <see cref="ReverseConflictDiagnosticsTests"/> 锁定。</para>
         /// </summary>
         [Fact]
-        public async Task NCMAP009_DuplicateFieldMapping_Warning()
+        public async Task NCMAP009_DuplicateFieldMapping_Reported()
         {
             var source = """
                 using NCMapper.Attributes;

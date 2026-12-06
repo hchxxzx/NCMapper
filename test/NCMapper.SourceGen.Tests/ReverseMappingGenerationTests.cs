@@ -89,6 +89,9 @@ public class ReverseMappingGenerationTests
 
     /// <summary>
     /// U7（规范）：多目标属性指向同一源属性 — NCMAP009 触发（基线回归）
+    /// <para>方向感知口径（TB-20261206-02 W-1）：本例 A/B 同为 string、写同一实体属性 → 反向同型
+    /// 覆盖冲突成立，实际级别为 Error（正向 Warning 被抑制）；本用例只验存在性，
+    /// 级别断言由 <see cref="ReverseConflictDiagnosticsTests"/> 锁定。</para>
     /// </summary>
     [Fact]
     public void U7_Normal_MultipleTargets_SameSource_NCMAP009()

@@ -178,22 +178,73 @@ namespace NCMapper.SourceGen;
             foreach (var mapping in mappings)
             {
                 if (mapping == null) continue;
+                // 追加诊断只取一次（抑制判定与合并发射共用同一集合，避免重复查询收集器）
+                var appended = generationContext.Diagnostics.GetAppended(mapping);
+                // D5 抑制位：该 mapping 的追加诊断中存在 NCMAP009 Error（反向同型冲突提级）→
+                // 跳过该 mapping 提取期诊断中的全部 NCMAP009（mapping 粒度，Error 是该 mapping 的主导信号）。
+                // 判据常量一律用 DescriptorId 常量（禁字面量——DiagnosticConsistencyTests 扫描发射站点）。
+                var suppressDuplicateWarning = false;
+                foreach (var diag in appended)
+                {
+                    if (diag.DescriptorId == DiagnosticDescriptors.DuplicateFieldMappingRule.Id
+                        && diag.SeverityOverride == DiagnosticSeverity.Error)
+                    {
+                        suppressDuplicateWarning = true;
+                        break;
+                    }
+                }
                 // 合并消费「transform 初始诊断 + per-run 追加诊断」，缓存快照只读
-                foreach (var diag in mapping.Diagnostics.Concat(generationContext.Diagnostics.GetAppended(mapping)))
+                foreach (var diag in mapping.Diagnostics.Concat(appended))
                 {
                     // NCMAP001/NCMAP007 按注入后选项过滤（类级 > 程序集级 > 默认优先级在
                     // ApplyGlobalConfig 注入后落定于快照选项字段）
                     // 显式 [MapProperty] FromField 错误（IsExplicit）始终报，不受选项抑制（保真）
                     if (diag.DescriptorId == "NCMAP001" && !mapping.ReportUnmappedTargetMembers && !diag.IsExplicit) continue;
                     if (diag.DescriptorId == "NCMAP007" && !mapping.ReportUnmappedSourceMembers) continue;
+                    // D5 抑制只作用于「提取期 Warning」——追加诊断里的 NCMAP009 是提级后的 Error
+                    // （反向冲突检测产物），本身不得被跳过。故判据带 SeverityOverride == null：
+                    // 提取期 DiagnosticInfo 无该字段（恒 null），追加冲突诊断恒非 null。
+                    if (suppressDuplicateWarning
+                        && diag.SeverityOverride == null
+                        && diag.DescriptorId == DiagnosticDescriptors.DuplicateFieldMappingRule.Id) continue;
                     var location = RebuildLocation(diag.Location);
+                    var descriptor = DiagnosticDescriptors.FromId(diag.DescriptorId)
+                                     ?? DiagnosticDescriptors.GenerationFailedRule;
+                    // 严重度覆盖（反向冲突提级）：派生出「同一 Id/标题/消息、仅 defaultSeverity 不同」的
+                    // 描述符实例承载本次发射——出厂静态描述符（NCMAP009 = Warning）零改动，
+                    // DiagnosticDescriptor 的只读 DefaultSeverity 不可就地修改（Roslyn 4.8 无 WithSeverity）。
+                    if (diag.SeverityOverride is DiagnosticSeverity sev && sev != descriptor.DefaultSeverity)
+                        descriptor = WithDefaultSeverity(descriptor, sev);
                     spc.ReportDiagnostic(Diagnostic.Create(
-                        DiagnosticDescriptors.FromId(diag.DescriptorId) ?? DiagnosticDescriptors.GenerationFailedRule,
+                        descriptor,
                         location,
                         diag.Args.ToArray()));
                 }
             }
         }
+
+        /// <summary>
+        /// 派生「仅出厂严重度不同」的描述符实例 — 严重度覆盖（反向冲突 NCMAP009 提级 Error）的承载手段。
+        /// <para>保留原描述符的 Id / 标题 / 消息模板 / 分类 / 描述 / 启用状态，仅替换
+        /// <see cref="DiagnosticDescriptor.DefaultSeverity"/>；原静态描述符实例不被修改，
+        /// 故 check-diagnostics-sync 等以出厂级别为准的三方对账不受影响。</para>
+        /// <para>返回的诊断与出厂诊断同 Id，故诊断抑制/过滤（如 .editorconfig 的 dotnet_diagnostic
+        /// 配置）仍按同一 Id 生效。</para>
+        /// </summary>
+        /// <param name="source">出厂描述符</param>
+        /// <param name="severity">本次发射使用的严重度</param>
+        /// <returns>覆盖严重度后的描述符实例</returns>
+        private static DiagnosticDescriptor WithDefaultSeverity(DiagnosticDescriptor source, DiagnosticSeverity severity)
+            => new(
+                id: source.Id,
+                title: source.Title,
+                messageFormat: source.MessageFormat,
+                category: source.Category,
+                defaultSeverity: severity,
+                isEnabledByDefault: source.IsEnabledByDefault,
+                description: source.Description,
+                helpLinkUri: source.HelpLinkUri,
+                customTags: source.CustomTags.ToArray());
 
         /// <summary>
         /// 重建诊断位置 — LocationSnapshot → external Location（S3，：不依赖 Compilation；

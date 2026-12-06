@@ -169,6 +169,8 @@ internal static class SnapshotFieldRegistry
 
     // ----------------------------------------------------------------
     // DiagnosticSnapshot：Compared = 诊断标识与参数位；Stripped = Location（Location 类）。
+    // SeverityOverride 归 Compared——它决定发射行为（反向冲突 NCMAP009 提级 Error），
+    // 剥离会掩盖「同参数不同严重度」的真实差异。
     // 计数不在此登记——由 SnapshotFieldRegistryTests.AllTypes_ComparedUnionStripped_EqualsReflectionFullSet
     // + ComparerFieldCoverageTests（双向臂 + 总计数守门）钉死
     // ----------------------------------------------------------------
@@ -177,6 +179,7 @@ internal static class SnapshotFieldRegistry
         Compared("DescriptorId", "Ordinal string"),
         Compared("Args", "Sequence equal (Q4: if order unstable, normalize by sorting)"),
         Compared("IsExplicit", "Direct"),
+        Compared("SeverityOverride", "Nullable enum direct (null = 按描述符出厂级别发射)"),
         Stripped("Location", "Location class (Table 5 #2)", "长期/暂无"),
     };
 

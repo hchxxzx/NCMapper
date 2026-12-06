@@ -1080,13 +1080,23 @@ namespace NCMapper.SourceGen
         /// </summary>
         public bool IsExplicit { get; init; }
 
+        /// <summary>
+        /// 严重度覆盖（null = 按描述符出厂级别发射）。
+        /// 反向冲突 NCMAP009 提级 Error 经此承载——描述符出厂级别保持 Warning 不变。
+        /// <para>取值仅影响发射端的一次性严重度覆盖（派生仅 defaultSeverity 不同的描述符实例），
+        /// 不写回出厂描述符；参与相等性/哈希（增量缓存正确性：同参数但不同严重度的诊断
+        /// 不得被缓存合并）。</para>
+        /// </summary>
+        public DiagnosticSeverity? SeverityOverride { get; init; }
+
         public bool Equals(DiagnosticSnapshot? other)
         {
             if (other is null) return false;
             return string.Equals(DescriptorId, other.DescriptorId, StringComparison.Ordinal)
                    && Args.SequenceEqual(other.Args)
                    && Equals(Location, other.Location)
-                   && IsExplicit == other.IsExplicit;
+                   && IsExplicit == other.IsExplicit
+                   && SeverityOverride == other.SeverityOverride;
         }
 
         public override bool Equals(object? obj) => Equals(obj as DiagnosticSnapshot);
@@ -1098,6 +1108,8 @@ namespace NCMapper.SourceGen
                 hash = hash * 31 + StringComparer.Ordinal.GetHashCode(DescriptorId);
                 foreach (var a in Args) hash = hash * 31 + (a?.GetHashCode() ?? 0);
                 hash = hash * 31 + (Location?.GetHashCode() ?? 0);
+                // SeverityOverride 入哈希（hash 字段 ⊆ Equals 字段契约保持——IsExplicit 仍不入，子集合法）
+                hash = hash * 31 + (SeverityOverride?.GetHashCode() ?? 0);
                 return hash;
             }
         }

@@ -4,7 +4,8 @@
 //   010a（Warning）：源类型存在未被占用的同元素类型导航 → 消息含可照抄
 //     [MapProperty(typeof(S), nameof(S.Z))] 写法；
 //   010b（Warning）：同元素类型导航全部被其他属性的显式 [MapProperty] 占用 → 消息不含
-//     [MapProperty 建议（照抄会触发 NCMAP009 重复映射警告——Warning 级，非编译失败）；
+//     [MapProperty 建议（照抄会触发 NCMAP009 重复映射警告——正向 Warning 级、反向同型冲突才提级
+//     Error，本分支所述场景非编译失败）；
 //   010c（Info）：源类型不存在同元素类型导航 → 框架无法自动填充 + 当前 SQL 仅主表 + 两条出路。
 // 修复前形态：7 用例全红（010a/b/c 三码不存在，正例取空、负向恒真不构成防线——
 //   以"正例断言取空失败"红 + 回退变体实测补齐判别力证明）。
@@ -234,8 +235,8 @@ public class CollectionFillDiagnosticsTests
     }
 
     /// <summary>
-    /// W-9 AC-7：010b 文案措辞准确——NCMAP009 当前为 Warning 级（提级另案），文案不得声称
-    /// 「会编译失败」或带 error 字样；同时扫描双语 resx 的 NCMAP010b_Message 逐字核对
+    /// W-9 AC-7：010b 文案措辞准确——NCMAP009 出厂级别为 Warning（反向同型冲突才提级 Error），
+    /// 文案不得声称「会编译失败」或带 error 字样；同时扫描双语 resx 的 NCMAP010b_Message 逐字核对
     /// </summary>
     [Fact]
     public void Wording_010b_NoCompileFailureClaims()
@@ -248,7 +249,7 @@ public class CollectionFillDiagnosticsTests
         Assert.DoesNotContain("[MapProperty", msg);
         Assert.DoesNotContain("编译失败", msg);
         Assert.False(msg.Contains("error", StringComparison.OrdinalIgnoreCase),
-            $"010b 消息不得含 error 字样（NCMAP009 为 Warning 级非编译错误），实际: {msg}");
+            $"010b 消息不得含 error 字样（NCMAP009 出厂级别为 Warning，反向提级不改变该文案指向），实际: {msg}");
 
         // 双语 resx 静态扫描（zh-CN 卫星文案同口径——测试宿主读不到中文资源，落盘核对兜底）
         foreach (var resxFile in new[] { "DiagnosticResources.resx", "DiagnosticResources.zh-CN.resx" })

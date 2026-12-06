@@ -4,7 +4,8 @@
 //     重复定义；修复后 tmpVar 加源属性名后缀（pm.Source?.Name ?? "src"），同方法内唯一。
 //   ThreePropsSameSource_NoCS0128：三属性扩展（回退验证行载体）——后缀必须取自源属性名，
 //     固定串后缀（如 _dup）在三属性冲突时仍重复 → 红。
-//   TwoPropsSameSource_EmitsNCMAP009AsError：NCMAP009 级别 Warning → Error（severity 断言）。
+//   TwoPropsSameSource_EmitsNCMAP009：NCMAP009 级别断言 —— TB-20261206-02 W-1 提级后为 Error
+//     （同型反向冲突：DupDto 的 A/B 同为 List<DupItem>，写同一实体属性）。
 //   SingleProp_NoNewWarning：单属性单源回归——生成语义不变（var 声明与赋值引用同一局部名、
 //     可编译）、无新增 Warning/Error 诊断。
 // 修复前形态：TwoProps/ThreeProps 编译失败（CS0128）、severity 断言红；修复后全绿。
@@ -105,10 +106,10 @@ public class DuplicateSourceMappingTests
     }
 
     /// <summary>
-    /// W-8 AC-2：两属性显式映射同一源时报 NCMAP009
-    /// <para>提级部分延后（既有夹具命中判据阻断编译，等用户裁决，见 TB-20261206-01 W-8 暂停令）——
-    /// 当前出厂级别 Warning，本用例锁定该级别防意外漂移；恢复提级时改断言 Error
-    /// （severity == DiagnosticSeverity.Error）。</para>
+    /// W-8 AC-2：两属性显式映射同一源时报 NCMAP009 —— TB-20261206-02 W-1 提级后为 Error 级。
+    /// <para>判据：DupDto 的 A/B 同为 <c>List&lt;DupItem&gt;</c>（同型），反向两条 pm 的 Source 均写
+    /// 同一实体属性 DupEntity.Items → 反向同源同型覆盖冲突成立 → 提级 Error（正向提取期 Warning 被抑制，
+    /// 故恰 1 条）。断言「恰 1 条」即同时锁住提级与抑制两件事。</para>
     /// </summary>
     [Fact]
     public void TwoPropsSameSource_EmitsNCMAP009()
@@ -117,8 +118,11 @@ public class DuplicateSourceMappingTests
 
         Assert.True(result.DiagnosticsByDescriptorId.TryGetValue("NCMAP009", out var diags) && diags.Count > 0,
             $"两属性显式映射同一源应报 NCMAP009，实际诊断: [{string.Join(", ", result.DiagnosticsByDescriptorId.Keys)}]");
-        Assert.True(diags![0].Severity == DiagnosticSeverity.Warning,
-            $"NCMAP009 提级延后期间应为出厂 Warning 级，实际 {diags[0].Severity}");
+        Assert.True(diags!.Count == 1,
+            $"NCMAP009 应恰 1 条（提级后提取期 Warning 须被抑制），实际 {diags.Count} 条: " +
+            string.Join(" | ", diags.Select(d => $"{d.Id}({d.Severity})")));
+        Assert.True(diags[0].Severity == DiagnosticSeverity.Error,
+            $"同型反向冲突应提级为 Error，实际 {diags[0].Severity}");
     }
 
     /// <summary>

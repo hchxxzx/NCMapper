@@ -99,18 +99,18 @@ namespace NCMapper.Tests.Tests
 
             // 断言真实构建产物（ContainerNullGenDto 六容器属性名：ListProp/EnumerableProp/ArrayProp/SetProp/QueueProp/DictProp）
             // 数组分支：null 条件构造 + ToArray
-            Assert.Contains("dst.ArrayProp = _list_ArrayProp == null ? null : _list_ArrayProp.ToArray();", code);
+            Assert.Contains("dst.ArrayProp = _list_ArrayProp_ArrayProp == null ? null : _list_ArrayProp_ArrayProp.ToArray();", code);
             // ISet 接口分支：null 条件构造 + HashSet 构造器
-            Assert.Contains("dst.SetProp = _list_SetProp == null ? null : new System.Collections.Generic.HashSet<NCMapper.Tests.Models.ElemB>(_list_SetProp);", code);
+            Assert.Contains("dst.SetProp = _list_SetProp_SetProp == null ? null : new System.Collections.Generic.HashSet<NCMapper.Tests.Models.ElemB>(_list_SetProp_SetProp);", code);
             // 具体集合分支（HashSet 具体类型）：null 条件构造 + 构造器
-            Assert.Contains("new System.Collections.Generic.HashSet<NCMapper.Tests.Models.ElemB>(_list_SetProp)", code);
+            Assert.Contains("new System.Collections.Generic.HashSet<NCMapper.Tests.Models.ElemB>(_list_SetProp_SetProp)", code);
             // 具体集合分支（Queue）：null 条件构造 + 构造器
-            Assert.Contains("dst.QueueProp = _list_QueueProp == null ? null : new System.Collections.Generic.Queue<NCMapper.Tests.Models.ElemB>(_list_QueueProp);", code);
+            Assert.Contains("dst.QueueProp = _list_QueueProp_QueueProp == null ? null : new System.Collections.Generic.Queue<NCMapper.Tests.Models.ElemB>(_list_QueueProp_QueueProp);", code);
             // List 分支：直接赋值（null 即赋 null）
-            Assert.Contains("dst.ListProp = _list_ListProp;", code);
+            Assert.Contains("dst.ListProp = _list_ListProp_ListProp;", code);
             // 否定条件：不得出现旧守卫形态（对 null tmpVar 解引用的无条件构造）
-            Assert.DoesNotContain("if (_list_ArrayProp != null) dst.ArrayProp = _list_ArrayProp.ToArray();", code);
-            Assert.DoesNotContain("if (_list_QueueProp != null) dst.QueueProp = new", code);
+            Assert.DoesNotContain("if (_list_ArrayProp_ArrayProp != null) dst.ArrayProp = _list_ArrayProp_ArrayProp.ToArray();", code);
+            Assert.DoesNotContain("if (_list_QueueProp_QueueProp != null) dst.QueueProp = new", code);
         }
 
         /// <summary>

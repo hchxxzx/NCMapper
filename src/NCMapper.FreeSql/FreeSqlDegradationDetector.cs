@@ -97,7 +97,7 @@ namespace NCMapper.FreeSql
 
             if (HasCollectionNavigation(targetType, sourceType))
             {
-                reason = $"目标类型 {targetType.Name} 含集合导航属性（FreeSql 不支持集合子查询投影，需降级为内存映射）";
+                reason = CollectionNavigationReason($"目标类型 {targetType.Name}");
                 return true;
             }
 
@@ -193,6 +193,20 @@ namespace NCMapper.FreeSql
         }
 
         /// <summary>
+        /// 集合导航降级的统一 reason 文案（三处判定点共用同一单点，防三份手写漂移）。
+        /// <para><b>文案如实性</b>：旧文案「FreeSql 不支持集合子查询投影，需降级为内存映射」
+        /// 只说了一半——用户读到后仍不知道「降级之后子表到底填不填得上、填不上该怎么办」。
+        /// 实测降级后的真实行为是：走「实体查询 + Include + 内存映射」，
+        /// 而内存映射按 <b>DTO 属性名 == 实体导航名</b> 匹配填充——异名集合属性会静默留空，
+        /// 需显式配 <c>[MapProperty]</c> 才能对上。故文案把这三件事一并写明。</para>
+        /// </summary>
+        /// <param name="owner">被判定对象的中文称谓（如「目标类型 StudentTaskDto」/「嵌套 DTO LogDto」）</param>
+        /// <returns>完整的降级原因文案</returns>
+        private static string CollectionNavigationReason(string owner)
+            => $"{owner} 含集合导航属性：FreeSql 无法在单条 SQL 内翻译集合子查询，"
+             + "改走「实体查询 + Include + 内存映射」；子表按 DTO 属性名与实体导航名匹配填充，"
+             + "异名集合属性需配 [MapProperty] 否则留空";
+        /// <summary>
         /// FreeSql 嵌套集合检查：集合元素即降级；嵌套 DTO 含集合导航亦降级
         /// </summary>
         /// <param name="nestedType">嵌套属性类型（元素或属性声明类型）</param>
@@ -206,13 +220,13 @@ namespace NCMapper.FreeSql
         {
             if (isCollectionElement)
             {
-                reason = $"嵌套 DTO {nestedType.Name} 含集合导航属性（FreeSql 不支持集合子查询投影，需降级为内存映射）";
+                reason = CollectionNavigationReason($"嵌套 DTO {nestedType.Name}");
                 return true;
             }
 
             if (HasCollectionNavigation(nestedType, nestedSourceType))
             {
-                reason = $"嵌套 DTO {nestedType.Name} 含集合导航属性（FreeSql 不支持集合子查询投影，需降级为内存映射）";
+                reason = CollectionNavigationReason($"嵌套 DTO {nestedType.Name}");
                 return true;
             }
 

@@ -2,6 +2,7 @@
 // 从 EfCoreNavigationCollector / FreeSqlNavigationCollector 提取（CollectCore/TryRecurseNestedDto 逐行同构）。
 // 单源与多源（Compose）缓存均入内核；两库薄壳仅保留 Include 应用外壳与入口。
 #pragma warning disable NCMapper001 // 内部实现使用 [Experimental] 的 Pipeline API
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -273,7 +274,31 @@ namespace NCMapper.Internal
 
             var navProp = NavigationResolver.ResolveNavigationProperty(
                 sourceProps, nestedSourceType, sourceType.Name);
-            if (navProp == null) return;
+            if (navProp == null)
+            {
+                // 「实体完全没有该类型导航」形态（方案书证据 6 形态 D）：按类型也找不到导航，
+                // Include 无从生成、子表压根不会被查。留痕，否则用户只能看到空集合而无任何线索。
+                if (MapTracer.GloballyEnabled)
+                {
+                    MapTracer.Write($"[NCMapper] 导航收集：DTO 属性 {targetProp.Name}（元素类型 {nestedType.Name}）"
+                        + $"在实体 {sourceType.Name} 上未找到对应导航属性，子表不会被查询，集合将为空");
+                }
+                return;
+            }
+
+            // 异名失配留痕（方案书证据 6 形态 B，W-4 主判定点）：
+            // ResolveNavigationProperty 是**按元素类型**解析的，所以异名场景下导航照样能被找到
+            // （Include 成功、子表能查到数据），失败发生在**内存映射按属性名匹配**这一步——
+            // 子表查了却填不进，结果 0 条。此形态走不到上面的 navProp==null 分支，
+            // 故必须在此处（按类型解析出导航之后）判定，否则永远不会有任何提示。
+            if (!string.Equals(navProp.Name, targetProp.Name, StringComparison.Ordinal))
+            {
+                if (MapTracer.GloballyEnabled)
+                {
+                    MapTracer.Write($"[NCMapper] 导航收集：DTO 属性 {targetProp.Name} ← 实体导航 {navProp.Name}，"
+                        + "名称不一致，内存映射按名匹配将留空");
+                }
+            }
 
             var navKey = navProp.Name;
             var navIsCollection = NavigationResolver.GetCollectionElementType(navProp.PropertyType) != null;

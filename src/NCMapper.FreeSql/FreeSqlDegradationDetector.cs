@@ -225,6 +225,13 @@ namespace NCMapper.FreeSql
         /// <para>判定面双侧（AUD-6 归并 CR-2/F1）：目标侧（属性名/类型命中）与源侧
         /// （异名 FromField 源字段命中，按源类型解析后判定）任一命中即降级；
         /// 豁免（目标属性 OverrideIgnore=true）时两侧全局判定均跳过。</para>
+        /// <para>判定面只含<b>全局忽略清单</b>（本方法名即契约）：属性级 <c>[MapIgnore]</c> 命中
+        /// （该方向生效）<b>不构成降级依据</b>——投影构建器自身已剔除该列（
+        /// <c>ProjectionExpressionFactory</c> 快照腿 slot 差集重建 / pm 方向声明），强行降级反而把
+        /// 实体整行读进内存（含敏感列），比投影更不安全。剥离口径 = 方向感知（
+        /// <see cref="PropertyMatcher.ShouldIgnoreAttributeOnly"/>）而非「有标注即跳过」——
+        /// <c>[MapIgnore(Direction.ToEntity)]</c> 在投影（ToDto）方向不生效，其属性仍在投影列内，
+        /// 命中全局清单时照旧降级。</para>
         /// </summary>
         [RequiresUnreferencedCode("HasGlobalIgnoredProperty triggers global config freeze via reflection. Some members may be trimmed.")]
         private static bool HasGlobalIgnoredProperty(Type targetType, Type sourceType)
@@ -233,6 +240,11 @@ namespace NCMapper.FreeSql
             var sourceProps = TypeHelper.GetPublicProperties(sourceType);
             foreach (var prop in targetProps)
             {
+                // 属性级 [MapIgnore]（该方向生效）不构成降级依据——投影构建器自身已剔除该列，
+                // 强行降级反而把实体整行读进内存（含敏感列），比投影更不安全。
+                // 方向感知：ToEntity 标注在投影（ToDto）方向不命中 → 不剥离，继续走全局判定。
+                if (PropertyMatcher.ShouldIgnoreAttributeOnly(prop, isToDto: true))
+                    continue;
                 var globalIgnoreExempt = PropertyIgnoreChecker.HasOverrideIgnore(prop);
                 // 目标侧判定（原逻辑）
                 if (PropertyMatcher.ShouldIgnore(prop, isToDto: true, globalIgnoreExempt))
@@ -243,8 +255,14 @@ namespace NCMapper.FreeSql
                 if (fieldSourceType == sourceType)
                 {
                     var srcProp = ProjectionNameResolver.Resolve(sourceProps, srcFieldName);
-                    if (srcProp != null && PropertyMatcher.ShouldIgnore(srcProp, isToDto: true, globalIgnoreExempt))
-                        return true;
+                    if (srcProp != null)
+                    {
+                        // 源侧同口径剥离：属性级 [MapIgnore]（该方向生效）不算全局清单命中
+                        if (PropertyMatcher.ShouldIgnoreAttributeOnly(srcProp, isToDto: true))
+                            continue;
+                        if (PropertyMatcher.ShouldIgnore(srcProp, isToDto: true, globalIgnoreExempt))
+                            return true;
+                    }
                 }
             }
             return false;

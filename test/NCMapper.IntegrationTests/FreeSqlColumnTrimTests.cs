@@ -10,6 +10,8 @@
 //     这是核心判据。只断言「结果里该字段为 null」不够：那只能证明没返回，不能证明没读。
 //   · 同时断言结果为占位值，两条一起才能锁定「既没读、也没回填」。
 //   · 负向：未被忽略的同名列仍必须出现在 SQL 里（防「把列全裁光」的过度修复）。
+//   · 多源（REQ-20261206-03）：两源共用一个 DTO、仅一源声明 Fluent overrideIgnore 时，
+//     两侧 SQL 各按本源的豁免位判定（精确对口径）——并集口径会 fail-open 放行未豁免源。
 //
 // 隔离范式：本程序集 AssemblyInfo 已全局 [assembly: Parallelization(Mode = ParallelMode.None)]，
 // 故不加 [Collection]（"PipelineGlobalState" 的 CollectionDefinition 不在本程序集内，加了会编译失败）。
@@ -20,6 +22,7 @@ using FreeSql;
 using NCMapper;
 using NCMapper.Attributes;
 using NCMapper.FreeSql;
+using NCMapper.Runtime;
 using Xunit;
 
 namespace NCMapper.IntegrationTests;
@@ -325,6 +328,170 @@ public class FreeSqlColumnTrimTests : IDisposable
 
         /// <summary>敏感口令（未标注，靠全局清单忽略）</summary>
         public string? PlatformPassword { get; set; }
+    }
+
+    // ══════════════════════════ 多源精确对（REQ-20261206-03） ══════════════════════════
+
+    /// <summary>
+    /// 两源共用的 Fluent DTO —— <c>Password</c> 在全局忽略清单里，豁免位按源经快照声明。
+    /// <para><b>无 <c>[MapFrom]</c></b>（Fluent 通道）——豁免位只物化在快照
+    /// <c>Target.HasOverrideIgnore</c>，属性级特性腿读不到（与
+    /// <c>FluentOverrideIgnoreDegradationTests</c> 的判别位同源）。</para>
+    /// </summary>
+    public class TrimExemptSharedDto
+    {
+        /// <summary>主键</summary>
+        public int Id { get; set; }
+
+        /// <summary>姓名</summary>
+        public string Name { get; set; } = "";
+
+        /// <summary>敏感口令（在全局忽略清单；读不读由源侧豁免位定）</summary>
+        public string? Password { get; set; }
+    }
+
+    /// <summary>
+    /// 豁免源 A —— Fluent 声明带 <c>overrideIgnore: true</c>（快照物化为 slot 豁免位 true）。
+    /// </summary>
+    public class TrimExemptStaffA
+    {
+        /// <summary>主键</summary>
+        public int Id { get; set; }
+
+        /// <summary>姓名</summary>
+        public string Name { get; set; } = "";
+
+        /// <summary>敏感口令（本源声明豁免）</summary>
+        public string Password { get; set; } = "";
+    }
+
+    /// <summary>
+    /// 未豁免源 B —— 与 <see cref="TrimExemptStaffA"/> 同形状，Fluent 声明不带豁免。
+    /// </summary>
+    public class TrimExemptStaffB
+    {
+        /// <summary>主键</summary>
+        public int Id { get; set; }
+
+        /// <summary>姓名</summary>
+        public string Name { get; set; } = "";
+
+        /// <summary>敏感口令（本源不声明豁免）</summary>
+        public string Password { get; set; } = "";
+    }
+
+    /// <summary>
+    /// 注册一条 Fluent 映射对（纯可翻译明细——无 Mask/Convert/Format/FromJson，
+    /// 否则降级/抛错先行，掩盖本用例要测的豁免判定；同 <c>FluentOverrideIgnoreDegradationTests</c> 口径）。
+    /// </summary>
+    /// <param name="source">源实体类型</param>
+    /// <param name="target">目标 DTO 类型</param>
+    /// <param name="passwordExempt">Password 属性是否声明 overrideIgnore 豁免</param>
+    private static void RegisterExemptPair(Type source, Type target, bool passwordExempt)
+    {
+        var props = new List<RuntimePropertyMapping>
+        {
+            ExemptPm(nameof(TrimExemptSharedDto.Id), typeof(int)),
+            ExemptPm(nameof(TrimExemptSharedDto.Name), typeof(string)),
+            ExemptPm(nameof(TrimExemptSharedDto.Password), typeof(string), hasOverrideIgnore: passwordExempt),
+        };
+        RuntimeSnapshotStore.Register(new RuntimeMapperMetadata
+        {
+            SourceType = source,
+            TargetType = target,
+            SourceTypeFqn = source.FullName!,
+            TargetTypeFqn = target.FullName!,
+            Channel = RuntimeMappingChannel.Fluent,
+            IsFluentForward = true,
+            Properties = props.ToArray(),
+            AllTargetSlots = props.Select(p => p.Target!).ToArray(),
+        });
+    }
+
+    /// <summary>
+    /// 构造一条属性映射明细（目标属性 ← 同名源属性，可带豁免位）。
+    /// </summary>
+    /// <param name="name">属性名（源/目标同名）</param>
+    /// <param name="type">属性类型</param>
+    /// <param name="hasOverrideIgnore">是否声明映射对级豁免（Fluent <c>overrideIgnore: true</c> 物化位）</param>
+    /// <returns>属性映射明细</returns>
+    private static RuntimePropertyMapping ExemptPm(string name, Type type, bool hasOverrideIgnore = false)
+        => new()
+        {
+            Target = new RuntimeTargetPropertySlot
+            {
+                Name = name,
+                TypeName = type.FullName ?? name,
+                TypeRef = type,
+                HasOverrideIgnore = hasOverrideIgnore,
+            },
+            SourceName = name,
+            SourcePathNames = new[] { name },
+            SourcePropertyTypeName = type.FullName ?? name,
+            SourcePropertyTypeRef = type,
+        };
+
+    /// <summary>
+    /// REQ-20261206-03：两源同 DTO、仅一源声明 overrideIgnore —— SQL 级精确对判别。
+    /// <para>W-3 退役全局清单降级检查后，豁免判别力转移到投影层：豁免位决定该列
+    /// 绑源字段还是占位常量。本用例把两侧的实际 SQL 与结果一并锁定（断言方向按精确对语义定，
+    /// <c>overrideIgnore=true</c> = 清单命中时豁免 = 映射不被抑制）：</para>
+    /// <para>· 豁免源 A：映射不被抑制 → SQL 含 <c>"Password"</c>、结果有值（用户显式豁免，有意读）；</para>
+    /// <para>· 未豁免源 B：命中全局忽略清单 → SQL 不含 <c>"Password"</c>、结果为占位 null。</para>
+    /// <para>若投影层把精确对误写成并集（任一源豁免即放行），B 侧 fail-open ——
+    /// B 的 SQL 会含该列且敏感值回填进 DTO，本用例判红。</para>
+    /// <para>检测器层「两侧都不降级」由 <c>FluentOverrideIgnoreDegradationTests</c> AC-4 锁定；
+    /// 本用例只作先验锚（降级会整表查，SQL 断言失去意义）。</para>
+    /// </summary>
+    [Fact]
+    public void MultiSource_OnlyOneExempt_ProjectionSqlExactPair()
+    {
+        // 前置：全局忽略清单命中 Password（两源同名列共用一份清单）
+        Mapper.RegisterGeneratedConfig(
+            new GeneratedMapConfig { IgnoreNames = [nameof(TrimExemptStaffA.Password)] },
+            "ColumnTrimMultiSourceExempt");
+
+        // 同一 DTO 两条 Fluent 声明：A 侧豁免，B 侧不豁免
+        RegisterExemptPair(typeof(TrimExemptStaffA), typeof(TrimExemptSharedDto), passwordExempt: true);
+        RegisterExemptPair(typeof(TrimExemptStaffB), typeof(TrimExemptSharedDto), passwordExempt: false);
+        FreeSqlDegradationDetector.ClearCache();
+
+        // 灌种子数据（两源口令异值——结果落谁的值可区分，跨源串味也能看出）
+        _fsql.Insert(new TrimExemptStaffA { Id = 1, Name = "Alice", Password = "PW-A" }).ExecuteAffrows();
+        _fsql.Insert(new TrimExemptStaffB { Id = 1, Name = "Bob", Password = "PW-B" }).ExecuteAffrows();
+
+        // 先验锚①：两对都已注册，且豁免位按源分立（防 vacuous）
+        Assert.NotNull(RuntimeSnapshotStore.FindByPair(typeof(TrimExemptStaffA), typeof(TrimExemptSharedDto)));
+        Assert.NotNull(RuntimeSnapshotStore.FindByPair(typeof(TrimExemptStaffB), typeof(TrimExemptSharedDto)));
+        Assert.True(RuntimeSnapshotStore.TryGetTargetSlotOverrideIgnore(
+            typeof(TrimExemptStaffA), typeof(TrimExemptSharedDto), nameof(TrimExemptSharedDto.Password)));
+        Assert.False(RuntimeSnapshotStore.TryGetTargetSlotOverrideIgnore(
+            typeof(TrimExemptStaffB), typeof(TrimExemptSharedDto), nameof(TrimExemptSharedDto.Password)));
+
+        // 先验锚②：两侧都不降级（W-3 形态——任何一侧降级都会整表查，SQL 断言失去意义）
+        Assert.False(FreeSqlDegradationDetector.NeedsDegradation(
+                typeof(TrimExemptStaffA), typeof(TrimExemptSharedDto), out var reasonA),
+            $"声明豁免的源不应降级（实际触发：{reasonA}）");
+        Assert.False(FreeSqlDegradationDetector.NeedsDegradation(
+                typeof(TrimExemptStaffB), typeof(TrimExemptSharedDto), out var reasonB),
+            $"未声明豁免的源同样不应降级（实际触发：{reasonB}）");
+
+        // ── A 侧（声明豁免）：映射不被抑制 → SQL 含该列、结果有值 ──
+        ClearSqls();
+        var listA = _fsql.Select<TrimExemptStaffA>().AsDto().ToList<TrimExemptSharedDto>();
+        var sqlsA = SnapshotSqls();
+        Assert.NotEmpty(sqlsA);
+        Assert.Contains(sqlsA, s =>
+            s.Contains($"\"{nameof(TrimExemptStaffA.Password)}\"", StringComparison.Ordinal));
+        Assert.Single(listA);
+        Assert.Equal("PW-A", listA[0].Password);
+
+        // ── B 侧（未豁免）：命中全局清单 → SQL 不含该列、结果占位 ──
+        ClearSqls();
+        var listB = _fsql.Select<TrimExemptStaffB>().AsDto().ToList<TrimExemptSharedDto>();
+        AssertColumnAbsent(nameof(TrimExemptStaffB.Password), "未豁免源（命中全局忽略清单）");
+        Assert.Single(listB);
+        Assert.Null(listB[0].Password);
     }
 
     // ══════════════════════════ 终端方法覆盖 ══════════════════════════

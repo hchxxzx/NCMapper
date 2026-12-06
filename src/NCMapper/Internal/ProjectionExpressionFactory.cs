@@ -502,6 +502,19 @@ namespace NCMapper.Internal
                             var pmVal = BuildSingleSourceProjection(single, sourceType, srcParam, sourceProps, strategy, targetProp);
                             if (pmVal == null)
                             {
+                                // null 的成因若是命中全局忽略清单（而非「无匹配」）：改绑占位常量而非跳过——
+                                // 否则 FreeSql 根层隐式补列会把该列重新查出来并回填进 DTO
+                                //（REQ-20261206-03 实证：明细腿跳过不绑定，被压掉的敏感列仍进 SELECT 并回填）。
+                                // 与兜底腿的全局清单判定与 slot 差集重建同形态；EFCore 通道经
+                                // AddIgnoredPlaceholderBinding 内 no-op（保持跳过，SQL 形态不变）。
+                                // 注：仅复核单段同名字段；点路径/扁平化形态仍走跳过分支——其叶节点忽略命中
+                                // 在 TryBuildDotPathExpression 内拦截后同样不绑占位，残余面已登记需求登记簿。
+                                var ignoredSrcProp = ProjectionNameResolver.Resolve(sourceProps, single);
+                                if (ignoredSrcProp != null && ShouldIgnoreSource(ignoredSrcProp, targetProp))
+                                {
+                                    AddIgnoredPlaceholderBinding(bindings, targetProp, targetType, strategy, "命中全局忽略清单（明细腿）");
+                                    continue;
+                                }
                                 MapTracer.Write($"{strategy.TracePrefix} 跳过目标属性 {targetProp.Name}（原因：明细源字段 {single} 无匹配）");
                                 continue;
                             }
@@ -533,7 +546,12 @@ namespace NCMapper.Internal
                         bindings.Add(Expression.Bind(targetProp, nestedRecursiveExpr));
                         continue;
                     }
-                    MapTracer.Write($"{strategy.TracePrefix} 跳过目标属性 {targetProp.Name}（原因：明细无该目标属性映射声明（提取期权威））");
+                    // 平面属性 miss：改绑占位常量而非跳过——生产形态下全局忽略清单命中（且无
+                    // OverrideIgnore）时源生成器物化期整条移除明细，本分支即承接该形态；跳过不绑定
+                    // 会触发 FreeSql 根层隐式补列，被压掉的敏感列仍被查出并回填（与④同类缺陷，
+                    // REQ-20261206-03）。EFCore 通道经 AddIgnoredPlaceholderBinding 内 no-op（保持跳过）。
+                    // 真未声明属性（无同名源字段）：占位值 = DTO 初值，与跳过结果等价，且列不再进 SELECT。
+                    AddIgnoredPlaceholderBinding(bindings, targetProp, targetType, strategy, "明细无该目标属性映射声明（提取期权威）");
                     continue;
                 }
 

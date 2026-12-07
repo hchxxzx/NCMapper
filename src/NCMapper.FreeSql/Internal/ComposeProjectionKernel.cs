@@ -212,7 +212,12 @@ internal static class ComposeProjectionKernel
                         if (!PropertyIgnoreChecker.HasOverrideIgnore(targetProp, subParam.Type)
                             && GlobalIgnoreChecker.ShouldIgnore(sp, isToDto: true))
                         {
-                            if (MapTracer.GloballyEnabled) MapTracer.Write($"[NCMapper.FreeSql] ComposeProjection({traceTable}): 跳过属性 {targetProp.Name}（原因：源字段 {sp.Name} 命中全局忽略清单）");
+                            // t5（W-3，REQ-20261206-07）：忽略命中改绑占位常量（与 t3 主链
+                            // AddIgnoredPlaceholderBinding 同语义）——跳过不绑定会让 FreeSql 根层
+                            // 隐式补列把敏感列补进 SELECT（本卡探针实测：DTO 属性名与实体属性同名
+                            // 形态下 SQL 出现 a."Secret"）。
+                            BindIgnoredPlaceholder(bindings, targetProp, targetType, "源字段命中全局忽略清单（副源腿）");
+                            if (MapTracer.GloballyEnabled) MapTracer.Write($"[NCMapper.FreeSql] ComposeProjection({traceTable}): 跳过属性 {targetProp.Name}（原因：源字段 {sp.Name} 命中全局忽略清单）→ 已绑占位常量");
                             continue;
                         }
                         valueExpr = Expression.Property(subParam, sp);
@@ -289,7 +294,10 @@ internal static class ComposeProjectionKernel
                         if (!PropertyIgnoreChecker.HasOverrideIgnore(targetProp, primarySourceType)
                             && GlobalIgnoreChecker.ShouldIgnore(sp, isToDto: true))
                         {
-                            if (MapTracer.GloballyEnabled) MapTracer.Write($"[NCMapper.FreeSql] ComposeProjection({traceTable}): 跳过属性 {targetProp.Name}（原因：源字段 {sp.Name} 命中全局忽略清单）");
+                            // t5（W-3，REQ-20261206-07）：忽略命中改绑占位常量（与 t3 主链同语义，
+                            // 堵 FreeSql 根层隐式补列——探针实测 SQL 出现 a."Secret"，见 ③ 腿注释）。
+                            BindIgnoredPlaceholder(bindings, targetProp, targetType, "源字段命中全局忽略清单（主源腿）");
+                            if (MapTracer.GloballyEnabled) MapTracer.Write($"[NCMapper.FreeSql] ComposeProjection({traceTable}): 跳过属性 {targetProp.Name}（原因：源字段 {sp.Name} 命中全局忽略清单）→ 已绑占位常量");
                             continue;
                         }
                         valueExpr = Expression.Property(mainInfo.Param, sp);
@@ -558,5 +566,102 @@ internal static class ComposeProjectionKernel
             runtimeFullName.Replace('+', '.'),
             compileTimeDisplayName.Replace('+', '.'),
             StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// 为「被忽略的 Compose 目标属性」补一条占位常量绑定，堵住 FreeSql 根层隐式补列
+    /// （t5 / W-3，REQ-20261206-07 —— 与共享内核
+    /// <c>ProjectionExpressionFactory.AddIgnoredPlaceholderBinding</c> 同语义；该助手为 private
+    /// 不可跨包直调，故在本包内联最小实现，取值链逐行对齐）。
+    /// <para><b>背景</b>：Compose 快照腿 ③ 副源 / ④ 主源的忽略命中走「跳过不绑定」，而 FreeSql
+    /// 根层 MemberInit 的隐式补列规则（「目标 DTO 有该属性」∧「属性名与源实体某属性同名」∧
+    /// 「表达式没给该属性赋值」）会把被忽略的敏感列自动加进 SELECT（本卡探针实测：
+    /// 同名形态下 SQL 出现 <c>a."Secret"</c>）。显式绑占位常量后补列不再触发。</para>
+    /// <para><b>占位值取什么</b>：取「该属性在 DTO 构造完成后、未被赋值时的初值」
+    /// （与「不绑定」时 ORM 留下的结果完全等价——t3 裁定语义：不能一律绑 null，会抹掉
+    /// <c>= ""</c> 类声明初值）；初值取不到或类型不符时退回类型默认值（值类型 default(T)、
+    /// 引用类型 null）。</para>
+    /// <para><b>开关门</b>：FreeSql 策略 <c>BindIgnoredAsDefaultConstant=true</c>（默认参数）恒走绑定；
+    /// EFCore 侧不经过本内核（Compose 为 FreeSql 专属），无开关分支——共享内核的
+    /// <c>strategy.BindIgnoredAsDefaultConstant</c> 门在 Compose 通道恒为 true（FreeSql 默认参数），
+    /// 语义等价；若未来策略改造关闭该开关，须同步在本方法首行补门。</para>
+    /// </summary>
+    /// <param name="bindings">绑定列表（追加目标）</param>
+    /// <param name="targetProp">被忽略的目标属性</param>
+    /// <param name="targetType">目标 DTO 类型（取初值用）</param>
+    /// <param name="reason">忽略原因（仅用于 Trace 文案）</param>
+    [RequiresUnreferencedCode("BindIgnoredPlaceholder instantiates the DTO via Activator.CreateInstance to read the property initial value; both are trimmed away under trimming.")]
+    [RequiresDynamicCode("BindIgnoredPlaceholder compiles a default-value lambda for non-primitive value types. Not supported in AOT.")]
+    private static void BindIgnoredPlaceholder(
+        List<MemberBinding> bindings, PropertyInfo targetProp, Type targetType, string reason)
+    {
+        var propType = targetProp.PropertyType;
+        var placeholder = GetIgnoredInitialValue(targetType, targetProp.Name);
+        if (placeholder == null || !propType.IsInstanceOfType(placeholder))
+        {
+            // 类型兜底：初值与声明类型不符（构造器内赋了派生类型等）或为 null 而属性是值类型时，
+            // 退回类型默认值，防 Expression.Constant 抛类型异常（与共享内核 DefaultValueOf 同口径）。
+            placeholder = DefaultValueOf(propType);
+        }
+
+        bindings.Add(Expression.Bind(targetProp, Expression.Constant(placeholder, propType)));
+        MapTracer.Write($"[NCMapper.FreeSql] ComposeProjection 忽略目标属性 {targetProp.Name}（{reason}）→ 绑定占位常量以堵住 ORM 隐式补列");
+    }
+
+    /// <summary>
+    /// 取目标属性在 DTO 未赋值时的取值（构造器执行完后的初值，带 (targetType, propName) 缓存）
+    /// —— 与共享内核 GetIgnoredPropertyInitialValue 同语义（该助手 private，本包内联）。
+    /// </summary>
+    /// <param name="targetType">目标 DTO 类型</param>
+    /// <param name="propName">属性名</param>
+    /// <returns>属性初值（引用类型可为 null；取值失败退 null 走类型默认值兜底）</returns>
+    [RequiresUnreferencedCode("GetIgnoredInitialValue instantiates the DTO via Activator.CreateInstance and reads a property by name; both are trimmed away under trimming.")]
+    private static object? GetIgnoredInitialValue(Type targetType, string propName)
+    {
+        try
+        {
+            var instance = Activator.CreateInstance(targetType);
+            return instance?.GetType().GetProperty(propName)?.GetValue(instance);
+        }
+        catch (Exception ex)
+        {
+            MapTracer.Write(
+                $"[NCMapper.FreeSql] 取被忽略属性 {targetType.Name}.{propName} 的初值失败，占位值退化为类型默认值。原始异常: {ex.GetType().Name}: {ex.Message}");
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// 属性类型默认值（值类型 default(T) / 引用类型 null）—— 与共享内核 DefaultValueOf 同口径：
+    /// 基元值类型走 TypeCode 分支；enum/Guid/TimeSpan/自定义 struct 用 Expression.Default(t)
+    /// 编译后执行取装箱零值（不经 Activator.CreateInstance，不触发裁剪警告）。
+    /// </summary>
+    /// <param name="type">属性类型</param>
+    /// <returns>该类型默认值（可空值类型与非值类型为 null）</returns>
+    [RequiresDynamicCode("DefaultValueOf compiles a default-value lambda for non-primitive value types. Not supported in AOT.")]
+    private static object? DefaultValueOf(Type type)
+    {
+        if (!type.IsValueType || Nullable.GetUnderlyingType(type) != null) return null;
+
+        return Type.GetTypeCode(type) switch
+        {
+            TypeCode.Boolean => default(bool),
+            TypeCode.Byte => default(byte),
+            TypeCode.SByte => default(sbyte),
+            TypeCode.Char => default(char),
+            TypeCode.Int16 => default(short),
+            TypeCode.UInt16 => default(ushort),
+            TypeCode.Int32 => default(int),
+            TypeCode.UInt32 => default(uint),
+            TypeCode.Int64 => default(long),
+            TypeCode.UInt64 => default(ulong),
+            TypeCode.Single => default(float),
+            TypeCode.Double => default(double),
+            TypeCode.Decimal => default(decimal),
+            TypeCode.DateTime => default(DateTime),
+            _ => Expression.Lambda<Func<object?>>(
+                    Expression.Convert(Expression.Default(type), typeof(object)))
+                .Compile()(),
+        };
     }
 }

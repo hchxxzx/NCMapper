@@ -457,7 +457,7 @@ internal partial class MapperBase<TSource, TTarget> where TTarget : class
         var targetType = typeof(TTarget);
 
         // H-1 白名单门（属性腿）——白名单对整对回退 Block 路径，由既有消费门
-        //（ExpressionBuilder.cs:158-178）逐属性判定"未声明同名不配对"：语义与 Block 门
+        //（ExpressionBuilder.cs:168-188）逐属性判定"未声明同名不配对"：语义与 Block 门
         // 绝对一致、零重复逻辑（MemberInit 快路径原无门，白名单可被绕过——腿①）。
         // 置于注册表腿上下文解析之前：白名单对免做一次 ctx 解析。
         if (RuntimeSnapshotStore.IsNoAutoMatch(sourceType, targetType)) return null;
@@ -801,7 +801,7 @@ internal partial class MapperBase<TSource, TTarget> where TTarget : class
 
         // H-1 白名单门（构造器腿）——白名单对经构造器按名匹配通道同样必须遵守
         // "未声明同名不配对"（本腿执行序先于快路径/Block 分流，原无门——腿②）。
-        // 门拦截的参数视同未匹配（留 Default），与 Block 门（ExpressionBuilder.cs:158-178）同形；
+        // 门拦截的参数视同未匹配（留 Default），与 Block 门（ExpressionBuilder.cs:168-188）同形；
         // 显式声明判定复用 HasExplicitDeclarationForPair（internal 化，语义单源防两份实现分叉）。
         var noAutoMatch = RuntimeSnapshotStore.IsNoAutoMatch(sourceType, targetType);
         List<PropertyInfo>? gateSourceTypes = null;

@@ -15,15 +15,25 @@ namespace NCMapper;
 /// </summary>
 internal enum ConverterTemplate
 {
-    /// <summary>未命中</summary>
+    /// <summary>
+    /// 未命中
+    /// </summary>
     None = 0,
-    /// <summary>T0 无参常量：static TTarget M()</summary>
+    /// <summary>
+    /// T0 无参常量：static TTarget M()
+    /// </summary>
     T0Constant = 1,
-    /// <summary>T1 单值：static TTarget M(TField)</summary>
+    /// <summary>
+    /// T1 单值：static TTarget M(TField)
+    /// </summary>
     T1SingleValue = 2,
-    /// <summary>T2 多字段组合：static TTarget M(TSource)</summary>
+    /// <summary>
+    /// T2 多字段组合：static TTarget M(TSource)
+    /// </summary>
     T2MultiField = 3,
-    /// <summary>T3 组合+字段值：static TTarget M(TSource, TField)</summary>
+    /// <summary>
+    /// T3 组合+字段值：static TTarget M(TSource, TField)
+    /// </summary>
     T3Combined = 4,
 }
 

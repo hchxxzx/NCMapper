@@ -1679,7 +1679,7 @@ internal static partial class CodeGenerator
             {
                 // （生成侧守卫）：有效源类型非 string 时不发射 Mask 裸调用
                 //（Mask(string?) 对 int 实参 → 生成代码 CS1503 编译失败），fall through 类型转换链——
-                // 运行时镜像：AssignmentPlanner.PlanCore 源类型守卫（assignmentplanner.cs:124-139，
+                // 运行时镜像：AssignmentPlanner.PlanCore 源类型守卫（assignmentplanner.cs:126-141，
                 // 双引擎锚点纪律
                 var effectiveMaskSrc = GetEffectiveSourceType(pm) ?? pm.Source!.Type;
                 if (effectiveMaskSrc.SpecialType == SpecialType.System_String)

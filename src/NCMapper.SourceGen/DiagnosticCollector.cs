@@ -13,7 +13,7 @@ internal sealed class DiagnosticCollector
     /// <summary>
     /// per-mapping 诊断载体（值类型重构）
     /// Items 保发射序，Seen 承担去重（DiagnosticSnapshot.GetHashCode 契约已核成立：
-    /// 哈希 3 字段 ⊆ Equals 4 字段，Models.Snapshots.cs:1058-1068——IsExplicit 不入哈希为
+    /// 哈希 3 字段 ⊆ Equals 4 字段，Models.Snapshots.cs:1088-1098——IsExplicit 不入哈希为
     /// "子集哈希"合法形态，与 形态同族）。
     /// </summary>
     private sealed class MappingEntry

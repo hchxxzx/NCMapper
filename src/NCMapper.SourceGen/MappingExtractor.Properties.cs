@@ -557,7 +557,7 @@ internal static partial class MappingExtractor
             // （仅 DTO 侧无标注时——实体侧三元组被反向消费的前提）」随实体侧兜底消费能力退役删除
             //（删除段）——实体侧标注现 100% 不可消费，校验不可消费的标注属噪音
             //（静默口径与同任务索引路径 D3 先例同族）。
-            // 原注释所称"与运行时 sourceItem ?? targetItem 查询序（assignmentplanner.cs:91-94）严格镜像"
+            // 原注释所称"与运行时 sourceItem ?? targetItem 查询序（assignmentplanner.cs:93-96）严格镜像"
             // 已失实：该运行时对侧兜底已由 T5 退役（assignmentplanner.cs 单查 sourceItem）。
 
             // 检查 [Mask] 脱敏（判定内核单点——B3-10 组2：目标 string 判定 + IMask 实现判定）

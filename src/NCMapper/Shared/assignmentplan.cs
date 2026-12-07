@@ -6,7 +6,7 @@ namespace NCMapper.Shared;
 /// 赋值决策类别 — 三渲染器统一分发依据（② 枢纽深化）。
 /// <para>消除 MemberInit 引擎 / Block 引擎 / 源生成器三份决策树，
 /// 三渲染器按 Kind 分发渲染，只渲染计划不决策。</para>
-/// <para>与运行时 BuildAssignmentForProperty 决策链（ExpressionBuilder.cs:286-358）和
+/// <para>与运行时 BuildAssignmentForProperty 决策链（ExpressionBuilder.cs:296-368）和
 /// MemberInit 快速路径（MapperBase.TryBuildSingleBinding）逐条对照，
 /// 含第 1 轮补充的 Json/CrossTable 两类 + ② 新增 4 类前置判定 Kind。</para>
 /// </summary>

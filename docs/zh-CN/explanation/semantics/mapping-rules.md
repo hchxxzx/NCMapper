@@ -57,7 +57,7 @@ wiki-id: explanation/semantics/mapping-rules
 |---|---|---|
 | `MapValidator` | **无白名单感知**——未声明属性照常计入 `unmapped` 统计，报告面无法区分"白名单跳过的未声明"与"真·漏映射" | `MapValidator.cs` 内 `NoAutoMatch` / 白名单关键词命中 **0 处** |
 | `MapTracer` | **无白名单感知**——无"白名单跳过（未声明）"分类 | `MapTracer.cs` 内 `NoAutoMatch` / 白名单关键词命中 **0 处**；其跳过原因仅 `MapIgnore` / `GlobalIgnore` / 源类型不匹配三类 |
-| `ExpressionBuilder`（反射映射路径） | **仅一个子集有 Trace**：目标属性带 `[Convert]` / `[Mask]` / `[MapFormat]` / `[MapWhen]` 但缺 `[MapProperty]` 时，在 `MapTracer.GloballyEnabled` 下输出"白名单模式下带映射变换特性但未标注 `[MapProperty]`"提示 | `ExpressionBuilder.cs:173`（判定族 `HasWhitelistTransformAttribute`，定义于 `:446`；提示文本在 `:175`） |
+| `ExpressionBuilder`（反射映射路径） | **仅一个子集有 Trace**：目标属性带 `[Convert]` / `[Mask]` / `[MapFormat]` / `[MapWhen]` 但缺 `[MapProperty]` 时，在 `MapTracer.GloballyEnabled` 下输出"白名单模式下带映射变换特性但未标注 `[MapProperty]`"提示 | `ExpressionBuilder.cs:183`（判定族 `HasWhitelistTransformAttribute`，定义于 `:456`；提示文本在 `:185`） |
 
 **因此**：白名单开得越多，`MapValidator` 的 `unmapped` 数越不能直接当作缺陷数读——因为其中有相当比例是"用户主观决定不映射"的属性，而库当前**没有**把它们与真漏映射分开呈现。这是**已知限制**，不是已实现能力。
 

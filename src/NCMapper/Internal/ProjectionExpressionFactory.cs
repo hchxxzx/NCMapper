@@ -675,7 +675,7 @@ namespace NCMapper.Internal
 
         /// <summary>
         /// 源侧全局忽略判定—— 异名 FromField 源字段命中全局忽略
-        /// 清单时剔除映射对，对齐运行时双侧判定形态（ExpressionBuilder.cs:108 ShouldIgnore(source) || ShouldIgnore(target)）；
+        /// 清单时剔除映射对，对齐运行时双侧判定形态（ExpressionBuilder.cs:118 ShouldIgnore(source) || ShouldIgnore(target)）；
         /// 豁免与目标侧共用同一映射对级豁免（目标属性 OverrideIgnore=true）。
         /// <para>豁免腿转调带源类型的重载（W-2 硬约束 C）：源类型取
         /// <paramref name="sourceProp"/> 的 <c>DeclaringType</c>——即该源字段实际声明所在的类型。
@@ -1097,7 +1097,9 @@ namespace NCMapper.Internal
             nestedBindings.Add(Expression.Bind(tgtProp, valExpr));
         }
 
-        /// <summary>投影类型兼容判据分类（A2-03 共享判定单点，见 ClassifyProjectionCompat）。</summary>
+        /// <summary>
+        /// 投影类型兼容判据分类（A2-03 共享判定单点，见 ClassifyProjectionCompat）。
+        /// </summary>
         private enum ProjectionCompatKind
         {
             SameType,

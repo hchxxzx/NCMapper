@@ -9,7 +9,7 @@ namespace NCMapper.Tests.Runtime;
 /// <para>缺陷形态：三层注册链 Top→Mid→Leaf；Mid 层 slots 含 Leaf 但 Properties/ComposeMappings
 /// 均无（矩阵 miss）→ 嵌套腿⑤递归入口（IsRegisteredDto(LeafDto) 命中）→
 /// BuildProjectionValueExpression(tgtProp, srcType, (ParameterExpression)srcExpr, ...) 对成员表达式
-/// 强转必抛 InvalidCastException（ProjectionExpressionFactory.cs:1204；
+/// 强转必抛 InvalidCastException（ProjectionExpressionFactory.cs:1206；
 /// `94be4ad` 嵌套链快照优先复制顶层构建逻辑时引入）。</para>
 /// <para>修复＝甲案（评审 001/002/003 P1 同抓、用户 2026-10-13 追认）：:529/:617 第三参放宽为
 /// Expression（813/:856 同文件先例；:1194 主证）＋ :1204 取消强转直传——调用点全集

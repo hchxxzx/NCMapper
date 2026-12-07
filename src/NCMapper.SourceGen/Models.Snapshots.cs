@@ -476,10 +476,14 @@ namespace NCMapper.SourceGen
         /// </summary>
         public string? ConverterBackMethodBody { get; init; }
 
-        /// <summary>：B 形态反向转换器形参类型组（A 形态 null）</summary>
+        /// <summary>
+        /// ：B 形态反向转换器形参类型组（A 形态 null）
+        /// </summary>
         public string[]? ConverterBackMethodParamTypes { get; init; }
 
-        /// <summary>：B 形态反向转换器形参名组（A 形态 null）</summary>
+        /// <summary>
+        /// ：B 形态反向转换器形参名组（A 形态 null）
+        /// </summary>
         public string[]? ConverterBackMethodParamNames { get; init; }
 
         /// <summary>
@@ -699,13 +703,19 @@ namespace NCMapper.SourceGen
         /// </summary>
         public string? ConditionMethodRef { get; init; }
 
-        /// <summary>：B 形态转录产物 — 重写后的表达式体文本（A 形态 null）</summary>
+        /// <summary>
+        /// ：B 形态转录产物 — 重写后的表达式体文本（A 形态 null）
+        /// </summary>
         public string? ConditionMethodBody { get; init; }
 
-        /// <summary>：B 形态生成方法形参名（A 形态 null）</summary>
+        /// <summary>
+        /// ：B 形态生成方法形参名（A 形态 null）
+        /// </summary>
         public string? ConditionMethodParamName { get; init; }
 
-        /// <summary>：谓词入参形态（T1 字段值 / T2 整源；None = 无条件）</summary>
+        /// <summary>
+        /// ：谓词入参形态（T1 字段值 / T2 整源；None = 无条件）
+        /// </summary>
         public ConditionShape ConditionShape { get; init; }
 
         /// <summary>
@@ -716,10 +726,14 @@ namespace NCMapper.SourceGen
         /// </summary>
         public string? ConverterMethodBody { get; init; }
 
-        /// <summary>：B 形态转换器形参类型组（T0 空组/T1·T2 单/T3 双；A 形态 null）</summary>
+        /// <summary>
+        /// ：B 形态转换器形参类型组（T0 空组/T1·T2 单/T3 双；A 形态 null）
+        /// </summary>
         public string[]? ConverterMethodParamTypes { get; init; }
 
-        /// <summary>：B 形态转换器形参名组（A 形态 null）</summary>
+        /// <summary>
+        /// ：B 形态转换器形参名组（A 形态 null）
+        /// </summary>
         public string[]? ConverterMethodParamNames { get; init; }
 
         public bool Equals(PropertyMappingSnapshot? other)
@@ -813,17 +827,23 @@ namespace NCMapper.SourceGen
     /// </summary>
     internal sealed class SubclassPairSnapshot : IEquatable<SubclassPairSnapshot>
     {
-        /// <summary>子类源类型（TSrcDerived : TSource——分派链 isinst 匹配类型）</summary>
+        /// <summary>
+        /// 子类源类型（TSrcDerived : TSource——分派链 isinst 匹配类型）
+        /// </summary>
         public TypeRef SourceType { get; init; } = null!;
 
-        /// <summary>子类目标类型（TTargetDerived : TTarget——路由目标子类对的 Target）</summary>
+        /// <summary>
+        /// 子类目标类型（TTargetDerived : TTarget——路由目标子类对的 Target）
+        /// </summary>
         public TypeRef TargetType { get; init; } = null!;
 
         /// <summary>子类源简单名（符号 Name 口径——与 MappingSnapshot.SourceClassName 同源，
         /// 分派链引用的子类方法名拼接口径，泛型 arity 一致性由同源保证）</summary>
         public string SourceClassName { get; init; } = "";
 
-        /// <summary>子类目标简单名（同 <see cref="SourceClassName"/> 口径）</summary>
+        /// <summary>
+        /// 子类目标简单名（同 <see cref="SourceClassName"/> 口径）
+        /// </summary>
         public string TargetClassName { get; init; } = "";
 
         /// <inheritdoc />
@@ -934,13 +954,19 @@ namespace NCMapper.SourceGen
         /// </summary>
         public string? ConditionMethodRef { get; init; }
 
-        /// <summary>：B 形态转录产物（A 形态 null）</summary>
+        /// <summary>
+        /// ：B 形态转录产物（A 形态 null）
+        /// </summary>
         public string? ConditionMethodBody { get; init; }
 
-        /// <summary>：B 形态生成方法形参名（A 形态 null）</summary>
+        /// <summary>
+        /// ：B 形态生成方法形参名（A 形态 null）
+        /// </summary>
         public string? ConditionMethodParamName { get; init; }
 
-        /// <summary>：谓词入参形态（T1 子源字段值 / T2 子源对象；None = 无条件）</summary>
+        /// <summary>
+        /// ：谓词入参形态（T1 子源字段值 / T2 子源对象；None = 无条件）
+        /// </summary>
         public ConditionShape ConditionShape { get; init; }
 
         /// <summary>
@@ -949,10 +975,14 @@ namespace NCMapper.SourceGen
         /// </summary>
         public string? ConverterMethodBody { get; init; }
 
-        /// <summary>：B 形态转换器形参类型组（A 形态 null）</summary>
+        /// <summary>
+        /// ：B 形态转换器形参类型组（A 形态 null）
+        /// </summary>
         public string[]? ConverterMethodParamTypes { get; init; }
 
-        /// <summary>：B 形态转换器形参名组（A 形态 null）</summary>
+        /// <summary>
+        /// ：B 形态转换器形参名组（A 形态 null）
+        /// </summary>
         public string[]? ConverterMethodParamNames { get; init; }
 
         public bool Equals(ComposeMappingSnapshot? other)

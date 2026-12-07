@@ -12,11 +12,11 @@ namespace NCMapper.Shared;
 /// <summary>
 /// 赋值计划器 — 赋值决策单点化。
 /// <para>规则表与运行时决策链逐条对照（附录 C A 链 8 步 + BuildMapBody ConvertUsing/Mask 前置）：
-/// 现状 ConvertUsing/Mask 决策在 BuildMapBody（ExpressionBuilder.cs:138-182，:138 注释"优先于所有其他转换路径"），
+/// 现状 ConvertUsing/Mask 决策在 BuildMapBody（ExpressionBuilder.cs:148-192，:148 注释"优先于所有其他转换路径"），
 /// 本计划器以 hasConvertUsing/hasMask 输入承载（M7 修正：规则 2 前置）；忽略判定由调用方完成
 /// （BuildMapBody / TryBuildSingleBinding），本计划器以 globallyIgnored 输入承载（规则 1）。</para>
 /// <para>执行定稿（相对规则表的细化，登记 D4）：
-/// ① 规则 9 为"类型不同 → Convert"（无条件，镜像 ExpressionBuilder.cs:351-354 现状——运行时对
+/// ① 规则 9 为"类型不同 → Convert"（无条件，镜像 ExpressionBuilder.cs:361-364 现状——运行时对
 /// 类型不同的属性总是构建转换尝试，无 CanConvert 预检；CanConvert 的预检语义在生成侧由 HasMappingPath
 /// 承载、在校验侧由 TypeCompatView 承载）；② Direct（规则 10）必须位于 Convert 之后且以等类型为条件，
 /// 避免 CanConvert 对等类型对误判 Convert。</para>
@@ -51,7 +51,9 @@ internal static class AssignmentPlanner
     /// </summary>
     private static readonly ConcurrentDictionary<PlanCacheKey, CachedPlan> s_planCache = new();
 
-    /// <summary>Plan 缓存条目 — 版本在条目内比对（非键成分，在册纪律），失配重算后索引器写回替换同键旧值。</summary>
+    /// <summary>
+    /// Plan 缓存条目 — 版本在条目内比对（非键成分，在册纪律），失配重算后索引器写回替换同键旧值。
+    /// </summary>
     private readonly record struct CachedPlan(long ContentVersion, AssignmentPlan Plan);
 
     /// <summary>
@@ -147,7 +149,7 @@ internal static class AssignmentPlanner
         // 命中且 isToDto → 不消费（正向不消费 ConvertBackUsing，落入类型形态决策）
 
         // 3. ConvertUsing 判定
-        // 现状 ExpressionBuilder.cs:251-287：正向消费/反向降级/双标组合
+        // 现状 ExpressionBuilder.cs:261-297：正向消费/反向降级/双标组合
         // [Convert] 单查承载侧（恒 DTO 属性——正向=targetItem、
         // 反向=sourceItem；消歧），对侧兜底删；反向降级标记（NCMAP033
         // 运行时镜像）语义保持——承载侧命中后 !isToDto 分支降级
@@ -208,7 +210,7 @@ internal static class AssignmentPlanner
         }
 
         // 4. Mask/Format 判定（ConvertUsing 未命中或反向降级后）
-        // 现状 ExpressionBuilder.cs:289-302：string 守卫 + Trace 警告
+        // 现状 ExpressionBuilder.cs:299-312：string 守卫 + Trace 警告
         // （发现 #1）：锚门——所在类型无锚时不消费
         // 收紧：改**特性锚**——Fluent 对不消费 [Mask]
         var maskAttr = RuntimeAnchorGate.HasAttributeAnchor(targetItem.DeclaringType!)
@@ -315,7 +317,7 @@ internal static class AssignmentPlanner
             && TypeConverter.IsNullableType(targetPropType))
             return new AssignmentPlan(AssignmentKind.Convert, ConvertTargetType: targetPropType);
 
-        // 9. 类型不同 → Convert（:351-354 镜像：运行时总是构建转换尝试，D4 执行定稿）
+        // 9. 类型不同 → Convert（:361-364 镜像：运行时总是构建转换尝试，D4 执行定稿）
         if (sourcePropType != targetPropType)
             return new AssignmentPlan(AssignmentKind.Convert, ConvertTargetType: targetPropType, IsConvertedFromConvertUsing: isConvertedFromConvertUsing);
 
@@ -325,7 +327,7 @@ internal static class AssignmentPlanner
     }
 
     // A2-10②处置登记（出口型）：编制期"全仓零调用、可删除"实证被
-    // 门禁证伪——生产调用面确为零（MapperBase.cs:598 / ExpressionBuilder.cs:288 走 5 参
+    // 门禁证伪——生产调用面确为零（MapperBase.cs:598 / ExpressionBuilder.cs:298 走 5 参
     // Plan(PropertyInfo,...)；PlanSymbolAdapter 自有 Plan 非本方法），但测试面有真实消费：
     // test/NCMapper.Tests/Tests/AssignmentPlanHubTestsExtended.cs:40/51/67 与
     // test/NCMapper.SourceGen.Tests/plansymbolconsistencytests.cs:56 经本 8 参形态直测规则 3-10。
@@ -358,7 +360,7 @@ internal static class AssignmentPlanner
         if (globallyIgnored)
             return new AssignmentPlan(AssignmentKind.Ignore);
 
-        // 2. ConvertUsing/Mask → Convert（优先于所有其他路径，ExpressionBuilder.cs:138）
+        // 2. ConvertUsing/Mask → Convert（优先于所有其他路径，ExpressionBuilder.cs:148）
         // ② 废弃：改造后前置判定由 Plan(PropertyInfo) 重载完成，产出独立 Kind（ConvertUsing/Mask/ConvertUsingThenMask）
         if (hasConvertUsing || hasMask)
             return new AssignmentPlan(AssignmentKind.Convert, ConvertTargetType: targetPropType);

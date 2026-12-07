@@ -4,7 +4,7 @@
 // 缺陷承载（审计 20260917-001 -B5-5）：
 //   A1-02  MapWhen 谓词解析失败 null 写入 s_whenPredicateCache 后，同键命中
 //          `return cached!` 不抛（PropertyMatcher.cs:634）→ 调用方
-//          ExpressionBuilder.cs:580-581 直取 method.GetParameters() NRE；
+//          ExpressionBuilder.cs:590-591 直取 method.GetParameters() NRE；
 //   A1-09  枚举→非数值值类型目标（DateTime/Guid/TimeSpan）裸 InvalidCastException
 //          逃逸（TypeConvertHelper.cs:80-89 仅捕 OverflowException）——执行期探针实证
 //          校正任务书"bool/char"前提：.NET 10 上 bool/char 经 IConvertible 路径返回

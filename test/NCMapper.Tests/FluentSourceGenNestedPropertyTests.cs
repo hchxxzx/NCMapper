@@ -26,7 +26,7 @@
 //     —— 即「嵌套属性条目」由自动匹配（同名同形）建立，注册侧无需补发射。
 //   · 特性通道：[MapFrom(typeof(AttrSite))] 同形状 DTO 的 Properties 同样含 Dept 条目。
 //   · 属性级 miss 形态（目标属性在 AllTargetSlots 但不在 Properties）：单表链
-//     ProjectionExpressionFactory.cs:1199-1214 会进「嵌套/集合 DTO 属性除外」递归入口，
+//     ProjectionExpressionFactory.cs:1201-1216 会进「嵌套/集合 DTO 属性除外」递归入口，
 //     Compose 腿 ComposeProjectionKernel.cs:300-308 直接跳过 → 缺陷④的落点在运行时。
 // ============================================================================
 using System;

@@ -8,7 +8,7 @@ namespace NCMapper.Tests.Runtime;
 /// <summary>
 /// 审计缺陷 H-1 红测（探针转正——来源＝20261013-001 审计报告附录 A）。
 /// <para>缺陷形态：白名单对（[MapNoAutoMatch]）在反射腿被两条无门通道绕过——005 册白名单消费门
-/// 只加在 Block 路径属性赋值循环（ExpressionBuilder.cs:158-178）：①MemberInit 快路径
+/// 只加在 Block 路径属性赋值循环（ExpressionBuilder.cs:168-188）：①MemberInit 快路径
 /// （MapperBase.cs TryBuildMemberInit，CreateMapFunc 快路径优先）无门；②构造器按名匹配腿
 /// （MapperBase.cs BuildConstructorArgs，按参数名大小写不敏感自动匹配源属性，且执行序先于
 /// 快路径/Block 分流）无门——"未声明同名不配对"经两通道同样静默失效。</para>

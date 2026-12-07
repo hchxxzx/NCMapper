@@ -1577,8 +1577,12 @@ namespace NCMapper.Internal
                                 MapTracer.Write($"{strategy.TracePrefix} 嵌套投影 {srcType.Name}→{tgtType.Name} 跳过属性 {tgtProp.Name}（原因：明细源字段 {single} 无匹配，且点路径/扁平化均不适用）");
                                 continue;
                             }
-                            // 源侧全局忽略判定（全局腿直调——对应现状 判定位）
-                            if (!PropertyIgnoreChecker.HasOverrideIgnore(tgtProp)
+                            // 源侧全局忽略判定（全局腿直调——对应现状 判定位）。
+                            // W-2 八点转精确对（①，REQ-20261206-06）：豁免位改精确对口径——
+                            // 第二参取嵌套投影现场的嵌套源类型 <paramref name="srcType"/>（写死判据：
+                            // 「①② 源类型取 BuildNestedProjection 现场的嵌套源类型」）。旧并集重载在
+                            // 多源共用嵌套 DTO 时会让「A 源声明豁免」放行「B 源同名敏感列」（fail-open）。
+                            if (!PropertyIgnoreChecker.HasOverrideIgnore(tgtProp, srcType)
                                 && GlobalIgnoreChecker.ShouldIgnore(sp, isToDto: true))
                             {
                                 MapTracer.Write($"{strategy.TracePrefix} 嵌套投影 {srcType.Name}→{tgtType.Name} 跳过属性 {tgtProp.Name}（原因：源字段 {sp.Name} 命中全局忽略清单）");
@@ -1610,8 +1614,10 @@ namespace NCMapper.Internal
                 }
 
                 // ── 兜底腿（嵌套对条目命中明细不可达 / miss——现状逻辑原样，D2 保留原调用）──
+                // W-2 八点转精确对（②，REQ-20261206-06）：豁免位改精确对口径——第二参取嵌套源类型
+                // <paramref name="srcType"/>（与 ① 同判据）。多源共用嵌套 DTO 时旧并集口径会 fail-open。
                 if (IsMapIgnoreDefined(tgtProp)) continue;
-                if (PropertyMatcher.ShouldIgnore(tgtProp, isToDto: true, PropertyIgnoreChecker.HasOverrideIgnore(tgtProp))) continue;
+                if (PropertyMatcher.ShouldIgnore(tgtProp, isToDto: true, PropertyIgnoreChecker.HasOverrideIgnore(tgtProp, srcType))) continue;
 
                 PropertyMatcher.TryGetMapPropertyInfo(tgtProp, srcType,
                     out var srcFieldName, out var fieldSourceType, out var isFromJson);

@@ -113,10 +113,19 @@ internal static class AssignmentPlanner
         // 1. Ignore 判定（含 globalIgnoreExempt 双侧——以 Block 语义为基准）
         // PropertyIgnoreChecker.ShouldIgnore(:32) 内部已含全局忽略清单 + OverrideIgnore 豁免门
         // 不再设独立 globallyIgnored 门（避免死参数或绕过豁免门）
+        // W-2 八点转精确对（⑧，REQ-20261206-06，D2 规则按方向取侧）：豁免判定改精确对口径——
+        // prop 恒取 DTO 侧属性、sourceType 恒取实体侧类型，方向由 isToDto 决定：
+        //   正向（ToDto）：DTO 属性 = targetItem、实体类型 = sourceItem.DeclaringType；
+        //   反向（ToEntity）：DTO 属性 = sourceItem、实体类型 = targetItem.DeclaringType。
+        // 禁止把实体侧属性塞进 prop 位（以 (实体,实体) 查快照恒 miss）；禁止用
+        // registryCtx.SourceType/TargetType（反向为 null）。多源共用 DTO 时旧并集口径
+        // 会让「A 源声明豁免」阻断「B 源同名列」的忽略判定或反向放行敏感写回（fail-open）。
+        // Plan 缓存键已含双侧 PropertyInfo + isToDto（正反向天然不同键），本判定不入缓存键。
         if (sourceItem != null)
         {
-            var globalIgnoreExempt = PropertyIgnoreChecker.HasOverrideIgnore(targetItem)
-                                   || PropertyIgnoreChecker.HasOverrideIgnore(sourceItem);
+            var globalIgnoreExempt = isToDto
+                ? PropertyIgnoreChecker.HasOverrideIgnore(targetItem, sourceItem.DeclaringType)
+                : PropertyIgnoreChecker.HasOverrideIgnore(sourceItem, targetItem.DeclaringType);
             if (PropertyMatcher.ShouldIgnore(sourceItem, isToDto, globalIgnoreExempt)
                 || PropertyMatcher.ShouldIgnore(targetItem, isToDto, globalIgnoreExempt))
                 return new AssignmentPlan(AssignmentKind.Ignore);

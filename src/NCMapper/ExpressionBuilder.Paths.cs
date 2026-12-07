@@ -46,8 +46,9 @@ internal static partial class ExpressionBuilder
         if (useCache && s_flattenPathCache.TryGetValue((sourceType, targetItem), out var cachedPath))
         {
             if (cachedPath == null) return null; // 失败缓存（仅推导扁平化；显式路径失败不进缓存）
-            // 推导扁平化无索引段（空索引元数据）
-            return BuildFlattenedAssignmentFromPath(cachedPath, Array.Empty<int?>(), sourceParameter, targetParameter, targetItem, registryCtx);
+            // 推导扁平化无索引段（空索引元数据）。
+            // W-2 ⑥（D3 透传）：根源类型 sourceType 下传，供叶节点豁免精确对判定
+            return BuildFlattenedAssignmentFromPath(cachedPath, Array.Empty<int?>(), sourceParameter, targetParameter, targetItem, registryCtx, sourceType);
         }
 
         // 解析路径：枚举候选（段数升序），最短路径优先
@@ -71,7 +72,8 @@ internal static partial class ExpressionBuilder
             return null;
         }
 
-        return BuildFlattenedAssignmentFromPath(path, Array.Empty<int?>(), sourceParameter, targetParameter, targetItem, registryCtx);
+        // W-2 ⑥（D3 透传）：根源类型 sourceType 下传，供叶节点豁免精确对判定
+        return BuildFlattenedAssignmentFromPath(path, Array.Empty<int?>(), sourceParameter, targetParameter, targetItem, registryCtx, sourceType);
     }
 
     /// <summary>
@@ -98,19 +100,26 @@ internal static partial class ExpressionBuilder
     /// 反射扫描转换器/脱敏类型成员，须保留 AOT 标注。</para>
     /// <para>：索引段（indexes[i] 非 null）经 <see cref="ChainAccess"/> 生成
     /// ElementAtOrDefault 调用（集合 null → default；空集合/越界 → default），与生成器形态同语义。</para>
+    /// <para><b>W-2 八点转精确对（⑥，REQ-20261206-06）</b>：形参表新增
+    /// <paramref name="rootSourceType"/>（嵌套路径的根源类型）——叶节点豁免判定改精确对口径
+    /// <c>HasOverrideIgnore(targetItem, rootSourceType)</c>。多源共用 DTO 时旧并集口径
+    /// （无源上下文）会让「A 源声明豁免」放行「B 源同名敏感列」（fail-open）。
+    /// 原 5 参重载保留为薄转发（<paramref name="rootSourceType"/> 缺省 null），
+    /// 既有显式点路径/缓存命中 3 处调用点零改动。</para>
     /// </summary>
     [RequiresUnreferencedCode("BuildFlattenedAssignmentFromPath scans type members and attributes via reflection (path leaf, Mask/Convert). Some members may be trimmed.")]
     [RequiresDynamicCode("BuildFlattenedAssignmentFromPath builds expressions via MakeGenericMethod/MakeGenericType. Not supported in AOT.")]
     private static Expression? BuildFlattenedAssignmentFromPath(
         PropertyInfo[] path, int?[] indexes, ParameterExpression sourceParameter,
         ParameterExpression targetParameter, PropertyInfo targetItem,
-        RegistryMaskContext? registryCtx = null)
+        RegistryMaskContext? registryCtx = null, Type? rootSourceType = null)
     {
         var targetType = targetItem.PropertyType;
         var leaf = path[path.Length - 1];
 
-        // 叶节点命中全局忽略清单 → 跳过（对齐源生成器值模型管线）
-        if (PropertyMatcher.ShouldIgnore(leaf, isToDto: true, PropertyIgnoreChecker.HasOverrideIgnore(targetItem)))
+        // 叶节点命中全局忽略清单 → 跳过（对齐源生成器值模型管线）。
+        // W-2 ⑥：豁免判定改精确对（第二参 = 根源类型；调用方透传，D3）。
+        if (PropertyMatcher.ShouldIgnore(leaf, isToDto: true, PropertyIgnoreChecker.HasOverrideIgnore(targetItem, rootSourceType)))
         {
             if (MapTracer.GloballyEnabled) MapTracer.Write($"[NCMapper] ExpressionBuilder: 跳过属性 {targetItem.Name}（原因：扁平化叶节点 {leaf.Name} 命中全局忽略清单）");
             return null;
@@ -431,8 +440,9 @@ internal static partial class ExpressionBuilder
             if (cachedPath == null) return null; // 失败缓存（推导折叠；显式路径失败不进缓存）
             // 覆盖排除段收集——解析成功路径全段入集
             coveredSegments?.UnionWith(cachedPath);
+            // W-2 ⑦（D3 透传）：实体侧 targetType 下传，供叶节点豁免精确对判定
             return BuildReversePathWriteBackFromPath(sourceParameter, targetParameter, sourceProp, cachedPath,
-                string.Join(".", cachedPath.Select(p => p.Name)));
+                string.Join(".", cachedPath.Select(p => p.Name)), targetType);
         }
 
         // 候选解析：复用正向扁平化候选生成（段数升序，最短路径优先）
@@ -459,8 +469,9 @@ internal static partial class ExpressionBuilder
         // 覆盖排除段收集——解析成功路径全段入集
         coveredSegments?.UnionWith(path);
 
+        // W-2 ⑦（D3 透传）：实体侧 targetType 下传，供叶节点豁免精确对判定
         return BuildReversePathWriteBackFromPath(sourceParameter, targetParameter, sourceProp, path,
-            string.Join(".", path.Select(p => p.Name)));
+            string.Join(".", path.Select(p => p.Name)), targetType);
     }
 
     /// <summary>
@@ -491,7 +502,8 @@ internal static partial class ExpressionBuilder
             }
             // 覆盖排除段收集——解析成功路径全段入集
             coveredSegments?.UnionWith(cachedPath);
-            return BuildReversePathWriteBackFromPath(sourceParameter, targetParameter, sourceProp, cachedPath, pathDisplay);
+            // W-2 ⑦（D3 透传）：实体侧 targetType 下传，供叶节点豁免精确对判定
+            return BuildReversePathWriteBackFromPath(sourceParameter, targetParameter, sourceProp, cachedPath, pathDisplay, targetType);
         }
 
         // 段循环收敛为 TypePathResolver（反向契约式）
@@ -540,7 +552,8 @@ internal static partial class ExpressionBuilder
         var resolvedPath = result.Path.ToArray();
         coveredSegments?.UnionWith(resolvedPath);
 
-        return BuildReversePathWriteBackFromPath(sourceParameter, targetParameter, sourceProp, resolvedPath, pathDisplay);
+        // W-2 ⑦（D3 透传）：实体侧 targetType 下传，供叶节点豁免精确对判定
+        return BuildReversePathWriteBackFromPath(sourceParameter, targetParameter, sourceProp, resolvedPath, pathDisplay, targetType);
     }
 
     /// <summary>
@@ -549,18 +562,24 @@ internal static partial class ExpressionBuilder
     /// [ConvertBack]：转换器调用（输入 = DTO 值，仅在源非 null 分支求值）
     /// 替代类型转换；源 null → 清叶（不创建中间节点、不调转换器，N-1）。
     /// 叶节点全局忽略判定（与正向 BuildFlattenedAssignmentFromPath 对称：叶命中忽略 → 跳过 + Trace）。</para>
+    /// <para><b>W-2 八点转精确对（⑦，REQ-20261206-06）</b>：形参表新增
+    /// <paramref name="targetSourceType"/>（反向写回的目标实体类型）——豁免判定改精确对口径
+    /// <c>HasOverrideIgnore(sourceProp, targetSourceType)</c>（D2 规则：prop 恒取 DTO 侧属性
+    /// <paramref name="sourceProp"/>、sourceType 恒取实体侧类型）。多源共用 DTO 时旧并集口径
+    /// fail-open。原 5 参重载保留为薄转发（缺省 null），既有 4 处调用点零改动。</para>
     /// </summary>
     [RequiresUnreferencedCode("BuildReversePathWriteBackFromPath scans type members and attributes via reflection (leaf ignore, Convert). Some members may be trimmed.")]
     [RequiresDynamicCode("BuildReversePathWriteBackFromPath builds expressions via MakeGenericMethod/MakeGenericType. Not supported in AOT.")]
     private static Expression? BuildReversePathWriteBackFromPath(ParameterExpression sourceParameter, ParameterExpression targetParameter,
-        PropertyInfo sourceProp, PropertyInfo[] path, string pathDisplay)
+        PropertyInfo sourceProp, PropertyInfo[] path, string pathDisplay, Type? targetSourceType = null)
     {
         var leaf = path[path.Length - 1];
         var leafType = leaf.PropertyType;
         var sourceValue = Property(sourceParameter, sourceProp);
 
-        // 叶节点全局忽略判定（与正向对称：isToDto=false 方向 + 源侧豁免传递）
-        var globalIgnoreExempt = PropertyIgnoreChecker.HasOverrideIgnore(sourceProp);
+        // 叶节点全局忽略判定（与正向对称：isToDto=false 方向 + 源侧豁免传递）。
+        // W-2 ⑦：豁免判定改精确对（prop = DTO 侧 sourceProp、sourceType = 实体侧 targetSourceType；D2 规则）。
+        var globalIgnoreExempt = PropertyIgnoreChecker.HasOverrideIgnore(sourceProp, targetSourceType);
         if (PropertyMatcher.ShouldIgnore(sourceProp, isToDto: false, globalIgnoreExempt)
             || PropertyMatcher.ShouldIgnore(leaf, isToDto: false, globalIgnoreExempt))
         {

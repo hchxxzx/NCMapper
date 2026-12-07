@@ -197,6 +197,7 @@ internal static partial class ExpressionBuilder
                     && !string.IsNullOrEmpty(dotPathAttr.FromField) && (dotPathAttr.FromField.Contains('.') || dotPathAttr.FromField.Contains('['))
                     && !dotPathAttr.IsFromJson)
                 {
+                    // W-2 ⑥（D3 透传）：根源类型 sourceType 下传——显式点路径叶节点豁免判定改精确对
                     var dotPathExpr = BuildExplicitDotPathAssignment(sourceParameter, targetParameter, sourceType, targetItem, dotPathAttr, registryCtx);
                     if (dotPathExpr != null)
                     {
@@ -585,7 +586,7 @@ internal static partial class ExpressionBuilder
                 ErrorMessages.DotPathSegmentFailed(attr.FromField, failedSegment, kind, targetItem.Name, failedTypeName));
         }
 
-        return BuildFlattenedAssignmentFromPath(result.Path.ToArray(), result.SourceIndexes.ToArray(), sourceParameter, targetParameter, targetItem, registryCtx);
+        return BuildFlattenedAssignmentFromPath(result.Path.ToArray(), result.SourceIndexes.ToArray(), sourceParameter, targetParameter, targetItem, registryCtx, sourceType);
     }
 
     // IsInitOnlySetter 私有副本已删除——W2-2 重构后本类零调用点

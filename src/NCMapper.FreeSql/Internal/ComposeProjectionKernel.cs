@@ -205,8 +205,11 @@ internal static class ComposeProjectionKernel
                             if (MapTracer.GloballyEnabled) MapTracer.Write($"[NCMapper.FreeSql] ComposeProjection({traceTable}): 跳过属性 {targetProp.Name}（原因：副源 {subParam.Type.Name} 中未找到声明字段 {segs[0]}）");
                             continue;
                         }
-                        // 全局忽略腿直调（D2 两段式——源字段面；OverrideIgnore 豁免保留；特性面不读）
-                        if (!PropertyIgnoreChecker.HasOverrideIgnore(targetProp)
+                        // 全局忽略腿直调（D2 两段式——源字段面；OverrideIgnore 豁免保留；特性面不读）。
+                        // W-2 八点转精确对（③，REQ-20261206-06）：豁免位改精确对口径——第二参取
+                        // <paramref name="subParam"/>.Type（副源类型直接转调）。多源共用 Compose DTO 时
+                        // 旧并集口径会让「主源声明豁免」放行「副源同名敏感列」（fail-open）。
+                        if (!PropertyIgnoreChecker.HasOverrideIgnore(targetProp, subParam.Type)
                             && GlobalIgnoreChecker.ShouldIgnore(sp, isToDto: true))
                         {
                             if (MapTracer.GloballyEnabled) MapTracer.Write($"[NCMapper.FreeSql] ComposeProjection({traceTable}): 跳过属性 {targetProp.Name}（原因：源字段 {sp.Name} 命中全局忽略清单）");
@@ -280,8 +283,10 @@ internal static class ComposeProjectionKernel
                             if (MapTracer.GloballyEnabled) MapTracer.Write($"[NCMapper.FreeSql] ComposeProjection({traceTable}): 跳过属性 {targetProp.Name}（原因：主源 {primarySourceType.Name} 中未找到声明字段 {single}）");
                             continue;
                         }
-                        // 全局忽略腿直调（对应现状 判定位——D2 两段式）
-                        if (!PropertyIgnoreChecker.HasOverrideIgnore(targetProp)
+                        // 全局忽略腿直调（对应现状 判定位——D2 两段式）。
+                        // W-2 八点转精确对（④，REQ-20261206-06）：豁免位改精确对口径——第二参取
+                        // <paramref name="primarySourceType"/>（主源类型直接转调）。
+                        if (!PropertyIgnoreChecker.HasOverrideIgnore(targetProp, primarySourceType)
                             && GlobalIgnoreChecker.ShouldIgnore(sp, isToDto: true))
                         {
                             if (MapTracer.GloballyEnabled) MapTracer.Write($"[NCMapper.FreeSql] ComposeProjection({traceTable}): 跳过属性 {targetProp.Name}（原因：源字段 {sp.Name} 命中全局忽略清单）");
@@ -339,13 +344,19 @@ internal static class ComposeProjectionKernel
         else
         {
             // ── 兜底腿（条目命中明细不可达 / miss——现状逻辑原样；D2 决策点 6"miss/不可达路径保留原调用"）──
+            // W-2 八点转精确对（⑤，REQ-20261206-06，D4 判定顺序调整——「前置解析源类型」形态）：
+            // 豁免判定原在循环首行（无源上下文，旧并集口径 fail-open）。现为拿到精确对的源侧类型，
+            // 把 TryGetMapPropertyInfo 提前到豁免判定之前（前置解析 fieldSourceType），判定改精确对口径
+            // （第二参 = fieldSourceType）；判定位置仍在全部绑定分支（路径/源字段）之前——
+            // 「忽略命中即跳过」语义与既有 Trace 措辞不变。
             foreach (var targetProp in targetProps)
             {
             if (ProjectionExpressionFactory.IsMapIgnoreDefined(targetProp)) continue;
-            if (PropertyMatcher.ShouldIgnore(targetProp, isToDto: true, PropertyIgnoreChecker.HasOverrideIgnore(targetProp))) continue;
 
             PropertyMatcher.TryGetMapPropertyInfo(targetProp, primarySourceType,
                 out string sourceFieldName, out Type fieldSourceType, out _);
+
+            if (PropertyMatcher.ShouldIgnore(targetProp, isToDto: true, PropertyIgnoreChecker.HasOverrideIgnore(targetProp, fieldSourceType))) continue;
 
             if (!sourcePropsByType.TryGetValue(fieldSourceType, out var sourceInfo))
             {

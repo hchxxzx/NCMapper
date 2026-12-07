@@ -405,9 +405,10 @@ internal static partial class CodeGenerator
                 // 再赋 default 会覆盖真实值）；required+init-only 恒走表达式化链单一事实源。
                 // required 非空时**替换**首行（原无参形态 new T(args) 对 required 目标本就 CS9035，
                 // 不得保留）；为空时保持原发射逐字节不变。
-                // 构造器一体化（实参即赋值）无 Before 插入点 → F37（钩子不发射）
+                // 构造器一体化（实参即赋值）无 Before 插入点 → F37（钩子不发射）；
+                // 亦无属性赋值语句流 → assignmentsFollow: false——构参外占位即终值（NCMAP048）。
                 ReportBeforeMappingUninsertableIfNeeded(ctx, mapping);
-                var requiredMembers = BuildRequiredCtorPathMembers(mapping, ctor, ctorArgs, typeNameMap, null, ctx);
+                var requiredMembers = BuildRequiredCtorPathMembers(mapping, ctor, ctorArgs, typeNameMap, null, ctx, assignmentsFollow: false);
                 if (requiredMembers.Count > 0)
                 {
                     sb.AppendLine($"{indent}var dst = new {targetName}({string.Join(", ", ctorArgs)}){BuildInitializerSuffix(requiredMembers)};");
@@ -494,11 +495,13 @@ internal static partial class CodeGenerator
                 foreach (var m in initOnlyMembers) { var n = ExtractMemberName(m); if (n != null) coveredSet.Add(n); }
             foreach (var m in requiredMembers) { var n = ExtractMemberName(m); if (n != null) coveredSet.Add(n); }
             foreach (var p in ctor.Parameters) coveredSet.Add(p.Name);
-            requiredMembers.AddRange(BuildRequiredMembersWithDeepCopyFallback(mapping, coveredSet, new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase)));
+            // 调用方（GenerateInlineElement hasParameterlessCtor 分支）后随
+            // GeneratePropertyAssignments(skipInitOnly: true)——可达成员占位随语句覆盖（默认 true）。
+            requiredMembers.AddRange(BuildRequiredMembersWithDeepCopyFallback(mapping, coveredSet, new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase), ctx));
         }
         else
         {
-            requiredMembers = BuildRequiredMembersWithDeepCopyFallback(mapping, (initOnlyMembers ?? (IReadOnlyList<string>)Array.Empty<string>()).Select(ExtractMemberName).Where(n => n != null).Select(n => n!), new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase));
+            requiredMembers = BuildRequiredMembersWithDeepCopyFallback(mapping, (initOnlyMembers ?? (IReadOnlyList<string>)Array.Empty<string>()).Select(ExtractMemberName).Where(n => n != null).Select(n => n!), new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase), ctx);
         }
         var combinedRequired = new List<string>(initOnlyMembers ?? Array.Empty<string>());
         combinedRequired.AddRange(requiredMembers);

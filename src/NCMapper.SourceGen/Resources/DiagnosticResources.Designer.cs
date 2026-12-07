@@ -1060,6 +1060,30 @@ namespace NCMapper.SourceGen.Resources
             }
         }
 
+        internal static string NCMAP048_Title
+        {
+            get
+            {
+                return ResourceManager.GetString("NCMAP048_Title", resourceCulture);
+            }
+        }
+
+        internal static string NCMAP048_Message
+        {
+            get
+            {
+                return ResourceManager.GetString("NCMAP048_Message", resourceCulture);
+            }
+        }
+
+        internal static string NCMAP048_Description
+        {
+            get
+            {
+                return ResourceManager.GetString("NCMAP048_Description", resourceCulture);
+            }
+        }
+
         internal static string NCMAP_F02_Title
         {
             get

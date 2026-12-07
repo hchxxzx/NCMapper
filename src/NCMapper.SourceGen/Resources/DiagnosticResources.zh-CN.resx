@@ -438,6 +438,15 @@
   <data name="NCMAP030_Message" xml:space="preserve">
     <value>属性 '{0}' 的显式点路径 '{1}' 不消费 [{2}]（映射值不脱敏/不转换），消费修复登记阶段 B</value>
   </data>
+  <data name="NCMAP048_Title" xml:space="preserve">
+    <value>required 成员占位值成为终值</value>
+  </data>
+  <data name="NCMAP048_Message" xml:space="preserve">
+    <value>'{1}' 的 required 成员 '{0}'（类型 '{2}'）保持 CS9035 占位值作为终值（无后续真实源值拷贝；如 [MapIgnore] 或方向跳过）</value>
+  </data>
+  <data name="NCMAP048_Description" xml:space="preserve">
+    <value>C# 11 required 成员必须出现在对象初始化器中（CS9035）；当成员随后未被真实源值覆盖（[MapIgnore]、方向跳过、不相容/不可访问等）时，占位 default(T) 将静默成为映射结果。本 Info 诊断使该数据缺失可观测。</value>
+  </data>
   <data name="NCMAP030_Description" xml:space="preserve">
     <value>显式点路径映射成功，但生成端不消费 [Mask]/[Convert]：目标属性不会脱敏/转换。这是当前版本的已知限制（阶段 B 补消费），本诊断仅保证可观测，不阻断映射.</value>
   </data>

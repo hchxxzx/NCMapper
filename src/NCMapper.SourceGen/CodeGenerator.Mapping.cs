@@ -653,7 +653,7 @@ internal static partial class CodeGenerator
             // DeepcopyNodes 候选补齐被 .Ignore() 排除的 required 属性（required+MapIgnore 组合——
             // 占位承载不拷贝语义）+ init-only 无 pm 时 src 直取（表达式化链不可达的唯一合法发射位）。
             var requiredInitOnlyMembers = BuildRequiredInitOnlyMembers(mapping, typeNameMap ?? new Dictionary<TypeRef, string>(), initOnlyMembers ?? (IReadOnlyList<string>)Array.Empty<string>(), Array.Empty<string>(), ctx);
-            var coveredNames = CollectCoveredTargetNames(mapping, ctor);
+            var coveredNames = CollectCoveredTargetNames(ctor);
             // requiredInitOnlyMembers 自带成员名去重（existingMembers 提取 + coveredNames 并集）
             // 排除集须并入**已有 initOnlyMembers 的成员名**：BuildRequiredInitOnlyMembers 内部已把
             // initOnlyMembers 名字记入自己的 covered 集（故它不会重复产出同一成员），但 combined 列表
@@ -668,7 +668,7 @@ internal static partial class CodeGenerator
                 var n = ExtractMemberName(m);
                 if (n != null) initOnlyMemberNames.Add(n);
             }
-            var requiredPlaceholderMembers = BuildRequiredMembersWithDeepCopyFallback(mapping, coveredNames.Union(initOnlyMemberNames).Union(requiredInitOnlyMembers.Select(ExtractMemberName).Where(n => n != null).Select(n => n!)), new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase));
+            var requiredPlaceholderMembers = BuildRequiredMembersWithDeepCopyFallback(mapping, coveredNames.Union(initOnlyMemberNames).Union(requiredInitOnlyMembers.Select(ExtractMemberName).Where(n => n != null).Select(n => n!)), new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase), ctx);
             var combined = new List<string>(initOnlyMembers ?? Array.Empty<string>());
             // requiredInitOnlyMembers 中排除已在 initOnlyMembers 里的成员（唯一性：初始化器内每成员只能赋一次）
             combined.AddRange(requiredInitOnlyMembers.Where(m =>
@@ -712,8 +712,10 @@ internal static partial class CodeGenerator
     /// <param name="typeNameMap">类型到"类名+后缀"映射表（init-only 表达式化链消费）</param>
     /// <param name="initOnlyMembers">既有 init-only 初始化器成员（existingMembers 去重输入）</param>
     /// <param name="ctx">生成上下文（诊断收集；可为 null）</param>
+    /// <param name="assignmentsFollow">初始化器之后是否有属性赋值语句流（标准分支②后随
+    /// GeneratePropertyAssignments = true；内联构造器一体化路径 = false——占位即终值）</param>
     /// <returns>required 初始化器成员列表（"Prop = expr" 形式）</returns>
-    private static List<string> BuildRequiredCtorPathMembers(MappingSnapshot mapping, ConstructorRef ctor, List<string> ctorArgs, Dictionary<TypeRef, string>? typeNameMap, IReadOnlyList<string>? initOnlyMembers, GenerationContext? ctx)
+    private static List<string> BuildRequiredCtorPathMembers(MappingSnapshot mapping, ConstructorRef ctor, List<string> ctorArgs, Dictionary<TypeRef, string>? typeNameMap, IReadOnlyList<string>? initOnlyMembers, GenerationContext? ctx, bool assignmentsFollow = true)
     {
         var members = new List<string>();
         // 构参表达式复用表：形参名 → ctorArgs 同位表达式（BuildConstructorArgs 按 Parameters 顺序产出）
@@ -764,38 +766,7 @@ internal static partial class CodeGenerator
             var name = ExtractMemberName(member);
             if (name != null) covered.Add(name);
         }
-        members.AddRange(BuildRequiredMembersWithDeepCopyFallback(mapping, covered, ctorArgByName));
-        return members;
-    }
-
-    /// <summary>
-    /// 构建 required 成员初始化器成员（CS9035 防护）— 对 required 且未被现有初始化器成员/构造器实参
-    /// 覆盖的目标属性生成占位成员 <c>Prop = default(T)</c>。
-    /// <para>动机：C# 11 required 成员必须出现在对象初始化器或构造器实参中，缺失即 CS9035 编译失败。
-    /// 生成占位值仅为让编译器认账——真实值由随后的 <c>GeneratePropertyAssignments</c> 语句覆盖；
-    /// required 且 init-only 的成员构造后无法赋值，<b>不得</b>占位（值将永久固化），调用方须改走
-    /// BuildInitOnlyInitializerMembers 表达式化链直接取源值。</para>
-    /// <para>字节不变门：目标类型无遗漏的 required 成员返回空列表，产物零变化；
-    /// 属性遍历复用 MappingSnapshot.AllTargetProperties（完整可匹配目标属性候选）。</para>
-    /// </summary>
-    /// <param name="mapping">映射快照（AllTargetProperties 为 required 候选来源）</param>
-    /// <param name="coveredNames">已被初始化器成员或构造器实参覆盖的目标属性名（OrdinalIgnoreCase）</param>
-    /// <returns>required 占位成员列表（"Prop = default(T)" 形式；无遗漏时为空）</returns>
-    private static List<string> BuildRequiredPlaceholderMembers(MappingSnapshot mapping, IEnumerable<string> coveredNames)
-    {
-        var members = new List<string>();
-        var covered = new HashSet<string>(coveredNames, System.StringComparer.OrdinalIgnoreCase);
-        foreach (var prop in mapping.AllTargetProperties)
-        {
-            if (!prop.IsRequired) continue;
-            // 已被覆盖（初始化器成员或构造器实参同形参名）→ 不重复占位
-            if (!covered.Add(prop.Name)) continue;
-            // required + init-only 构造后无法赋值，占位值会永久固化——调用方须走
-            // BuildInitOnlyInitializerMembers 表达式化链取源值（契约：不在此占位）
-            if (prop.IsInitOnly) continue;
-            // 初始化器成员名 @ 转义（对象初始化器目标属性名引用，与既有成员形态同构）
-            members.Add($"{SourceGenEscape.Identifier(prop.Name)} = default({prop.Type.FullName})");
-        }
+        members.AddRange(BuildRequiredMembersWithDeepCopyFallback(mapping, covered, ctorArgByName, ctx, assignmentsFollow));
         return members;
     }
 
@@ -803,33 +774,54 @@ internal static partial class CodeGenerator
     /// 构建 required 成员占位/源值混合成员（CS9035 防护，缺口②补齐——required + [MapIgnore] 组合）。
     /// <para>AllTargetProperties 不含被 .Ignore()（Both）排除的属性（物化期 continue 不入候选），
     /// 但 required 义务与忽略声明正交——本 helper 以 DeepCopyNodes 目标节点属性图（含被 Ignore 的
-    /// 属性，完整 public 可读面）补齐候选来源，并对 init-only 成员直接取 src 属性值
-    ///（required+init-only 无 pm 时表达式化链不可达，src 直取是唯一合法发射位——
-    /// 与 W-2 无参构造路径 :400-405 同形态）。</para>
-    /// <para>分派形态（W-2 对齐）：
+    /// 属性，完整 public 可读面）补齐候选来源。</para>
+    /// <para>分派形态（W-2 对齐 + 方向感知）：
     ///  - 构参覆盖 → 复用构参表达式（同一真实值，占位会覆盖构参传入值）；
-    ///  - init-only（构造后不可赋值）→ 直接取 src 属性（值类型/string 直取，引用类型 null 守卫三元）；
-    ///  - 其余（含 [MapIgnore]）→ default 占位（占位承载"不拷贝"语义，随语句覆盖或不覆盖）。</para>
+    ///  - init-only 且源可达 → 直接取 src 属性（值类型/string 直取，引用类型 null 守卫三元）；
+    ///  - 其余 → default 占位（**必须产出占位**——continue 跳过会让 covered 已含该名，
+    ///    占位链不再产出 → CS9035 复发，把"不拷贝"变成"编译不过"）。</para>
+    /// <para>方向语义由「源可达集」承载（review-1 第二层根因裁决，第三条路——优于方案甲/乙）：
+    /// 可达集 = 存在同名 pm ∧ pm 有源属性 ∧ 未被方向跳过（<see cref="ShouldSkipForDirectionPair"/>
+    /// 与赋值流同判）。方向性 [MapIgnore]/.Ignore(direction) 的 pm **全量保留**在候选①
+    ///（特性侧仅双向在遍历门排除、Fluent 侧仅 null/0 排除），方向跳过 pm 被可达集排除 → 占位；
+    /// ToEntity 正向 pm 不跳过 → 入集 → src 直取（不丢该拷的拷贝）。候选②兜底域成员 = 被排除出
+    /// 候选①者（双向忽略/白名单/冲突门——全部"不拷贝"意图）→ 恒占位，无方向歧义：
+    /// 不补 DeepCopyPropertyShape 方向位（对分类器无消费方，三处测试锁步成本不换语义增益）。</para>
     /// <para>字节不变门：无遗漏的 required 成员返回空列表，产物零变化。</para>
     /// </summary>
     /// <param name="mapping">映射快照</param>
     /// <param name="coveredNames">已被覆盖的目标属性名（初始化器成员 + 构参形参名；OrdinalIgnoreCase）</param>
     /// <param name="ctorArgByName">构参表达式表（形参名 → 表达式；无参构造传空表）</param>
+    /// <param name="ctx">生成上下文（诊断收集；可为 null——兼容无上下文调用）</param>
+    /// <param name="assignmentsFollow">初始化器之后是否有属性赋值语句流（分支①③/分支②后随
+    /// GeneratePropertyAssignments = true；内联构造器一体化路径 = false——占位即终值）</param>
     /// <returns>required 成员列表（"Prop = expr" 形式）</returns>
-    private static List<string> BuildRequiredMembersWithDeepCopyFallback(MappingSnapshot mapping, IEnumerable<string> coveredNames, IReadOnlyDictionary<string, string> ctorArgByName)
+    private static List<string> BuildRequiredMembersWithDeepCopyFallback(MappingSnapshot mapping, IEnumerable<string> coveredNames, IReadOnlyDictionary<string, string> ctorArgByName, GenerationContext? ctx = null, bool assignmentsFollow = true)
     {
         var members = new List<string>();
         var covered = new HashSet<string>(coveredNames, System.StringComparer.OrdinalIgnoreCase);
-        // 候选来源①：AllTargetProperties（正常建 pm/入候选的属性）
+        var toDto = IsToDtoMapping(mapping);
+        // 源可达集（review-1 事项三——路B）：存在同名 pm、pm 有源属性、且未被方向跳过——
+        // 与 GeneratePropertyAssignments 的赋值流判定同判（ShouldSkipForDirectionPair 同一函数）。
+        // 语义：该成员随后是否真的会被真实源值覆盖。方向语义由此自动承载（见方法 summary）。
+        var reachablePmNames = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+        foreach (var pm in mapping.PropertyMappings)
+        {
+            if (pm.Source == null) continue;
+            if (ShouldSkipForDirectionPair(pm, toDto)) continue;
+            reachablePmNames.Add(pm.Target.Name);
+        }
+        // 候选来源①：AllTargetProperties（正常建 pm/入候选的属性；方向性忽略经可达集排除）
         foreach (var prop in mapping.AllTargetProperties)
         {
             if (!prop.IsRequired) continue;
             if (!covered.Add(prop.Name)) continue;
-            members.Add(BuildRequiredMemberExpr(prop.Name, prop.Type, prop.IsInitOnly, ctorArgByName));
+            members.Add(BuildRequiredMemberExpr(mapping, prop.Name, prop.Type, prop.IsInitOnly, reachablePmNames.Contains(prop.Name), ctorArgByName, ctx, prop.Location, assignmentsFollow));
         }
-        // 候选来源②：DeepCopyNodes 目标节点属性图（补齐被 .Ignore() 排除的属性——
+        // 候选来源②：DeepCopyNodes 目标节点属性图（补齐被排除出候选①的属性——
         // 节点按 EqualityKey 匹配目标类型；Properties 含继承链完整 public 可读属性面，
-        // 最派生去重由物化期完成）
+        // 最派生去重由物化期完成）。兜底域成员 = 被排除出候选①者（双向忽略/白名单/冲突门，
+        // 全部"不拷贝"意图）→ 无 pm → 源不可达 → 恒占位（无方向歧义，见方法 summary）。
         DeepCopyNodeShape? targetNode = null;
         foreach (var node in mapping.DeepCopyNodes)
         {
@@ -845,31 +837,50 @@ internal static partial class CodeGenerator
             {
                 if (!prop.IsRequired) continue;
                 if (!covered.Add(prop.Name)) continue;
-                members.Add(BuildRequiredMemberExpr(prop.Name, prop.Type, prop.SetterIsInitOnly, ctorArgByName));
+                members.Add(BuildRequiredMemberExpr(mapping, prop.Name, prop.Type, prop.SetterIsInitOnly, sourceReachable: false, ctorArgByName, ctx, prop.Location, assignmentsFollow));
             }
         }
         return members;
     }
 
     /// <summary>
-    /// 单个 required 成员表达式构建（W-2 分派形态对齐）——构参覆盖 → 构参表达式复用；
-    /// init-only → src 直取（值类型/string 直取，引用类型 null 守卫三元）；其余 → default 占位。
+    /// 单个 required 成员表达式构建（W-2 分派形态对齐 + 源可达感知）——
+    /// 构参覆盖 → 构参表达式复用；init-only 且源可达 → src 直取（值类型/string 直取，
+    /// 引用类型 null 守卫三元）；其余 → default 占位（不能跳过——跳过 = 该成员完全不进
+    /// 初始化器 → CS9035 复发）。
+    /// <para>「占位成为终值」可观测（NCMAP048 Info）：占位且无后续真实源值覆盖时发射——
+    /// 源不可达成员（无 pm / pm 无源 / 方向跳过，与赋值流 ShouldSkipForDirectionPair 同判）
+    /// 或无赋值语句流路径（内联构造器一体化）。源可达非 init-only 成员的占位由
+    /// GeneratePropertyAssignments 覆盖，不发。ctx 为 null 时静默（与 NCMAP027 发射位同口径）。</para>
     /// </summary>
-    private static string BuildRequiredMemberExpr(string name, TypeRef type, bool isInitOnly, IReadOnlyDictionary<string, string> ctorArgByName)
+    private static string BuildRequiredMemberExpr(MappingSnapshot mapping, string name, TypeRef type, bool isInitOnly, bool sourceReachable, IReadOnlyDictionary<string, string> ctorArgByName, GenerationContext? ctx, LocationSnapshot? location, bool assignmentsFollow = true)
     {
         var escaped = SourceGenEscape.Identifier(name);
         // 构参同名命中 → 复用构参表达式（再赋 default 会覆盖构参传入的真实值）
         if (ctorArgByName.TryGetValue(name, out var argExpr))
             return $"{escaped} = {argExpr}";
-        if (isInitOnly)
+        if (isInitOnly && sourceReachable)
         {
-            // init-only（构造后不可赋值）：src 直取，引用类型 null 守卫三元（W-2 无参路径同形态）
+            // init-only（构造后不可赋值）+ 源可达：src 直取，引用类型 null 守卫三元（W-2 无参路径同形态）
             var simple = type.IsValueType
                 || type.SpecialType == SpecialType.System_String
                 || type.Kind == TypeKind.Enum;
             return simple
                 ? $"{escaped} = src.{escaped}"
                 : $"{escaped} = src.{escaped} is not null ? src.{escaped} : {TypeRefHelpers.NullLiteralFor(type)}";
+        }
+        // 占位。占位成为终值（NCMAP048）：源不可达成员的赋值流不覆盖（无 pm / pm 无源 /
+        // 方向跳过——与赋值流同判）；或无赋值语句流路径（内联构造器一体化，占位即终值）。
+        // AddDistinct 去重：本 helper 被多方法变体（Core/MapList/Update/MapListInto）复用，
+        // 同一 (mapping, 成员) 只发射一次（NCMAP032 多路径去重同款）。
+        if ((!sourceReachable || !assignmentsFollow) && ctx != null)
+        {
+            ctx.Diagnostics.AddDistinct(mapping, new DiagnosticSnapshot
+            {
+                DescriptorId = DiagnosticDescriptors.RequiredPlaceholderTerminalRule.Id,
+                Args = new[] { name, mapping.TargetType.FullName, type.FullName },
+                Location = location,
+            });
         }
         return $"{escaped} = default({type.FullName})";
     }
@@ -926,6 +937,18 @@ internal static partial class CodeGenerator
             // → 编译器报 CS9035（required 缺赋值），把"不拷贝"变成"编译不过"。
             if (ShouldSkipForDirectionPair(pm, IsToDtoMapping(mapping)))
             {
+                // 占位成为终值可观测（NCMAP048 Info，review-3 发现③——init-only 命中场景
+                // 占位同样无后续赋值覆盖：GeneratePropertyAssignments 对 init-only 跳过 +
+                // 方向跳过成员不在赋值流。ctx 为 null 时静默，与 NCMAP027 发射位同口径）。
+                if (ctx != null)
+                {
+                    ctx.Diagnostics.Add(mapping, new DiagnosticSnapshot
+                    {
+                        DescriptorId = DiagnosticDescriptors.RequiredPlaceholderTerminalRule.Id,
+                        Args = new[] { pm.Target.Name, mapping.TargetType.FullName, pm.Target.Type.FullName },
+                        Location = pm.Target.Location,
+                    });
+                }
                 members.Add($"{SourceGenEscape.Identifier(pm.Target.Name)} = default({pm.Target.Type.FullName})");
                 continue;
             }
@@ -940,14 +963,14 @@ internal static partial class CodeGenerator
     }
 
     /// <summary>
-    /// 收集既覆盖目标属性名（构造器实参匹配同形参名；方向跳过 pm **不**排除——required 占位
-    /// 承载"不拷贝"语义与 W-2 深拷贝侧对齐：[MapIgnore] 意图是不从源拷贝该属性，
-    /// 但 required 义务仍然成立，占位 default 让编译器认账，不产生真实拷贝）。
+    /// 收集既覆盖目标属性名（构造器实参匹配同形参名）。
+    /// <para>注意：方向跳过 pm **不**在此排除——required 占位承载"不拷贝"语义与 W-2 深拷贝侧对齐：
+    /// [MapIgnore] 意图是不从源拷贝该属性，但 required 义务仍然成立，占位 default 让编译器认账，
+    /// 不产生真实拷贝（占位/直取分派由 BuildRequiredMembersWithDeepCopyFallback 的源可达集判定）。</para>
     /// </summary>
-    /// <param name="mapping">映射快照</param>
     /// <param name="ctor">选中构造器（null = 无实参覆盖）</param>
     /// <returns>已覆盖目标属性名集合</returns>
-    private static HashSet<string> CollectCoveredTargetNames(MappingSnapshot mapping, ConstructorRef? ctor)
+    private static HashSet<string> CollectCoveredTargetNames(ConstructorRef? ctor)
     {
         var covered = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
         // 构造器实参按形参名覆盖同名目标属性（BuildConstructorArgs 同名匹配口径）
@@ -973,9 +996,10 @@ internal static partial class CodeGenerator
         {
             ReportBeforeMappingUninsertableIfNeeded(ctx, mapping);
             // object initializer 语法同时支持公共 setter 和 init-only setter
-            // required 成员未参与简单赋值（Convert/复杂映射/被跳过）时补占位成员（CS9035 防护；
-            // 真实值由随后的 GeneratePropertyAssignments 语句覆盖——仅分支①无随语句路径的场景为终值）
-            var requiredMembers = BuildRequiredMembersWithDeepCopyFallback(mapping, assignments.Select(ExtractMemberName).Where(n => n != null).Select(n => n!), new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase));
+            // required 成员未参与简单赋值（Convert/复杂映射/被跳过）时补占位成员（CS9035 防护）。
+            // 分支①初始化器即全部赋值（无后续赋值语句流）→ assignmentsFollow: false——
+            // 占位即终值，NCMAP048 必发（review-3 Case A 路径：MapIgnore required init-only）。
+            var requiredMembers = BuildRequiredMembersWithDeepCopyFallback(mapping, assignments.Select(ExtractMemberName).Where(n => n != null).Select(n => n!), new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase), ctx, assignmentsFollow: false);
             var allInitMembers = requiredMembers.Count > 0
                 ? assignments.Concat(requiredMembers).ToList()
                 : (IReadOnlyList<string>)assignments;
@@ -1011,7 +1035,7 @@ internal static partial class CodeGenerator
             // 分支③（逐语句赋值路径）：无参构造 + 逐属性赋值。
             // required 成员不在简单赋值集（Convert/复杂映射/被跳过）时，无参构造直接 CS9035——
             // 构造时以占位值进初始化器让编译器认账，真实值由随后的 GeneratePropertyAssignments 语句覆盖。
-            var requiredMembers = BuildRequiredMembersWithDeepCopyFallback(mapping, Array.Empty<string>(), new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase));
+            var requiredMembers = BuildRequiredMembersWithDeepCopyFallback(mapping, Array.Empty<string>(), new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase), ctx);
             if (requiredMembers.Count > 0)
             {
                 sb.AppendLine($"            var dst = new {targetName}{BuildInitializerSuffix(requiredMembers)};");

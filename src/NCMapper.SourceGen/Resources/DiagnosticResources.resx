@@ -438,6 +438,15 @@
   <data name="NCMAP030_Message" xml:space="preserve">
     <value>The explicit dot path '{1}' of property '{0}' does not consume [{2}] (mapped values are not masked/converted); consumption fix is scheduled for phase B</value>
   </data>
+  <data name="NCMAP048_Title" xml:space="preserve">
+    <value>Required member placeholder becomes the final value</value>
+  </data>
+  <data name="NCMAP048_Message" xml:space="preserve">
+    <value>Required member '{0}' on '{1}' (type '{2}') keeps the CS9035 placeholder value as its final value (no real source value is copied afterwards; e.g. [MapIgnore] or direction skip)</value>
+  </data>
+  <data name="NCMAP048_Description" xml:space="preserve">
+    <value>C# 11 required members must appear in the object initializer (CS9035); when the member is not covered by a real source value afterwards ([MapIgnore], direction skip, incompatible/inaccessible), the placeholder default(T) silently becomes the mapping result. This Info makes the data loss observable.</value>
+  </data>
   <data name="NCMAP030_Description" xml:space="preserve">
     <value>The explicit dot path mapping succeeds, but the generated side does not consume [Mask]/[Convert]: the target property is not masked/converted. This is a known limitation of the current version (consumption added in phase B); this diagnostic only guarantees observability and does not block mapping.</value>
   </data>

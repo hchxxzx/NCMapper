@@ -148,6 +148,8 @@ internal enum ConditionShape
                 // [MapNoAutoMatch] 白名单下变换特性无 [MapProperty] 头声明
                 //（漏登记 = FromId 查空回落 NCMAP099，DiagnosticConsistencyTests 必红）
                 [TransformWithoutMapPropertyUnderNoAutoMatchRule.Id] = TransformWithoutMapPropertyUnderNoAutoMatchRule,
+                // required 占位终值可见性（review-3 发现③——漏登记 = FromId 查空回落 NCMAP099）
+                [RequiredPlaceholderTerminalRule.Id] = RequiredPlaceholderTerminalRule,
             };
             // Fluent 通道描述符（NCMAP_F02/F04~F08/F11~F15）注册
             DiagnosticDescriptorsFluent.Register(map);
@@ -864,6 +866,22 @@ internal enum ConditionShape
             defaultSeverity: DiagnosticSeverity.Info,
             isEnabledByDefault: true,
             description: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP030_Description), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)));
+
+        /// <summary>
+        /// NCMAP048: required 成员占位值成为终值 — Info 级诊断
+        /// <para>（占位链可见性——review-3 发现③）C# 11 required 成员因 [MapIgnore]、方向跳过、
+        /// 不相容/不可访问等原因未被真实源值覆盖时，CS9035 防护的初始化器占位 <c>default(T)</c>
+        /// 即为映射终值。本诊断让"数据缺失"从静默变为可观测（与 NCMAP030 可观测性同型）；
+        /// NCMAP006 不覆盖此形态（其发射门显式排除 [MapIgnore] 属性，且不区分占位是否被后续语句覆盖）。</para>
+        /// </summary>
+        public static readonly DiagnosticDescriptor RequiredPlaceholderTerminalRule = new(
+            id: "NCMAP048",
+            title: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP048_Title), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)),
+            messageFormat: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP048_Message), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)),
+            category: "NCMapper",
+            defaultSeverity: DiagnosticSeverity.Info,
+            isEnabledByDefault: true,
+            description: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP048_Description), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)));
     }
 
     /// <summary>

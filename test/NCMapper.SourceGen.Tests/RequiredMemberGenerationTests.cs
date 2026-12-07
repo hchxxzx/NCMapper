@@ -14,8 +14,11 @@ namespace NCMapper.SourceGen.Tests;
 /// <item>required + init-only — 值正确填充（绕行方案 [SetsRequiredMembers] 会丢 init-only 值）</item>
 /// <item>required + 非简单赋值（Convert）— 生成代码可编译且值正确</item>
 /// <item>DeepCopy 对含 required 成员类型生成正确初始化器且编译通过</item>
+/// <item>required + init-only + [Convert]（CS1912 回归——无参构造类迫使走分支②的触发器）</item>
+/// <item>[MapIgnore(Direction)] × required 三向（Both/ToDto 占位终值 + NCMAP048 可观测；
+/// ToEntity 正向守门——防「一刀切」把该拷贝的也干掉）</item>
 /// </list>
-/// <para>核心断言：生成代码 0 编译错误（缺陷态 CS9035）+ 运行时值正确。</para>
+/// <para>核心断言：生成代码 0 编译错误（缺陷态 CS9035/CS1912）+ 运行时值正确。</para>
 /// </summary>
 public class RequiredMemberGenerationTests
 {
@@ -187,6 +190,179 @@ public class RequiredMemberGenerationTests
         Assert.Contains("new ReqDcDto", dcBody);
         Assert.Contains("Name =", dcBody);
         Assert.Contains("Score =", dcBody);
+    }
+
+    /// <summary>
+    /// 场景 5（review-3 CS1912 回归）：无参构造类 + required init-only 成员 + 任一 [Convert] 成员——
+    /// 该组合迫使映射走分支②（构造器路径 + initOnlyMembers 对象初始化器），
+    /// 曾经生成 new T { Name = x, Name = x } 双发 CS1912。
+    /// 断言：编译通过（CS1912 本身即断言）+ 运行期 required init-only 成员填了源值。
+    /// </summary>
+    [Fact]
+    public void RequiredInitOnly_WithAnyConvertMember_Branch2_Compiles_AndValueIsCorrect()
+    {
+        var source = """
+            using NCMapper.Attributes;
+
+            public class RmCs1912Source
+            {
+                public string Name { get; set; } = "";
+                public string NumText { get; set; } = "";
+            }
+
+            public static class RmCs1912Conv
+            {
+                public static int ToInt(string s) => int.TryParse(s, out var v) ? v : 0;
+            }
+
+            [MapFrom(typeof(RmCs1912Source))]
+            public class RmCs1912Target
+            {
+                public required string Name { get; init; }
+                [Convert(typeof(RmCs1912Conv), nameof(RmCs1912Conv.ToInt))]
+                public int Num { get; set; }
+            }
+            """;
+
+        // 断言①：编译零错误（缺陷态：CS1912「成员初始化重复」）
+        var errors = EmitErrorIds(source);
+        Assert.DoesNotContain("CS1912", errors);
+        Assert.DoesNotContain("CS9035", errors);
+
+        // 断言②：运行期 required init-only 成员是源值（不是 null/空）。
+        // 注：Num 无同名源属性（源为 NumText）且无绑定声明 → 转换器收 default（值为 0）——
+        // 本用例锁的是 CS1912 回归与 required init-only 取值，不断言转换值本身。
+        var asm = TestHelper.CompileWithGeneratorsAndLoad(source, emitRuntimeSnapshot: false);
+        var mapperType = asm.GetTypes().Single(t => t.Name == "GeneratedMapper");
+        var mapMethod = mapperType.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)
+            .Single(m => m.Name == "Map_RmCs1912Source_To_RmCs1912Target");
+
+        var srcType = asm.GetType("RmCs1912Source", throwOnError: true)!;
+        var src = Activator.CreateInstance(srcType)!;
+        srcType.GetProperty("Name")!.SetValue(src, "kept");
+
+        var dto = mapMethod.Invoke(null, new[] { src })!;
+        Assert.Equal("kept", dto.GetType().GetProperty("Name")!.GetValue(dto));
+    }
+
+    /// <summary>
+    /// 场景 6（review-1 三向守门）：[MapIgnore] × required × init-only 的方向矩阵——
+    /// Both/ToDto 正向 → 占位终值（不拷贝）且发 NCMAP048 Info；ToEntity 正向 → 必须等于源值
+    ///（第 4 条是防「一刀切 HasMapIgnore」的守门测试：修过头 = 从「多拷」缺陷变「少拷」缺陷）。
+    /// </summary>
+    [Theory]
+    [InlineData(0, false, "NCMAP048")] // Both → 占位终值
+    [InlineData(1, false, "NCMAP048")] // ToDto（正向）→ 占位终值
+    [InlineData(2, true, null)]        // ToEntity（正向）→ 等于源值，不忽略
+    public void MapIgnoreDirection_OnRequiredInitOnly_PositiveMapping_Matrix(int direction, bool expectSourceValue, string? expectedDiagnosticId)
+    {
+        var attr = direction switch { 0 => "[NCMapper.Attributes.MapIgnore]", 1 => "[NCMapper.Attributes.MapIgnore(NCMapper.Attributes.Direction.ToDto)]", _ => "[NCMapper.Attributes.MapIgnore(NCMapper.Attributes.Direction.ToEntity)]" };
+        // $$ 形态：raw interpolated string 无 {{}} 转义（单 { 即插值孔），孔分隔宽度 = $ 数——
+        // 字面大括号单写、插值孔 {{attr}}。
+        var source = $$"""
+            using NCMapper.Attributes;
+            public class RmDirSrc
+            {
+                public string Name { get; set; } = "";
+                public string Secret { get; set; } = "s";
+            }
+            [MapFrom(typeof(RmDirSrc))]
+            public class RmDirTgt
+            {
+                public required string Name { get; init; }
+                {{attr}}
+                public required string Secret { get; init; }
+            }
+            """;
+
+        // 编译零错误（缺陷态之一：占位链 continue 跳过 → CS9035 复发）
+        var errors = EmitErrorIds(source);
+        Assert.DoesNotContain("CS9035", errors);
+        Assert.DoesNotContain("CS1912", errors);
+
+        // 运行期值分派
+        var asm = TestHelper.CompileWithGeneratorsAndLoad(source, emitRuntimeSnapshot: false);
+        var mapperType = asm.GetTypes().Single(t => t.Name == "GeneratedMapper");
+        var mapMethod = mapperType.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)
+            .Single(m => m.Name == "Map_RmDirSrc_To_RmDirTgt");
+
+        var srcType = asm.GetType("RmDirSrc", throwOnError: true)!;
+        var src = Activator.CreateInstance(srcType)!;
+        srcType.GetProperty("Name")!.SetValue(src, "n");
+        srcType.GetProperty("Secret")!.SetValue(src, "s");
+
+        var dto = mapMethod.Invoke(null, new[] { src })!;
+        var secret = dto.GetType().GetProperty("Secret")!.GetValue(dto);
+        if (expectSourceValue)
+        {
+            // ToEntity 正向：不能被一刀切占位——必须是源值（守门断言）
+            Assert.Equal("s", secret);
+        }
+        else
+        {
+            // Both/ToDto 正向：占位成为终值（不拷贝），default(string) = null
+            Assert.Null(secret);
+        }
+
+        // NCMAP048 可观测断言：占位终值场景必发 Info；守门场景（ToEntity 正向拷贝）不发
+        var gen = TestHelper.GenerateMapper(source);
+        if (expectedDiagnosticId != null)
+        {
+            Assert.True(gen.DiagnosticsByDescriptorId.ContainsKey(expectedDiagnosticId),
+                $"{expectedDiagnosticId} 应对占位终值场景发射（占位静默成终值不可观测 = 缺陷）");
+        }
+        else
+        {
+            Assert.False(gen.DiagnosticsByDescriptorId.ContainsKey("NCMAP048"),
+                "ToEntity 正向拷贝场景不应发 NCMAP048（该成员被真实源值覆盖）");
+        }
+    }
+
+    /// <summary>
+    /// 场景 7（review-1 事项三——路B）：目标 required + init-only 成员在源类型上无同名属性——
+    /// 映射本无从建立，fallback 链不得发射 src.Token（缺陷态 CS1061「源类型不包含 Token 定义」，
+    /// 修复前从 CS9035 换成 CS1061 继续编译失败 = 等于没修）。占位可编译 + NCMAP048 可观测。
+    /// </summary>
+    [Fact]
+    public void RequiredInitOnly_SourceUnreachable_PlaceholderCompiles_NoCs1061()
+    {
+        var source = """
+            using NCMapper.Attributes;
+            public class RmUnreachSrc
+            {
+                public string Name { get; set; } = "";
+            }
+            [MapFrom(typeof(RmUnreachSrc))]
+            public class RmUnreachTgt
+            {
+                public required string Name { get; init; }
+                public required string Token { get; init; }
+            }
+            """;
+
+        // 断言①：编译零错误（缺陷态：CS1061 src.Token 不存在 / CS9035 占位链漏产出）
+        var errors = EmitErrorIds(source);
+        Assert.DoesNotContain("CS1061", errors);
+        Assert.DoesNotContain("CS9035", errors);
+
+        // 断言②：运行期 Name 是源值；Token 保持 default（源不可达，占位即终值）
+        var asm = TestHelper.CompileWithGeneratorsAndLoad(source, emitRuntimeSnapshot: false);
+        var mapperType = asm.GetTypes().Single(t => t.Name == "GeneratedMapper");
+        var mapMethod = mapperType.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)
+            .Single(m => m.Name == "Map_RmUnreachSrc_To_RmUnreachTgt");
+
+        var srcType = asm.GetType("RmUnreachSrc", throwOnError: true)!;
+        var src = Activator.CreateInstance(srcType)!;
+        srcType.GetProperty("Name")!.SetValue(src, "n");
+
+        var dto = mapMethod.Invoke(null, new[] { src })!;
+        Assert.Equal("n", dto.GetType().GetProperty("Name")!.GetValue(dto));
+        Assert.Null(dto.GetType().GetProperty("Token")!.GetValue(dto));
+
+        // 断言③：NCMAP048 可观测（占位终值不静默）
+        var gen = TestHelper.GenerateMapper(source);
+        Assert.True(gen.DiagnosticsByDescriptorId.ContainsKey("NCMAP048"),
+            "源不可达的 required 占位终值应发 NCMAP048（不静默）");
     }
 
     /// <summary>Emit 编译错误 ID 提取（含生成码 output 诊断）。</summary>

@@ -174,11 +174,14 @@ public class DiagnosticCoverageMatrixTests
         ("NCMAP_F69", "test/NCMapper.SourceGen.Tests/Fluent/FluentMemberFoolProofTests.cs::F69_OmittedSourceNoSameNameMember_Emitted", "test/NCMapper.SourceGen.Tests/Fluent/FluentInvalidAnchorGuardMatrixTests.cs::NullConditional_MainChain_Mask_F05Single_NoF69", ""),
         ("NCMAP_F70", "test/NCMapper.SourceGen.Tests/Fluent/FluentMemberFoolProofTests.cs::F70_CrossSegmentSourceDuplicate_Emitted", "test/NCMapper.SourceGen.Tests/Fluent/FluentMemberFoolProofTests.cs::F70_NoAutoIncludeRepeat_IdempotentNotEmitted", ""),
         ("NCMAP_F71", "test/NCMapper.SourceGen.Tests/Fluent/FluentMemberFoolProofTests.cs::F71_MapWhenTypeArgMismatch_Emitted", "test/NCMapper.SourceGen.Tests/Fluent/FluentMemberFoolProofTests.cs::F71_MapWhenLegalForms_NotEmitted", ""),
+        ("NCMAP048", "test/NCMapper.SourceGen.Tests/RequiredMemberGenerationTests.cs::MapIgnoreDirection_OnRequiredInitOnly_PositiveMapping_Matrix", "test/NCMapper.SourceGen.Tests/RequiredMemberGenerationTests.cs::MapIgnoreDirection_OnRequiredInitOnly_PositiveMapping_Matrix", ""),
     };
 
     // 计数守门基准（非自证派生——护栏自身不得成为下一个「自证恒绿」载体）。
-    private const int ExpectedTotalCodes = 115;
-    private const int ExpectedNumericCodes = 48;
+    // 116 = 115 + NCMAP048（required 占位终值可见性，repair-round-2 批次登记——
+    // 正例锚点 = RequiredMemberGenerationTests 场景6/7 + 场景1 补断言；反例 = 场景6 ToEntity 守门）。
+    private const int ExpectedTotalCodes = 116;
+    private const int ExpectedNumericCodes = 49;
     private const int ExpectedFluentCodes = 67;
 
     /// <summary>台账声明标识串——引用侧扫描据此排除「持有全量台账的文件」（抗改名，见 <see cref="EnumerateReferencedCodes"/>）。</summary>

@@ -4,13 +4,13 @@ using Xunit;
 namespace NCMapper.Tests.Tests;
 
 /// <summary>
-/// B3 递归计数器异常安全测试
-/// <para>覆盖报告-20260818-010 B3 验收点：①连续 64 次异常后正常映射不再误抛
-/// （累积性故障消除）；②异常与正常交替 1000 次深度检测仍准确（差值不漂移）；
+/// 递归计数器异常安全测试
+/// <para>覆盖报告-20260818-010 验收点：①连续 64 次异常后正常映射不再误抛
+/// （累积性故障消除）；②异常与正常交替 1000 次深度检测仍准确（异常后深度逐层归还、不漂移）；
 /// ③真实循环引用（A→B→A）仍抛 MapException（保护未被削弱）。</para>
 /// <para>修复机制：<see cref="MapperBase{TSource,TTarget}"/> 三入口将 ExitRecursion 移入
 /// 已有 finally，并用 bool entered 守护 EnterRecursion 自身超限抛异常的场景；
-/// 异常时差值不再永久 +1（MapperBase.cs:173-175/205-207 修复）。</para>
+/// 异常时活跃深度逐层归还、不再永久残留（ExitRecursion 移入 finally，MapperBase.cs:159-161 修复）。</para>
 /// </summary>
 public class RecursionGuardExceptionSafetyTests
 {
@@ -62,7 +62,7 @@ public class RecursionGuardExceptionSafetyTests
     /// 循环引用源类型 A — Self 自引用（同类型对循环，走 Map 入口递归触发深度守卫）
     /// <para>验收点③采用同类型自引用（与既有 KnownIssueTests.CircularReference 契约一致）：
     /// 跨类型对双向循环（A→B→A）在运行时被 CycleCache 优雅打破不抛异常（实测），
-    /// 自引用形态嵌套映射经 Mapper.Map 入口递归、EnterRecursion 差值累积触发守卫抛 MapException。
+    /// 自引用形态嵌套映射经 Mapper.Map 入口递归、EnterRecursion 深度逐层累积触发守卫抛 MapException。
     /// <b>public 可见性必须与既有 SelfRefNode 模型一致</b>（private 嵌套类型实测不触发守卫）。</para>
     /// </summary>
     public class RgCycleSrcA
@@ -86,8 +86,8 @@ public class RecursionGuardExceptionSafetyTests
 
     /// <summary>
     /// 验收点①：连续 64 次异常后，正常映射不再误抛"递归深度超限"
-    /// <para>报告 B3 复现：异常调用 64 次（= MaxRecursionDepth 默认值）后，
-    /// 第 65 次完全正常的映射也应成功。修复前差值累积导致误抛 MapException。</para>
+    /// <para>报告复现：异常调用 64 次（= MaxRecursionDepth 默认值）后，
+    /// 第 65 次完全正常的映射也应成功。修复前深度残留累积导致误抛 MapException。</para>
     /// </summary>
     [Fact]
     public void RecursionGuard_After64Exceptions_NormalMapSucceeds()
@@ -107,8 +107,8 @@ public class RecursionGuardExceptionSafetyTests
     }
 
     /// <summary>
-    /// 验收点②：异常与正常交替调用 1000 次，深度检测仍准确（差值不漂移）
-    /// <para>每次交替中正常映射都必须成功；若差值漂移，1000 次内必然触发守卫误抛。</para>
+    /// 验收点②：异常与正常交替调用 1000 次，深度检测仍准确（异常后深度归零、不漂移）
+    /// <para>每次交替中正常映射都必须成功；若深度残留漂移，1000 次内必然触发守卫误抛。</para>
     /// </summary>
     [Fact]
     public void RecursionGuard_AlternateExceptionAndNormal_1000Times_Accurate()

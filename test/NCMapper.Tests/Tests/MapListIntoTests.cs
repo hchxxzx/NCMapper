@@ -8,7 +8,7 @@ namespace NCMapper.Tests.Tests
     /// MapListInto 批量就地映射测试
     /// 覆盖：行为契约 C1-C10、四路径分派、测试矩阵（含 P1-3 路径 2 断言）、
     /// MapperBase.MapListInto 批量回退协议（ctx/递归防护进出一次性、null 语义、action）、
-    /// 递归深度防护（B3 修复语义：异常后差值不残留）、AOT 标注存在性。
+    /// 递归深度防护（异常后深度归零、无残留）、AOT 标注存在性。
     /// <para>路径判据（哨兵委托技术）：RegisterGeneratedListInto/RegisterGeneratedUpdate 为公共槽位写入 API——
     /// 注册哨兵委托后断言其被/不被调用，即可区分实际命中的分派路径，无需触碰 private 的 GeneratedCache。</para>
     /// <para>全局状态（Pipeline/槽位/MaxRecursionDepth）每个测试内 try-finally 恢复；
@@ -553,7 +553,9 @@ namespace NCMapper.Tests.Tests
             }
         }
 
-        /// <summary>递归防护（B3 语义）：批量含循环引用元素抛异常（MapException），异常后差值不残留、后续批量正常</summary>
+        /// <summary>
+        /// 递归防护：批量含循环引用元素抛异常（MapException），异常后深度归零、后续批量正常
+        /// </summary>
         [Fact]
         public void Recursion_Batch_CircularReference_Throws_ThenRecover()
         {
@@ -565,7 +567,7 @@ namespace NCMapper.Tests.Tests
             Assert.ThrowsAny<InvalidOperationException>(
                 () => Mapper.MapListInto<StressNode, StressNodeDto>(batch, destination));
 
-            // B3：异常后计数器自清洁 — ctx 无残留 + 后续正常批量映射
+            // 异常后深度逐层归还（自清洁）— ctx 无残留 + 后续正常批量映射
             Assert.Equal(0, Mapper.GetOrCreateDeepCopyCtx().Depth);
             var good = new List<StressNode> { DeepNestingStressTests.BuildDeepNode(3) };
             var goodDst = new[] { new StressNodeDto() };
@@ -578,7 +580,7 @@ namespace NCMapper.Tests.Tests
 
         /// <summary>
         /// 递归防护（一次性进出协议）：MaxRecursionDepth 收紧至 2 时，7 层链 ×3 的批量映射不误触发深度守卫——
-        /// ctx/递归防护在批量级进出一次（MapperBase.cs:319/:335，非逐元素），有限深度链的活跃差值恒定在限制内；
+        /// ctx/递归防护在批量级进出一次（MapperBase.cs:333-334，非逐元素），有限深度链的活跃深度恒定在限制内；
         /// 若协议退化为逐元素/逐层进出，此批量将误触发抛异常。批量后 ctx 无残留，恢复后映射正常。
         /// <para>（循环引用的批量抛异常由 Recursion_Batch_CircularReference_Throws_ThenRecover 经 CycleCache 防护覆盖）</para>
         /// </summary>

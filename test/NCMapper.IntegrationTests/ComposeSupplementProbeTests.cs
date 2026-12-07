@@ -201,14 +201,14 @@ public class ComposeSupplementProbeTests : IDisposable
     /// ⑤ 兜底腿判别 DTO —— Secret 带显式 [MapProperty(FromSource=CspDept, FromField=DeptName)]：
     /// <para>⑤（:367）的精确对查 (fieldSourceType=CspDept, Dto)（TryGetMapPropertyInfo 回填
     /// FromSource）→ **与 :401 的 (sourceProp.DeclaringType=CspDept, Dto) 同对同判**——单参并集
-    /// 口径下两点都命中异源条目豁免位、语义重叠，无法产生 SQL 级判别。</para>
+    /// 口径下两点都命中异源条目豁免位、语义重叠，无法产生 SQL 级判别——注意此为夹具形态所限、非语义事实（⑤ 的独立判别见 CspFallbackDiscrimDto）。</para>
     /// <para>真正可判别形态（本卡实测定案）：对 (CspEmp, Dto) 另注册一条 **非 Secret 属性**
     /// 的豁免声明（Slot("StaffName", OverrideIgnore=true)）——⑤ 的并集回退键 =
     /// TryGetTargetSlotOverrideIgnoreAnySource(Dto, "Secret")，**按目标属性名查询**；
     /// 同名属性 Secret 在异源条目上无槽位 → 并集口径也无法命中 → ⑤ 与 :401 对 Secret
     /// 属性**判定结果恒同**（ShouldIgnore(targetProp) 的目标属性面与 ShouldIgnoreSource 的
     /// 源属性面在「源字段名＝目标属性名＝敏感名」形态下收敛为同一判定）。
-    /// 结论：⑤ 不可产生独立于 :401 的 SQL 级判别位（详见 ⑤ 判别用例的实测证据与 output）。</para>
+    /// 结论（t10/F1-REOPEN 实测更正，撤回 t8 错误定案）：⑤ **能**产生独立于 :401 的 SQL 级判别位——但需专用判别夹具（见 CspFallbackDiscrimDto / FallbackLeg_MultiSource_UnionWouldLeak_SqlExactPair：DTO 属性名取敏感名 Secret ＋ [MapProperty] 指向非敏感源字段 Name 使两面分离 ＋ 异源对挂 Secret 槽豁免位 true），精确对态与并集态（⑤ 回单参）SQL 与结果均不同。t8 上述「不可观测」系「源字段名＝目标属性名＝敏感名」形态下 ⑤/:401 收敛同一精确对所致，是夹具形态所限、非语义事实。</para>
     /// </summary>
     [MapFrom(typeof(CspEmp))]
     public class CspFallbackDto
@@ -508,9 +508,9 @@ public class ComposeSupplementProbeTests : IDisposable
     /// sourceProp.DeclaringType＝主源——**两点同查 (主源, Dto) 同一精确对，判定结果恒同**；
     /// 并集回退键 TryGetTargetSlotOverrideIgnoreAnySource 按（目标类型, 目标属性名）查询——
     /// 异源条目上 Secret 槽位与 StaffName 槽位各自独立，「另注册非 Secret 属性豁免」无法让
-    /// Secret 属性的并集查询命中（跨属性名不并）。故 ⑤ 与 :401 **语义重叠、不可单独观测**——
+    /// Secret 属性的并集查询命中（跨属性名不并）。故该夹具形态下 ⑤ 与 :401 判定收敛——**注意：此为夹具形态所限、非语义事实；t10/F1-REOPEN 已实测证明 ⑤ 可独立观测（专用判别夹具见 CspFallbackDiscrimDto / FallbackLeg_MultiSource_UnionWouldLeak_SqlExactPair），t8「不可单独观测」定案撤回**——
     /// 本用例按诚实出口如实记录：⑤ 的覆盖由「⑤ 改回单参 → 全部 Compose 用例不变绿差异」+
-    /// 「⑤ 改「永不忽略」→ 结果面可观测（见演练记录）」承载，非 SQL 级独立判别。</para>
+    /// 「⑤ 改「永不忽略」→ 结果面可观测（见演练记录）」承载，——此口径已被 t10/F1-REOPEN 取代：⑤ 已有 SQL 级独立判别（见 CspFallbackDiscrimDto / FallbackLeg_MultiSource_UnionWouldLeak_SqlExactPair）。</para>
     /// <para>本用例锁定的实测判据：⑤ 兜底腿忽略命中 → 占位绑定 → SQL 不含 a."Secret"
     /// （修复前实跑：SQL 为 SELECT a."Secret" as1, ... 且结果回填敏感值——兜底腿补列泄露实证）。</para>
     /// </summary>

@@ -320,12 +320,18 @@ internal static partial class CodeGenerator
         if (assignments is { Count: > 0 } && !useCtorPath && !(beforeHook && !HasInitOnlyTargetProperty(mapping)))
         {
             ReportBeforeMappingUninsertableIfNeeded(ctx, mapping);
+            // required 成员未参与简单赋值（Convert/复杂映射/被跳过/.Ignore() 排除）时补占位/源值成员
+            //（CS9035 防护；DeepCopyNodes 候选补齐被 .Ignore() 排除的 required 属性）
+            var requiredMembers = BuildRequiredMembersWithDeepCopyFallback(mapping, assignments.Select(ExtractMemberName).Where(n => n != null).Select(n => n!), new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase));
+            var allInitMembers = requiredMembers.Count > 0
+                ? assignments.Concat(requiredMembers).ToList()
+                : (IReadOnlyList<string>)assignments;
             sb.AppendLine($"{indent}var dst = new {targetName}");
             sb.AppendLine($"{indent}{{");
-            for (int i = 0; i < assignments.Count; i++)
+            for (int i = 0; i < allInitMembers.Count; i++)
             {
-                var trailing = i < assignments.Count - 1 ? "," : "";
-                sb.AppendLine($"{indent}    {assignments[i]}{trailing}");
+                var trailing = i < allInitMembers.Count - 1 ? "," : "";
+                sb.AppendLine($"{indent}    {allInitMembers[i]}{trailing}");
             }
             sb.AppendLine($"{indent}}};");
         }
@@ -394,9 +400,22 @@ internal static partial class CodeGenerator
                     if (ctorArgs.Count <= pi)
                         ctorArgs.Add($"default({param.Type.FullName})");
                 }
-                sb.AppendLine($"{indent}var dst = new {targetName}({string.Join(", ", ctorArgs)});");
+                // required 成员（CS9035 防护，W-2 规则探针口径）——构造器实参不豁免 required 义务：
+                // 被构参覆盖的 required 成员以构参同一表达式进就地初始化器（复用 new T(args) { ... } 形态，
+                // 再赋 default 会覆盖真实值）；required+init-only 恒走表达式化链单一事实源。
+                // required 非空时**替换**首行（原无参形态 new T(args) 对 required 目标本就 CS9035，
+                // 不得保留）；为空时保持原发射逐字节不变。
                 // 构造器一体化（实参即赋值）无 Before 插入点 → F37（钩子不发射）
                 ReportBeforeMappingUninsertableIfNeeded(ctx, mapping);
+                var requiredMembers = BuildRequiredCtorPathMembers(mapping, ctor, ctorArgs, typeNameMap, null, ctx);
+                if (requiredMembers.Count > 0)
+                {
+                    sb.AppendLine($"{indent}var dst = new {targetName}({string.Join(", ", ctorArgs)}){BuildInitializerSuffix(requiredMembers)};");
+                }
+                else
+                {
+                    sb.AppendLine($"{indent}var dst = new {targetName}({string.Join(", ", ctorArgs)});");
+                }
             }
             else
             {
@@ -416,14 +435,26 @@ internal static partial class CodeGenerator
                 // init-only 属性只能通过 object initializer 或构造器参数赋值；
                 // Q7构造器 + 对象初始化器（BuildInitOnlyInitializerMembers 表达式化 init-only 属性）
                 var initMembers = BuildInitOnlyInitializerMembers(mapping, typeNameMap, ctx);
-                GenerateInlineConstructorMapping(sb, mapping, indent, targetName, initMembers, methodSuffix, ctx);
+                GenerateInlineConstructorMapping(sb, mapping, indent, targetName, initMembers, methodSuffix, ctx, typeNameMap);
                 // init-only 变体插入点——构造后、非 init-only 赋值前发射 Before
                 AppendBeforeMappingCall(sb, mapping, indent);
                 GeneratePropertyAssignments(sb, mapping, indent, typeNameMap, skipInitOnly: true, ctx, methodSuffix);
             }
             else
             {
-                sb.AppendLine($"{indent}var dst = new {targetName}();");
+                // 分支③（逐语句赋值路径）：无参构造 + 逐属性赋值。
+                // required 成员不在简单赋值集（Convert/复杂映射/被跳过）时，无参构造直接 CS9035——
+                // 构造时以占位值进初始化器让编译器认账，真实值由随后的 GeneratePropertyAssignments 语句覆盖。
+                // （required + init-only 已被上方 HasInitOnlyTargetProperty 分支承接，不会落到本分支）
+                var requiredMembers = BuildRequiredMembersWithDeepCopyFallback(mapping, Array.Empty<string>(), new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase));
+                if (requiredMembers.Count > 0)
+                {
+                    sb.AppendLine($"{indent}var dst = new {targetName}{BuildInitializerSuffix(requiredMembers)};");
+                }
+                else
+                {
+                    sb.AppendLine($"{indent}var dst = new {targetName}();");
+                }
                 // 无参构造插入点——首条赋值前发射 Before（分支①降级对同经此处）
                 AppendBeforeMappingCall(sb, mapping, indent);
                 GeneratePropertyAssignments(sb, mapping, indent, typeNameMap, ctx: ctx, methodSuffix: methodSuffix);
@@ -442,11 +473,35 @@ internal static partial class CodeGenerator
     /// <param name="mapping">映射信息</param>
     /// <param name="indent">缩进字符串</param>
     /// <param name="targetName">目标类型全名字符串</param>
-    private static void GenerateInlineConstructorMapping(StringBuilder sb, MappingSnapshot mapping, string indent, string targetName, IReadOnlyList<string>? initOnlyMembers = null, string methodSuffix = "", GenerationContext? ctx = null)
+    private static void GenerateInlineConstructorMapping(StringBuilder sb, MappingSnapshot mapping, string indent, string targetName, IReadOnlyList<string>? initOnlyMembers = null, string methodSuffix = "", GenerationContext? ctx = null, Dictionary<TypeRef, string>? typeNameMap = null)
     {
         // 内联选器单点（加权 + advisory 三站点之三）；
         // 调用的 BuildConstructorArgs 自动继承绑定优先匹配；绑定空逐字节等价
         var ctor = SelectTargetConstructor(mapping, ctx);
+
+        // required 成员（CS9035 防护，W-2 规则探针口径）——两分支共享计算：
+        // 无参分支：构参覆盖恒空，非 init-only 全走 default 占位（随语句覆盖）；
+        // 有参分支：构参覆盖 → 复用构参表达式（构造器实参不豁免 required 义务）；
+        // required+init-only 恒走 BuildRequiredInitOnlyMembers 表达式化链单一事实源。
+        // DeepCopyNodes 候选补齐被 .Ignore() 排除的 required 属性 + init-only 无 pm 时 src 直取。
+        List<string> requiredMembers;
+        if (ctor != null && ctor.Parameters.Count > 0)
+        {
+            var ctorArgs0 = BuildConstructorArgs(mapping, ctor);
+            requiredMembers = BuildRequiredCtorPathMembers(mapping, ctor, ctorArgs0, typeNameMap, initOnlyMembers, ctx);
+            var coveredSet = new System.Collections.Generic.HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+            if (initOnlyMembers != null)
+                foreach (var m in initOnlyMembers) { var n = ExtractMemberName(m); if (n != null) coveredSet.Add(n); }
+            foreach (var m in requiredMembers) { var n = ExtractMemberName(m); if (n != null) coveredSet.Add(n); }
+            foreach (var p in ctor.Parameters) coveredSet.Add(p.Name);
+            requiredMembers.AddRange(BuildRequiredMembersWithDeepCopyFallback(mapping, coveredSet, new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase)));
+        }
+        else
+        {
+            requiredMembers = BuildRequiredMembersWithDeepCopyFallback(mapping, (initOnlyMembers ?? (IReadOnlyList<string>)Array.Empty<string>()).Select(ExtractMemberName).Where(n => n != null).Select(n => n!), new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase));
+        }
+        var combinedRequired = new List<string>(initOnlyMembers ?? Array.Empty<string>());
+        combinedRequired.AddRange(requiredMembers);
 
         if (ctor == null || ctor.Parameters.Count == 0)
         {
@@ -455,7 +510,7 @@ internal static partial class CodeGenerator
             // 对象初始化器支持 init setter，可表达式化属性直接赋值，不再走运行时回退）
             if (ctor != null)
             {
-                sb.AppendLine($"{indent}var dst = new {targetName}{BuildInitializerSuffix(initOnlyMembers)};");
+                sb.AppendLine($"{indent}var dst = new {targetName}{BuildInitializerSuffix(combinedRequired)};");
                 return;
             }
             // 无任何公共构造器 → 回退到运行时（记录差异；不构成循环递归链——无注册委托可命中）
@@ -467,8 +522,9 @@ internal static partial class CodeGenerator
         }
 
         var ctorArgs = BuildConstructorArgs(mapping, ctor);
-        // Q7构造器参数 + init-only 成员对象初始化器
-        sb.AppendLine($"{indent}var dst = new {targetName}({string.Join(", ", ctorArgs)}){BuildInitializerSuffix(initOnlyMembers)};");
+        // Q7构造器参数 + init-only 成员对象初始化器 + required 成员补充（CS9035 防护；
+        // 构参覆盖 → 构参表达式复用已并入 combinedRequired）
+        sb.AppendLine($"{indent}var dst = new {targetName}({string.Join(", ", ctorArgs)}){BuildInitializerSuffix(combinedRequired)};");
     }
 
     /// <summary>

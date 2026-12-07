@@ -83,7 +83,7 @@ internal static partial class CodeGenerator
         if (useCtorPath)
         {
             // ctx 传递（advisory 三站点之一——helper 内去重）
-            if (GenerateConstructorMapping(sb, mapping, targetName, ctx: ctx))
+            if (GenerateConstructorMapping(sb, mapping, targetName, ctx: ctx, typeNameMap: typeNameMap))
             {
                 // 无公共构造器 → 已生成 throw（MapConfigurationException），方法体到此结束：
                 // 跳过属性赋值与 return dst；自递归场景仍需闭合 try/finally（throw 触发 finally 归还深度）
@@ -624,7 +624,7 @@ internal static partial class CodeGenerator
         return ctorArgs;
     }
 
-    private static bool GenerateConstructorMapping(StringBuilder sb, MappingSnapshot mapping, string targetName, IReadOnlyList<string>? initOnlyMembers = null, string methodSuffix = "", GenerationContext? ctx = null)
+    private static bool GenerateConstructorMapping(StringBuilder sb, MappingSnapshot mapping, string targetName, IReadOnlyList<string>? initOnlyMembers = null, string methodSuffix = "", GenerationContext? ctx = null, Dictionary<TypeRef, string>? typeNameMap = null)
     {
         // 选器单点（加权 + advisory——helper 内 AddDistinct 去重）；
         // 绑定集合为空时与既有 Where(IsPublic).OrderByDescending(Count).FirstOrDefault() 等价
@@ -647,16 +647,272 @@ internal static partial class CodeGenerator
             // 有无参公共构造器 → 直接构造（原回退 Mapper.Map 会命中自身注册项递归；
             // new T() 语义等价且无递归风险；后续属性赋值路径照常生成）
             // Q7无参构造 + init-only 成员 → 对象初始化器补充赋值
-            sb.AppendLine($"            var dst = new {targetName}{BuildInitializerSuffix(initOnlyMembers)};");
+            // required 成员（CS9035 防护）：init-only 走表达式化链取源值（构造后无法赋值）；
+            // 非 init-only 占位（占位值由随后的 GeneratePropertyAssignments 语句覆盖）。
+            // 排除集：既有初始化器成员（requiredInitOnlyMembers 自带去重）；
+            // DeepcopyNodes 候选补齐被 .Ignore() 排除的 required 属性（required+MapIgnore 组合——
+            // 占位承载不拷贝语义）+ init-only 无 pm 时 src 直取（表达式化链不可达的唯一合法发射位）。
+            var requiredInitOnlyMembers = BuildRequiredInitOnlyMembers(mapping, typeNameMap ?? new Dictionary<TypeRef, string>(), initOnlyMembers ?? (IReadOnlyList<string>)Array.Empty<string>(), Array.Empty<string>(), ctx);
+            var coveredNames = CollectCoveredTargetNames(mapping, ctor);
+            // requiredInitOnlyMembers 自带成员名去重（existingMembers 提取 + coveredNames 并集）
+            var requiredPlaceholderMembers = BuildRequiredMembersWithDeepCopyFallback(mapping, coveredNames.Union(requiredInitOnlyMembers.Select(ExtractMemberName).Where(n => n != null).Select(n => n!)), new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase));
+            var combined = new List<string>(initOnlyMembers ?? Array.Empty<string>());
+            combined.AddRange(requiredInitOnlyMembers);
+            combined.AddRange(requiredPlaceholderMembers);
+            sb.AppendLine($"            var dst = new {targetName}{BuildInitializerSuffix(combined)};");
             return false;
         }
 
         var ctorArgs = BuildConstructorArgs(mapping, ctor);
         // Q7构造器参数 + init-only 成员对象初始化器（C# 允许 new T(args) { Prop = expr }）
+        // required 成员（CS9035 防护，W-2 规则探针实测口径）：构造器实参**不豁免** required 义务
+        //（未标 [SetsRequiredMembers] 时 new T(args) 仍报 CS9035）——被构参覆盖的 required 成员
+        // 须在初始化器后缀补一条赋值，值复用构参同一表达式（再赋 default 会覆盖真实值）；
+        // required+init-only 恒走表达式化链单一事实源（init-only 初始化器成员只能赋一次）。
+        var requiredMembers = BuildRequiredCtorPathMembers(mapping, ctor, ctorArgs, typeNameMap, initOnlyMembers, ctx);
+        var combinedRequired = new List<string>(initOnlyMembers ?? Array.Empty<string>());
+        combinedRequired.AddRange(requiredMembers);
         sb.Append($"            var dst = new {targetName}(");
         sb.Append(string.Join(", ", ctorArgs));
-        sb.AppendLine($"){BuildInitializerSuffix(initOnlyMembers)};");
+        sb.AppendLine($"){BuildInitializerSuffix(combinedRequired)};");
         return false;
+    }
+
+    /// <summary>
+    /// 构造器路径 required 成员初始化器成员（CS9035 防护，W-2 规则探针实测口径）——
+    /// 构造器实参不豁免 required 义务（未标 [SetsRequiredMembers] 时 new T(args) 仍报 CS9035）。
+    /// <para>分派：required + init-only → BuildRequiredInitOnlyMembers 表达式化链取源值
+    ///（init-only 成员初始化器内只能赋一次，恒走表达式化链单一事实源，不与构参表达式冲突）；
+    /// required 非 init-only → 构参同名表达式复用（构参覆盖场景）或 default 占位
+    ///（构参未覆盖场景，随语句覆盖）。成员来源 = AllTargetProperties（覆盖未建 pm 的属性——
+    /// 构参名命中即表达式复用，不依赖 pm 存在）。</para>
+    /// <para>字节不变门：无遗漏的 required 成员返回空列表，产物零变化。</para>
+    /// </summary>
+    /// <param name="mapping">映射快照</param>
+    /// <param name="ctor">选中构造器</param>
+    /// <param name="ctorArgs">BuildConstructorArgs 产物（与 ctor.Parameters 顺序一一对应）</param>
+    /// <param name="typeNameMap">类型到"类名+后缀"映射表（init-only 表达式化链消费）</param>
+    /// <param name="initOnlyMembers">既有 init-only 初始化器成员（existingMembers 去重输入）</param>
+    /// <param name="ctx">生成上下文（诊断收集；可为 null）</param>
+    /// <returns>required 初始化器成员列表（"Prop = expr" 形式）</returns>
+    private static List<string> BuildRequiredCtorPathMembers(MappingSnapshot mapping, ConstructorRef ctor, List<string> ctorArgs, Dictionary<TypeRef, string>? typeNameMap, IReadOnlyList<string>? initOnlyMembers, GenerationContext? ctx)
+    {
+        var members = new List<string>();
+        // 构参表达式复用表：形参名 → ctorArgs 同位表达式（BuildConstructorArgs 按 Parameters 顺序产出）
+        var ctorArgByName = new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase);
+        for (var i = 0; i < ctor.Parameters.Count && i < ctorArgs.Count; i++)
+        {
+            ctorArgByName[ctor.Parameters[i].Name] = ctorArgs[i];
+        }
+        // required + init-only：恒走表达式化链（init-only 初始化器成员只能赋一次——构参表达式
+        // 复用与表达式化产物并存的 CS9122 面不进入；表达式化链内部经 existingMembers 去重）。
+        // coveredNames 传空：构参覆盖**不豁免** required 义务（W-2 规则探针实测口径）——
+        // required+init-only 被构参覆盖时同样必须在初始化器出现（表达式化链单一事实源，
+        // 其源值语义与构参同名实参一致）。
+        var reqInitOnlyMembers = BuildRequiredInitOnlyMembers(mapping, typeNameMap ?? new Dictionary<TypeRef, string>(), initOnlyMembers ?? (IReadOnlyList<string>)Array.Empty<string>(), Array.Empty<string>(), ctx);
+        members.AddRange(reqInitOnlyMembers);
+        // required 非 init-only：构参覆盖 → 复用构参表达式；构参未覆盖 → default 占位（随语句覆盖）。
+        // 排除集：既有 init-only 成员 + reqInitOnlyMembers 产物（同成员不得两处出现）；
+        // 方向跳过 pm 不排除（required 占位承载"不拷贝"语义，与 W-2 深拷贝侧对齐）。
+        // DeepcopyNodes 候选补齐被 .Ignore() 排除的 required 属性（required+MapIgnore 组合）。
+        var covered = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+        if (initOnlyMembers != null)
+        {
+            foreach (var member in initOnlyMembers)
+            {
+                var name = ExtractMemberName(member);
+                if (name != null) covered.Add(name);
+            }
+        }
+        foreach (var member in reqInitOnlyMembers)
+        {
+            var name = ExtractMemberName(member);
+            if (name != null) covered.Add(name);
+        }
+        members.AddRange(BuildRequiredMembersWithDeepCopyFallback(mapping, covered, ctorArgByName));
+        return members;
+    }
+
+    /// <summary>
+    /// 构建 required 成员初始化器成员（CS9035 防护）— 对 required 且未被现有初始化器成员/构造器实参
+    /// 覆盖的目标属性生成占位成员 <c>Prop = default(T)</c>。
+    /// <para>动机：C# 11 required 成员必须出现在对象初始化器或构造器实参中，缺失即 CS9035 编译失败。
+    /// 生成占位值仅为让编译器认账——真实值由随后的 <c>GeneratePropertyAssignments</c> 语句覆盖；
+    /// required 且 init-only 的成员构造后无法赋值，<b>不得</b>占位（值将永久固化），调用方须改走
+    /// BuildInitOnlyInitializerMembers 表达式化链直接取源值。</para>
+    /// <para>字节不变门：目标类型无遗漏的 required 成员返回空列表，产物零变化；
+    /// 属性遍历复用 MappingSnapshot.AllTargetProperties（完整可匹配目标属性候选）。</para>
+    /// </summary>
+    /// <param name="mapping">映射快照（AllTargetProperties 为 required 候选来源）</param>
+    /// <param name="coveredNames">已被初始化器成员或构造器实参覆盖的目标属性名（OrdinalIgnoreCase）</param>
+    /// <returns>required 占位成员列表（"Prop = default(T)" 形式；无遗漏时为空）</returns>
+    private static List<string> BuildRequiredPlaceholderMembers(MappingSnapshot mapping, IEnumerable<string> coveredNames)
+    {
+        var members = new List<string>();
+        var covered = new HashSet<string>(coveredNames, System.StringComparer.OrdinalIgnoreCase);
+        foreach (var prop in mapping.AllTargetProperties)
+        {
+            if (!prop.IsRequired) continue;
+            // 已被覆盖（初始化器成员或构造器实参同形参名）→ 不重复占位
+            if (!covered.Add(prop.Name)) continue;
+            // required + init-only 构造后无法赋值，占位值会永久固化——调用方须走
+            // BuildInitOnlyInitializerMembers 表达式化链取源值（契约：不在此占位）
+            if (prop.IsInitOnly) continue;
+            // 初始化器成员名 @ 转义（对象初始化器目标属性名引用，与既有成员形态同构）
+            members.Add($"{SourceGenEscape.Identifier(prop.Name)} = default({prop.Type.FullName})");
+        }
+        return members;
+    }
+
+    /// <summary>
+    /// 构建 required 成员占位/源值混合成员（CS9035 防护，缺口②补齐——required + [MapIgnore] 组合）。
+    /// <para>AllTargetProperties 不含被 .Ignore()（Both）排除的属性（物化期 continue 不入候选），
+    /// 但 required 义务与忽略声明正交——本 helper 以 DeepCopyNodes 目标节点属性图（含被 Ignore 的
+    /// 属性，完整 public 可读面）补齐候选来源，并对 init-only 成员直接取 src 属性值
+    ///（required+init-only 无 pm 时表达式化链不可达，src 直取是唯一合法发射位——
+    /// 与 W-2 无参构造路径 :400-405 同形态）。</para>
+    /// <para>分派形态（W-2 对齐）：
+    ///  - 构参覆盖 → 复用构参表达式（同一真实值，占位会覆盖构参传入值）；
+    ///  - init-only（构造后不可赋值）→ 直接取 src 属性（值类型/string 直取，引用类型 null 守卫三元）；
+    ///  - 其余（含 [MapIgnore]）→ default 占位（占位承载"不拷贝"语义，随语句覆盖或不覆盖）。</para>
+    /// <para>字节不变门：无遗漏的 required 成员返回空列表，产物零变化。</para>
+    /// </summary>
+    /// <param name="mapping">映射快照</param>
+    /// <param name="coveredNames">已被覆盖的目标属性名（初始化器成员 + 构参形参名；OrdinalIgnoreCase）</param>
+    /// <param name="ctorArgByName">构参表达式表（形参名 → 表达式；无参构造传空表）</param>
+    /// <returns>required 成员列表（"Prop = expr" 形式）</returns>
+    private static List<string> BuildRequiredMembersWithDeepCopyFallback(MappingSnapshot mapping, IEnumerable<string> coveredNames, IReadOnlyDictionary<string, string> ctorArgByName)
+    {
+        var members = new List<string>();
+        var covered = new HashSet<string>(coveredNames, System.StringComparer.OrdinalIgnoreCase);
+        // 候选来源①：AllTargetProperties（正常建 pm/入候选的属性）
+        foreach (var prop in mapping.AllTargetProperties)
+        {
+            if (!prop.IsRequired) continue;
+            if (!covered.Add(prop.Name)) continue;
+            members.Add(BuildRequiredMemberExpr(prop.Name, prop.Type, prop.IsInitOnly, ctorArgByName));
+        }
+        // 候选来源②：DeepCopyNodes 目标节点属性图（补齐被 .Ignore() 排除的属性——
+        // 节点按 EqualityKey 匹配目标类型；Properties 含继承链完整 public 可读属性面，
+        // 最派生去重由物化期完成）
+        DeepCopyNodeShape? targetNode = null;
+        foreach (var node in mapping.DeepCopyNodes)
+        {
+            if (TypeRefHelpers.IsSameType(node.Type, mapping.TargetType))
+            {
+                targetNode = node;
+                break;
+            }
+        }
+        if (targetNode != null)
+        {
+            foreach (var prop in targetNode.Properties)
+            {
+                if (!prop.IsRequired) continue;
+                if (!covered.Add(prop.Name)) continue;
+                members.Add(BuildRequiredMemberExpr(prop.Name, prop.Type, prop.SetterIsInitOnly, ctorArgByName));
+            }
+        }
+        return members;
+    }
+
+    /// <summary>
+    /// 单个 required 成员表达式构建（W-2 分派形态对齐）——构参覆盖 → 构参表达式复用；
+    /// init-only → src 直取（值类型/string 直取，引用类型 null 守卫三元）；其余 → default 占位。
+    /// </summary>
+    private static string BuildRequiredMemberExpr(string name, TypeRef type, bool isInitOnly, IReadOnlyDictionary<string, string> ctorArgByName)
+    {
+        var escaped = SourceGenEscape.Identifier(name);
+        // 构参同名命中 → 复用构参表达式（再赋 default 会覆盖构参传入的真实值）
+        if (ctorArgByName.TryGetValue(name, out var argExpr))
+            return $"{escaped} = {argExpr}";
+        if (isInitOnly)
+        {
+            // init-only（构造后不可赋值）：src 直取，引用类型 null 守卫三元（W-2 无参路径同形态）
+            var simple = type.IsValueType
+                || type.SpecialType == SpecialType.System_String
+                || type.Kind == TypeKind.Enum;
+            return simple
+                ? $"{escaped} = src.{escaped}"
+                : $"{escaped} = src.{escaped} is not null ? src.{escaped} : {TypeRefHelpers.NullLiteralFor(type)}";
+        }
+        return $"{escaped} = default({type.FullName})";
+    }
+
+    /// <summary>
+    /// 从 "Prop = expr" 成员串提取左侧成员名（剥离 Identifier 转义的 @ 前缀）。
+    /// </summary>
+    /// <param name="member">初始化器成员串（"Prop = expr" 形式）</param>
+    /// <returns>成员名（未命中赋值形态返回 null）</returns>
+    private static string? ExtractMemberName(string member)
+    {
+        var eq = member.IndexOf('=');
+        if (eq <= 0) return null;
+        var name = member.Substring(0, eq).Trim();
+        if (name.StartsWith("@")) name = name.Substring(1);
+        return name;
+    }
+
+    /// <summary>
+    /// 收集 required + init-only 且不在既有初始化器成员中的目标属性，
+    /// 经 BuildInitOnlyInitializerMembers 同一表达式化链（RenderInitOnlyAssignmentExpr /
+    /// ResolveInitOnlyExprPlan 判定内核）构建源值成员（构造后无法再赋值——必须取源值）。
+    /// <para>表达式化失败（NotExpressible）的成员跳过：required + init-only + 不可表达式化 =
+    /// 现有管线无合法发射位（占位固化错误值、构造后赋值非法）——留待后续登记（不生成不可编译代码）。</para>
+    /// <para>字节不变门：无 required+init-only 成员返回空列表，产物零变化。</para>
+    /// </summary>
+    /// <param name="mapping">映射快照</param>
+    /// <param name="typeNameMap">类型到"类名+后缀"映射表（表达式化决策消费）</param>
+    /// <param name="existingMembers">既有初始化器成员（去重输入）</param>
+    /// <param name="coveredNames">已覆盖目标属性名（OrdinalIgnoreCase；与 existingMembers 并集去重）</param>
+    /// <param name="ctx">生成上下文（诊断收集；可为 null）</param>
+    /// <returns>required+init-only 源值成员列表（"Prop = expr" 形式）</returns>
+    private static List<string> BuildRequiredInitOnlyMembers(MappingSnapshot mapping, Dictionary<TypeRef, string> typeNameMap, IReadOnlyList<string> existingMembers, IEnumerable<string> coveredNames, GenerationContext? ctx)
+    {
+        var members = new List<string>();
+        var covered = new HashSet<string>(coveredNames, System.StringComparer.OrdinalIgnoreCase);
+        // existingMembers 形如 "Prop = expr"——提取赋值左侧成员名入排除集（OrdinalIgnoreCase 同判；
+        // 名字经 SourceGenEscape.Identifier 转义，关键字属性名带 @ 前缀——提取时剥离还原）
+        foreach (var member in existingMembers)
+        {
+            var name = ExtractMemberName(member);
+            if (name != null) covered.Add(name);
+        }
+        foreach (var pm in mapping.PropertyMappings)
+        {
+            // 仅 required + init-only 目标属性（非 init-only 走占位链）
+            if (pm.Target.IsInitOnly != true || !pm.Target.IsRequired) continue;
+            if (!covered.Add(pm.Target.Name)) continue;
+
+            // 表达式化链与既有 init-only 路径同一套判定内核
+            var expr = RenderInitOnlyAssignmentExpr(pm, ResolveInitOnlyExprPlan(pm, ctx, typeNameMap));
+            if (expr == null) continue; // NotExpressible：无合法发射位，跳过（登记面注释见 summary）
+            // 初始化器成员名 @ 转义 + When 守卫三元（与 BuildInitOnlyInitializerMembers 同形态）
+            members.Add($"{SourceGenEscape.Identifier(pm.Target.Name)} = {ApplyWhenToInitOnlyExpr(pm, expr)}");
+        }
+        return members;
+    }
+
+    /// <summary>
+    /// 收集既覆盖目标属性名（构造器实参匹配同形参名；方向跳过 pm **不**排除——required 占位
+    /// 承载"不拷贝"语义与 W-2 深拷贝侧对齐：[MapIgnore] 意图是不从源拷贝该属性，
+    /// 但 required 义务仍然成立，占位 default 让编译器认账，不产生真实拷贝）。
+    /// </summary>
+    /// <param name="mapping">映射快照</param>
+    /// <param name="ctor">选中构造器（null = 无实参覆盖）</param>
+    /// <returns>已覆盖目标属性名集合</returns>
+    private static HashSet<string> CollectCoveredTargetNames(MappingSnapshot mapping, ConstructorRef? ctor)
+    {
+        var covered = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+        // 构造器实参按形参名覆盖同名目标属性（BuildConstructorArgs 同名匹配口径）
+        if (ctor != null)
+        {
+            foreach (var param in ctor.Parameters)
+            {
+                covered.Add(param.Name);
+            }
+        }
+        return covered;
     }
 
     /// <summary>
@@ -671,12 +927,18 @@ internal static partial class CodeGenerator
         {
             ReportBeforeMappingUninsertableIfNeeded(ctx, mapping);
             // object initializer 语法同时支持公共 setter 和 init-only setter
+            // required 成员未参与简单赋值（Convert/复杂映射/被跳过）时补占位成员（CS9035 防护；
+            // 真实值由随后的 GeneratePropertyAssignments 语句覆盖——仅分支①无随语句路径的场景为终值）
+            var requiredMembers = BuildRequiredMembersWithDeepCopyFallback(mapping, assignments.Select(ExtractMemberName).Where(n => n != null).Select(n => n!), new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase));
+            var allInitMembers = requiredMembers.Count > 0
+                ? assignments.Concat(requiredMembers).ToList()
+                : (IReadOnlyList<string>)assignments;
             sb.AppendLine($"            var dst = new {targetName}");
             sb.AppendLine($"            {{");
-            for (int i = 0; i < assignments.Count; i++)
+            for (int i = 0; i < allInitMembers.Count; i++)
             {
-                var trailing = i < assignments.Count - 1 ? "," : "";
-                sb.AppendLine($"                {assignments[i]}{trailing}");
+                var trailing = i < allInitMembers.Count - 1 ? "," : "";
+                sb.AppendLine($"                {allInitMembers[i]}{trailing}");
             }
             sb.AppendLine($"            }};");
         }
@@ -692,7 +954,7 @@ internal static partial class CodeGenerator
             // 可表达式化的 init-only 属性（简单/嵌套注册/集合注册/转换）在初始化器中赋值；
             // 无法表达式化的 init-only 属性（复杂多语句分支）保持默认值 + Info 诊断。
             var initMembers = BuildInitOnlyInitializerMembers(mapping, typeNameMap, ctx);
-            GenerateConstructorMapping(sb, mapping, targetName, initMembers, ctx: ctx);
+            GenerateConstructorMapping(sb, mapping, targetName, initMembers, ctx: ctx, typeNameMap: typeNameMap);
             // 分支②插入点——构造后、非 init-only 属性赋值前发射 Before
             AppendBeforeMappingCall(sb, mapping, "            ");
             // 非 init-only 属性仍可通过 dst.Prop = value 赋值
@@ -700,7 +962,18 @@ internal static partial class CodeGenerator
         }
         else
         {
-            sb.AppendLine($"            var dst = new {targetName}();");
+            // 分支③（逐语句赋值路径）：无参构造 + 逐属性赋值。
+            // required 成员不在简单赋值集（Convert/复杂映射/被跳过）时，无参构造直接 CS9035——
+            // 构造时以占位值进初始化器让编译器认账，真实值由随后的 GeneratePropertyAssignments 语句覆盖。
+            var requiredMembers = BuildRequiredMembersWithDeepCopyFallback(mapping, Array.Empty<string>(), new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase));
+            if (requiredMembers.Count > 0)
+            {
+                sb.AppendLine($"            var dst = new {targetName}{BuildInitializerSuffix(requiredMembers)};");
+            }
+            else
+            {
+                sb.AppendLine($"            var dst = new {targetName}();");
+            }
             // 分支③插入点——首条属性赋值前发射 Before（分支①降级对同经此处）
             AppendBeforeMappingCall(sb, mapping, "            ");
             // 第三站点补传 methodSuffix——冲突后缀场景掩码字段

@@ -69,6 +69,12 @@ internal static class ReversePlanner
                     }
                 }
                 table[mapping] = reverse;
+                // W-4（REQ-20261207-12）：统一转接登记——反向快照此后是生成期诊断的键，
+                // 而 EmitDiagnostics 只遍历正向 mappings；在此登记归属，消费点（GetAppended）
+                // 按正向键展开反向键追加诊断。登记取「落表的最终实例」（过滤重建后的对象），
+                // 与 CodeGenerator 发射期消费的键同源（table[mapping] 恒同一引用）。
+                if (reverse != null)
+                    diagnostics.RegisterReverseKey(mapping, reverse);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

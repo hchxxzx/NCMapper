@@ -140,16 +140,14 @@ internal static partial class CodeGenerator
                     GenerateActionMapMethod(sb, reverseMapping, methodSuffix);
                     GenerateUpdateMapMethod(sb, reverseMapping, typeNameMap, generationContext, methodSuffix);
                     GenerateMapListMethod(sb, reverseMapping, typeNameMap, generationContext, methodSuffix);
-                    // 反向腿 NCMAP048 重挂正向键（R-A-03）：反向腿生成期以反向快照为诊断键收集，
-                    // 而 EmitDiagnostics 按 mappings（正向）键 flush——反向键增量永远漏发
-                    //（历史发射面靠"反向腿不产生追加诊断"的构造巧合成立：反向快照不复制
-                    // BeforeMappingMethodRef 等触发字段）。仅重挂 NCMAP048（本卡新描述符，
-                    // 零基线存在）——其他诊断族的历史静默面不在本卡动，留待登记。
-                    foreach (var d in generationContext.Diagnostics.GetAppended(reverseMapping))
-                    {
-                        if (d.DescriptorId == DiagnosticDescriptors.RequiredPlaceholderTerminalRule.Id)
-                            generationContext.Diagnostics.AddDistinct(mapping, d);
-                    }
+                    // W-4（REQ-20261207-12）：反向键增量诊断统一转接——本段原先的
+                    // 「NCMAP048 单点重挂正向键」块已删除，改由生成点登记 + 消费点展开的
+                    // 统一机制承接（DiagnosticCollector.RegisterReverseKey 于反向快照唯一
+                    // 构造点 ReversePlanner.BuildReverseSnapshotTable 内登记；GetAppended 按
+                    // 正向键展开反向键追加诊断）。此处不得再重挂任何描述符——重挂与转接
+                    // 并存即双重发射（发射计数 = 2），由 ReverseDiagnosticRelayTests 负向用例守门。
+                    // 覆盖面扩展：原重挂只覆盖 NCMAP048 一个描述符，其余反向腿追加诊断
+                    //（NCMAP027/028/032/023/024、F37/F54、NCMAP029）历史静默面一并生效。
                 }
 
                 // 静态 advisory（定性

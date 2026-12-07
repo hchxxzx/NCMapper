@@ -488,10 +488,25 @@ namespace NCMapper.SourceGen.Tests
 
             // NCMAP027 数量恒定：同一映射在 Map/Update/MapList(含 Action 重载) 各生成路径
             // 各产生 1 条，MapListInto两分支（数组快速路径 + 通用索引循环）
-            // 各 1 条（既有语义：诊断去重为非目标），单 run 共 8 条。
-            // 修复前：缓存实例跨 run 原地追加 → run2 翻倍（16 条）；修复后：per-run collector → 恒 8 条
-            Assert.Equal(8, diags1.Count(d => d.Id == "NCMAP027"));
-            Assert.Equal(8, diags2.Count(d => d.Id == "NCMAP027"));
+            // 各 1 条（既有语义：诊断去重为非目标），单 run 正向腿共 8 条。
+            // 修复前：缓存实例跨 run 原地追加 → run2 翻倍（16 条）；修复后：per-run collector → 恒定
+            //
+            // W-4（REQ-20261207-12）语义变更说明：反向腿（DstA→SrcA）旧形态整体漏发
+            //（EmitDiagnostics 只按正向键 flush）——统一转接上线后反向腿 6 条（Core/Action/
+            // Update/MapList 四形态，反向不生成 MapListInto）一并可见。故总数为 8 + 6 = 14。
+            // 拆分断言而非整体放宽容差：正向腿 8 条是"正向行为零变化"的硬锚（REQ-12 负向条件②），
+            // 反向腿 6 条是转接覆盖的实测读数；任一侧漂移都必须显式失败。
+            const int forwardLeg027 = 8;
+            const int reverseLeg027 = 6;
+            // 方向判定按消息内「源类型」段（正向腿：源 DateTime → 目标 Guid；反向腿：
+            // 源 Guid → 目标 DateTime）。注意反向腿消息同样含 "System.DateTime"（在目标侧），
+            // 故必须以源类型前缀判定，不能用 Contains("System.DateTime") 裸匹配。
+            static bool IsForwardLeg(Microsoft.CodeAnalysis.Diagnostic d)
+                => d.GetMessage().Contains("源类型 'System.DateTime'", System.StringComparison.Ordinal);
+            Assert.Equal(forwardLeg027, diags1.Count(d => d.Id == "NCMAP027" && IsForwardLeg(d)));
+            Assert.Equal(reverseLeg027, diags1.Count(d => d.Id == "NCMAP027" && !IsForwardLeg(d)));
+            Assert.Equal(forwardLeg027 + reverseLeg027, diags1.Count(d => d.Id == "NCMAP027"));
+            Assert.Equal(forwardLeg027 + reverseLeg027, diags2.Count(d => d.Id == "NCMAP027"));
             Assert.Equal(diags1.Length, diags2.Length);
         }
 

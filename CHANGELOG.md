@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **两个属性映射同一源时生成 CS0128**：集合映射临时变量名原为 `_list_{目标属性名}`，反向映射时两个源属性映射到同一目标属性会在同一方法体内重复定义。现加源属性名后缀保证唯一。
 - **`[MapIgnore]` 三方向契约与投影列锁定补测**：`Direction.Both` / `ToDto` / `ToEntity` 三态均不降级，`ToEntity` 标注的属性仍在投影列内；负向覆盖全局清单命中场景。
 - **Fluent 投影明细腿敏感列泄露（占位绑定遗漏）**：全局忽略清单不再触发降级后，快照明细腿（Fluent 映射走投影的路径）命中忽略清单或属性级映射缺失时仍用「跳过不绑定」老写法——FreeSql 根层隐式补列会把被压掉的敏感列照样 SELECT 出来并回填进 DTO。现改绑占位常量（与兜底腿 / slot 差集同形态；EFCore 通道经 `BindIgnoredAsDefaultConstant=false` 开关不受影响）。新增「两源同 DTO、仅一源声明 overrideIgnore」SQL 级用例锁定精确对判别：豁免源 SQL 含列且结果有值，未豁免源 SQL 不含列且结果占位 null；变异验证（并集注入）确认用例能抓住精确对→并集回归。
+- **投影豁免残余面敏感列泄露封堵**：单段/明细腿占位绑定修复后，三类残余面仍存在「忽略命中→跳过不绑定」形态，FreeSql 根层隐式补列会把被压掉的敏感列照样 SELECT 出来回填进 DTO，本批一并封死。①**点路径/扁平化叶节点**：`TryBuildDotPathExpression`/`TryBuildFlattenedExpression` 及顶层可达调用方（明细腿多段分支、`BuildSingleSourceProjection`、顶层兜底腿）忽略命中改绑占位常量——契约改造给四方法加 `out bool ignored` 出参、原签名薄转发、嵌套腿调用点零改动；②**八处 fail-closed 判定点并集口径→精确对**：旧 `HasOverrideIgnore(prop)` 并集语义在多源共用 DTO 场景会放行「未豁免源的 B 源同名敏感列」（fail-open），改精确对 `HasOverrideIgnore(prop, sourceType)` 按（源类型, 目标类型, 属性名）映射对精确读取豁免位，双侧豁免（⑧）按 `isToDto` 方向取侧；③**Compose 多表通道③副源腿/④主源腿/⑤兜底腿**：跳过不绑定分支改绑占位常量（补列实证触发；⑤兜底腿前置解析源类型 `fieldSourceType` 后再精确对判别）。EFCore 通道走 LINQ Select 投影本就严格裁剪，`BindIgnoredAsDefaultConstant=false` 开关保持跳过形态、改动前后零差异。嵌套/集合腿同形态分支（5 处）实证不触发补列（MemberInit 严格按表达式取列、SQL 只含嵌套层列），按裁决登记不修本批（`REQ-20261207-04` 已实证不触发·已收口）。
 
 ## [1.0.0-preview.3] - 2026-12-04
 

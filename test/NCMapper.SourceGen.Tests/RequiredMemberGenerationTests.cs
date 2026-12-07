@@ -17,6 +17,8 @@ namespace NCMapper.SourceGen.Tests;
 /// <item>required + init-only + [Convert]（CS1912 回归——无参构造类迫使走分支②的触发器）</item>
 /// <item>[MapIgnore(Direction)] × required 三向（Both/ToDto 占位终值 + NCMAP048 可观测；
 /// ToEntity 正向守门——防「一刀切」把该拷贝的也干掉）</item>
+/// <item>F4（W-5）类型兼容维度：类型不相容占位（int→Guid）/ [Convert] 转换器生效（int→string）/
+/// 可空源直取门（int?→int）/ 非 required 同形态守门</item>
 /// </list>
 /// <para>核心断言：生成代码 0 编译错误（缺陷态 CS9035/CS1912）+ 运行时值正确。</para>
 /// </summary>
@@ -462,6 +464,203 @@ public class RequiredMemberGenerationTests
         var gen = TestHelper.GenerateMapper(source);
         Assert.False(gen.DiagnosticsByDescriptorId.ContainsKey("NCMAP048"),
             "反向正常拷贝场景不应发 NCMAP048");
+    }
+
+    /// <summary>
+    /// 场景 10（F4 形态一，W-5）：required + init-only 成员源/目标类型不相容（int 源 → Guid 目标）——
+    /// 缺陷态生成 <c>Num = src.Num</c>（int 赋给 Guid）→ CS0029（5 处发射点）。修复后：
+    /// 类型不可映射 → 视为源不可达 → 占位 + NCMAP048，编译通过；可达的同型成员仍正常拷贝。
+    /// </summary>
+    [Fact]
+    public void RequiredInitOnly_TypeIncompatible_PlaceholderCompiles_NoCs0029()
+    {
+        var source = """
+            using System;
+            using NCMapper.Attributes;
+            public class RmF4Src1
+            {
+                public int Num { get; set; }
+                public string Name { get; set; } = "";
+            }
+            [MapFrom(typeof(RmF4Src1))]
+            public class RmF4Tgt1
+            {
+                public required Guid Num { get; init; }
+                public required string Name { get; init; }
+            }
+            """;
+
+        // 断言①：编译零错误（缺陷态：CS0029「无法将类型 int 隐式转换为 Guid」）
+        var errors = EmitErrorIds(source);
+        Assert.DoesNotContain("CS0029", errors);
+        Assert.DoesNotContain("CS9035", errors);
+
+        // 断言②：运行期——类型不相容成员占位（Guid.Empty），可达成员正常拷贝
+        var asm = TestHelper.CompileWithGeneratorsAndLoad(source, emitRuntimeSnapshot: false);
+        var mapperType = asm.GetTypes().Single(t => t.Name == "GeneratedMapper");
+        var mapMethod = mapperType.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)
+            .Single(m => m.Name == "Map_RmF4Src1_To_RmF4Tgt1");
+
+        var srcType = asm.GetType("RmF4Src1", throwOnError: true)!;
+        var src = Activator.CreateInstance(srcType)!;
+        srcType.GetProperty("Num")!.SetValue(src, 5);
+        srcType.GetProperty("Name")!.SetValue(src, "n");
+
+        var dto = mapMethod.Invoke(null, new[] { src })!;
+        Assert.Equal(Guid.Empty, dto.GetType().GetProperty("Num")!.GetValue(dto));
+        Assert.Equal("n", dto.GetType().GetProperty("Name")!.GetValue(dto));
+
+        // 断言③：NCMAP048 可观测（类型不相容占位终值不静默）
+        var gen = TestHelper.GenerateMapper(source);
+        Assert.True(gen.DiagnosticsByDescriptorId.ContainsKey("NCMAP048"),
+            "类型不相容的 required 占位终值应发 NCMAP048（不静默）");
+        // 断言④：正向映射产物不含不可编译的 src.Num 直取（int → Guid）——限定正向方法体
+        //（反向腿 Guid→int 为普通 setter 的独立映射，走既有运行时转换，与本缺陷无关）
+        var fwdStart = gen.GeneratedCode.IndexOf("Map_RmF4Src1_To_RmF4Tgt1(", StringComparison.Ordinal);
+        Assert.True(fwdStart >= 0, "应生成正向映射方法 Map_RmF4Src1_To_RmF4Tgt1");
+        var fwdBody = gen.GeneratedCode.Substring(fwdStart, Math.Min(2000, gen.GeneratedCode.Length - fwdStart));
+        Assert.DoesNotContain("Num = src.Num", fwdBody);
+    }
+
+    /// <summary>
+    /// 场景 11（F4 形态二，W-5）：required + init-only 成员带 [Convert]（int 源 → string 目标）——
+    /// 缺陷态生成 <c>Age = src.Age</c>：声明的转换器被整个无视 + 类型不相容 CS0029。修复后：
+    /// 发射转换器调用 <c>global::Conv.ToStr(src.Age)</c>，编译通过且值为转换结果（非空、非占位）。
+    /// <para>探针 D7：int 源 → [Convert] string 目标，断言值 = "42"。</para>
+    /// </summary>
+    [Fact]
+    public void RequiredInitOnly_WithConvert_ConverterInvoked_AndValueIsConverted()
+    {
+        var source = """
+            using System;
+            using NCMapper.Attributes;
+            public class RmF4Src2
+            {
+                public int Age { get; set; }
+            }
+            public static class RmF4Conv
+            {
+                public static string ToStr(int v) => v.ToString();
+            }
+            [MapFrom(typeof(RmF4Src2))]
+            public class RmF4Tgt2
+            {
+                [Convert(typeof(RmF4Conv), nameof(RmF4Conv.ToStr))]
+                public required string Age { get; init; }
+            }
+            """;
+
+        // 断言①：编译零错误（缺陷态：CS0029「无法将类型 int 隐式转换为 string」）
+        var errors = EmitErrorIds(source);
+        Assert.DoesNotContain("CS0029", errors);
+        Assert.DoesNotContain("CS9035", errors);
+
+        // 断言②：转换器必须被调用（不得被无视）——正向映射产物含静态调用（断言限定正向方法体：
+        // 反向腿 string→int 为普通 setter 的独立映射，走既有运行时转换，与本缺陷无关）
+        var gen = TestHelper.GenerateMapper(source);
+        var fwdStart = gen.GeneratedCode.IndexOf("Map_RmF4Src2_To_RmF4Tgt2(", StringComparison.Ordinal);
+        Assert.True(fwdStart >= 0, "应生成正向映射方法 Map_RmF4Src2_To_RmF4Tgt2");
+        var fwdBody = gen.GeneratedCode.Substring(fwdStart, Math.Min(2000, gen.GeneratedCode.Length - fwdStart));
+        Assert.Contains("RmF4Conv.ToStr(src.Age)", fwdBody);
+        Assert.DoesNotContain("Age = src.Age", fwdBody);
+
+        // 断言③：运行期值 = 转换后结果（int 42 → "42"，非 null/空/占位）
+        var asm = TestHelper.CompileWithGeneratorsAndLoad(source, emitRuntimeSnapshot: false);
+        var mapperType = asm.GetTypes().Single(t => t.Name == "GeneratedMapper");
+        var mapMethod = mapperType.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)
+            .Single(m => m.Name == "Map_RmF4Src2_To_RmF4Tgt2");
+
+        var srcType = asm.GetType("RmF4Src2", throwOnError: true)!;
+        var src = Activator.CreateInstance(srcType)!;
+        srcType.GetProperty("Age")!.SetValue(src, 42);
+
+        var dto = mapMethod.Invoke(null, new[] { src })!;
+        Assert.Equal("42", dto.GetType().GetProperty("Age")!.GetValue(dto));
+    }
+
+    /// <summary>
+    /// 场景 12（F4 补充形态，W-5）：required + init-only 成员源为可空值类型、目标为同底层非可空
+    ///（int? 源 → int 目标）——HasMappingPath 判可映射，但 src.X 直取不可编译（CS0266）。
+    /// 修复后落占位（直取兼容门：可空源 → 非可空目标不放行直取），编译通过。
+    /// </summary>
+    [Fact]
+    public void RequiredInitOnly_NullableToNonNullable_PlaceholderCompiles_NoCs0266()
+    {
+        var source = """
+            using NCMapper.Attributes;
+            public class RmF4Src3
+            {
+                public int? Age { get; set; }
+            }
+            [MapFrom(typeof(RmF4Src3))]
+            public class RmF4Tgt3
+            {
+                public required int Age { get; init; }
+            }
+            """;
+
+        // 编译零错误（缺陷态：CS0266「无法将类型 int? 隐式转换为 int」）
+        var errors = EmitErrorIds(source);
+        Assert.DoesNotContain("CS0266", errors);
+        Assert.DoesNotContain("CS9035", errors);
+
+        // 运行期：占位（default(int) = 0），不抛、不读空
+        var asm = TestHelper.CompileWithGeneratorsAndLoad(source, emitRuntimeSnapshot: false);
+        var mapperType = asm.GetTypes().Single(t => t.Name == "GeneratedMapper");
+        var mapMethod = mapperType.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)
+            .Single(m => m.Name == "Map_RmF4Src3_To_RmF4Tgt3");
+
+        var srcType = asm.GetType("RmF4Src3", throwOnError: true)!;
+        var src = Activator.CreateInstance(srcType)!;
+
+        var dto = mapMethod.Invoke(null, new[] { src })!;
+        Assert.Equal(0, dto.GetType().GetProperty("Age")!.GetValue(dto));
+    }
+
+    /// <summary>
+    /// 场景 13（F4 守门，W-5）：非 required 的同形态（类型不相容）行为不得变——
+    /// 仍走既有 NCMAP027 跳过 + 编译通过 + 目标保持默认值（本次修复只挂 required 分派链）。
+    /// <para>用普通 set 成员（既有「优雅跳过」口径的承载形态）。注：非 required + init-only +
+    /// 类型不相容在基线即生成非法 <c>new T;</c>（CS1526），属既有独立缺陷、与本卡无关，
+    /// 不在本守门断言面内（避免把既有缺陷误当回归）。</para>
+    /// </summary>
+    [Fact]
+    public void NonRequired_TypeIncompatible_StillSkippedGracefully()
+    {
+        var source = """
+            using System;
+            using NCMapper.Attributes;
+            public class RmF4Src4
+            {
+                public int Num { get; set; }
+            }
+            [MapFrom(typeof(RmF4Src4))]
+            public class RmF4Tgt4
+            {
+                public Guid Num { get; set; }
+            }
+            """;
+
+        // 编译零错误（既有行为：类型不相容优雅跳过）
+        Assert.Empty(EmitErrorIds(source));
+
+        // 运行期：目标保持默认值（Guid.Empty）
+        var asm = TestHelper.CompileWithGeneratorsAndLoad(source, emitRuntimeSnapshot: false);
+        var mapperType = asm.GetTypes().Single(t => t.Name == "GeneratedMapper");
+        var mapMethod = mapperType.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)
+            .Single(m => m.Name == "Map_RmF4Src4_To_RmF4Tgt4");
+
+        var srcType = asm.GetType("RmF4Src4", throwOnError: true)!;
+        var src = Activator.CreateInstance(srcType)!;
+        srcType.GetProperty("Num")!.SetValue(src, 5);
+
+        var dto = mapMethod.Invoke(null, new[] { src })!;
+        Assert.Equal(Guid.Empty, dto.GetType().GetProperty("Num")!.GetValue(dto));
+
+        // NCMAP027 可观测（既有跳过诊断仍在）
+        var gen = TestHelper.GenerateMapper(source);
+        Assert.True(gen.DiagnosticsByDescriptorId.ContainsKey("NCMAP027"),
+            "非 required 类型不相容场景应仍发 NCMAP027（既有行为不得变）");
     }
 
     /// <summary>Emit 编译错误 ID 提取（含生成码 output 诊断）。</summary>

@@ -787,6 +787,14 @@ internal static partial class CodeGenerator
     /// ToEntity 正向 pm 不跳过 → 入集 → src 直取（不丢该拷的拷贝）。候选②兜底域成员 = 被排除出
     /// 候选①者（双向忽略/白名单/冲突门——全部"不拷贝"意图）→ 恒占位，无方向歧义：
     /// 不补 DeepCopyPropertyShape 方向位（对分类器无消费方，三处测试锁步成本不换语义增益）。</para>
+    /// <para>类型兼容维度（F4，W-5）：可达集再加「类型可映射」判据——pm 显式映射（[Convert]/
+    /// [MapProperty]）或 <see cref="TypeRefHelpers.HasMappingPath"/>(有效源类型, 目标类型) 为真。
+    /// 不满足（int→Guid 等"运行时也无法转换"组合）→ 视为不可达 → 占位 + NCMAP048，口径与
+    /// 非 required 路径的 NCMAP027 跳过同判（<see cref="BuildInitOnlyInitializerMembers"/> 同款判定）。</para>
+    /// <para>占位成员图（F4 形态二）：required + init-only + [Convert]（<see cref="PropertyMappingSnapshot.ConverterDeclaringType"/>
+    /// 非 null）→ 不走 src 直取（转换器会被无视 + 类型不相容 CS0029），改发射转换器调用表达式
+    /// （<see cref="BuildStaticConverterCall"/>，与语句版 <see cref="GenerateSinglePropertyAssignment"/>
+    /// 同模板）。仅对 init-only 成员查表——非 init-only 成员的真实值由随后的赋值语句流覆盖。</para>
     /// <para>字节不变门：无遗漏的 required 成员返回空列表，产物零变化。</para>
     /// </summary>
     /// <param name="mapping">映射快照</param>
@@ -804,19 +812,34 @@ internal static partial class CodeGenerator
         // 源可达集（review-1 事项三——路B）：存在同名 pm、pm 有源属性、且未被方向跳过——
         // 与 GeneratePropertyAssignments 的赋值流判定同判（ShouldSkipForDirectionPair 同一函数）。
         // 语义：该成员随后是否真的会被真实源值覆盖。方向语义由此自动承载（见方法 summary）。
+        // 类型兼容维度（F4）：仅"类型可映射"的 pm 入集（显式映射保留 + HasMappingPath 同 NCMAP027 口径）。
         var reachablePmNames = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+        // [Convert] 候选表（F4 形态二）：目标名 → pm（init-only 直取改发射转换器调用）
+        var convertPmByName = new Dictionary<string, PropertyMappingSnapshot>(System.StringComparer.OrdinalIgnoreCase);
+        // 直取兼容集（F4 补充）：src.X 直取仅在 C# 赋值可直接成立时合法（同型 / 隐式转换 / 同底层可空）。
+        // HasMappingPath 为真但需运行时转换的组合（int?→int、string→int、enum→数值等）直取同样
+        // 不可编译（CS0266/CS0029）→ 不进本集 → 占位。
+        var directAssignablePmNames = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
         foreach (var pm in mapping.PropertyMappings)
         {
             if (pm.Source == null) continue;
             if (ShouldSkipForDirectionPair(pm, toDto)) continue;
+            var effectiveSrcType = GetEffectiveSourceType(pm)!;
+            if (!IsExplicitlyMapped(pm) && !TypeRefHelpers.HasMappingPath(effectiveSrcType, pm.Target.Type))
+                continue; // 类型不可映射 → 不可达（占位 + NCMAP048；与 NCMAP027 跳过同口径）
             reachablePmNames.Add(pm.Target.Name);
+            if (pm.ConverterDeclaringType != null && pm.Target.IsInitOnly == true)
+                convertPmByName[pm.Target.Name] = pm;
+            if (IsDirectlyAssignable(effectiveSrcType, pm.Target.Type))
+                directAssignablePmNames.Add(pm.Target.Name);
         }
         // 候选来源①：AllTargetProperties（正常建 pm/入候选的属性；方向性忽略经可达集排除）
         foreach (var prop in mapping.AllTargetProperties)
         {
             if (!prop.IsRequired) continue;
             if (!covered.Add(prop.Name)) continue;
-            members.Add(BuildRequiredMemberExpr(mapping, prop.Name, prop.Type, prop.IsInitOnly, reachablePmNames.Contains(prop.Name), ctorArgByName, ctx, prop.Location, assignmentsFollow));
+            convertPmByName.TryGetValue(prop.Name, out var convertPm);
+            members.Add(BuildRequiredMemberExpr(mapping, prop.Name, prop.Type, prop.IsInitOnly, reachablePmNames.Contains(prop.Name), ctorArgByName, ctx, prop.Location, assignmentsFollow, convertPm, directAssignablePmNames.Contains(prop.Name)));
         }
         // 候选来源②：DeepCopyNodes 目标节点属性图（补齐被排除出候选①的属性——
         // 节点按 EqualityKey 匹配目标类型；Properties 含继承链完整 public 可读属性面，
@@ -849,18 +872,29 @@ internal static partial class CodeGenerator
     /// 引用类型 null 守卫三元）；其余 → default 占位（不能跳过——跳过 = 该成员完全不进
     /// 初始化器 → CS9035 复发）。
     /// <para>「占位成为终值」可观测（NCMAP048 Info）：占位且无后续真实源值覆盖时发射——
-    /// 源不可达成员（无 pm / pm 无源 / 方向跳过，与赋值流 ShouldSkipForDirectionPair 同判）
+    /// 源不可达成员（无 pm / pm 无源 / 方向跳过 / 类型不可映射（F4），与赋值流同判）
     /// 或无赋值语句流路径（内联构造器一体化）。源可达非 init-only 成员的占位由
     /// GeneratePropertyAssignments 覆盖，不发。ctx 为 null 时静默（与 NCMAP027 发射位同口径）。</para>
     /// </summary>
-    private static string BuildRequiredMemberExpr(MappingSnapshot mapping, string name, TypeRef type, bool isInitOnly, bool sourceReachable, IReadOnlyDictionary<string, string> ctorArgByName, GenerationContext? ctx, LocationSnapshot? location, bool assignmentsFollow = true)
+    /// <param name="convertPm">F4 形态二：该成员带 [Convert] 且目标 init-only 的 pm（null = 无）——
+    /// 非 null 时 init-only 直取改发射转换器调用（用户声明的转换意图不得被无视）</param>
+    /// <param name="directlyAssignable">F4：src.X 直取在 C# 赋值语境可直接成立（同型/隐式/同底层可空）；
+    /// false 且无 [Convert] → 占位（直取不可编译，如 int?→int、string→int）</param>
+    private static string BuildRequiredMemberExpr(MappingSnapshot mapping, string name, TypeRef type, bool isInitOnly, bool sourceReachable, IReadOnlyDictionary<string, string> ctorArgByName, GenerationContext? ctx, LocationSnapshot? location, bool assignmentsFollow = true, PropertyMappingSnapshot? convertPm = null, bool directlyAssignable = false)
     {
         var escaped = SourceGenEscape.Identifier(name);
         // 构参同名命中 → 复用构参表达式（再赋 default 会覆盖构参传入的真实值）
         if (ctorArgByName.TryGetValue(name, out var argExpr))
             return $"{escaped} = {argExpr}";
-        if (isInitOnly && sourceReachable)
+        // 直取/转换器发射门：源可达 ∧（[Convert] 表达式化 ∨ src.X 直取合法）。
+        // 仅 HasMappingPath 为真但需运行时转换的组合（int?→int 等）在此落占位——直取即编译错误。
+        var canTakeSource = sourceReachable && (convertPm != null || directlyAssignable);
+        if (isInitOnly && canTakeSource)
         {
+            // [Convert]（F4 形态二）：发射转换器调用——src 直取会把声明的转换器整个无视
+            //（且类型不相容时直接 CS0029）。模板与语句版 GenerateSinglePropertyAssignment 同源。
+            if (convertPm != null)
+                return $"{escaped} = {BuildStaticConverterCall(convertPm.ConverterDeclaringType!, convertPm.ConverterMethodName!, convertPm.ConverterShape, BuildSourceAccess(convertPm), "src")}";
             // init-only（构造后不可赋值）+ 源可达：src 直取，引用类型 null 守卫三元（W-2 无参路径同形态）
             var simple = type.IsValueType
                 || type.SpecialType == SpecialType.System_String
@@ -870,10 +904,11 @@ internal static partial class CodeGenerator
                 : $"{escaped} = src.{escaped} is not null ? src.{escaped} : {TypeRefHelpers.NullLiteralFor(type)}";
         }
         // 占位。占位成为终值（NCMAP048）：源不可达成员的赋值流不覆盖（无 pm / pm 无源 /
-        // 方向跳过——与赋值流同判）；或无赋值语句流路径（内联构造器一体化，占位即终值）。
+        // 方向跳过 / 类型不可映射——与赋值流同判；F4：init-only 直取不合法且无 [Convert] 时
+        // 赋值流对 init-only 跳过，占位同为终值）；或无赋值语句流路径（内联构造器一体化，占位即终值）。
         // AddDistinct 去重：本 helper 被多方法变体（Core/MapList/Update/MapListInto）复用，
         // 同一 (mapping, 成员) 只发射一次（NCMAP032 多路径去重同款）。
-        if ((!sourceReachable || !assignmentsFollow) && ctx != null)
+        if ((!sourceReachable || (isInitOnly && !canTakeSource) || !assignmentsFollow) && ctx != null)
         {
             ctx.Diagnostics.AddDistinct(mapping, new DiagnosticSnapshot
             {
@@ -883,6 +918,27 @@ internal static partial class CodeGenerator
             });
         }
         return $"{escaped} = default({type.FullName})";
+    }
+
+    /// <summary>
+    /// src.X 直取在 C# 赋值语境可直接成立判定（F4）：同型 / 隐式数值转换 / 同底层可空组合。
+    /// <para>与 <see cref="TypeRefHelpers.HasMappingPath"/> 的区别：后者含"运行时可转换"路径
+    ///（string↔数值/Guid、enum↔数值、List→Dict 等），这些路径直取不可编译——须由表达式化链/
+    /// 转换器发射，required 占位链无该链时落占位。</para>
+    /// </summary>
+    /// <param name="source">有效源类型</param>
+    /// <param name="target">目标类型</param>
+    /// <returns>直取可编译时为 true</returns>
+    private static bool IsDirectlyAssignable(TypeRef source, TypeRef target)
+    {
+        // 可空性守卫先于同型判定（IsSameType 忽略 Nullability——int? 与 int 判同型，
+        // 但 src.X 直取 int?→int 不可编译 CS0266；反向 int→int? 可隐式，放行）
+        var srcNullable = TypeRefHelpers.IsNullableValueType(source);
+        var tgtNullable = TypeRefHelpers.IsNullableValueType(target);
+        if (srcNullable && !tgtNullable) return false;
+        if (TypeRefHelpers.IsSameType(source, target)) return true;
+        if (TypeRefHelpers.IsImplicitConvertible(source, target)) return true;
+        return false;
     }
 
     /// <summary>

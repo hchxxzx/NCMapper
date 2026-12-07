@@ -5,7 +5,7 @@
 wiki-id: fluent/convert
 Diagnostic codes involved: NCMAP_F17-F28  
 Library version: Unreleased (to be released with the next version)  
-Last updated: 2026-10-23  
+Last updated: 2026-12-08  
 ---
 
 # Fluent Convert / ConvertBack: Bidirectional Custom Conversion
@@ -77,6 +77,16 @@ The configuration-terminal `FromJson()` (attached to a Member field segment) is 
 Runnable example (`dotnet run --scenario 102` for live validation):
 
 [!code-csharp[FromJson: JSON string expansion declaration](~/samples/NCMapper.Samples/01-Fluent/CvModels.cs#FluentConvert_FromJson)]
+
+## Property-level [Convert] semantics (属性级 [Convert] 语义)
+
+Property-level `[Convert]` on auto-matched targets takes effect as of `REQ-20261207-10` (behavior change; see [CHANGELOG](../../../../CHANGELOG.md)):
+
+- **Old behavior (before the change) = silently ineffective**: `[Convert]` annotated on target properties hit by Fluent same-name auto-matching or automatic flattening was not collected; the conversion declaration was silently ignored and mapping followed the default type-conversion path.
+- **New behavior = effective**: auto-match construction collects property-level `[Convert]` on both the direct-match and flattening product paths, with the same semantics as the attribute-based channel (diagnostics `NCMAP035/036/037` consistent).
+- **Precedence**: chained `.Convert` explicit declarations take precedence over property-level `[Convert]` — explicitly declared properties do not go through auto-matching, so the two never overlap.
+- **`[ConvertBack]`**: no new collection added; the existing effective paths are unchanged (attribute-channel entity-side `[ConvertBack]` and Fluent `ConvertBack` declarations).
+- **Other property-level attributes** (`[Mask]`, `[MapProperty]`, etc.) remain ineffective (except `[MapIgnore]`, which is already effective).
 
 ## Related pages
 

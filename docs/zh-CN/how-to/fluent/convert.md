@@ -2,7 +2,7 @@
 wiki-id: fluent/convert
 涉及诊断码: NCMAP_F17-F28
 库版本: Unreleased（随下个版本发布）
-更新时间: 2026-10-23
+更新时间: 2026-12-08
 ---
 
 # Fluent Convert / ConvertBack：双向自定义转换
@@ -74,6 +74,16 @@ T0（无参）与 T2（整源，入参 `TSource` 类级固定）重载的方法�
 可运行示例（`dotnet run --scenario 102` 实跑验证）：
 
 [!code-csharp[FromJson：JSON 字符串展开声明](~/samples/NCMapper.Samples/01-Fluent/CvModels.cs#FluentConvert_FromJson)]
+
+## 属性级 [Convert] 语义
+
+自动匹配路径上的属性级 `[Convert]` 自 `REQ-20261207-10` 起生效（行为变更，见 [CHANGELOG](../../../../CHANGELOG.md)）：
+
+- **旧行为（生效前）= 静默失效**：Fluent 通道同名自动匹配 / 自动扁平化命中的目标属性上标注的 `[Convert]` 不被采集，转换声明被静默忽略，映射按默认类型转换路径走。
+- **新行为 = 生效**：自动匹配构建对直接匹配与扁平化两条产物路径均采集目标属性级 `[Convert]`，与特性通道同口径（诊断 `NCMAP035/036/037` 一致）。
+- **优先级**：链式 `.Convert` 显式声明优先于属性级 `[Convert]`——显式声明的属性不走自动匹配，二者不重叠。
+- **`[ConvertBack]`**：未新增采集，维持既有生效路径（特性通道实体侧 `[ConvertBack]` 与 Fluent `ConvertBack` 声明）。
+- **其余属性级特性**（`[Mask]`、`[MapProperty]` 等）维持不生效（`[MapIgnore]` 已生效除外）。
 
 ## 相关页
 

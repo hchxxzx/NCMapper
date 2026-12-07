@@ -33097,7 +33097,7 @@ namespace NCMapper.Generated
         public static NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgInitDto? Map_WgInitEntity_To_WgInitDto(NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgInitEntity src)
         {
             if (src is null) return null;
-            var dst = new NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgInitDto { Name = global::NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgInitDto.HasContent(src.Name) ? src.Name : default(string) };
+            var dst = new NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgInitDto() { Name = global::NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgInitDto.HasContent(src.Name) ? src.Name : default(string) };
             dst.Id = src.Id;
             return dst;
         }
@@ -33145,7 +33145,7 @@ namespace NCMapper.Generated
                         list.Add(null!);
                         continue;
                     }
-                    var dst = new NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgInitDto { Name = global::NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgInitDto.HasContent(src.Name) ? src.Name : default(string) };
+                    var dst = new NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgInitDto() { Name = global::NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgInitDto.HasContent(src.Name) ? src.Name : default(string) };
                     dst.Id = src.Id;
                     list.Add(dst);
                 }
@@ -33161,7 +33161,7 @@ namespace NCMapper.Generated
                         list.Add(null!);
                         continue;
                     }
-                    var dst = new NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgInitDto { Name = global::NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgInitDto.HasContent(src.Name) ? src.Name : default(string) };
+                    var dst = new NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgInitDto() { Name = global::NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgInitDto.HasContent(src.Name) ? src.Name : default(string) };
                     dst.Id = src.Id;
                     list.Add(dst);
                 }
@@ -33176,7 +33176,7 @@ namespace NCMapper.Generated
                         list.Add(null!);
                         continue;
                     }
-                    var dst = new NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgInitDto { Name = global::NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgInitDto.HasContent(src.Name) ? src.Name : default(string) };
+                    var dst = new NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgInitDto() { Name = global::NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgInitDto.HasContent(src.Name) ? src.Name : default(string) };
                     dst.Id = src.Id;
                     list.Add(dst);
                 }
@@ -33203,7 +33203,7 @@ namespace NCMapper.Generated
                     list.Add(null!);
                     continue;
                 }
-                var dst = new NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgInitDto { Name = global::NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgInitDto.HasContent(src.Name) ? src.Name : default(string) };
+                var dst = new NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgInitDto() { Name = global::NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgInitDto.HasContent(src.Name) ? src.Name : default(string) };
                 dst.Id = src.Id;
                 action(src, dst);
                 list.Add(dst);

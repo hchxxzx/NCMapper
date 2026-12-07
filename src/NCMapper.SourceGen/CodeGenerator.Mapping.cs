@@ -793,7 +793,9 @@ internal static partial class CodeGenerator
     /// <para>类型兼容维度（F4，W-5）：可达集再加「类型可映射」判据——pm 显式映射（[Convert]/
     /// [MapProperty]）或 <see cref="TypeRefHelpers.HasMappingPath"/>(有效源类型, 目标类型) 为真。
     /// 不满足（int→Guid 等"运行时也无法转换"组合）→ 视为不可达 → 占位 + NCMAP048，口径与
-    /// 非 required 路径的 NCMAP027 跳过同判（<see cref="BuildInitOnlyInitializerMembers"/> 同款判定）。</para>
+    /// 非 required 路径的 NCMAP027 跳过同判（<see cref="BuildInitOnlyInitializerMembers"/> 同款判定）。
+    /// 转换器声明豁免：ConverterDeclaringType 非 null 的 pm 不受类型判据拦截（类型变换由转换器
+    /// 承载，入集后经 convertPm 分支发射转换器调用——与 BuildInitOnlyInitializerMembers 类型门同口径）。</para>
     /// <para>占位成员图（F4 形态二）：required + init-only + [Convert]（<see cref="PropertyMappingSnapshot.ConverterDeclaringType"/>
     /// 非 null）→ 不走 src 直取（转换器会被无视 + 类型不相容 CS0029），改发射转换器调用表达式
     /// （<see cref="BuildStaticConverterCall"/>，与语句版 <see cref="GenerateSinglePropertyAssignment"/>
@@ -828,7 +830,13 @@ internal static partial class CodeGenerator
             if (pm.Source == null) continue;
             if (ShouldSkipForDirectionPair(pm, toDto)) continue;
             var effectiveSrcType = GetEffectiveSourceType(pm)!;
-            if (!IsExplicitlyMapped(pm) && !TypeRefHelpers.HasMappingPath(effectiveSrcType, pm.Target.Type))
+            // 类型兼容维度（F4）：仅"类型可映射"的 pm 入集（显式映射保留 + HasMappingPath 同 NCMAP027 口径）
+            // 转换器声明豁免（与 BuildInitOnlyInitializerMembers 类型门同口径）：ConverterDeclaringType
+            // 非 null → 类型变换由转换器承载 → 入集（canTakeSource 经 convertPm 分支发射转换器调用，
+            // 非原生可映射组合的转换意图不被占位无视）
+            if (pm.ConverterDeclaringType == null
+                && !IsExplicitlyMapped(pm)
+                && !TypeRefHelpers.HasMappingPath(effectiveSrcType, pm.Target.Type))
                 continue; // 类型不可映射 → 不可达（占位 + NCMAP048；与 NCMAP027 跳过同口径）
             reachablePmNames.Add(pm.Target.Name);
             // [Convert] 候选表收录门：init-only（构造后不可赋值，转换器必须表达式化）+ 无赋值语句流
@@ -1117,8 +1125,9 @@ internal static partial class CodeGenerator
     /// <summary>
     /// 构建 init-only 属性的对象初始化器成员
     /// <para>对 init-only 目标属性生成 "Prop = expr" 成员，供 GenerateConstructorMapping 的对象初始化器使用。
-    /// 过滤与 GeneratePropertyAssignments 一致（[MapIgnore] 方向/可访问性/类型完全不相容跳过）；
-    /// 无法表达式化的属性（复杂多语句分支：枚举 switch/字典/Json/Mask/Convert）跳过并登记 Info 诊断。</para>
+    /// 过滤与 GeneratePropertyAssignments 一致（[MapIgnore] 方向/可访问性/类型完全不相容跳过——
+    /// 转换器声明豁免类型不相容跳过）；
+    /// 无法表达式化的属性（复杂多语句分支：字典/Json/Mask/未注册集合内联）跳过并登记 Info 诊断。</para>
     /// </summary>
     /// <param name="mapping">映射信息</param>
     /// <param name="typeNameMap">类型到"类名+后缀"映射表</param>
@@ -1140,8 +1149,12 @@ internal static partial class CodeGenerator
             if (!accessible) continue;
 
             // 类型完全不相容跳过（NCMAP027——与标准路径同判；显式映射保留；：有效源类型）
+            // 转换器声明豁免：ConverterDeclaringType 非 null → 类型变换由转换器承载
+            //（PlanInitOnlyExpr ConverterCall 分支）——不适用类型不相容跳过，否则非原生可映射
+            // 组合（如 DateTime?→bool）在链前被静默跳过、转换器被无视（链式 .Convert 初始化器丢弃修复）
             var effectiveSrcType = GetEffectiveSourceType(pm);
-            if (effectiveSrcType != null
+            if (pm.ConverterDeclaringType == null
+                && effectiveSrcType != null
                 && !IsExplicitlyMapped(pm)
                 && !TypeRefHelpers.HasMappingPath(effectiveSrcType, pm.Target.Type))
             {
@@ -1205,8 +1218,9 @@ internal static partial class CodeGenerator
     /// 渲染 init-only 属性映射表达式（W3_1 C2a 决策前移）— 按 Plan.Kind 纯模板渲染，
     /// 零判定；模板与原 BuildInitOnlyAssignmentExpr 各分支逐字符一致（判定链已前移
     /// GenerationPreparation.PlanInitOnlyExpr，行为等价由逐字节基线锁定）。
-    /// <para>覆盖可单表达式化的映射分支（同类型/隐式转换/Nullable 同底层/嵌套注册/嵌套回退/集合注册/枚举）；
-    /// 复杂多语句分支（字典/Json/Mask/Convert/未注册集合内联）Plan 为 NotExpressible 返回 null 降级。</para>
+    /// <para>覆盖可单表达式化的映射分支（转换器调用/同类型/隐式转换/Nullable 同底层/嵌套注册/
+    /// 嵌套回退/集合注册/枚举）；复杂多语句分支（字典/Json/Mask/未注册集合内联）Plan 为
+    /// NotExpressible 返回 null 降级。</para>
     /// </summary>
     /// <param name="pm">属性映射信息</param>
     /// <param name="plan">表达式化路径计划（准备段产物或兜底决策）</param>
@@ -1214,7 +1228,10 @@ internal static partial class CodeGenerator
     private static string? RenderInitOnlyAssignmentExpr(PropertyMappingSnapshot pm, InitOnlyExprPlan plan)
     {
         if (plan.Kind == InitOnlyExprKind.NotExpressible) return null;
-        var srcAccess = BuildSourceAccess(pm);
+        // Source==null 仅 ConverterCall 分支可出现（R6-b 无匹配源——PlanInitOnlyExpr 其余判定
+        // 均在 Source 判空之后）；BuildSourceAccess 前置 Source 非空，null 直传转换器分支
+        // （BuildStaticConverterCall fieldAccess=null → default 字面量承载）
+        var srcAccess = pm.Source != null ? BuildSourceAccess(pm) : null;
         switch (plan.Kind)
         {
             case InitOnlyExprKind.SameTypeDirect:
@@ -1223,6 +1240,12 @@ internal static partial class CodeGenerator
 
             case InitOnlyExprKind.ImplicitCast:
                 return $"({pm.Target.Type.FullName}){srcAccess}";
+
+            case InitOnlyExprKind.ConverterCall:
+                // 转换器调用表达式（与语句版 GenerateSinglePropertyAssignment Convert 分支同模板）
+                return BuildStaticConverterCall(
+                    pm.ConverterDeclaringType!, pm.ConverterMethodName!, pm.ConverterShape,
+                    srcAccess, "src");
 
             case InitOnlyExprKind.NestedRegistered:
                 return $"GeneratedMapper.{plan.RegisteredMethodName}({srcAccess})!";

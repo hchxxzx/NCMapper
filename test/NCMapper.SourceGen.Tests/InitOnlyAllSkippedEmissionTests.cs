@@ -72,10 +72,11 @@ public class InitOnlyAllSkippedEmissionTests
     }
 
     /// <summary>
-    /// 跳过原因③：NotExpressible——[Convert]（int 源 → string init-only 目标，
-    /// Plan 无表达式化分支）→ 保持默认值 + NCMAP027 Info → 无参形态。
-    /// <para>须用无隐式转换的类型对触发 NotExpressible（string→string + ConvertUsing 会走
-    /// SameTypeDirect，与 IncompatibleMemberSkipTests B4-03 同口径）。</para>
+    /// 跳过原因③：NotExpressible——int 源 → string init-only 目标（无转换器：PlanInitOnlyExpr
+    /// 类型形态决策全落空）→ 保持默认值 + NCMAP027 Info → 无参形态。
+    /// <para>注：REQ-20261208 起 [Convert] init-only 走 ConverterCall 接线（不再 NotExpressible——
+    /// 接线断言见 RequiredMemberGenerationTests 场景 14 与 FluentConvertInitOnlyWiringTests），
+    /// 本样例改用无转换器的 int→string 对触发 NotExpressible（string→string 会走 SameTypeDirect）。</para>
     /// </summary>
     [Fact]
     public void NotExpressible_EmitsParameterlessCtor()
@@ -83,11 +84,9 @@ public class InitOnlyAllSkippedEmissionTests
         var source = """
             using NCMapper.Attributes;
             public class IasNeSrc { public int Token { get; set; } }
-            public static class IasNeConv { public static string Conv(int v) => v.ToString(); }
             [MapFrom(typeof(IasNeSrc))]
             public class IasNeDto
             {
-                [Convert(typeof(IasNeConv), nameof(IasNeConv.Conv))]
                 public string Token { get; init; } = "";
             }
             """;

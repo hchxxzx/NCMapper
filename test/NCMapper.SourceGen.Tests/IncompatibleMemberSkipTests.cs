@@ -406,11 +406,13 @@ public class IncompatibleMemberSkipTests
     // 修复：与 :1278-1281 先例同口径——{1}=源类型、{2}=目标类型、中文明文移除。
 
     /// <summary>
-    /// B4-03 主样例：init-only + [Convert]（int 源 → string init-only 目标——Plan 无
-    /// 表达式化分支 → NotExpressible → 保持默认值 + NCMAP027）→ 消息双槽同源矫正
+    /// B4-03 主样例：init-only 无法表达式化发射点（BuildInitOnlyInitializerMembers）——
+    /// int 源 → string init-only 目标（无转换器：PlanInitOnlyExpr 类型形态决策全落空 →
+    /// NotExpressible → 保持默认值 + NCMAP027）→ 消息双槽同源矫正
     ///（{1}=源类型、{2}=目标类型 NcmDto）且无中文明文混入。
-    /// 注：string→string + ConvertUsing 会走 SameTypeDirect（Plan 不感知转换器），须用
-    /// 无隐式转换的类型对触发 NotExpressible。
+    /// 注：REQ-20261208 起 [Convert] init-only 走 ConverterCall 接线（不再 NotExpressible——
+    /// 属性通道接线见 RequiredMemberGenerationTests 场景 14），本样例改用无转换器的
+    /// int→string 对触发 NotExpressible（string→string 会走 SameTypeDirect，须用无隐式转换的类型对）。
     /// </summary>
     [Fact]
     public void NCMAP027_InitOnlyNotExpressible_SlotArgsCorrected()
@@ -418,12 +420,10 @@ public class IncompatibleMemberSkipTests
         var source = """
             using NCMapper.Attributes;
             public class NcmSrc { public int Id { get; set; } public int Token { get; set; } }
-            public static class NcmConv { public static string Conv(int v) => v.ToString(); }
             [MapFrom(typeof(NcmSrc))]
             public class NcmDto
             {
                 public int Id { get; set; }
-                [Convert(typeof(NcmConv), nameof(NcmConv.Conv))]
                 public string Token { get; init; } = "";
             }
             """;

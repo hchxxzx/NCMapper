@@ -526,6 +526,8 @@ internal sealed class GenerationPreparation
     /// <summary>
     /// init-only 表达式化决策（C2a 前移）— 原 BuildInitOnlyAssignmentExpr 判定链逐行迁移
     /// （CodeGenerator.Mapping.cs:658-736），输出路径计划；发射端按 Kind 纯模板渲染。
+    /// <para>判定序首站 = [Convert] 转换器分支（ConverterCall——镜像语句版 Convert 优先原则，
+    /// 显式转换声明豁免类型形态决策；REQ-20261208 链式 .Convert 在初始化器路径被丢修复）。</para>
     /// <para>枚举分支预计算完整表达式（TryBuildEnumConversionExpr 与 srcAccess 强耦合的
     /// 5 子分支判定与表达式发射整体保留决策期，避免双调用与判定复制分叉）。</para>
     /// </summary>
@@ -535,6 +537,16 @@ internal sealed class GenerationPreparation
     /// <returns>表达式化路径计划（NotExpressible = 无法单表达式化，调用方降级诊断）</returns>
     internal static InitOnlyExprPlan PlanInitOnlyExpr(PropertyMappingSnapshot pm, Dictionary<TypeRef, string> typeNameMap, Dictionary<string, string>? suffixMap = null, GenerationContext? ctx = null, MappingSnapshot? diagMapping = null)
     {
+        // [Convert] 转换器优先（镜像语句版 GenerateSinglePropertyAssignment 的 Convert 优先原则——
+        // 转换器分支最先判定，Format/类型形态决策不得抢占）：显式转换声明豁免类型形态决策——
+        // 类型变换由转换器承载（含非原生可映射组合，如 DateTime?→bool）；A 形态方法引用与
+        // B 形态转录产物（Map_Cv_*）同一模板（BuildStaticConverterCall 渲染期消费三字段）。
+        // Mask 共存不走本分支（语句版先转换再脱敏；初始化器形态无脱敏字段承载点——
+        // 维持 NotExpressible 降级，与改前一致）。Source==null（R6-b 无匹配源）同经本分支——
+        // fieldAccess=null → BuildStaticConverterCall 落 default 字面量（与语句版 R6-b 同口径）。
+        if (pm.ConverterDeclaringType != null && pm.MaskType == null)
+            return new InitOnlyExprPlan { Kind = InitOnlyExprKind.ConverterCall };
+
         if (pm.Source == null)
             return new InitOnlyExprPlan { Kind = InitOnlyExprKind.NotExpressible };
 
@@ -747,10 +759,17 @@ internal sealed class GenerationPreparation
 internal enum InitOnlyExprKind
 {
     /// <summary>
-    /// 无法单表达式化（Source 为 null / 互调环降级 / 复杂多语句分支：字典/Json/Mask/ConvertUsing/
+    /// 无法单表达式化（Source 为 null / 互调环降级 / 复杂多语句分支：字典/Json/Mask/
     /// FormatThenMask 双标/未注册集合内联）——调用方降级保持默认值 + NCMAP028 Info 诊断
     /// </summary>
     NotExpressible,
+
+    /// <summary>
+    /// 转换器调用（[Convert] 显式声明——镜像语句版 GenerateSinglePropertyAssignment 的
+    /// Convert 优先原则）：A 形态方法引用与 B 形态转录产物（Map_Cv_*）同一模板
+    /// （BuildStaticConverterCall 渲染期消费三字段）；Mask 共存不走本分支（维持 NotExpressible）
+    /// </summary>
+    ConverterCall,
 
     /// <summary>
     /// 格式化赋值（[MapFormat] / Fluent .Format 单标

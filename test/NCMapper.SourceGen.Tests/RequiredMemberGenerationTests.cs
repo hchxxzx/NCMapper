@@ -663,6 +663,59 @@ public class RequiredMemberGenerationTests
             "非 required 类型不相容场景应仍发 NCMAP027（既有行为不得变）");
     }
 
+    /// <summary>
+    /// 场景 14（REQ-20261208 初始化器路径转换器丢弃修复——属性通道姊妹例，场景 11 的非 required 形态）：
+    /// 非 required init-only 成员带 [Convert]（int 源 → string 目标）——缺陷态 PlanInitOnlyExpr
+    /// 不查 ConverterDeclaringType → NotExpressible → 跳过（NCMAP027）→ 成员保持默认值、转换器被无视
+    ///（required 形态由 F4 占位链承载，非 required 无占位链承载——同根因不同落点）。
+    /// 修复后：表达式化决策层 ConverterCall 分支接线 → 初始化器发射转换器调用、值 = 转换结果。
+    /// </summary>
+    [Fact]
+    public void InitOnly_WithConvert_NonRequired_ConverterInvoked()
+    {
+        var source = """
+            using System;
+            using NCMapper.Attributes;
+            public class RmF4Src5
+            {
+                public int Age { get; set; }
+            }
+            public static class RmF4Conv2
+            {
+                public static string ToStr(int v) => "age:" + v;
+            }
+            [MapFrom(typeof(RmF4Src5))]
+            public class RmF4Tgt5
+            {
+                [Convert(typeof(RmF4Conv2), nameof(RmF4Conv2.ToStr))]
+                public string Age { get; init; } = "";
+            }
+            """;
+
+        // 断言①：编译零错误
+        Assert.Empty(EmitErrorIds(source));
+
+        // 断言②：转换器调用接线（缺陷态：NotExpressible 跳过 → 无调用点、成员保持默认 ""）
+        var gen = TestHelper.GenerateMapper(source);
+        var fwdStart = gen.GeneratedCode.IndexOf("Map_RmF4Src5_To_RmF4Tgt5(", StringComparison.Ordinal);
+        Assert.True(fwdStart >= 0, "应生成正向映射方法 Map_RmF4Src5_To_RmF4Tgt5");
+        var fwdBody = gen.GeneratedCode.Substring(fwdStart, Math.Min(2000, gen.GeneratedCode.Length - fwdStart));
+        Assert.Contains("RmF4Conv2.ToStr(src.Age)", fwdBody);
+
+        // 断言③：运行期值 = 转换后结果（int 42 → "age:42"，非默认 ""）
+        var asm = TestHelper.CompileWithGeneratorsAndLoad(source, emitRuntimeSnapshot: false);
+        var mapperType = asm.GetTypes().Single(t => t.Name == "GeneratedMapper");
+        var mapMethod = mapperType.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)
+            .Single(m => m.Name == "Map_RmF4Src5_To_RmF4Tgt5");
+
+        var srcType = asm.GetType("RmF4Src5", throwOnError: true)!;
+        var src = Activator.CreateInstance(srcType)!;
+        srcType.GetProperty("Age")!.SetValue(src, 42);
+
+        var dto = mapMethod.Invoke(null, new[] { src })!;
+        Assert.Equal("age:42", dto.GetType().GetProperty("Age")!.GetValue(dto));
+    }
+
     /// <summary>Emit 编译错误 ID 提取（含生成码 output 诊断）。</summary>
     private static List<string> EmitErrorIds(string source)
     {

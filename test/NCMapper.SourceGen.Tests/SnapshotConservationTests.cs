@@ -170,10 +170,12 @@ public class SnapshotConservationTests
             "PropertyMappings",
         ],
         [
-            // 恒缺省集（430 全新构造不赋值——对账 MappingSnapshot 25 属性 = :430 构造 11 + 缺省 14；
+            // 恒缺省集（430 全新构造不赋值——对账 MappingSnapshot 25 属性 = :430 构造 13 + 缺省 12；
             // 出现在 :502 赋值集即红——构造面演进须同步本清单。实数核写：
-            // 原注释"24 属性 = 构造 10 + 缺省 14"与清单实 15 项失实，NoAutoInclude 转透传后清单实 14）
-            "HasClassLevelDiagnosticOptions", "AllTargetProperties", "DeepCopyNodes",
+            // 原"24 属性 = 构造 10 + 缺省 14"实为清单 15 项，NoAutoInclude 转透传后 14，
+            // R-A-03（反向 required 防护链候选来源补齐）AllTargetProperties/DeepCopyNodes
+            // 再转透传（CreateReverseMapping :444 填充 + :502 过滤重建透传），现清单 12）
+            "HasClassLevelDiagnosticOptions",
             "ComposeMappings", "ReverseOnlyConvertBacks", "TargetIdentifierLocation",
             "ForInvocationLocation", "AfterMappingMethodRef", "BeforeMappingMethodRef",
             "IsFluentForward", "TreeConfig", "PropertyNoAutoIncludeTargets",

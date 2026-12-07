@@ -442,6 +442,17 @@ internal static class ReversePlanner
             ReportUnmappedSourceMembers = forward.ReportUnmappedSourceMembers,
             PropertyMappings = reverseMappings,
             SourceProperties = forward.AllTargetProperties,
+            // 反向快照候选来源补齐（R-A-03，第三轮根因钉死）：方向跳过 pm（ToEntity 反向命中）
+            // 在上方 :249/:346 被剔出 PropertyMappings，而 required 防护链
+            // BuildRequiredMembersWithDeepCopyFallback 的候选来源只有 AllTargetProperties +
+            // DeepCopyNodes 两处——反向腿目标（= 正向源）的 required 成员对防护链完全不可见
+            // → 不进初始化器 → CS9035。补齐后：候选① 反向目标属性集（含 required/方向位，
+            // 经可达集判定产出占位 + NCMAP048）；候选② DeepCopyNodes 兜底域透传（含被
+            // Ignore 排除的属性）。消费面实测可控：SnapshotMetadataEmitter 仅消费正向
+            // merged.Mappings（反向快照不进元数据发射）；NCMAP001 发射在提取/配置层不读
+            // 此字段——反向快照新增填充无额外产物面。
+            AllTargetProperties = forward.SourceProperties,
+            DeepCopyNodes = forward.DeepCopyNodes,
             Diagnostics = reverseDiagnostics,
             // （反向快照透传）：对级白名单位随反向快照带位
             // 生成期语义正确性承载（反向快照相等性/哈希与后续消费面不再恒缺省）+ 守恒清单登记成本
@@ -646,9 +657,11 @@ internal static class ReversePlanner
 
         if (pms.Count == 0) return null;
 
-        // 不可变重建（仅替换 PropertyMappings；其余字段透传）——部分透传站点：14 项反向恒缺省
+        // 不可变重建（仅替换 PropertyMappings；其余字段透传）——部分透传站点：12 项反向恒缺省
         // 登记于 SnapshotConservationTests mayOmit 白名单（B3-09 单点指引：新增字段须按白名单
-        // 口径决策透传或登记缺省；：NoAutoInclude 由恒缺省转透传，同批移出清单）
+        // 口径决策透传或登记缺省；：NoAutoInclude 由恒缺省转透传，同批移出清单；
+        // R-A-03：AllTargetProperties/DeepCopyNodes 由恒缺省转透传（候选来源补齐——
+        // CreateReverseMapping 已填，过滤重建丢字段会让防护链再度不可见），同批移出清单）
         return new MappingSnapshot
         {
             SourceType = reverse.SourceType,
@@ -660,6 +673,10 @@ internal static class ReversePlanner
             ReportUnmappedSourceMembers = reverse.ReportUnmappedSourceMembers,
             PropertyMappings = pms,
             SourceProperties = reverse.SourceProperties,
+            // R-A-03 透传：候选来源字段（CreateReverseMapping 补齐后必须穿透过滤重建，
+            // 否则全局忽略过滤后的反向快照 required 防护链再度不可见 → CS9035 复发）
+            AllTargetProperties = reverse.AllTargetProperties,
+            DeepCopyNodes = reverse.DeepCopyNodes,
             Diagnostics = reverse.Diagnostics,
             // （回验）：本处取 reverse.NoAutoInclude——其余字段自 reverse 透传，
             // CreateReverseMapping 构造补齐后两处值等价

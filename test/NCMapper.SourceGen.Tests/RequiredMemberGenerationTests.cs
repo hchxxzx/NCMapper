@@ -365,6 +365,105 @@ public class RequiredMemberGenerationTests
             "源不可达的 required 占位终值应发 NCMAP048（不静默）");
     }
 
+    /// <summary>
+    /// 场景 8（R-A-03，review-2 第三轮根因）：反向映射 + 方向跳过 + 反向目标 required——
+    /// [MapIgnore(Direction.ToEntity)] 在正向（Entity→Dto）不生效，但反向腿（Dto→Entity）命中
+    /// 方向跳过被剔出 PropertyMappings；反向快照若缺候选来源（AllTargetProperties/DeepCopyNodes），
+    /// 该 required 成员对防护链完全不可见 → 不进初始化器 → CS9035 复发（5 处）。
+    /// 修复后：占位可编译（default(string)=null，captain 探针断言口径——勿用 =="" ）+ NCMAP048 发射。
+    /// </summary>
+    [Fact]
+    public void ReverseMapping_DirectionSkip_RequiredTarget_PlaceholderCompiles()
+    {
+        var source = $$"""
+            using NCMapper.Attributes;
+            public class RmRevEntity
+            {
+                public required int Id { get; init; }
+                public required string Secret { get; init; }
+            }
+            [MapFrom(typeof(RmRevEntity))]
+            public class RmRevDto
+            {
+                public int Id { get; set; }
+                [NCMapper.Attributes.MapIgnore(NCMapper.Attributes.Direction.ToEntity)]
+                public string Secret { get; set; } = "";
+            }
+            """;
+
+        // 断言①：编译零错误（缺陷态：CS9035 反向腿 new Entity { Id = src.Id } 缺 Secret）
+        var errors = EmitErrorIds(source);
+        Assert.DoesNotContain("CS9035", errors);
+        Assert.DoesNotContain("CS1061", errors);
+
+        // 断言②：运行期——反向 Map_RmRevDto_To_RmRevEntity：Id 真实拷贝；Secret 占位（null）
+        var asm = TestHelper.CompileWithGeneratorsAndLoad(source, emitRuntimeSnapshot: false);
+        var mapperType = asm.GetTypes().Single(t => t.Name == "GeneratedMapper");
+        var mapMethod = mapperType.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)
+            .Single(m => m.Name == "Map_RmRevDto_To_RmRevEntity");
+
+        var dtoType = asm.GetType("RmRevDto", throwOnError: true)!;
+        var dto = Activator.CreateInstance(dtoType)!;
+        dtoType.GetProperty("Id")!.SetValue(dto, 7);
+
+        var entity = mapMethod.Invoke(null, new[] { dto })!;
+        Assert.Equal(7, entity.GetType().GetProperty("Id")!.GetValue(entity));
+        Assert.Null(entity.GetType().GetProperty("Secret")!.GetValue(entity));
+
+        // 断言③：NCMAP048 发射（反向占位终值不静默）
+        var gen = TestHelper.GenerateMapper(source);
+        Assert.True(gen.DiagnosticsByDescriptorId.ContainsKey("NCMAP048"),
+            "反向方向跳过的 required 占位终值应发 NCMAP048（不静默）");
+    }
+
+    /// <summary>
+    /// 场景 9（R-A-03 守门）：反向映射 + 普通映射（无方向跳过）+ 反向目标 required——
+    /// ReversePlanner 快照构造改动不得破坏反向正常路径：值正确拷贝、不发 NCMAP048。
+    /// </summary>
+    [Fact]
+    public void ReverseMapping_PlainRequiredTarget_ValueCopied_NoNcm048()
+    {
+        var source = """
+            using NCMapper.Attributes;
+            public class RmPlainEntity
+            {
+                public required int Id { get; init; }
+                public required string Name { get; init; }
+            }
+            [MapFrom(typeof(RmPlainEntity))]
+            public class RmPlainDto
+            {
+                public int Id { get; set; }
+                public string Name { get; set; } = "";
+            }
+            """;
+
+        // 编译零错误
+        var errors = EmitErrorIds(source);
+        Assert.DoesNotContain("CS9035", errors);
+        Assert.DoesNotContain("CS1061", errors);
+
+        // 反向值正确拷贝（守门——ReversePlanner 快照构造演进不得修坏反向正常路径）
+        var asm = TestHelper.CompileWithGeneratorsAndLoad(source, emitRuntimeSnapshot: false);
+        var mapperType = asm.GetTypes().Single(t => t.Name == "GeneratedMapper");
+        var mapMethod = mapperType.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)
+            .Single(m => m.Name == "Map_RmPlainDto_To_RmPlainEntity");
+
+        var dtoType = asm.GetType("RmPlainDto", throwOnError: true)!;
+        var dto = Activator.CreateInstance(dtoType)!;
+        dtoType.GetProperty("Id")!.SetValue(dto, 3);
+        dtoType.GetProperty("Name")!.SetValue(dto, "plain");
+
+        var entity = mapMethod.Invoke(null, new[] { dto })!;
+        Assert.Equal(3, entity.GetType().GetProperty("Id")!.GetValue(entity));
+        Assert.Equal("plain", entity.GetType().GetProperty("Name")!.GetValue(entity));
+
+        // 反向正常拷贝不发 NCMAP048
+        var gen = TestHelper.GenerateMapper(source);
+        Assert.False(gen.DiagnosticsByDescriptorId.ContainsKey("NCMAP048"),
+            "反向正常拷贝场景不应发 NCMAP048");
+    }
+
     /// <summary>Emit 编译错误 ID 提取（含生成码 output 诊断）。</summary>
     private static List<string> EmitErrorIds(string source)
     {

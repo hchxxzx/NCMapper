@@ -764,6 +764,7 @@ namespace NCMapper.SourceGen
                 GetMethodAccessibility = prop.GetMethod?.DeclaredAccessibility ?? Accessibility.NotApplicable,
                 SetMethodAccessibility = prop.SetMethod?.DeclaredAccessibility ?? Accessibility.NotApplicable,
                 IsInitOnly = prop.SetMethod?.IsInitOnly == true,
+                IsRequired = prop.IsRequired,
                 IsImplicitlyDeclared = prop.IsImplicitlyDeclared,
                 ContainingType = prop.ContainingType != null ? TypeRefFromSymbol(prop.ContainingType) : null,
                 Location = prop.Locations.FirstOrDefault() is { } loc ? SnapshotLocation(loc) : null,
@@ -921,6 +922,7 @@ namespace NCMapper.SourceGen
                         HasSetter = prop.SetMethod != null,
                         SetterIsPublic = prop.SetMethod?.DeclaredAccessibility == Accessibility.Public,
                         SetterIsInitOnly = prop.SetMethod?.IsInitOnly == true,
+                        IsRequired = prop.IsRequired,
                         HasMapIgnore = prop.GetAttributes().Any(a =>
                             AttrSymbolCache.DisplayName(a.AttributeClass) == AttributeNames.MapIgnore),
                         Location = prop.Locations.FirstOrDefault() is { } loc ? SnapshotLocation(loc) : null,

@@ -378,6 +378,11 @@ namespace NCMapper.SourceGen
         public bool IsInitOnly { get; init; }
 
         /// <summary>
+        /// 是否为 C# 11 required 成员（对象初始化器必须赋值）
+        /// </summary>
+        public bool IsRequired { get; init; }
+
+        /// <summary>
         /// 是否为编译器隐式声明（record 的 EqualityContract 等）
         /// </summary>
         public bool IsImplicitlyDeclared { get; init; }
@@ -532,6 +537,7 @@ namespace NCMapper.SourceGen
                    && GetMethodAccessibility == other.GetMethodAccessibility
                    && SetMethodAccessibility == other.SetMethodAccessibility
                    && IsInitOnly == other.IsInitOnly
+                   && IsRequired == other.IsRequired
                    && IsImplicitlyDeclared == other.IsImplicitlyDeclared
                    && Equals(ContainingType, other.ContainingType)
                    && Equals(Location, other.Location)
@@ -587,6 +593,7 @@ namespace NCMapper.SourceGen
                 hash = hash * 31 + StringComparer.Ordinal.GetHashCode(Name);
                 hash = hash * 31 + (Type?.GetHashCode() ?? 0);
                 hash = hash * 31 + IsInitOnly.GetHashCode();
+                hash = hash * 31 + IsRequired.GetHashCode();
                 hash = hash * 31 + (int)SetMethodAccessibility;
                 hash = hash * 31 + HasMapIgnore.GetHashCode();
                 hash = hash * 31 + HasConvertUsing.GetHashCode();
@@ -1171,6 +1178,11 @@ namespace NCMapper.SourceGen
         public bool SetterIsInitOnly { get; init; }
 
         /// <summary>
+        /// 是否为 C# 11 required 成员（对象初始化器必须赋值；CS9035 发射点判据输入）
+        /// </summary>
+        public bool IsRequired { get; init; }
+
+        /// <summary>
         /// 是否标注 [MapIgnore]（无参路径跳过）
         /// </summary>
         public bool HasMapIgnore { get; init; }
@@ -1192,6 +1204,7 @@ namespace NCMapper.SourceGen
                    && HasSetter == other.HasSetter
                    && SetterIsPublic == other.SetterIsPublic
                    && SetterIsInitOnly == other.SetterIsInitOnly
+                   && IsRequired == other.IsRequired
                    && HasMapIgnore == other.HasMapIgnore
                    && Equals(Location, other.Location);
         }
@@ -1207,6 +1220,7 @@ namespace NCMapper.SourceGen
                 hash = hash * 31 + GetterIsVirtual.GetHashCode();
                 hash = hash * 31 + GetterIsSealed.GetHashCode();
                 hash = hash * 31 + SetterIsInitOnly.GetHashCode();
+                hash = hash * 31 + IsRequired.GetHashCode();
                 return hash;
             }
         }

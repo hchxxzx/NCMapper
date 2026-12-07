@@ -364,7 +364,16 @@ internal static class ComposeProjectionKernel
             PropertyMatcher.TryGetMapPropertyInfo(targetProp, primarySourceType,
                 out string sourceFieldName, out Type fieldSourceType, out _);
 
-            if (PropertyMatcher.ShouldIgnore(targetProp, isToDto: true, PropertyIgnoreChecker.HasOverrideIgnore(targetProp, fieldSourceType))) continue;
+            if (PropertyMatcher.ShouldIgnore(targetProp, isToDto: true, PropertyIgnoreChecker.HasOverrideIgnore(targetProp, fieldSourceType)))
+            {
+                // t8（W-3 修复收口，REQ-20261206-07）：忽略命中改绑占位常量——与 ③④ 快照腿
+                // （:212/:289，t5 修复）及单表主链（AddIgnoredPlaceholderBinding）同语义。
+                // 兜底腿此前「跳过不绑定」，同名形态下 FreeSql 根层隐式补列把敏感列补进
+                // SELECT（本卡 ⑤ 判别夹具实测：SQL 出现 a."Secret" 且敏感值回填 DTO——泄露实证）。
+                BindIgnoredPlaceholder(bindings, targetProp, targetType, "命中全局忽略清单（兜底腿）");
+                if (MapTracer.GloballyEnabled) MapTracer.Write($"[NCMapper.FreeSql] ComposeProjection({traceTable}): 跳过属性 {targetProp.Name}（原因：目标属性命中全局忽略清单）→ 已绑占位常量");
+                continue;
+            }
 
             if (!sourcePropsByType.TryGetValue(fieldSourceType, out var sourceInfo))
             {

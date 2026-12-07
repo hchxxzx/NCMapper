@@ -392,9 +392,10 @@ public class MultiSourceExactPairTests : IDisposable
         Assert.Contains("命中全局忽略清单", traceC, StringComparison.Ordinal);
         Assert.Single(listC);
         Assert.Equal("Carol", listC[0].Name);
-        Assert.NotNull(listC[0].Owner); // 嵌套投影确实构建（非主源门跳过）——防 vacuous
-        Assert.Equal(1, listC[0].Owner!.Id);
-        Assert.Null(listC[0].Owner.Password);
+        var ownerC = listC[0].Owner;
+        Assert.NotNull(ownerC); // 嵌套投影确实构建（非主源门跳过）——防 vacuous
+        Assert.Equal(1, ownerC!.Id);
+        Assert.Null(ownerC.Password);
 
         // ── 正族：主源 = 豁免源 —— SQL 含该列、结果有值 ──
         ClearSqls();
@@ -404,8 +405,9 @@ public class MultiSourceExactPairTests : IDisposable
         Assert.Contains(sqlsA, s => s.Contains($"\"{SecretName}\"", StringComparison.Ordinal));
         Assert.Single(listA);
         Assert.Equal("Alice", listA[0].Name);
-        Assert.NotNull(listA[0].Owner);
-        Assert.Equal("PW-A", listA[0].Owner!.Password);
+        var ownerA = listA[0].Owner;
+        Assert.NotNull(ownerA);
+        Assert.Equal("PW-A", ownerA!.Password);
     }
 
     /// <summary>

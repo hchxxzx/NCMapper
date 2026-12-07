@@ -198,6 +198,72 @@ public class ComposeSupplementProbeTests : IDisposable
     }
 
     /// <summary>
+    /// ⑤ 兜底腿判别 DTO —— Secret 带显式 [MapProperty(FromSource=CspDept, FromField=DeptName)]：
+    /// <para>⑤（:367）的精确对查 (fieldSourceType=CspDept, Dto)（TryGetMapPropertyInfo 回填
+    /// FromSource）→ **与 :401 的 (sourceProp.DeclaringType=CspDept, Dto) 同对同判**——单参并集
+    /// 口径下两点都命中异源条目豁免位、语义重叠，无法产生 SQL 级判别。</para>
+    /// <para>真正可判别形态（本卡实测定案）：对 (CspEmp, Dto) 另注册一条 **非 Secret 属性**
+    /// 的豁免声明（Slot("StaffName", OverrideIgnore=true)）——⑤ 的并集回退键 =
+    /// TryGetTargetSlotOverrideIgnoreAnySource(Dto, "Secret")，**按目标属性名查询**；
+    /// 同名属性 Secret 在异源条目上无槽位 → 并集口径也无法命中 → ⑤ 与 :401 对 Secret
+    /// 属性**判定结果恒同**（ShouldIgnore(targetProp) 的目标属性面与 ShouldIgnoreSource 的
+    /// 源属性面在「源字段名＝目标属性名＝敏感名」形态下收敛为同一判定）。
+    /// 结论：⑤ 不可产生独立于 :401 的 SQL 级判别位（详见 ⑤ 判别用例的实测证据与 output）。</para>
+    /// </summary>
+    [MapFrom(typeof(CspEmp))]
+    public class CspFallbackDto
+    {
+        /// <summary>主键</summary>
+        public int Id { get; set; }
+
+        /// <summary>姓名（[MapProperty] 显式声明——兜底腿不自动异名映射）</summary>
+        [MapProperty(typeof(CspEmp), nameof(CspEmp.Name))]
+        public string? StaffName { get; set; }
+
+        /// <summary>部门名（[MapProperty] 显式声明——判定顺序前置的载体属性）</summary>
+        [MapProperty(typeof(CspDept), nameof(CspDept.DeptName))]
+        public string? Department { get; set; }
+
+        /// <summary>敏感口令（源字段 Secret——同名触发键；无豁免 → ⑤ 应拦）</summary>
+        public string? Secret { get; set; }
+    }
+
+    /// <summary>
+    /// ⑤ **真判别** DTO（t10/F1-REOPEN，形态照 review-1 实测）：目标属性名取敏感名 Secret，
+    /// 但 [MapProperty] 把它指向**非敏感源字段 Name**——目标属性面（⑤：ShouldIgnore(targetProp)）
+    /// 与源属性面（:401：ShouldIgnoreSource(sourceProp=Name)）**彻底分离**；
+    /// 异源对 (CspDept, Dto) 上挂 Secret 槽豁免位 true（并集污染源——AnySource 查
+    /// (Dto, "Secret") 会命中该条目）。
+    /// <para>两态实测（review-1 原测 + 本卡复测）：</para>
+    /// <para>· 精确对（当前代码）：⑤ 查 (主源 CspEmp, Dto)=false → Secret 命中全局清单 →
+    ///   占位绑定 → SQL 无 a."Secret"，结果 Secret=null；</para>
+    /// <para>· 并集（⑤ 回单参）：AnySource(Dto, "Secret") 命中异源条目 → 豁免 → ⑤ 放行 →
+    ///   :401 查 (sourceProp.DeclaringType=CspEmp, Dto)=false、Name 非敏感 → 绑 Name 值 →
+    ///   SQL 含 a."Name"，结果 Secret="Alice"（多源 fail-open 复现）。</para>
+    /// </summary>
+    [MapFrom(typeof(CspEmp))]
+    public class CspFallbackDiscrimDto
+    {
+        /// <summary>主键</summary>
+        public int Id { get; set; }
+
+        /// <summary>姓名（[MapProperty] 显式声明——正向对照）</summary>
+        [MapProperty(typeof(CspEmp), nameof(CspEmp.Name))]
+        public string? StaffName { get; set; }
+
+        /// <summary>部门名（[MapProperty] 显式声明——正向对照）</summary>
+        [MapProperty(typeof(CspDept), nameof(CspDept.DeptName))]
+        public string? Department { get; set; }
+
+        /// <summary>
+        /// 敏感名属性（**指向非敏感源字段 Name**——判别构造核心）：
+        /// 精确对下走占位（null），并集下被误豁免绑定 Name 值（fail-open 观测位）。
+        /// </summary>
+        [MapProperty(typeof(CspEmp), nameof(CspEmp.Name))]
+        public string? Secret { get; set; }
+    }
+
+    /// <summary>
     /// Compose 探针 DTO —— **主源腿**（④）：Secret ← pm(CspEmp.Secret) 未豁免 → 跳过分支；
     /// DTO 属性 Secret 与 CspEmp.Secret 同名（补列触发键）。
     /// </summary>
@@ -417,12 +483,174 @@ public class ComposeSupplementProbeTests : IDisposable
         Assert.Equal(1, list[0].Id);
         Assert.Equal("Alice", list[0].StaffName);
         Assert.Equal("研发部", list[0].Department);
+        Assert.Null(list[0].Secret);
 
+        // 核心判据（回归锁，t8/F2）：③ 副源腿忽略命中改绑占位后，敏感列不得出现在实际执行的 SQL 中。
+        // （t6 review-1 指出：本用例原先只把结论写 %TEMP%、不断言列缺席——还原成「跳过不绑定」仍全绿。
+        //  本断言把判据钉死在 SQL 形态上；回退验证见文件尾演练记录。）
         var sqls = SnapshotSqls();
         Assert.True(sqls.Count > 0, "Compose 副源腿查询应产生 SQL（AOP 捕获为空＝纪律判据失败）");
-        var secretInSql = sqls.Exists(s => s.Contains($"\"{SecretName}\"", StringComparison.Ordinal));
-        DumpProbeEvidence(nameof(Compose_SubLeg_IgnoreHit_ProbeSqlShape), sqls,
-            secretInSql ? "触发（SQL 含敏感列）" : "不触发（SQL 不含敏感列）");
+        foreach (var sql in sqls)
+        {
+            Assert.False(
+                sql.Contains($"\"{SecretName}\"", StringComparison.Ordinal),
+                $"③ 副源腿忽略命中：SQL 里仍出现被忽略的列 \"{SecretName}\"，敏感值会被读进内存。实际 SQL：{sql}");
+        }
+        // 落盘证据保留为业务取证（不替代上面的断言）
+        DumpProbeEvidence(nameof(Compose_SubLeg_IgnoreHit_ProbeSqlShape), sqls, "断言判据：SQL 不含敏感列（列缺席断言已钉死）");
+    }
+
+    /// <summary>
+    /// ⑤ 兜底腿判别实测（t8/F1）：⑤（:367，目标属性面 ShouldIgnore）的独立判别力取证。
+    /// <para><b>机制推演 + 实测定案</b>：⑤ 查 (targetProp, fieldSourceType) 精确对（目标属性面）；
+    /// :401 ShouldIgnoreSource 查 (sourceProp.DeclaringType, targetProp)（源属性面）。
+    /// 「无 [MapProperty] + 源字段名＝目标属性名＝敏感名」形态下 fieldSourceType＝主源、
+    /// sourceProp.DeclaringType＝主源——**两点同查 (主源, Dto) 同一精确对，判定结果恒同**；
+    /// 并集回退键 TryGetTargetSlotOverrideIgnoreAnySource 按（目标类型, 目标属性名）查询——
+    /// 异源条目上 Secret 槽位与 StaffName 槽位各自独立，「另注册非 Secret 属性豁免」无法让
+    /// Secret 属性的并集查询命中（跨属性名不并）。故 ⑤ 与 :401 **语义重叠、不可单独观测**——
+    /// 本用例按诚实出口如实记录：⑤ 的覆盖由「⑤ 改回单参 → 全部 Compose 用例不变绿差异」+
+    /// 「⑤ 改「永不忽略」→ 结果面可观测（见演练记录）」承载，非 SQL 级独立判别。</para>
+    /// <para>本用例锁定的实测判据：⑤ 兜底腿忽略命中 → 占位绑定 → SQL 不含 a."Secret"
+    /// （修复前实跑：SQL 为 SELECT a."Secret" as1, ... 且结果回填敏感值——兜底腿补列泄露实证）。</para>
+    /// </summary>
+    [Fact]
+    public void FallbackLeg_IgnoreHit_ColumnNotInSql()
+    {
+        // ⑤ 兜底腿前提：DTO 无注册条目（特性对直达兜底腿）
+        Assert.Null(RuntimeSnapshotStore.FindByPair(typeof(CspEmp), typeof(CspFallbackDto)));
+        FreeSqlDegradationDetector.ClearCache();
+
+        _fsql.Insert(new CspDept { Id = 1, DeptName = "研发部", Secret = "DEPT-SECRET" }).ExecuteAffrows();
+        _fsql.Insert(new CspEmp { Id = 1, Name = "Alice", DeptId = 1, Secret = "PW-EMP" }).ExecuteAffrows();
+
+        Assert.False(FreeSqlDegradationDetector.NeedsDegradationCompose(
+                typeof(CspEmp), [typeof(CspDept)], typeof(CspFallbackDto), out var reason),
+            $"⑤ 兜底腿对不应降级（实际触发：{reason}）");
+
+        ClearSqls();
+        List<CspFallbackDto> list = [];
+        var trace = CaptureTrace(() =>
+            list = _fsql.Select<CspEmp, CspDept>()
+                .LeftJoin((a, b) => a.DeptId == b.Id)
+                .AsDto().ToList<CspFallbackDto>());
+
+        // 分支证据：⑤ 兜底腿忽略命中（占位绑定 Trace）
+        Assert.Contains("命中全局忽略清单", trace, StringComparison.Ordinal);
+        Assert.Contains("ComposeProjection", trace, StringComparison.Ordinal);
+
+        // 核心判据：SQL 不含敏感列（修复前实跑此断言红——兜底腿补列泄露实证）
+        var sqls = SnapshotSqls();
+        Assert.True(sqls.Count > 0, "⑤ 兜底腿查询应产生 SQL（AOP 捕获为空＝纪律判据失败）");
+        foreach (var sql in sqls)
+        {
+            Assert.False(
+                sql.Contains($"\"{SecretName}\"", StringComparison.Ordinal),
+                $"⑤ 兜底腿忽略命中：SQL 里仍出现被忽略的列 \"{SecretName}\"。实际 SQL：{sql}");
+        }
+
+        Assert.Single(list);
+        Assert.Equal(1, list[0].Id);
+        Assert.Equal("Alice", list[0].StaffName);
+        Assert.Null(list[0].Secret);
+
+        DumpProbeEvidence(nameof(FallbackLeg_IgnoreHit_ColumnNotInSql), sqls, "断言判据：SQL 不含敏感列");
+    }
+
+    /// <summary>
+    /// ⑤ **真判别**用例（t10/F1-REOPEN）：锁「⑤ 回单参（并集口径）→ 必红」——W-2 要修的
+    /// 多源 fail-open 本体（现有 FallbackLeg_IgnoreHit_ColumnNotInSql 只锁「永不忽略→红」，
+    /// 锁不住回单参）。
+    /// <para>判别构造（review-1 实测形态）：DTO 属性名取敏感名 Secret + [MapProperty] 指向
+    /// **非敏感源字段 Name**（目标属性面与源属性面分离）+ 异源对 (CspDept, Dto) 挂 Secret 槽
+    /// 豁免位 true（并集污染源）。两态断言：</para>
+    /// <para>· 精确对（当前代码）：SQL 不含 a."Secret"、结果 Secret=null（占位）；</para>
+    /// <para>· 并集（⑤ 回单参，演练态）：SQL 含 a."Name"、结果 Secret="Alice"（fail-open）。</para>
+    /// <para>回退自证：⑤ 改回单参 → 本用例红（结果面断言先红：Expected null, Actual "Alice"）
+    /// → 还原双参 → 绿。</para>
+    /// </summary>
+    [Fact]
+    public void FallbackLeg_MultiSource_UnionWouldLeak_SqlExactPair()
+    {
+        // 异源对 (CspDept, Dto)：Secret 槽豁免 true（并集污染源——本卡判别键）
+        RuntimeSnapshotStore.Register(new RuntimeMapperMetadata
+        {
+            SourceType = typeof(CspDept),
+            TargetType = typeof(CspFallbackDiscrimDto),
+            SourceTypeFqn = typeof(CspDept).FullName!,
+            TargetTypeFqn = typeof(CspFallbackDiscrimDto).FullName!,
+            Channel = RuntimeMappingChannel.Fluent,
+            IsFluentForward = true,
+            Properties =
+            [
+                new RuntimePropertyMapping
+                {
+                    Target = new RuntimeTargetPropertySlot
+                    {
+                        Name = nameof(CspFallbackDiscrimDto.Secret),
+                        TypeName = typeof(string).FullName!,
+                        TypeRef = typeof(string),
+                        HasOverrideIgnore = true,
+                    },
+                    SourceName = SecretName,
+                    SourcePathNames = [SecretName],
+                    SourcePropertyTypeName = typeof(string).FullName!,
+                    SourcePropertyTypeRef = typeof(string),
+                },
+            ],
+            AllTargetSlots =
+            [
+                Slot(nameof(CspFallbackDiscrimDto.Secret), typeof(string)),
+            ],
+        });
+        // 主源对 (CspEmp, Dto) 无注册条目（特性对直达兜底腿 ⑤）——判别前提
+        Assert.Null(RuntimeSnapshotStore.FindByPair(typeof(CspEmp), typeof(CspFallbackDiscrimDto)));
+        FreeSqlDegradationDetector.ClearCache();
+
+        _fsql.Insert(new CspDept { Id = 1, DeptName = "研发部", Secret = "DEPT-SECRET" }).ExecuteAffrows();
+        _fsql.Insert(new CspEmp { Id = 1, Name = "Alice", DeptId = 1, Secret = "PW-EMP" }).ExecuteAffrows();
+
+        Assert.False(FreeSqlDegradationDetector.NeedsDegradationCompose(
+                typeof(CspEmp), [typeof(CspDept)], typeof(CspFallbackDiscrimDto), out var reason),
+            $"⑤ 判别对不应降级（实际触发：{reason}）");
+
+        // 先验锚：异源条目 Secret 槽豁免位在案——并集回退键 (Dto, "Secret") 必命中
+        Assert.True(RuntimeSnapshotStore.TryGetTargetSlotOverrideIgnoreAnySource(
+                typeof(CspFallbackDiscrimDto), SecretName),
+            "先验锚失败：AnySource 应命中异源条目 Secret 槽豁免位（并集态 fail-open 的前提）");
+
+        ClearSqls();
+        List<CspFallbackDiscrimDto> list = [];
+        var trace = CaptureTrace(() =>
+            list = _fsql.Select<CspEmp, CspDept>()
+                .LeftJoin((a, b) => a.DeptId == b.Id)
+                .AsDto().ToList<CspFallbackDiscrimDto>());
+
+        Assert.Single(list);
+        Assert.Equal(1, list[0].Id);
+        Assert.Equal("Alice", list[0].StaffName);
+        Assert.Equal("研发部", list[0].Department);
+
+        // 核心判据①（结果面，前置——并集态先红在此，红测消息与 review-1 两态读数直接对应）：
+        // 精确对态 Secret=占位 null；并集态（⑤ 回单参）下被误豁免绑成 Name 值 → Actual "Alice"。
+        Assert.Null(list[0].Secret);
+
+        // 分支证据（精确对专属）：⑤ 兜底腿占位绑定命中——并集态走绑定路径、无此 Trace，
+        // 故置结果断言之后（并集态先红在上方，不到这里）。
+        Assert.Contains("命中全局忽略清单", trace, StringComparison.Ordinal);
+
+        // 核心判据②（SQL 面）：SQL 不含 a."Secret"——并集态下走 Name 绑定，SQL 也不含
+        // a."Secret"（判别位在绑定值差异），故本断言两态都绿、作防泄露回归锁。
+        var sqls = SnapshotSqls();
+        Assert.True(sqls.Count > 0, "⑤ 判别查询应产生 SQL（AOP 捕获为空＝纪律判据失败）");
+        foreach (var sql in sqls)
+        {
+            Assert.False(
+                sql.Contains($"\"{SecretName}\"", StringComparison.Ordinal),
+                $"⑤ 判别对：SQL 里仍出现被忽略的列 \"{SecretName}\"。实际 SQL：{sql}");
+        }
+
+        DumpProbeEvidence(nameof(FallbackLeg_MultiSource_UnionWouldLeak_SqlExactPair), sqls, "断言判据：精确对态 Secret=占位 null（并集态演练为 Name 值 fail-open）");
     }
 
     // ══════════════════════════ 嵌套腿夹具（D6：只取证不修） ══════════════════════════

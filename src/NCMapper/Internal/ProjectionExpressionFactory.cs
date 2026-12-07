@@ -748,7 +748,7 @@ namespace NCMapper.Internal
         /// <summary>
         /// 为单个目标属性构建值表达式（带忽略命中出参）—— 区分「命中忽略」与「无匹配」两种 null 成因。
         /// <para><b>为什么需要区分</b>：源字段命中全局忽略清单时，本方法经
-        /// <see cref="BuildSingleSourceProjection(string,Type,Expression,List{PropertyInfo},ProjectionStrategy,PropertyInfo,bool)"/>
+        /// <see cref="BuildSingleSourceProjection(string,Type,Expression,List{PropertyInfo},ProjectionStrategy,PropertyInfo,out bool)"/>
         /// 拿到 null 并原样返回，与「源字段不存在/类型不可转换」的 null 不可区分。顶层兜底腿
         /// （<c>:576</c> → <c>:788</c> 活路径）因此按「跳过不绑定」处理，触发 FreeSql 根层隐式补列，
         /// 被压掉的敏感列重新进 SELECT（REQ-20261206-05）。调用方据 <paramref name="ignored"/>
@@ -1131,7 +1131,7 @@ namespace NCMapper.Internal
 
         /// <summary>
         /// 命名约定扁平化（带忽略命中出参）—— 区分「叶节点命中忽略」与「无候选路径可匹配」两种失败。
-        /// <para><b>为什么需要区分</b>：与 <see cref="TryBuildDotPathExpression(Expression,Type,string,ProjectionStrategy,PropertyInfo,bool)"/>
+        /// <para><b>为什么需要区分</b>：与 <see cref="TryBuildDotPathExpression(Expression,Type,string,ProjectionStrategy,PropertyInfo,out bool)"/>
         /// 同因——两种失败都返回 null，调用方按「跳过不绑定」处理会触发 FreeSql 根层隐式补列，
         /// 把被忽略的敏感列重新查出来（REQ-20261206-05）。</para>
         /// <para>判定口径与本方法不带出参的重载逐字一致：命中忽略时对**最终选中的候选路径**叶节点判定一次，

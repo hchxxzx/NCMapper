@@ -34741,6 +34741,1040 @@ namespace NCMapper.Generated
         }
 
         /// <summary>
+        /// 源生成器核心映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto（无 Action，热路径）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto? Map_FlatSrcA_To_FlatDto(NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA src)
+        {
+            if (src is null) return null;
+            var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto
+            {
+                Id = src.Id,
+                Name = src.Name,
+                InnerSecret = src.Inner?.Secret
+            };
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto（带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto? Map_FlatSrcA_To_FlatDto_WithAction(NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA src, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto>? action)
+        {
+            var dst = Map_FlatSrcA_To_FlatDto(src);
+            if (dst != null) action?.Invoke(src, dst);
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器更新映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto（更新已有目标对象，带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void Map_FlatSrcA_To_FlatDto_Update(NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA src, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto dst, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto>? action)
+        {
+            if (src is null || dst is null) return;
+            dst.Id = src.Id;
+            dst.Name = src.Name;
+            dst.InnerSecret = src.Inner?.Secret;
+            action?.Invoke(src, dst);
+        }
+
+        /// <summary>
+        /// 源生成器列表映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA → List&lt;NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto&gt;（内联赋值循环 + 预分配容量）
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto> MapList_FlatSrcA_To_FlatDto(System.Collections.Generic.IEnumerable<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA> sources)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (sources is NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA[] arr)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto>(arr.Length);
+                for (int i = 0; i < arr.Length; i++)
+                {
+                    var src = arr[i];
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto
+                    {
+                        Id = src.Id,
+                        Name = src.Name,
+                        InnerSecret = src.Inner?.Secret
+                    };
+                    list.Add(dst);
+                }
+                return list;
+            }
+            if (sources is System.Collections.Generic.ICollection<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA> coll)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto>(coll.Count);
+                foreach (var src in coll)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto
+                    {
+                        Id = src.Id,
+                        Name = src.Name,
+                        InnerSecret = src.Inner?.Secret
+                    };
+                    list.Add(dst);
+                }
+                return list;
+            }
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto>();
+                foreach (var src in sources)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto
+                    {
+                        Id = src.Id,
+                        Name = src.Name,
+                        InnerSecret = src.Inner?.Secret
+                    };
+                    list.Add(dst);
+                }
+                return list;
+            }
+        }
+
+        /// <summary>
+        /// 源生成器列表映射（带 Action 回调）：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA → List&lt;NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto&gt;
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <param name="action">每个元素映射后的回调</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        public static System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto> MapList_FlatSrcA_To_FlatDto(System.Collections.Generic.IEnumerable<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA> sources, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto>? action)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (action is null) return MapList_FlatSrcA_To_FlatDto(sources);
+            var list = new System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto>();
+            foreach (var src in sources)
+            {
+                if (src is null)
+                {
+                    list.Add(null!);
+                    continue;
+                }
+                var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto
+                {
+                    Id = src.Id,
+                    Name = src.Name,
+                    InnerSecret = src.Inner?.Secret
+                };
+                action(src, dst);
+                list.Add(dst);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// 源生成器批量就地映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto[]（内联赋值循环，仅覆盖映射字段；复用场景顶层零分配）
+        /// </summary>
+        /// <param name="sources">源集合</param>
+        /// <param name="destination">预分配目标数组（调用方负责初始化每个元素；null 槽位 no-op 跳过，C5）</param>
+        /// <param name="action">每个元素映射后的回调，可为 null</param>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void MapListInto_FlatSrcA_To_FlatDto(System.Collections.Generic.IList<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA> sources, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto[] destination, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto>? action)
+        {
+            if (sources is null || destination is null) return;
+            if (sources is NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA[] srcArr)
+            {
+                for (int i = 0; i < srcArr.Length; i++)
+                {
+                    var src = srcArr[i];
+                    if (src is null) continue;
+                    var dst = destination[i];
+                    if (dst is null) continue;
+                    dst.Id = src.Id;
+                    dst.Name = src.Name;
+                    dst.InnerSecret = src.Inner?.Secret;
+                    action?.Invoke(src, dst);
+                }
+                return;
+            }
+            for (int i = 0; i < sources.Count; i++)
+            {
+                var src = sources[i];
+                if (src is null) continue;
+                var dst = destination[i];
+                if (dst is null) continue;
+                dst.Id = src.Id;
+                dst.Name = src.Name;
+                dst.InnerSecret = src.Inner?.Secret;
+                action?.Invoke(src, dst);
+            }
+        }
+
+        /// <summary>
+        /// 源生成器核心映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA（无 Action，热路径）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA? Map_FlatDto_To_FlatSrcA(NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto src)
+        {
+            if (src is null) return null;
+            var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA();
+            dst.Id = src.Id;
+            dst.Name = src.Name;
+            if (src.InnerSecret != null)
+            {
+                if (dst.Inner == null) dst.Inner = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatInner();
+                dst.Inner.Secret = src.InnerSecret;
+            }
+            else if (dst.Inner != null)
+            {
+                dst.Inner.Secret = null;
+            }
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA（带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA? Map_FlatDto_To_FlatSrcA_WithAction(NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto src, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA>? action)
+        {
+            var dst = Map_FlatDto_To_FlatSrcA(src);
+            if (dst != null) action?.Invoke(src, dst);
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器更新映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA（更新已有目标对象，带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void Map_FlatDto_To_FlatSrcA_Update(NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto src, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA dst, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA>? action)
+        {
+            if (src is null || dst is null) return;
+            dst.Id = src.Id;
+            dst.Name = src.Name;
+            if (src.InnerSecret != null)
+            {
+                if (dst.Inner == null) dst.Inner = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatInner();
+                dst.Inner.Secret = src.InnerSecret;
+            }
+            else if (dst.Inner != null)
+            {
+                dst.Inner.Secret = null;
+            }
+            action?.Invoke(src, dst);
+        }
+
+        /// <summary>
+        /// 源生成器列表映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto → List&lt;NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA&gt;（内联赋值循环 + 预分配容量）
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA> MapList_FlatDto_To_FlatSrcA(System.Collections.Generic.IEnumerable<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto> sources)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (sources is NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto[] arr)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA>(arr.Length);
+                for (int i = 0; i < arr.Length; i++)
+                {
+                    var src = arr[i];
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA();
+                    dst.Id = src.Id;
+                    dst.Name = src.Name;
+                    if (src.InnerSecret != null)
+                    {
+                        if (dst.Inner == null) dst.Inner = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatInner();
+                        dst.Inner.Secret = src.InnerSecret;
+                    }
+                    else if (dst.Inner != null)
+                    {
+                        dst.Inner.Secret = null;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+            if (sources is System.Collections.Generic.ICollection<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto> coll)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA>(coll.Count);
+                foreach (var src in coll)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA();
+                    dst.Id = src.Id;
+                    dst.Name = src.Name;
+                    if (src.InnerSecret != null)
+                    {
+                        if (dst.Inner == null) dst.Inner = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatInner();
+                        dst.Inner.Secret = src.InnerSecret;
+                    }
+                    else if (dst.Inner != null)
+                    {
+                        dst.Inner.Secret = null;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA>();
+                foreach (var src in sources)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA();
+                    dst.Id = src.Id;
+                    dst.Name = src.Name;
+                    if (src.InnerSecret != null)
+                    {
+                        if (dst.Inner == null) dst.Inner = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatInner();
+                        dst.Inner.Secret = src.InnerSecret;
+                    }
+                    else if (dst.Inner != null)
+                    {
+                        dst.Inner.Secret = null;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+        }
+
+        /// <summary>
+        /// 源生成器列表映射（带 Action 回调）：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto → List&lt;NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA&gt;
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <param name="action">每个元素映射后的回调</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        public static System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA> MapList_FlatDto_To_FlatSrcA(System.Collections.Generic.IEnumerable<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto> sources, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA>? action)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (action is null) return MapList_FlatDto_To_FlatSrcA(sources);
+            var list = new System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA>();
+            foreach (var src in sources)
+            {
+                if (src is null)
+                {
+                    list.Add(null!);
+                    continue;
+                }
+                var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA();
+                dst.Id = src.Id;
+                dst.Name = src.Name;
+                if (src.InnerSecret != null)
+                {
+                    if (dst.Inner == null) dst.Inner = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatInner();
+                    dst.Inner.Secret = src.InnerSecret;
+                }
+                else if (dst.Inner != null)
+                {
+                    dst.Inner.Secret = null;
+                }
+                action(src, dst);
+                list.Add(dst);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// 源生成器核心映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto（无 Action，热路径）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto? Map_RevEntityA_To_RevDto(NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA src)
+        {
+            if (src is null) return null;
+            var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto
+            {
+                Id = src.Id,
+                Name = src.Name,
+                InnerSecret = src.Inner?.Secret
+            };
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto（带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto? Map_RevEntityA_To_RevDto_WithAction(NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA src, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto>? action)
+        {
+            var dst = Map_RevEntityA_To_RevDto(src);
+            if (dst != null) action?.Invoke(src, dst);
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器更新映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto（更新已有目标对象，带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void Map_RevEntityA_To_RevDto_Update(NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA src, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto dst, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto>? action)
+        {
+            if (src is null || dst is null) return;
+            dst.Id = src.Id;
+            dst.Name = src.Name;
+            dst.InnerSecret = src.Inner?.Secret;
+            action?.Invoke(src, dst);
+        }
+
+        /// <summary>
+        /// 源生成器列表映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA → List&lt;NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto&gt;（内联赋值循环 + 预分配容量）
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto> MapList_RevEntityA_To_RevDto(System.Collections.Generic.IEnumerable<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA> sources)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (sources is NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA[] arr)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto>(arr.Length);
+                for (int i = 0; i < arr.Length; i++)
+                {
+                    var src = arr[i];
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto
+                    {
+                        Id = src.Id,
+                        Name = src.Name,
+                        InnerSecret = src.Inner?.Secret
+                    };
+                    list.Add(dst);
+                }
+                return list;
+            }
+            if (sources is System.Collections.Generic.ICollection<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA> coll)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto>(coll.Count);
+                foreach (var src in coll)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto
+                    {
+                        Id = src.Id,
+                        Name = src.Name,
+                        InnerSecret = src.Inner?.Secret
+                    };
+                    list.Add(dst);
+                }
+                return list;
+            }
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto>();
+                foreach (var src in sources)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto
+                    {
+                        Id = src.Id,
+                        Name = src.Name,
+                        InnerSecret = src.Inner?.Secret
+                    };
+                    list.Add(dst);
+                }
+                return list;
+            }
+        }
+
+        /// <summary>
+        /// 源生成器列表映射（带 Action 回调）：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA → List&lt;NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto&gt;
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <param name="action">每个元素映射后的回调</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        public static System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto> MapList_RevEntityA_To_RevDto(System.Collections.Generic.IEnumerable<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA> sources, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto>? action)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (action is null) return MapList_RevEntityA_To_RevDto(sources);
+            var list = new System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto>();
+            foreach (var src in sources)
+            {
+                if (src is null)
+                {
+                    list.Add(null!);
+                    continue;
+                }
+                var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto
+                {
+                    Id = src.Id,
+                    Name = src.Name,
+                    InnerSecret = src.Inner?.Secret
+                };
+                action(src, dst);
+                list.Add(dst);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// 源生成器批量就地映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto[]（内联赋值循环，仅覆盖映射字段；复用场景顶层零分配）
+        /// </summary>
+        /// <param name="sources">源集合</param>
+        /// <param name="destination">预分配目标数组（调用方负责初始化每个元素；null 槽位 no-op 跳过，C5）</param>
+        /// <param name="action">每个元素映射后的回调，可为 null</param>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void MapListInto_RevEntityA_To_RevDto(System.Collections.Generic.IList<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA> sources, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto[] destination, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto>? action)
+        {
+            if (sources is null || destination is null) return;
+            if (sources is NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA[] srcArr)
+            {
+                for (int i = 0; i < srcArr.Length; i++)
+                {
+                    var src = srcArr[i];
+                    if (src is null) continue;
+                    var dst = destination[i];
+                    if (dst is null) continue;
+                    dst.Id = src.Id;
+                    dst.Name = src.Name;
+                    dst.InnerSecret = src.Inner?.Secret;
+                    action?.Invoke(src, dst);
+                }
+                return;
+            }
+            for (int i = 0; i < sources.Count; i++)
+            {
+                var src = sources[i];
+                if (src is null) continue;
+                var dst = destination[i];
+                if (dst is null) continue;
+                dst.Id = src.Id;
+                dst.Name = src.Name;
+                dst.InnerSecret = src.Inner?.Secret;
+                action?.Invoke(src, dst);
+            }
+        }
+
+        /// <summary>
+        /// 源生成器核心映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA（无 Action，热路径）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA? Map_RevDto_To_RevEntityA(NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto src)
+        {
+            if (src is null) return null;
+            var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA();
+            dst.Id = src.Id;
+            dst.Name = src.Name;
+            if (src.InnerSecret != null)
+            {
+                if (dst.Inner == null) dst.Inner = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevInner();
+                dst.Inner.Secret = src.InnerSecret;
+            }
+            else if (dst.Inner != null)
+            {
+                dst.Inner.Secret = null;
+            }
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA（带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA? Map_RevDto_To_RevEntityA_WithAction(NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto src, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA>? action)
+        {
+            var dst = Map_RevDto_To_RevEntityA(src);
+            if (dst != null) action?.Invoke(src, dst);
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器更新映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA（更新已有目标对象，带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void Map_RevDto_To_RevEntityA_Update(NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto src, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA dst, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA>? action)
+        {
+            if (src is null || dst is null) return;
+            dst.Id = src.Id;
+            dst.Name = src.Name;
+            if (src.InnerSecret != null)
+            {
+                if (dst.Inner == null) dst.Inner = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevInner();
+                dst.Inner.Secret = src.InnerSecret;
+            }
+            else if (dst.Inner != null)
+            {
+                dst.Inner.Secret = null;
+            }
+            action?.Invoke(src, dst);
+        }
+
+        /// <summary>
+        /// 源生成器列表映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto → List&lt;NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA&gt;（内联赋值循环 + 预分配容量）
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA> MapList_RevDto_To_RevEntityA(System.Collections.Generic.IEnumerable<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto> sources)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (sources is NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto[] arr)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA>(arr.Length);
+                for (int i = 0; i < arr.Length; i++)
+                {
+                    var src = arr[i];
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA();
+                    dst.Id = src.Id;
+                    dst.Name = src.Name;
+                    if (src.InnerSecret != null)
+                    {
+                        if (dst.Inner == null) dst.Inner = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevInner();
+                        dst.Inner.Secret = src.InnerSecret;
+                    }
+                    else if (dst.Inner != null)
+                    {
+                        dst.Inner.Secret = null;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+            if (sources is System.Collections.Generic.ICollection<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto> coll)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA>(coll.Count);
+                foreach (var src in coll)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA();
+                    dst.Id = src.Id;
+                    dst.Name = src.Name;
+                    if (src.InnerSecret != null)
+                    {
+                        if (dst.Inner == null) dst.Inner = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevInner();
+                        dst.Inner.Secret = src.InnerSecret;
+                    }
+                    else if (dst.Inner != null)
+                    {
+                        dst.Inner.Secret = null;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA>();
+                foreach (var src in sources)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA();
+                    dst.Id = src.Id;
+                    dst.Name = src.Name;
+                    if (src.InnerSecret != null)
+                    {
+                        if (dst.Inner == null) dst.Inner = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevInner();
+                        dst.Inner.Secret = src.InnerSecret;
+                    }
+                    else if (dst.Inner != null)
+                    {
+                        dst.Inner.Secret = null;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+        }
+
+        /// <summary>
+        /// 源生成器列表映射（带 Action 回调）：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto → List&lt;NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA&gt;
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <param name="action">每个元素映射后的回调</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        public static System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA> MapList_RevDto_To_RevEntityA(System.Collections.Generic.IEnumerable<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto> sources, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA>? action)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (action is null) return MapList_RevDto_To_RevEntityA(sources);
+            var list = new System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA>();
+            foreach (var src in sources)
+            {
+                if (src is null)
+                {
+                    list.Add(null!);
+                    continue;
+                }
+                var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA();
+                dst.Id = src.Id;
+                dst.Name = src.Name;
+                if (src.InnerSecret != null)
+                {
+                    if (dst.Inner == null) dst.Inner = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevInner();
+                    dst.Inner.Secret = src.InnerSecret;
+                }
+                else if (dst.Inner != null)
+                {
+                    dst.Inner.Secret = null;
+                }
+                action(src, dst);
+                list.Add(dst);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// 源生成器核心映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto（无 Action，热路径）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto? Map_PlanEntityA_To_PlanDto(NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA src)
+        {
+            if (src is null) return null;
+            var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto
+            {
+                Id = src.Id,
+                Secret = src.Secret
+            };
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto（带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto? Map_PlanEntityA_To_PlanDto_WithAction(NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA src, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto>? action)
+        {
+            var dst = Map_PlanEntityA_To_PlanDto(src);
+            if (dst != null) action?.Invoke(src, dst);
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器更新映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto（更新已有目标对象，带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void Map_PlanEntityA_To_PlanDto_Update(NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA src, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto dst, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto>? action)
+        {
+            if (src is null || dst is null) return;
+            dst.Id = src.Id;
+            dst.Secret = src.Secret;
+            action?.Invoke(src, dst);
+        }
+
+        /// <summary>
+        /// 源生成器列表映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA → List&lt;NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto&gt;（内联赋值循环 + 预分配容量）
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto> MapList_PlanEntityA_To_PlanDto(System.Collections.Generic.IEnumerable<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA> sources)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (sources is NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA[] arr)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto>(arr.Length);
+                for (int i = 0; i < arr.Length; i++)
+                {
+                    var src = arr[i];
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto
+                    {
+                        Id = src.Id,
+                        Secret = src.Secret
+                    };
+                    list.Add(dst);
+                }
+                return list;
+            }
+            if (sources is System.Collections.Generic.ICollection<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA> coll)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto>(coll.Count);
+                foreach (var src in coll)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto
+                    {
+                        Id = src.Id,
+                        Secret = src.Secret
+                    };
+                    list.Add(dst);
+                }
+                return list;
+            }
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto>();
+                foreach (var src in sources)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto
+                    {
+                        Id = src.Id,
+                        Secret = src.Secret
+                    };
+                    list.Add(dst);
+                }
+                return list;
+            }
+        }
+
+        /// <summary>
+        /// 源生成器列表映射（带 Action 回调）：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA → List&lt;NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto&gt;
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <param name="action">每个元素映射后的回调</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        public static System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto> MapList_PlanEntityA_To_PlanDto(System.Collections.Generic.IEnumerable<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA> sources, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto>? action)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (action is null) return MapList_PlanEntityA_To_PlanDto(sources);
+            var list = new System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto>();
+            foreach (var src in sources)
+            {
+                if (src is null)
+                {
+                    list.Add(null!);
+                    continue;
+                }
+                var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto
+                {
+                    Id = src.Id,
+                    Secret = src.Secret
+                };
+                action(src, dst);
+                list.Add(dst);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// 源生成器批量就地映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto[]（内联赋值循环，仅覆盖映射字段；复用场景顶层零分配）
+        /// </summary>
+        /// <param name="sources">源集合</param>
+        /// <param name="destination">预分配目标数组（调用方负责初始化每个元素；null 槽位 no-op 跳过，C5）</param>
+        /// <param name="action">每个元素映射后的回调，可为 null</param>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void MapListInto_PlanEntityA_To_PlanDto(System.Collections.Generic.IList<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA> sources, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto[] destination, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto>? action)
+        {
+            if (sources is null || destination is null) return;
+            if (sources is NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA[] srcArr)
+            {
+                for (int i = 0; i < srcArr.Length; i++)
+                {
+                    var src = srcArr[i];
+                    if (src is null) continue;
+                    var dst = destination[i];
+                    if (dst is null) continue;
+                    dst.Id = src.Id;
+                    dst.Secret = src.Secret;
+                    action?.Invoke(src, dst);
+                }
+                return;
+            }
+            for (int i = 0; i < sources.Count; i++)
+            {
+                var src = sources[i];
+                if (src is null) continue;
+                var dst = destination[i];
+                if (dst is null) continue;
+                dst.Id = src.Id;
+                dst.Secret = src.Secret;
+                action?.Invoke(src, dst);
+            }
+        }
+
+        /// <summary>
+        /// 源生成器核心映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA（无 Action，热路径）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA? Map_PlanDto_To_PlanEntityA(NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto src)
+        {
+            if (src is null) return null;
+            var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA
+            {
+                Id = src.Id,
+                Secret = src.Secret
+            };
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA（带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA? Map_PlanDto_To_PlanEntityA_WithAction(NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto src, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA>? action)
+        {
+            var dst = Map_PlanDto_To_PlanEntityA(src);
+            if (dst != null) action?.Invoke(src, dst);
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器更新映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA（更新已有目标对象，带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void Map_PlanDto_To_PlanEntityA_Update(NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto src, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA dst, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA>? action)
+        {
+            if (src is null || dst is null) return;
+            dst.Id = src.Id;
+            dst.Secret = src.Secret;
+            action?.Invoke(src, dst);
+        }
+
+        /// <summary>
+        /// 源生成器列表映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto → List&lt;NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA&gt;（内联赋值循环 + 预分配容量）
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA> MapList_PlanDto_To_PlanEntityA(System.Collections.Generic.IEnumerable<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto> sources)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (sources is NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto[] arr)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA>(arr.Length);
+                for (int i = 0; i < arr.Length; i++)
+                {
+                    var src = arr[i];
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA
+                    {
+                        Id = src.Id,
+                        Secret = src.Secret
+                    };
+                    list.Add(dst);
+                }
+                return list;
+            }
+            if (sources is System.Collections.Generic.ICollection<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto> coll)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA>(coll.Count);
+                foreach (var src in coll)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA
+                    {
+                        Id = src.Id,
+                        Secret = src.Secret
+                    };
+                    list.Add(dst);
+                }
+                return list;
+            }
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA>();
+                foreach (var src in sources)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA
+                    {
+                        Id = src.Id,
+                        Secret = src.Secret
+                    };
+                    list.Add(dst);
+                }
+                return list;
+            }
+        }
+
+        /// <summary>
+        /// 源生成器列表映射（带 Action 回调）：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto → List&lt;NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA&gt;
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <param name="action">每个元素映射后的回调</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        public static System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA> MapList_PlanDto_To_PlanEntityA(System.Collections.Generic.IEnumerable<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto> sources, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA>? action)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (action is null) return MapList_PlanDto_To_PlanEntityA(sources);
+            var list = new System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA>();
+            foreach (var src in sources)
+            {
+                if (src is null)
+                {
+                    list.Add(null!);
+                    continue;
+                }
+                var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA
+                {
+                    Id = src.Id,
+                    Secret = src.Secret
+                };
+                action(src, dst);
+                list.Add(dst);
+            }
+            return list;
+        }
+
+        /// <summary>
         /// 源生成器核心映射：NCMapper.Tests.Runtime.OrmValidationProbeTests.ProbeEntity → NCMapper.Tests.Runtime.OrmValidationProbeTests.ProbeDto（无 Action，热路径）
         /// </summary>
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
@@ -100686,6 +101720,90 @@ namespace NCMapper.Generated
         }
 
         /// <summary>
+        /// 源生成器深拷贝：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA DeepCopy_FlatSrcA(NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA();
+            dst.Id = src.Id;
+            dst.Name = src.Name;
+            if (src.Inner is not null)
+                dst.Inner = NCMapper.Mapper.DeepCopy(src.Inner, ctx)!;
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器深拷贝：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto DeepCopy_FlatDto(NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto();
+            dst.Id = src.Id;
+            dst.Name = src.Name;
+            dst.InnerSecret = src.InnerSecret;
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器深拷贝：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA DeepCopy_RevEntityA(NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA();
+            dst.Id = src.Id;
+            dst.Name = src.Name;
+            if (src.Inner is not null)
+                dst.Inner = NCMapper.Mapper.DeepCopy(src.Inner, ctx)!;
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器深拷贝：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto DeepCopy_RevDto(NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto();
+            dst.Id = src.Id;
+            dst.Name = src.Name;
+            dst.InnerSecret = src.InnerSecret;
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器深拷贝：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA DeepCopy_PlanEntityA(NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA();
+            dst.Id = src.Id;
+            dst.Secret = src.Secret;
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器深拷贝：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto DeepCopy_PlanDto(NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto();
+            dst.Id = src.Id;
+            dst.Secret = src.Secret;
+            return dst;
+        }
+
+        /// <summary>
         /// 源生成器深拷贝：NCMapper.Tests.Runtime.OrmValidationProbeTests.ProbeEntity → NCMapper.Tests.Runtime.OrmValidationProbeTests.ProbeEntity（编译时生成，~100ns）
         /// </summary>
         public static NCMapper.Tests.Runtime.OrmValidationProbeTests.ProbeEntity DeepCopy_ProbeEntity(NCMapper.Tests.Runtime.OrmValidationProbeTests.ProbeEntity src, NCMapper.DeepCopyContext ctx)
@@ -106925,6 +108043,39 @@ namespace NCMapper.Generated
             {
                 SourceType = typeof(NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgRtT2Entity),
                 TargetType = typeof(NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgRtT2Dto),
+                Level = NCMapper.MapValidationLevel.OK,
+                MappedCount = 2,
+                TotalCount = 2,
+                UnmappedProperties = new System.Collections.Generic.List<string>(),
+                TypeMismatchProperties = new System.Collections.Generic.List<string>(),
+                Message = ""
+            });
+            results.Add(new NCMapper.MapValidationResult
+            {
+                SourceType = typeof(NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA),
+                TargetType = typeof(NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto),
+                Level = NCMapper.MapValidationLevel.OK,
+                MappedCount = 3,
+                TotalCount = 3,
+                UnmappedProperties = new System.Collections.Generic.List<string>(),
+                TypeMismatchProperties = new System.Collections.Generic.List<string>(),
+                Message = ""
+            });
+            results.Add(new NCMapper.MapValidationResult
+            {
+                SourceType = typeof(NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA),
+                TargetType = typeof(NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto),
+                Level = NCMapper.MapValidationLevel.OK,
+                MappedCount = 3,
+                TotalCount = 3,
+                UnmappedProperties = new System.Collections.Generic.List<string>(),
+                TypeMismatchProperties = new System.Collections.Generic.List<string>(),
+                Message = ""
+            });
+            results.Add(new NCMapper.MapValidationResult
+            {
+                SourceType = typeof(NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA),
+                TargetType = typeof(NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto),
                 Level = NCMapper.MapValidationLevel.OK,
                 MappedCount = 2,
                 TotalCount = 2,
@@ -126507,6 +127658,498 @@ namespace NCMapper.Generated
                 return;
             }
             GeneratedMapper.Map_WgRtT2Dto_To_WgRtT2Entity_Update(src, dst, action);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto（Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto? MapToFlatDto(this NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA src)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_FlatSrcA_To_FlatDto(src);
+            var __dst = GeneratedMapper.Map_FlatSrcA_To_FlatDto(src);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto（带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto? MapToFlatDto(this NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA src, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_FlatSrcA_To_FlatDto_WithAction(src, action);
+            var __dst = GeneratedMapper.Map_FlatSrcA_To_FlatDto_WithAction(src, action);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 列表映射：IEnumerable&lt;FlatSrcA&gt; → List&lt;FlatDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto>? MapToFlatDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA> sources)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto>(sources);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_FlatSrcA_To_FlatDto(sources);
+        }
+
+        /// <summary>
+        /// 列表映射（带 Action 回调）：IEnumerable&lt;FlatSrcA&gt; → List&lt;FlatDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto>? MapToFlatDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA> sources, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto> action)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList with action (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto>(sources, action);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_FlatSrcA_To_FlatDto(sources, action);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto（更新已有目标对象，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToFlatDto(this NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA src, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto dst)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_FlatSrcA_To_FlatDto_Update(src, dst, null);
+                return;
+            }
+            GeneratedMapper.Map_FlatSrcA_To_FlatDto_Update(src, dst, null);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto（更新已有目标对象，带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToFlatDto(this NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA src, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto dst, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_FlatSrcA_To_FlatDto_Update(src, dst, action);
+                return;
+            }
+            GeneratedMapper.Map_FlatSrcA_To_FlatDto_Update(src, dst, action);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA（Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA? MapToFlatSrcA(this NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto src)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_FlatDto_To_FlatSrcA(src);
+            var __dst = GeneratedMapper.Map_FlatDto_To_FlatSrcA(src);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA（带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA? MapToFlatSrcA(this NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto src, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_FlatDto_To_FlatSrcA_WithAction(src, action);
+            var __dst = GeneratedMapper.Map_FlatDto_To_FlatSrcA_WithAction(src, action);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 列表映射：IEnumerable&lt;FlatDto&gt; → List&lt;FlatSrcA&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA>? MapToFlatSrcAList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto> sources)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA>(sources);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_FlatDto_To_FlatSrcA(sources);
+        }
+
+        /// <summary>
+        /// 列表映射（带 Action 回调）：IEnumerable&lt;FlatDto&gt; → List&lt;FlatSrcA&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA>? MapToFlatSrcAList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto> sources, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA> action)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList with action (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA>(sources, action);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_FlatDto_To_FlatSrcA(sources, action);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA（更新已有目标对象，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToFlatSrcA(this NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto src, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA dst)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_FlatDto_To_FlatSrcA_Update(src, dst, null);
+                return;
+            }
+            GeneratedMapper.Map_FlatDto_To_FlatSrcA_Update(src, dst, null);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA（更新已有目标对象，带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToFlatSrcA(this NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto src, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA dst, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_FlatDto_To_FlatSrcA_Update(src, dst, action);
+                return;
+            }
+            GeneratedMapper.Map_FlatDto_To_FlatSrcA_Update(src, dst, action);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto（Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto? MapToRevDto(this NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA src)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_RevEntityA_To_RevDto(src);
+            var __dst = GeneratedMapper.Map_RevEntityA_To_RevDto(src);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto（带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto? MapToRevDto(this NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA src, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_RevEntityA_To_RevDto_WithAction(src, action);
+            var __dst = GeneratedMapper.Map_RevEntityA_To_RevDto_WithAction(src, action);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 列表映射：IEnumerable&lt;RevEntityA&gt; → List&lt;RevDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto>? MapToRevDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA> sources)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto>(sources);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_RevEntityA_To_RevDto(sources);
+        }
+
+        /// <summary>
+        /// 列表映射（带 Action 回调）：IEnumerable&lt;RevEntityA&gt; → List&lt;RevDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto>? MapToRevDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA> sources, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto> action)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList with action (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto>(sources, action);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_RevEntityA_To_RevDto(sources, action);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto（更新已有目标对象，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToRevDto(this NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA src, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto dst)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_RevEntityA_To_RevDto_Update(src, dst, null);
+                return;
+            }
+            GeneratedMapper.Map_RevEntityA_To_RevDto_Update(src, dst, null);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto（更新已有目标对象，带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToRevDto(this NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA src, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto dst, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_RevEntityA_To_RevDto_Update(src, dst, action);
+                return;
+            }
+            GeneratedMapper.Map_RevEntityA_To_RevDto_Update(src, dst, action);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA（Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA? MapToRevEntityA(this NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto src)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_RevDto_To_RevEntityA(src);
+            var __dst = GeneratedMapper.Map_RevDto_To_RevEntityA(src);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA（带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA? MapToRevEntityA(this NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto src, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_RevDto_To_RevEntityA_WithAction(src, action);
+            var __dst = GeneratedMapper.Map_RevDto_To_RevEntityA_WithAction(src, action);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 列表映射：IEnumerable&lt;RevDto&gt; → List&lt;RevEntityA&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA>? MapToRevEntityAList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto> sources)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA>(sources);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_RevDto_To_RevEntityA(sources);
+        }
+
+        /// <summary>
+        /// 列表映射（带 Action 回调）：IEnumerable&lt;RevDto&gt; → List&lt;RevEntityA&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA>? MapToRevEntityAList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto> sources, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA> action)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList with action (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA>(sources, action);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_RevDto_To_RevEntityA(sources, action);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA（更新已有目标对象，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToRevEntityA(this NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto src, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA dst)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_RevDto_To_RevEntityA_Update(src, dst, null);
+                return;
+            }
+            GeneratedMapper.Map_RevDto_To_RevEntityA_Update(src, dst, null);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA（更新已有目标对象，带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToRevEntityA(this NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto src, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA dst, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_RevDto_To_RevEntityA_Update(src, dst, action);
+                return;
+            }
+            GeneratedMapper.Map_RevDto_To_RevEntityA_Update(src, dst, action);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto（Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto? MapToPlanDto(this NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA src)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_PlanEntityA_To_PlanDto(src);
+            var __dst = GeneratedMapper.Map_PlanEntityA_To_PlanDto(src);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto（带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto? MapToPlanDto(this NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA src, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_PlanEntityA_To_PlanDto_WithAction(src, action);
+            var __dst = GeneratedMapper.Map_PlanEntityA_To_PlanDto_WithAction(src, action);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 列表映射：IEnumerable&lt;PlanEntityA&gt; → List&lt;PlanDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto>? MapToPlanDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA> sources)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto>(sources);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_PlanEntityA_To_PlanDto(sources);
+        }
+
+        /// <summary>
+        /// 列表映射（带 Action 回调）：IEnumerable&lt;PlanEntityA&gt; → List&lt;PlanDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto>? MapToPlanDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA> sources, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto> action)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList with action (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto>(sources, action);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_PlanEntityA_To_PlanDto(sources, action);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto（更新已有目标对象，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToPlanDto(this NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA src, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto dst)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_PlanEntityA_To_PlanDto_Update(src, dst, null);
+                return;
+            }
+            GeneratedMapper.Map_PlanEntityA_To_PlanDto_Update(src, dst, null);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto（更新已有目标对象，带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToPlanDto(this NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA src, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto dst, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_PlanEntityA_To_PlanDto_Update(src, dst, action);
+                return;
+            }
+            GeneratedMapper.Map_PlanEntityA_To_PlanDto_Update(src, dst, action);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA（Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA? MapToPlanEntityA(this NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto src)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_PlanDto_To_PlanEntityA(src);
+            var __dst = GeneratedMapper.Map_PlanDto_To_PlanEntityA(src);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA（带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA? MapToPlanEntityA(this NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto src, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_PlanDto_To_PlanEntityA_WithAction(src, action);
+            var __dst = GeneratedMapper.Map_PlanDto_To_PlanEntityA_WithAction(src, action);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 列表映射：IEnumerable&lt;PlanDto&gt; → List&lt;PlanEntityA&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA>? MapToPlanEntityAList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto> sources)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA>(sources);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_PlanDto_To_PlanEntityA(sources);
+        }
+
+        /// <summary>
+        /// 列表映射（带 Action 回调）：IEnumerable&lt;PlanDto&gt; → List&lt;PlanEntityA&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA>? MapToPlanEntityAList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto> sources, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA> action)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList with action (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA>(sources, action);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_PlanDto_To_PlanEntityA(sources, action);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA（更新已有目标对象，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToPlanEntityA(this NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto src, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA dst)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_PlanDto_To_PlanEntityA_Update(src, dst, null);
+                return;
+            }
+            GeneratedMapper.Map_PlanDto_To_PlanEntityA_Update(src, dst, null);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto → NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA（更新已有目标对象，带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToPlanEntityA(this NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto src, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA dst, System.Action<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_PlanDto_To_PlanEntityA_Update(src, dst, action);
+                return;
+            }
+            GeneratedMapper.Map_PlanDto_To_PlanEntityA_Update(src, dst, action);
             NCMapper.MapPipeline.RunPostMap(src, dst);
         }
 
@@ -160962,6 +162605,33 @@ namespace NCMapper.Generated
             NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgRtT2Dto, NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgRtT2Entity>(GeneratedMapper.Map_WgRtT2Dto_To_WgRtT2Entity_WithAction);
             NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgRtT2Dto, NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgRtT2Entity>(GeneratedMapper.Map_WgRtT2Dto_To_WgRtT2Entity_Update);
             NCMapper.Mapper.RegisterGeneratedList<NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgRtT2Dto, NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgRtT2Entity>(GeneratedMapper.MapList_WgRtT2Dto_To_WgRtT2Entity);
+            NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto>(GeneratedMapper.Map_FlatSrcA_To_FlatDto);
+            NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto>(GeneratedMapper.Map_FlatSrcA_To_FlatDto_WithAction);
+            NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto>(GeneratedMapper.Map_FlatSrcA_To_FlatDto_Update);
+            NCMapper.Mapper.RegisterGeneratedList<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto>(GeneratedMapper.MapList_FlatSrcA_To_FlatDto);
+            NCMapper.Mapper.RegisterGeneratedListInto<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto>(GeneratedMapper.MapListInto_FlatSrcA_To_FlatDto);
+            NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA>(GeneratedMapper.Map_FlatDto_To_FlatSrcA);
+            NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA>(GeneratedMapper.Map_FlatDto_To_FlatSrcA_WithAction);
+            NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA>(GeneratedMapper.Map_FlatDto_To_FlatSrcA_Update);
+            NCMapper.Mapper.RegisterGeneratedList<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA>(GeneratedMapper.MapList_FlatDto_To_FlatSrcA);
+            NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto>(GeneratedMapper.Map_RevEntityA_To_RevDto);
+            NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto>(GeneratedMapper.Map_RevEntityA_To_RevDto_WithAction);
+            NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto>(GeneratedMapper.Map_RevEntityA_To_RevDto_Update);
+            NCMapper.Mapper.RegisterGeneratedList<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto>(GeneratedMapper.MapList_RevEntityA_To_RevDto);
+            NCMapper.Mapper.RegisterGeneratedListInto<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto>(GeneratedMapper.MapListInto_RevEntityA_To_RevDto);
+            NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA>(GeneratedMapper.Map_RevDto_To_RevEntityA);
+            NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA>(GeneratedMapper.Map_RevDto_To_RevEntityA_WithAction);
+            NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA>(GeneratedMapper.Map_RevDto_To_RevEntityA_Update);
+            NCMapper.Mapper.RegisterGeneratedList<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA>(GeneratedMapper.MapList_RevDto_To_RevEntityA);
+            NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto>(GeneratedMapper.Map_PlanEntityA_To_PlanDto);
+            NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto>(GeneratedMapper.Map_PlanEntityA_To_PlanDto_WithAction);
+            NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto>(GeneratedMapper.Map_PlanEntityA_To_PlanDto_Update);
+            NCMapper.Mapper.RegisterGeneratedList<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto>(GeneratedMapper.MapList_PlanEntityA_To_PlanDto);
+            NCMapper.Mapper.RegisterGeneratedListInto<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto>(GeneratedMapper.MapListInto_PlanEntityA_To_PlanDto);
+            NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA>(GeneratedMapper.Map_PlanDto_To_PlanEntityA);
+            NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA>(GeneratedMapper.Map_PlanDto_To_PlanEntityA_WithAction);
+            NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA>(GeneratedMapper.Map_PlanDto_To_PlanEntityA_Update);
+            NCMapper.Mapper.RegisterGeneratedList<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto, NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA>(GeneratedMapper.MapList_PlanDto_To_PlanEntityA);
             NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Tests.Runtime.OrmValidationProbeTests.ProbeEntity, NCMapper.Tests.Runtime.OrmValidationProbeTests.ProbeDto>(GeneratedMapper.Map_ProbeEntity_To_ProbeDto);
             NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.Runtime.OrmValidationProbeTests.ProbeEntity, NCMapper.Tests.Runtime.OrmValidationProbeTests.ProbeDto>(GeneratedMapper.Map_ProbeEntity_To_ProbeDto_WithAction);
             NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.Runtime.OrmValidationProbeTests.ProbeEntity, NCMapper.Tests.Runtime.OrmValidationProbeTests.ProbeDto>(GeneratedMapper.Map_ProbeEntity_To_ProbeDto_Update);
@@ -163002,6 +164672,12 @@ namespace NCMapper.Generated
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgRtDto>(GeneratedMapper.DeepCopy_WgRtDto, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgRtT2Entity>(GeneratedMapper.DeepCopy_WgRtT2Entity, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Runtime.MapWhenExecutionSemanticsTests.WgRtT2Dto>(GeneratedMapper.DeepCopy_WgRtT2Dto, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatSrcA>(GeneratedMapper.DeepCopy_FlatSrcA, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.FlatDto>(GeneratedMapper.DeepCopy_FlatDto, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevEntityA>(GeneratedMapper.DeepCopy_RevEntityA, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.RevDto>(GeneratedMapper.DeepCopy_RevDto, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanEntityA>(GeneratedMapper.DeepCopy_PlanEntityA, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Runtime.MultiSourceIgnoreExemptMemoryTests.PlanDto>(GeneratedMapper.DeepCopy_PlanDto, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Runtime.OrmValidationProbeTests.ProbeEntity>(GeneratedMapper.DeepCopy_ProbeEntity, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Runtime.OrmValidationProbeTests.ProbeDto>(GeneratedMapper.DeepCopy_ProbeDto, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Runtime.TreeConfigConsumptionTests.TreeDto>(GeneratedMapper.DeepCopy_TreeDto, acyclic: false);

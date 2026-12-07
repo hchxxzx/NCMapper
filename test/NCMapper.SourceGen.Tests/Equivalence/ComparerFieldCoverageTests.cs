@@ -41,9 +41,10 @@ public class ComparerFieldCoverageTests
 
     private const string ComparerClassName = "SnapshotEquivalenceComparer";
 
-    // 计数守门基准（口径表 B-4 后态：Compared 84 / Stripped 33 / 手写 Compare* 方法 7 个）
-    // 84 = 83 + DiagnosticSnapshot.SeverityOverride（TB-20261206-02 W-1 新增，归 Compared）
-    private const int ExpectedCheckedCompared = 84;
+    // 计数守门基准（口径表 B-4 后态：Compared 86 / Stripped 33 / 手写 Compare* 方法 7 个）
+    // 86 = 84 + PropertyRef.IsRequired（required 成员 CS9035 修复，符号结构位）
+    //      + DeepCopyPropertyShape.IsRequired（同批修复，深拷贝侧 required 位）
+    private const int ExpectedCheckedCompared = 86;
     private const int ExpectedCheckedStripped = 33;
     private const int ExpectedMappedTypeCount = 7;
 

@@ -87,6 +87,7 @@ internal static class SnapshotFieldRegistry
         Compared("GetMethodAccessibility", "Symbol structure"),
         Compared("SetMethodAccessibility", "Symbol structure"),
         Compared("IsInitOnly", "Symbol structure"),
+        Compared("IsRequired", "Symbol structure"),
         Compared("IsImplicitlyDeclared", "Symbol structure"),
         Compared("ContainingType", "TypeRef projection"),
         // Stripped — attr-snapshot group（通道输入镜像 + 反向转换器四元组 + Location）
@@ -231,6 +232,7 @@ internal static class SnapshotFieldRegistry
         Compared("HasSetter", "Direct"),
         Compared("SetterIsPublic", "Direct"),
         Compared("SetterIsInitOnly", "Direct"),
+        Compared("IsRequired", "Direct"),
         // Stripped
         Stripped("HasMapIgnore", "Channel-input mirror (attr reads [MapIgnore], fluent doesn't; same caliber as PropertyRef attr-snapshot group)", "长期/暂无"),
         Stripped("Location", "Location class (Table 5 #4)", "长期/暂无"),

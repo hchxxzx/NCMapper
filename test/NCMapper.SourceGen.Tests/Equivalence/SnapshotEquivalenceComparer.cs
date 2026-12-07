@@ -347,6 +347,8 @@ internal static class SnapshotEquivalenceComparer
             differences.Add(new EquivalenceDifference(path + ".SetMethodAccessibility", expected.SetMethodAccessibility.ToString(), actual.SetMethodAccessibility.ToString(), "Table 4"));
         if (expected.IsInitOnly != actual.IsInitOnly)
             differences.Add(new EquivalenceDifference(path + ".IsInitOnly", expected.IsInitOnly.ToString(), actual.IsInitOnly.ToString(), "Table 4"));
+        if (expected.IsRequired != actual.IsRequired)
+            differences.Add(new EquivalenceDifference(path + ".IsRequired", expected.IsRequired.ToString(), actual.IsRequired.ToString(), "Table 4"));
         if (expected.IsImplicitlyDeclared != actual.IsImplicitlyDeclared)
             differences.Add(new EquivalenceDifference(path + ".IsImplicitlyDeclared", expected.IsImplicitlyDeclared.ToString(), actual.IsImplicitlyDeclared.ToString(), "Table 4"));
         if (!Equals(expected.ContainingType, actual.ContainingType))
@@ -515,6 +517,8 @@ internal static class SnapshotEquivalenceComparer
             differences.Add(new EquivalenceDifference(path + ".SetterIsPublic", expected.SetterIsPublic.ToString(), actual.SetterIsPublic.ToString(), "Table 6"));
         if (expected.SetterIsInitOnly != actual.SetterIsInitOnly)
             differences.Add(new EquivalenceDifference(path + ".SetterIsInitOnly", expected.SetterIsInitOnly.ToString(), actual.SetterIsInitOnly.ToString(), "Table 6"));
+        if (expected.IsRequired != actual.IsRequired)
+            differences.Add(new EquivalenceDifference(path + ".IsRequired", expected.IsRequired.ToString(), actual.IsRequired.ToString(), "Table 6"));
         // HasMapIgnore — STRIPPED (channel-input mirror: attr reads [MapIgnore], fluent doesn't; same caliber as PropertyRef attr-snapshot group Table 4)
 
         // Location — STRIPPED (Table 5 #4)

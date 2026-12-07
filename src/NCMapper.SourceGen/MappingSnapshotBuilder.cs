@@ -16,11 +16,12 @@ namespace NCMapper.SourceGen;
 /// <item>对齐：继承层次遍历 + GroupBy 最派生优先；public setter 门；按名自动匹配（OrdinalIgnoreCase）
 /// + 自动扁平化兜底；NCMAP001/NCMAP002 自动路径诊断（受诊断选项过滤，与 [MapFrom] 同口径）；
 /// NCMAP011 non-public 跳过生成。</list>
-/// <item>分叉（Fluent 特有， 特性在 Fluent 通道不生效）：显式声明优先于按名匹配
+/// <item>分叉（Fluent 特有）：显式声明优先于按名匹配
 /// 声明的属性不做自动匹配（含转换失败场景，防静默覆盖显式意图）；Ignore 跳过属性
 ///（[MapIgnore(Both)] 同位）；NoAutoInclude 时未声明属性不匹配不入候选；
 /// 显式 Map/Convert 声明不发 NCMAP002（声明式跨类型意图，由内建 ConvertValue 转换承接）；
-/// 不读取 [MapProperty]/[MapIgnore]/[Mask]/[Convert] 等属性级特性。</list>
+/// 属性级 [Convert] 生效（[ConvertBack] 维持既有生效路径），其余属性级特性维持不生效
+///（[MapIgnore] 已生效除外）——[Mask]/[MapProperty]/[MapFormat]/[MapWhen] 不读取。</list>
 /// </list>
 /// </summary>
 internal static partial class MappingSnapshotBuilder
@@ -1286,7 +1287,9 @@ internal static partial class MappingSnapshotBuilder
     /// 自动匹配（未显式声明 && !NoAutoInclude）——按名匹配（OrdinalIgnoreCase）→ 扁平化兜底 →
     /// NCMAP001（受 ReportUnmappedTargetMembers 选项过滤，与 [MapFrom] 同口径）；
     /// 命中后类型不兼容发 NCMAP002（自动路径与 [MapFrom] 逐字节同口径）。
-    /// <para>不读取源侧 [MapProperty]/[Convert] 反向标注（特性在 Fluent 通道不生效）。</para>
+    /// <para>目标属性级 [Convert] 生效（REQ-20261207-10）：直接匹配与扁平化两条产物路径均采集
+    /// 方法引用三元组——与特性通道共用同一采集内核（MappingExtractor.TryCollectPropertyConverter，
+    /// 诊断 NCMAP035/036/037 同口径）；源侧 [MapProperty]/[Convert] 反向标注仍不读取。</para>
     /// <para>：返回产物 pm（命中为 pm——含扁平化写回链；未命中为 null
     /// ConvertBack 场景 4 判据：仅当实体同名属性 write-only 时未命中可达）。</para>
     /// </summary>
@@ -1303,6 +1306,10 @@ internal static partial class MappingSnapshotBuilder
             if (judgment.FlatPath != null)
             {
                 var flatPm = MappingExtractor.BuildFlattenMapping(prop, judgment.FlatPath);
+                // 扁平化路径 × 目标属性级 [Convert]：与特性通道扁平化分支同构（TField = 路径叶属性类型）
+                MappingExtractor.TryCollectPropertyConverter(info, prop, judgment.FlatPath[judgment.FlatPath.Count - 1].Type, sourceType,
+                    out var flatConvMethod, out var flatConvShape);
+                MappingExtractor.ApplyConverterMethodReference(flatPm, flatConvMethod, flatConvShape);
                 info.PropertyMappings.Add(flatPm);
                 return flatPm;
             }
@@ -1313,6 +1320,11 @@ internal static partial class MappingSnapshotBuilder
         }
 
         var pm = MappingExtractor.BuildDirectMapping(prop, judgment.SourceProp);
+        // 直接匹配 × 目标属性级 [Convert]：与特性通道 ProcessSameSourceMapping 同构
+        //（TryGetMethodReference → ResolveConverterMethod → ApplyConverterMethodReference）
+        MappingExtractor.TryCollectPropertyConverter(info, prop, judgment.SourceProp.Type, sourceType,
+            out var convMethod, out var convShape);
+        MappingExtractor.ApplyConverterMethodReference(pm, convMethod, convShape);
         info.PropertyMappings.Add(pm);
 
         // NCMAP002（自动路径类型不兼容——与 [MapFrom] ProcessSameSourceMapping 同口径）

@@ -918,6 +918,36 @@ namespace NCMapper.SourceGen;
         }
 
         /// <summary>
+        /// 目标属性级 [Convert] 采集内核（双通道共用——特性通道直接/扁平化分支的
+        /// TryGetMethodReference → ResolveConverterMethod 采集链单点；Fluent 通道 BuildAutoMatch 复用，
+        /// REQ-20261207-10）。
+        /// <para>仅采集目标属性（锚点侧）标注；解析失败（NCMAP035/036/037）诊断写入 <paramref name="info"/>，
+        /// 三字段不填充（调用方按 method == null 置空）。</para>
+        /// </summary>
+        /// <param name="info">映射信息（诊断收集）</param>
+        /// <param name="prop">目标属性（[Convert] 标注载体）</param>
+        /// <param name="sourceFieldType">源字段类型基准（相等匹配；扁平化 = 路径叶属性类型）</param>
+        /// <param name="sourceEntityType">源实体类型基准</param>
+        /// <param name="method">解析命中的方法符号；null = 无标注或解析失败</param>
+        /// <param name="shape">命中的签名模板</param>
+        internal static void TryCollectPropertyConverter(MappingInfo info, IPropertySymbol prop,
+            ITypeSymbol sourceFieldType, INamedTypeSymbol sourceEntityType,
+            out IMethodSymbol? method, out ConverterShape shape)
+        {
+            method = null;
+            shape = ConverterShape.None;
+            var converterAttr = prop.GetAttributes().FirstOrDefault(a =>
+                AttrSymbolCache.DisplayName(a.AttributeClass) == AttributeNames.Convert);
+            if (converterAttr == null || converterAttr.ConstructorArguments.Length < 1) return;
+            // 方法引用形态：单参锚定类型 = 标注属性所属类型
+            if (TryGetMethodReference(converterAttr, prop, out var mrAnchorType, out var mrMethodName))
+            {
+                ResolveConverterMethod(mrAnchorType, mrMethodName, sourceFieldType, sourceEntityType, prop.Type,
+                    prop.Name, prop.Locations.FirstOrDefault(), info.Diagnostics, out method, out shape);
+            }
+        }
+
+        /// <summary>
         /// [Convert] 无匹配源属性 + [Mask] 共存检测（提取共享）— 方法引用形态
         /// pmForNull 对称复用：目标非 string 报 NCMAP017、掩码类未实现 IMask 报 NCMAP016，否则填充 MaskType
         /// </summary>

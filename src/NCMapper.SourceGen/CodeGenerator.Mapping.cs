@@ -831,7 +831,10 @@ internal static partial class CodeGenerator
             if (!IsExplicitlyMapped(pm) && !TypeRefHelpers.HasMappingPath(effectiveSrcType, pm.Target.Type))
                 continue; // 类型不可映射 → 不可达（占位 + NCMAP048；与 NCMAP027 跳过同口径）
             reachablePmNames.Add(pm.Target.Name);
-            if (pm.ConverterDeclaringType != null && pm.Target.IsInitOnly == true)
+            // [Convert] 候选表收录门：init-only（构造后不可赋值，转换器必须表达式化）+ 无赋值语句流
+            // 路径的**非** init-only 成员（内联构造器一体化 assignmentsFollow=false——占位即终值，
+            // 用户声明的转换意图不得被无视，否则 F4 形态二在本路径被绕过）。
+            if (pm.ConverterDeclaringType != null && (pm.Target.IsInitOnly == true || !assignmentsFollow))
                 convertPmByName[pm.Target.Name] = pm;
             if (IsDirectlyAssignable(effectiveSrcType, pm.Target.Type))
                 directAssignablePmNames.Add(pm.Target.Name);
@@ -892,13 +895,17 @@ internal static partial class CodeGenerator
         // 直取/转换器发射门：源可达 ∧（[Convert] 表达式化 ∨ src.X 直取合法）。
         // 仅 HasMappingPath 为真但需运行时转换的组合（int?→int 等）在此落占位——直取即编译错误。
         var canTakeSource = sourceReachable && (convertPm != null || directlyAssignable);
-        if (isInitOnly && canTakeSource)
+        // 取源值分支：init-only（构造后不可赋值）恒须取源值；**无赋值语句流**路径
+        //（内联构造器一体化 assignmentsFollow=false）下非 init-only 成员同样须取源值——
+        // 该路径构造与赋值一体，占位即终值（REQ-20261207-11，候选 A：表达式化取源值）。
+        if ((isInitOnly || !assignmentsFollow) && canTakeSource)
         {
             // [Convert]（F4 形态二）：发射转换器调用——src 直取会把声明的转换器整个无视
             //（且类型不相容时直接 CS0029）。模板与语句版 GenerateSinglePropertyAssignment 同源。
             if (convertPm != null)
                 return $"{escaped} = {BuildStaticConverterCall(convertPm.ConverterDeclaringType!, convertPm.ConverterMethodName!, convertPm.ConverterShape, BuildSourceAccess(convertPm), "src")}";
-            // init-only（构造后不可赋值）+ 源可达：src 直取，引用类型 null 守卫三元（W-2 无参路径同形态）
+            // 目标成员不可后置赋值（init-only）或后置赋值语句流缺席（内联构造器一体化）：
+            // src 直取，引用类型 null 守卫三元（W-2 无参路径同形态）
             var simple = type.IsValueType
                 || type.SpecialType == SpecialType.System_String
                 || type.Kind == TypeKind.Enum;
@@ -907,11 +914,12 @@ internal static partial class CodeGenerator
                 : $"{escaped} = src.{escaped} is not null ? src.{escaped} : {TypeRefHelpers.NullLiteralFor(type)}";
         }
         // 占位。占位成为终值（NCMAP048）：源不可达成员的赋值流不覆盖（无 pm / pm 无源 /
-        // 方向跳过 / 类型不可映射——与赋值流同判；F4：init-only 直取不合法且无 [Convert] 时
-        // 赋值流对 init-only 跳过，占位同为终值）；或无赋值语句流路径（内联构造器一体化，占位即终值）。
+        // 方向跳过 / 类型不可映射——与赋值流同判；F4：src 直取不合法且无 [Convert] 时占位，
+        // 赋值流对 init-only 跳过 / 内联构造器一体化无赋值流，占位同为终值）；
+        // 或无赋值语句流路径但取源值门未通过（内联构造器一体化 + 直取不可编译且无 [Convert]）。
         // AddDistinct 去重：本 helper 被多方法变体（Core/MapList/Update/MapListInto）复用，
         // 同一 (mapping, 成员) 只发射一次（NCMAP032 多路径去重同款）。
-        if ((!sourceReachable || (isInitOnly && !canTakeSource) || !assignmentsFollow) && ctx != null)
+        if ((!sourceReachable || ((isInitOnly || !assignmentsFollow) && !canTakeSource)) && ctx != null)
         {
             ctx.Diagnostics.AddDistinct(mapping, new DiagnosticSnapshot
             {

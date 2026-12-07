@@ -1288,8 +1288,9 @@ internal static partial class MappingSnapshotBuilder
     /// NCMAP001（受 ReportUnmappedTargetMembers 选项过滤，与 [MapFrom] 同口径）；
     /// 命中后类型不兼容发 NCMAP002（自动路径与 [MapFrom] 逐字节同口径）。
     /// <para>目标属性级 [Convert] 生效（REQ-20261207-10）：直接匹配与扁平化两条产物路径均采集
-    /// 方法引用三元组——与特性通道共用同一采集内核（MappingExtractor.TryCollectPropertyConverter，
-    /// 诊断 NCMAP035/036/037 同口径）；源侧 [MapProperty]/[Convert] 反向标注仍不读取。</para>
+    /// 方法引用三元组——与特性通道同构采集（两份并存）：采集内核同为
+    /// MappingExtractor.TryCollectPropertyConverter（诊断 NCMAP035/036/037 同口径）；
+    /// 源侧 [MapProperty]/[Convert] 反向标注仍不读取。</para>
     /// <para>：返回产物 pm（命中为 pm——含扁平化写回链；未命中为 null
     /// ConvertBack 场景 4 判据：仅当实体同名属性 write-only 时未命中可达）。</para>
     /// </summary>

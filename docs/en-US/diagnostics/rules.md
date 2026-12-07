@@ -23,7 +23,7 @@ Last updated: 2026-10-23
 | NCMAP006   | ⚠️ Warn  | Target property has a matching source property, but its setter is not `public` (`private set` / read-only), so assignment code cannot be generated. |
 | NCMAP007   | ℹ️ Info  | Source property is unmapped (no matching target property; hints that the DTO is out of sync).                                            |
 | NCMAP008   | ❌ Error | Reserved number; no longer triggered.                                                                                                     |
-| NCMAP009   | ⚠️ Warn  | Duplicate `[MapProperty]` annotations pointing to the same source property.                                                              |
+| NCMAP009   | ⚠️ Warn  | Duplicate `[MapProperty]` annotations pointing to the same source property. Reverse escalation: in the reverse mapping direction, when the same write-target group contains two or more reverse declarations whose source property types are identical (same-type overwrite conflict), this code is escalated to Error per pair — the descriptor's factory severity remains Warning; cross-type fan-out (no same-type pair in the group) is not escalated and keeps the extraction-phase Warning semantics. |
 | NCMAP010   | ⚠️ Warn  | Enum mapping members have no value overlap (explicit cast by value may yield unexpected results).                                         |
 | NCMAP011   | ℹ️ Info  | Non-`public` types are skipped by the source generator (`internal`/`private` types do not generate mapping code).                      |
 | NCMAP012   | ⚠️ Warn  | Record circular reference causes `DeepCopy` to fall back to runtime (source generator cannot handle recursive record structures).         |

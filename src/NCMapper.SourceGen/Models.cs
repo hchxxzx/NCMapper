@@ -284,7 +284,7 @@ internal enum ConditionShape
         /// 集合漏配·导航被占用 — 触发前置同上，但源类型的同元素类型导航已全部被其他属性的
         /// 显式 [MapProperty] 占用
         /// <para>禁止给出 [MapProperty] 建议（照抄会触发 NCMAP009 重复映射
-        /// 警告——Warning 级非编译失败，文案措辞遵守该口径）；改建议拆独立查询 / PostMap 回调筛选。</para>
+        /// 诊断，文案措辞遵守该口径）；改建议拆独立查询 / PostMap 回调筛选。</para>
         /// </summary>
         public static readonly DiagnosticDescriptor CollectionFillNavOccupiedRule = new(
             id: "NCMAP010b",

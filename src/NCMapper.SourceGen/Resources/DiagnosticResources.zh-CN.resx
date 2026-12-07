@@ -148,10 +148,10 @@
     <value>集合属性无对应源属性；同元素类型导航均已被占用</value>
   </data>
   <data name="NCMAP010b_Message" xml:space="preserve">
-    <value>集合属性 '{0}' 在源类型中找不到同名属性且未显式声明来源；其元素类型 '{1}' 已标注 [MapFrom]，但源类型 '{2}' 上的同元素类型导航（{3}）均已被其他目标属性占用。再对同一导航添加映射声明会触发 NCMAP009 重复映射警告（Warning 级）。建议为该集合拆独立查询，或用 Mapper.Pipeline.AddPostMap 回调后处理填充.</value>
+    <value>集合属性 '{0}' 在源类型中找不到同名属性且未显式声明来源；其元素类型 '{1}' 已标注 [MapFrom]，但源类型 '{2}' 上的同元素类型导航（{3}）均已被其他目标属性占用。再对同一导航添加映射声明会触发 NCMAP009 重复映射诊断。建议为该集合拆独立查询，或用 Mapper.Pipeline.AddPostMap 回调后处理填充.</value>
   </data>
   <data name="NCMAP010b_Description" xml:space="preserve">
-    <value>源类型上该元素类型的导航已全部绑定到其他目标属性。再对同一导航添加映射声明会触发 NCMAP009 重复映射警告（Warning 级）；建议拆独立查询，或用 Mapper.Pipeline.AddPostMap 回调在映射后填充该集合.</value>
+    <value>源类型上该元素类型的导航已全部绑定到其他目标属性。再对同一导航添加映射声明会触发 NCMAP009 重复映射诊断；建议拆独立查询，或用 Mapper.Pipeline.AddPostMap 回调在映射后填充该集合.</value>
   </data>
   <data name="NCMAP010c_Title" xml:space="preserve">
     <value>集合属性无法填充：源类型不存在该元素类型的导航</value>

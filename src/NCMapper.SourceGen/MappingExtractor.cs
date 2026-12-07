@@ -1494,7 +1494,7 @@ namespace NCMapper.SourceGen;
         /// 属性名在源类型属性里找不到同名项；该属性上没有 [MapProperty] 声明。
         /// 分支：源类型存在未被占用的同元素类型导航 → 010a（Warning，消息含可照抄
         /// [MapProperty(typeof(S), nameof(S.Z))]）；存在但全部被显式 [MapProperty] 占用 →
-        /// 010b（Warning，禁止照抄建议——照抄会触发 NCMAP009 重复映射警告，Warning 级非编译失败；
+        /// 010b（Warning，禁止照抄建议——照抄会触发 NCMAP009 重复映射诊断；
         /// 建议拆独立查询 / Mapper.Pipeline.AddPostMap 回调）；不存在 → 010c（Info，框架无法自动填充 +
         /// 当前投影 SQL 仅主表一条 + 两条出路：建导航 / 拆查询）。</para>
         /// </summary>

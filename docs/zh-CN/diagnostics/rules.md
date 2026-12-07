@@ -20,7 +20,7 @@ wiki-id: diagnostics/rules
 | NCMAP006 | ⚠️ Warn | 目标属性存在匹配源属性但 setter 非 public（private set / get-only），无法生成赋值代码                                                                    |
 | NCMAP007 | ℹ️ Info | 源属性未映射（无匹配目标属性，提示 DTO 未同步）                                                                                                       |
 | NCMAP008 | ❌ Error | 保留编号，不再触发 |
-| NCMAP009 | ⚠️ Warn | 重复 `[MapProperty]` 指向同一源属性                                                                                                       |
+| NCMAP009 | ⚠️ Warn | 重复 `[MapProperty]` 指向同一源属性。反向提级：反向映射方向上，同一写目标分组内存在 ≥2 条源属性类型相同的反向声明（同型覆盖冲突）时，本码逐对提级为 Error 发射——描述符出厂级别保持 Warning 不变；跨型扇出（组内无同型对）不提级，维持提取期 Warning 语义 |
 | NCMAP010 | ⚠️ Warn | 枚举映射成员无重叠（按值强转可能非预期）                                                                                                             |
 | NCMAP011 | ℹ️ Info | 非 public 类型跳过源生成器（internal/private 类不生成映射代码）                                                                                     |
 | NCMAP012 | ⚠️ Warn | Record 循环引用 DeepCopy 回退运行时（源生成器无法处理递归 record 结构）                                                                                 |

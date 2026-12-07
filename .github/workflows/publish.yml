@@ -137,10 +137,9 @@ jobs:
         NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
       run: |
         dotnet nuget push "./nupkgs/NCMapper.$VERSION.nupkg" --api-key "$NUGET_API_KEY" --source "$SOURCE" --skip-duplicate
-        dotnet nuget push "./nupkgs/NCMapper.$VERSION.snupkg" --api-key "$NUGET_API_KEY" --source "$SOURCE" --skip-duplicate
         echo "核心包已推送，等待其在 nuget.org 上可获取…"
         URL="https://api.nuget.org/v3-flatcontainer/ncmapper/$VERSION/ncmapper.$VERSION.nupkg"
-        for i in $(seq 1 40); do
+        for i in $(seq 1 180); do
           code=$(curl -s -o /dev/null -w '%{http_code}' "$URL" || true)
           if [ "$code" = "200" ]; then
             echo "核心包已可获取（探测第 $i 次）"
@@ -158,7 +157,6 @@ jobs:
         for ID in NCMapper.EFCore NCMapper.FreeSql NCMapper.Dapper; do
           echo "推送 $ID $VERSION"
           dotnet nuget push "./nupkgs/$ID.$VERSION.nupkg" --api-key "$NUGET_API_KEY" --source "$SOURCE" --skip-duplicate
-          dotnet nuget push "./nupkgs/$ID.$VERSION.snupkg" --api-key "$NUGET_API_KEY" --source "$SOURCE" --skip-duplicate
         done
 
     - name: Attach packages to GitHub Release

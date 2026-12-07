@@ -380,9 +380,11 @@ internal static partial class CodeGenerator
         // 集合为空时保持原单行 new 形态——无 required 的类型产物逐字节不变。
         // 占位值 TypeRefHelpers.NullLiteralFor（值类型→default(T) / 引用类型按 NRT→null|default!），
         // 真实值由下方既有逐属性赋值语句覆盖。分派形态（W-2）：
+        //  - [MapIgnore]（优先级最高，须先判）：不拷贝——占位值承载"不拷贝"语义
+        //    （init-only 也走占位：既有逐属性赋值语句对 init-only 本就跳过，若此处也取 src
+        //     就等于把 MapIgnore 意图违反成"拷了"，与构造器路径 :284-290 先判 MapIgnore 不一致）；
         //  - init-only（构造后不可赋值，dst.X = ... 对 init-only 报 CS8852）：初始化器内直接取 src
         //    属性（复杂类型沿用既有三元 DeepCopy 形态），不留后续语句；
-        //  - [MapIgnore]：不拷贝（既有逐属性赋值口径跳过，占位永不覆盖 → 深拷贝保持默认值）；
         //  - 有效 C# 要求 required 属性具备 set/init 访问器；set 为 private 的角落类型外部本不可
         //    构造（初始化器条目由 CS9035 变 CS0272，错误数不变，均为用户类型设计问题）。
         var requiredProps = node.Properties
@@ -397,7 +399,12 @@ internal static partial class CodeGenerator
                 var initPropType = p.Type;
                 var initName = SourceGenEscape.Identifier(p.Name);
                 string initValue;
-                if (p.SetterIsInitOnly && p.SetterIsPublic)
+                if (p.HasMapIgnore)
+                {
+                    // [MapIgnore] 优先：不拷贝（与构造器路径 :284-290 同口径——先判 MapIgnore 再判写入性）
+                    initValue = TypeRefHelpers.NullLiteralFor(initPropType);
+                }
+                else if (p.SetterIsInitOnly && p.SetterIsPublic)
                 {
                     initValue = IsSimpleTypeValue(initPropType)
                         ? $"src.{initName}"

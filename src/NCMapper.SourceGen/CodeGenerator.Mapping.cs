@@ -655,9 +655,27 @@ internal static partial class CodeGenerator
             var requiredInitOnlyMembers = BuildRequiredInitOnlyMembers(mapping, typeNameMap ?? new Dictionary<TypeRef, string>(), initOnlyMembers ?? (IReadOnlyList<string>)Array.Empty<string>(), Array.Empty<string>(), ctx);
             var coveredNames = CollectCoveredTargetNames(mapping, ctor);
             // requiredInitOnlyMembers 自带成员名去重（existingMembers 提取 + coveredNames 并集）
-            var requiredPlaceholderMembers = BuildRequiredMembersWithDeepCopyFallback(mapping, coveredNames.Union(requiredInitOnlyMembers.Select(ExtractMemberName).Where(n => n != null).Select(n => n!)), new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase));
+            // 排除集须并入**已有 initOnlyMembers 的成员名**：BuildRequiredInitOnlyMembers 内部已把
+            // initOnlyMembers 名字记入自己的 covered 集（故它不会重复产出同一成员），但 combined 列表
+            // 是把「原文 initOnlyMembers」与「requiredInitOnlyMembers」两个列表拼接——若 initOnlyMembers
+            // 里已含某 required+init-only 成员（init-only 构建期本就收录 required 成员），拼接后同一
+            // 成员出现两次 → CS1912「成员初始化重复」（实测：无参构造类 + required init-only 成员
+            // + 任一 [Convert] 迫使走本分支②时必现）。此处把 initOnlyMembers 成员名并入排除集，
+            // 使 requiredInitOnlyMembers 不再产出已在原文列表中的成员。
+            var initOnlyMemberNames = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+            foreach (var m in initOnlyMembers ?? Array.Empty<string>())
+            {
+                var n = ExtractMemberName(m);
+                if (n != null) initOnlyMemberNames.Add(n);
+            }
+            var requiredPlaceholderMembers = BuildRequiredMembersWithDeepCopyFallback(mapping, coveredNames.Union(initOnlyMemberNames).Union(requiredInitOnlyMembers.Select(ExtractMemberName).Where(n => n != null).Select(n => n!)), new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase));
             var combined = new List<string>(initOnlyMembers ?? Array.Empty<string>());
-            combined.AddRange(requiredInitOnlyMembers);
+            // requiredInitOnlyMembers 中排除已在 initOnlyMembers 里的成员（唯一性：初始化器内每成员只能赋一次）
+            combined.AddRange(requiredInitOnlyMembers.Where(m =>
+            {
+                var n = ExtractMemberName(m);
+                return n == null || !initOnlyMemberNames.Contains(n);
+            }));
             combined.AddRange(requiredPlaceholderMembers);
             sb.AppendLine($"            var dst = new {targetName}{BuildInitializerSuffix(combined)};");
             return false;
@@ -710,7 +728,24 @@ internal static partial class CodeGenerator
         // required+init-only 被构参覆盖时同样必须在初始化器出现（表达式化链单一事实源，
         // 其源值语义与构参同名实参一致）。
         var reqInitOnlyMembers = BuildRequiredInitOnlyMembers(mapping, typeNameMap ?? new Dictionary<TypeRef, string>(), initOnlyMembers ?? (IReadOnlyList<string>)Array.Empty<string>(), Array.Empty<string>(), ctx);
-        members.AddRange(reqInitOnlyMembers);
+        // 已有 init-only 成员名集（去重基准）：init-only 构建期本就收录 required+init-only 成员，
+        // 若 reqInitOnlyMembers 再产出同一成员，拼接后初始化器内重复赋值 → CS1912。
+        // BuildRequiredInitOnlyMembers 内部把 existingMembers 名并入自身 covered 集，故它不会重复
+        // 产出「已存在于 initOnlyMembers」的成员——但为防其内部判定与外部拼接口径分叉，此处仍显式过滤。
+        var existingInitOnlyNames = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+        if (initOnlyMembers != null)
+        {
+            foreach (var member in initOnlyMembers)
+            {
+                var name = ExtractMemberName(member);
+                if (name != null) existingInitOnlyNames.Add(name);
+            }
+        }
+        members.AddRange(reqInitOnlyMembers.Where(m =>
+        {
+            var n = ExtractMemberName(m);
+            return n == null || !existingInitOnlyNames.Contains(n);
+        }));
         // required 非 init-only：构参覆盖 → 复用构参表达式；构参未覆盖 → default 占位（随语句覆盖）。
         // 排除集：既有 init-only 成员 + reqInitOnlyMembers 产物（同成员不得两处出现）；
         // 方向跳过 pm 不排除（required 占位承载"不拷贝"语义，与 W-2 深拷贝侧对齐）。
@@ -883,6 +918,17 @@ internal static partial class CodeGenerator
             // 仅 required + init-only 目标属性（非 init-only 走占位链）
             if (pm.Target.IsInitOnly != true || !pm.Target.IsRequired) continue;
             if (!covered.Add(pm.Target.Name)) continue;
+
+            // [MapIgnore] 目标属性：不拷贝 —— required 义务仍须满足（CS9035），
+            // 以占位值承载"不拷贝"语义（与深拷贝侧 W-2 同口径：MapIgnore 优先于 init-only 的 src 直取）。
+            // 注意：此处必须**产出占位成员**而不是 continue 跳过——continue 会让 covered 已含该名，
+            // 占位链 BuildRequiredMembersWithDeepCopyFallback 也不再产出，结果该成员完全不进初始化器
+            // → 编译器报 CS9035（required 缺赋值），把"不拷贝"变成"编译不过"。
+            if (ShouldSkipForDirectionPair(pm, IsToDtoMapping(mapping)))
+            {
+                members.Add($"{SourceGenEscape.Identifier(pm.Target.Name)} = default({pm.Target.Type.FullName})");
+                continue;
+            }
 
             // 表达式化链与既有 init-only 路径同一套判定内核
             var expr = RenderInitOnlyAssignmentExpr(pm, ResolveInitOnlyExprPlan(pm, ctx, typeNameMap));

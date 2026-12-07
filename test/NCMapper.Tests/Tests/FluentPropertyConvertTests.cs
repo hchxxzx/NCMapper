@@ -12,6 +12,9 @@ namespace NCMapper.Tests.Tests;
 /// [ConvertBack] 维持既有生效路径（不新增采集）；[Mask]/[MapProperty] 等其余属性级特性维持不生效。</para>
 /// <para>断言方式：内存编译 + 源生成器 + Emit 加载（与 InitOnlyDefaultPreservationTests 同构），
 /// 运行时值断言 + 生成代码字面锚双承载。</para>
+/// <para>扁平化路径回归（复审 F1 补测）：FlattenPath_PropertyConvert_InvokesConverter 钉住
+/// BuildAutoMatch 扁平化兜底分支的 [Convert] 采集（t10 实现、review-1 探针实证能力成立，
+/// 此前零回归保护——现有用例无一能在该路径被重构破坏时变红）。</para>
 /// </summary>
 public class FluentPropertyConvertTests
 {
@@ -63,6 +66,72 @@ public class FluentPropertyConvertTests
             public string Name { get; set; } = "";
         }
         """;
+
+    // ═════════════════════ 验收 1b：扁平化路径 × 属性级 [Convert]（复审 F1 回归锚）═════════════════════
+
+    /// <summary>
+    /// 扁平化夹具：源嵌套对象（FpcFlatEntity.Address → FpcFlatAddress.City）→ 目标展平属性 AddressCity
+    /// （PascalCase 拆解候选 ["Address","City"] 命中扁平化兜底）+ 目标属性 [Convert]。
+    /// <para>转换器参数取 int?：扁平化源访问 src.Address?.City 为可空 int（中间段引用类型空条件链），
+    /// 转换器参数须与该表达式实际类型一致（M(int) 会致生成码 CS1503）；R6 相等匹配按 Nullable 解包后
+    /// 比较（int? ≡ int），T1SingleValue 形态命中。</para>
+    /// </summary>
+    private const string DtoWithFlattenConvert = """
+        [MapperConfig]
+        internal class FpcFlattenMapper
+        {
+            public static void Configure(FluentMappingConfig cfg)
+                => cfg.For<FpcFlatEntity, FpcFlatDto>();
+        }
+
+        public class FpcFlatEntity
+        {
+            public FpcFlatAddress Address { get; set; } = new();
+            public int Other { get; set; }
+        }
+        public class FpcFlatAddress { public int City { get; set; } }
+        public static class FpcFlatConv
+        {
+            public static string City(int? value) => "FLAT:" + value;
+        }
+
+        public class FpcFlatDto
+        {
+            [Convert(typeof(FpcFlatConv), nameof(FpcFlatConv.City))]
+            public string AddressCity { get; set; } = "";
+            public int Other { get; set; }
+        }
+        """;
+
+    /// <summary>
+    /// 扁平化路径 × 目标属性级 [Convert]：转换器被真实调用——运行时值 = 转换器输出（"FLAT:42"，
+    /// 非内建转换 "42"、非默认空串），且生成体含扁平化源访问（src.Address?.City 空条件链）×
+    /// 静态转换器调用（global::FpcFlatConv.City(...)）。
+    /// <para>旧行为（扁平化路径不采集 [Convert]）：转换器静默失效——int 叶 → string 目标
+    /// 或跳过（保持默认空串）或内建 fallback，均不产生 "FLAT:42"；生成体亦无转换器调用。
+    /// 未来重构破坏扁平化路径采集时本用例变红（复审 F1：能力成立但此前零回归保护）。</para>
+    /// </summary>
+    [Fact]
+    public void FlattenPath_PropertyConvert_InvokesConverter()
+    {
+        var (asm, code) = CompileAndCapture(Fixtures + DtoWithFlattenConvert);
+        var dto = Map(asm, "FpcFlatEntity", "FpcFlatDto", e =>
+        {
+            var addrType = asm.GetType("FpcFlatAddress", throwOnError: true)!;
+            var addr = Activator.CreateInstance(addrType)!;
+            addrType.GetProperty("City")!.SetValue(addr, 42);
+            Set(e, "Address", addr);
+            Set(e, "Other", 7);
+        });
+
+        // 运行时：转换器被调用（值 = 转换器输出；非内建转换 "42"、非默认空串 ""）
+        Assert.Equal("FLAT:42", dto.AddressCity);
+        Assert.NotEqual("42", dto.AddressCity);
+        Assert.NotEqual("", dto.AddressCity);
+
+        // 生成代码锚：扁平化源访问（多段路径空条件链）× 静态转换器调用（T1 形态直传）
+        Assert.Contains("global::FpcFlatConv.City(src.Address?.City)", code);
+    }
 
     // ═════════════════════ 验收 1：属性级 [Convert] 生效 ═════════════════════
 

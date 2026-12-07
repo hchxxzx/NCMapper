@@ -677,7 +677,10 @@ internal static partial class CodeGenerator
                 return n == null || !initOnlyMemberNames.Contains(n);
             }));
             combined.AddRange(requiredPlaceholderMembers);
-            sb.AppendLine($"            var dst = new {targetName}{BuildInitializerSuffix(combined)};");
+            // W-1（REQ-20261207-07）：无参形态统一「无条件 new T() + 初始化器非空才追加 { ... }」——
+            // init-only 全跳过时 combined 为空 → 后缀 ()（旧 BuildInitializerSuffix 空成员返回空串，
+            // 产出 var dst = new T; → CS1526）；禁止补占位成员（用户裁决①）：空初始化器是合法终态。
+            sb.AppendLine($"            var dst = new {targetName}{BuildParameterlessInitializerSuffix(combined)};");
             return false;
         }
 
@@ -1092,14 +1095,9 @@ internal static partial class CodeGenerator
             // required 成员不在简单赋值集（Convert/复杂映射/被跳过）时，无参构造直接 CS9035——
             // 构造时以占位值进初始化器让编译器认账，真实值由随后的 GeneratePropertyAssignments 语句覆盖。
             var requiredMembers = BuildRequiredMembersWithDeepCopyFallback(mapping, Array.Empty<string>(), new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase), ctx);
-            if (requiredMembers.Count > 0)
-            {
-                sb.AppendLine($"            var dst = new {targetName}{BuildInitializerSuffix(requiredMembers)};");
-            }
-            else
-            {
-                sb.AppendLine($"            var dst = new {targetName}();");
-            }
+            // W-1 纪律统一（REQ-20261207-07）：无参形态无条件 new T() + 初始化器非空才追加 { ... }
+            //（空成员后缀 = ()）——不再依赖 requiredMembers.Count > 0 守卫，两分支收敛同一发射形态。
+            sb.AppendLine($"            var dst = new {targetName}{BuildParameterlessInitializerSuffix(requiredMembers)};");
             // 分支③插入点——首条属性赋值前发射 Before（分支①降级对同经此处）
             AppendBeforeMappingCall(sb, mapping, "            ");
             // 第三站点补传 methodSuffix——冲突后缀场景掩码字段

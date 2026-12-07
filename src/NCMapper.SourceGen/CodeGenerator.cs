@@ -936,6 +936,24 @@ internal static partial class CodeGenerator
     }
 
     /// <summary>
+    /// 构建无参构造形态的对象初始化器后缀——<c>new T() { Prop = expr }</c> 的 <c>()</c>/<c>{ ... }</c> 部分
+    /// <para>成员为空返回 <c>()</c>（无参构造必须 <c>new T()</c>——空后缀会产出
+    /// <c>var dst = new T;</c> → CS1526，REQ-20261207-07/W-1）；
+    /// 成员非空返回 <c>() { Prop = expr, ... }</c>（初始化器非空才追加 <c>{ ... }</c>）。</para>
+    /// <para>与 <see cref="BuildInitializerSuffix"/>（构参形态）不共用单一返回值：
+    /// 构参形态空成员后缀为空串（<c>new T(args)</c> 已合法），两形态后缀纪律各自独立
+    /// （任务书 W-1 接口写死清单）。</para>
+    /// </summary>
+    /// <param name="members">初始化器成员（"Prop = expr" 形式）</param>
+    /// <returns>无参形态初始化器后缀；成员为空返回 <c>()</c></returns>
+    private static string BuildParameterlessInitializerSuffix(IReadOnlyList<string>? members)
+    {
+        if (members is null || members.Count == 0) return "()";
+
+        return "() { " + string.Join(", ", members) + " }";
+    }
+
+    /// <summary>
     /// 格式化参数的显式默认值为合法 C# 字面量
     /// <para>CW字符串和字符默认值进行转义，防止代码注入</para>
     /// <para>string/char 两分支内联转义删除，改指 SourceGenEscape.Literal 单点</para>

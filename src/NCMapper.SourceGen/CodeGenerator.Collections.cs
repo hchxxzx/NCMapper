@@ -448,14 +448,9 @@ internal static partial class CodeGenerator
                 // 构造时以占位值进初始化器让编译器认账，真实值由随后的 GeneratePropertyAssignments 语句覆盖。
                 // （required + init-only 已被上方 HasInitOnlyTargetProperty 分支承接，不会落到本分支）
                 var requiredMembers = BuildRequiredMembersWithDeepCopyFallback(mapping, Array.Empty<string>(), new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase));
-                if (requiredMembers.Count > 0)
-                {
-                    sb.AppendLine($"{indent}var dst = new {targetName}{BuildInitializerSuffix(requiredMembers)};");
-                }
-                else
-                {
-                    sb.AppendLine($"{indent}var dst = new {targetName}();");
-                }
+                // W-1 纪律统一（REQ-20261207-07）：无参形态无条件 new T() + 初始化器非空才追加 { ... }
+                //（空成员后缀 = ()）——不再依赖 requiredMembers.Count > 0 守卫，两分支收敛同一发射形态。
+                sb.AppendLine($"{indent}var dst = new {targetName}{BuildParameterlessInitializerSuffix(requiredMembers)};");
                 // 无参构造插入点——首条赋值前发射 Before（分支①降级对同经此处）
                 AppendBeforeMappingCall(sb, mapping, indent);
                 GeneratePropertyAssignments(sb, mapping, indent, typeNameMap, ctx: ctx, methodSuffix: methodSuffix);
@@ -513,7 +508,10 @@ internal static partial class CodeGenerator
             // 对象初始化器支持 init setter，可表达式化属性直接赋值，不再走运行时回退）
             if (ctor != null)
             {
-                sb.AppendLine($"{indent}var dst = new {targetName}{BuildInitializerSuffix(combinedRequired)};");
+                // W-1（REQ-20261207-07）：无参形态统一「无条件 new T() + 初始化器非空才追加 { ... }」——
+                // combinedRequired 为空（init-only 全跳过）时后缀 ()（旧空后缀 → new T; → CS1526）；
+                // 禁止补占位成员（用户裁决①）。
+                sb.AppendLine($"{indent}var dst = new {targetName}{BuildParameterlessInitializerSuffix(combinedRequired)};");
                 return;
             }
             // 无任何公共构造器 → 回退到运行时（记录差异；不构成循环递归链——无注册委托可命中）

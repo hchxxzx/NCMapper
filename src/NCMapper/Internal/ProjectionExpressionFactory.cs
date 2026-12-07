@@ -487,9 +487,17 @@ namespace NCMapper.Internal
                         if (pathNames is { Length: > 1 })
                         {
                             var dotPath = string.Join(".", BuildSegmentsWithIndexes(pathNames, pm.SourceIndexes));
-                            pmExpr = TryBuildDotPathExpression(srcParam, sourceType, dotPath, strategy, targetProp);
+                            pmExpr = TryBuildDotPathExpression(srcParam, sourceType, dotPath, strategy, targetProp, out var pmDotIgnored);
                             if (pmExpr == null)
                             {
+                                // 叶节点命中全局忽略清单 → 改绑占位常量而非跳过（否则 FreeSql 根层隐式补列
+                                // 会把该列重新查出来并回填，REQ-20261206-05）；「路径无匹配」仍走跳过分支。
+                                // EFCore 通道经 AddIgnoredPlaceholderBinding 内 no-op（保持跳过）。
+                                if (pmDotIgnored)
+                                {
+                                    AddIgnoredPlaceholderBinding(bindings, targetProp, targetType, strategy, "命中全局忽略清单（明细腿点路径叶节点）");
+                                    continue;
+                                }
                                 MapTracer.Write($"{strategy.TracePrefix} 跳过目标属性 {targetProp.Name}（原因：明细嵌套路径 {dotPath} 无法构建点路径表达式）");
                                 continue;
                             }
@@ -499,7 +507,7 @@ namespace NCMapper.Internal
                             var single = pathNames is { Length: 1 }
                                 ? BuildSegmentsWithIndexes(pathNames, pm.SourceIndexes)[0]
                                 : pm.SourceName!;
-                            var pmVal = BuildSingleSourceProjection(single, sourceType, srcParam, sourceProps, strategy, targetProp);
+                            var pmVal = BuildSingleSourceProjection(single, sourceType, srcParam, sourceProps, strategy, targetProp, out var pmSingleIgnored);
                             if (pmVal == null)
                             {
                                 // null 的成因若是命中全局忽略清单（而非「无匹配」）：改绑占位常量而非跳过——
@@ -507,10 +515,10 @@ namespace NCMapper.Internal
                                 //（REQ-20261206-03 实证：明细腿跳过不绑定，被压掉的敏感列仍进 SELECT 并回填）。
                                 // 与兜底腿的全局清单判定与 slot 差集重建同形态；EFCore 通道经
                                 // AddIgnoredPlaceholderBinding 内 no-op（保持跳过，SQL 形态不变）。
-                                // 注：仅复核单段同名字段；点路径/扁平化形态仍走跳过分支——其叶节点忽略命中
-                                // 在 TryBuildDotPathExpression 内拦截后同样不绑占位，残余面已登记需求登记簿。
-                                var ignoredSrcProp = ProjectionNameResolver.Resolve(sourceProps, single);
-                                if (ignoredSrcProp != null && ShouldIgnoreSource(ignoredSrcProp, targetProp))
+                                // 判定来源为 BuildSingleSourceProjection 的出参：同名精确匹配、点路径拆分、
+                                // 命名约定扁平化三条子路径的叶节点忽略命中统一在此收口
+                                //（原实现只复查单段同名 Resolve，点路径/扁平化形态漏判——REQ-20261206-05 残余面）。
+                                if (pmSingleIgnored)
                                 {
                                     AddIgnoredPlaceholderBinding(bindings, targetProp, targetType, strategy, "命中全局忽略清单（明细腿）");
                                     continue;
@@ -573,9 +581,18 @@ namespace NCMapper.Internal
                     continue;
                 }
 
-                var valueExpr = BuildProjectionValueExpression(targetProp, sourceType, srcParam, sourceProps, strategy, fluentPmByName: null);
+                var valueExpr = BuildProjectionValueExpression(targetProp, sourceType, srcParam, sourceProps, strategy, fluentPmByName: null, out var valueIgnored);
                 if (valueExpr == null)
                 {
+                    // 命中的若是「路径/扁平化叶节点忽略清单」（而非「无匹配」）：改绑占位常量而非跳过——
+                    // 否则 FreeSql 根层隐式补列会把该属性对应的源实体列重新查出来并回填进 DTO
+                    //（REQ-20261206-05：顶层兜底腿 :576 → :788 活路径的残余面）。
+                    // EFCore 通道经 AddIgnoredPlaceholderBinding 内 no-op（保持跳过，SQL 形态不变）。
+                    if (valueIgnored)
+                    {
+                        AddIgnoredPlaceholderBinding(bindings, targetProp, targetType, strategy, "命中全局忽略清单（兜底腿路径/扁平化叶节点）");
+                        continue;
+                    }
                     MapTracer.Write($"{strategy.TracePrefix} 跳过目标属性 {targetProp.Name}（原因：无法构建源值表达式，无匹配源属性或类型不可转换）");
                     continue;
                 }
@@ -726,7 +743,36 @@ namespace NCMapper.Internal
             PropertyInfo targetProp, Type sourceType, Expression srcParam,
             List<PropertyInfo> sourceProps, ProjectionStrategy strategy,
             IReadOnlyDictionary<string, RuntimePropertyMapping>? fluentPmByName = null)
+            => BuildProjectionValueExpression(targetProp, sourceType, srcParam, sourceProps, strategy, fluentPmByName, out _);
+
+        /// <summary>
+        /// 为单个目标属性构建值表达式（带忽略命中出参）—— 区分「命中忽略」与「无匹配」两种 null 成因。
+        /// <para><b>为什么需要区分</b>：源字段命中全局忽略清单时，本方法经
+        /// <see cref="BuildSingleSourceProjection(string,Type,Expression,List{PropertyInfo},ProjectionStrategy,PropertyInfo,bool)"/>
+        /// 拿到 null 并原样返回，与「源字段不存在/类型不可转换」的 null 不可区分。顶层兜底腿
+        /// （<c>:576</c> → <c>:788</c> 活路径）因此按「跳过不绑定」处理，触发 FreeSql 根层隐式补列，
+        /// 被压掉的敏感列重新进 SELECT（REQ-20261206-05）。调用方据 <paramref name="ignored"/>
+        /// 改绑占位常量即可堵住该列。</para>
+        /// <para>判定口径与本方法不带出参的重载逐字一致；出参只在「源字段命中忽略清单」时置 true，
+        /// 类型不可转换、导航属性缺失、Compose fail-closed 等失败形态一律保持 false（不绑占位）。</para>
+        /// </summary>
+        /// <param name="targetProp">目标属性</param>
+        /// <param name="sourceType">源类型</param>
+        /// <param name="srcParam">源对象访问表达式</param>
+        /// <param name="sourceProps">源类型公开实例属性列表</param>
+        /// <param name="strategy">投影策略</param>
+        /// <param name="fluentPmByName">注册表明细按名索引（可空）</param>
+        /// <param name="ignored">true = 源字段命中全局忽略清单（与「无匹配」区分）</param>
+        /// <returns>值表达式；null 表示跳过该属性</returns>
+        [RequiresUnreferencedCode("BuildProjectionValueExpression scans type members and attributes via reflection. Some members may be trimmed.")]
+        [RequiresDynamicCode("BuildProjectionValueExpression builds expressions via MakeGenericMethod/MakeGenericType or Expression.Compile(). Not supported in AOT.")]
+        private static Expression? BuildProjectionValueExpression(
+            PropertyInfo targetProp, Type sourceType, Expression srcParam,
+            List<PropertyInfo> sourceProps, ProjectionStrategy strategy,
+            IReadOnlyDictionary<string, RuntimePropertyMapping>? fluentPmByName,
+            out bool ignored)
         {
+            ignored = false;
             // ★ 路线四（TB-20261127-01 卡 C1）——Compose 嵌套 DTO 的源改指（最先判定，优先于一切声明面）：
             // Compose 通道内，目标属性是「已注册嵌套 DTO」时，其数据来源必须是**用户 join 的该 DTO 主源参数**
             // （t2/t3），不能再按导航属性（src.Dept）取值——那会让 ORM 自建第二条 LEFT JOIN，绕过用户 join
@@ -768,9 +814,10 @@ namespace NCMapper.Internal
                 if (regSourceName != null)
                 {
                     // 单段（异名或同名显式声明）→ 落入主流程同名解析分支（fieldSourceType=主源）
-                    var regExpr = BuildSingleSourceProjection(regSourceName, sourceType, srcParam, sourceProps, strategy, targetProp);
+                    var regExpr = BuildSingleSourceProjection(regSourceName, sourceType, srcParam, sourceProps, strategy, targetProp, out var regIgnored);
                     if (regExpr != null)
                         return ConvertProjectionType(regExpr, targetProp.PropertyType, depth: 0, strategy);
+                    ignored = regIgnored;
                     MapTracer.Write($"{strategy.TracePrefix} 跳过目标属性 {targetProp.Name}（原因：注册表源字段 {regSourceName} 无匹配且点路径/扁平化均无命中）");
                     return null;
                 }
@@ -785,8 +832,12 @@ namespace NCMapper.Internal
             // 源类型匹配主映射源 → 直接属性访问
             if (fieldSourceType == sourceType)
             {
-                var directExpr = BuildSingleSourceProjection(sourceFieldName, sourceType, srcParam, sourceProps, strategy, targetProp);
-                if (directExpr == null) return null;
+                var directExpr = BuildSingleSourceProjection(sourceFieldName, sourceType, srcParam, sourceProps, strategy, targetProp, out var directIgnored);
+                if (directExpr == null)
+                {
+                    ignored = directIgnored;
+                    return null;
+                }
                 valueExpr = directExpr;
             }
             else
@@ -847,7 +898,32 @@ namespace NCMapper.Internal
         private static Expression? BuildSingleSourceProjection(
             string sourceFieldName, Type sourceType, Expression srcParam,
             List<PropertyInfo> sourceProps, ProjectionStrategy strategy, PropertyInfo targetProp)
+            => BuildSingleSourceProjection(sourceFieldName, sourceType, srcParam, sourceProps, strategy, targetProp, out _);
+
+        /// <summary>
+        /// 单段源字段投影表达式构建（带忽略命中出参）—— 区分「命中忽略」与「无匹配」两种 null 成因。
+        /// <para><b>为什么需要区分</b>：三种子路径（同名精确匹配 <c>:851</c>、点路径 <c>:858</c>、
+        /// 扁平化 <c>:863</c>）命中忽略时都返回 null，与「源字段不存在」不可区分；调用方
+        /// 按「跳过不绑定」处理会触发 FreeSql 根层隐式补列，把被忽略的敏感列重新查出来
+        /// （REQ-20261206-05）。调用方据 <paramref name="ignored"/> 改绑占位常量即可堵住该列。</para>
+        /// <para>判定口径与本方法不带出参的重载逐字一致：命中判定粒度均为「最终选中路径的叶节点」。</para>
+        /// </summary>
+        /// <param name="sourceFieldName">源字段名（单段名或点路径/扁平化声明名）</param>
+        /// <param name="sourceType">源类型</param>
+        /// <param name="srcParam">源对象访问表达式</param>
+        /// <param name="sourceProps">源类型公开实例属性列表</param>
+        /// <param name="strategy">投影策略</param>
+        /// <param name="targetProp">目标属性信息</param>
+        /// <param name="ignored">true = 源字段命中全局忽略清单（与「无匹配」区分）</param>
+        /// <returns>原始值表达式；无匹配或命中忽略返回 null（MapTracer 已记录）</returns>
+        [RequiresUnreferencedCode("BuildSingleSourceProjection scans type members and attributes via reflection. Some members may be trimmed.")]
+        [RequiresDynamicCode("BuildSingleSourceProjection builds expressions via MakeGenericMethod/MakeGenericType or Expression.Compile(). Not supported in AOT.")]
+        private static Expression? BuildSingleSourceProjection(
+            string sourceFieldName, Type sourceType, Expression srcParam,
+            List<PropertyInfo> sourceProps, ProjectionStrategy strategy, PropertyInfo targetProp,
+            out bool ignored)
         {
+            ignored = false;
             var sourceProp = ProjectionNameResolver.Resolve(sourceProps, sourceFieldName);
 
             if (sourceProp == null)
@@ -855,14 +931,20 @@ namespace NCMapper.Internal
                 // 点路径拆分（Source="Address.City" → src.Address.City）
                 if (sourceFieldName.Contains('.') || sourceFieldName.Contains('['))
                 {
-                    var dotExpr = TryBuildDotPathExpression(srcParam, sourceType, sourceFieldName, strategy, targetProp);
+                    var dotExpr = TryBuildDotPathExpression(srcParam, sourceType, sourceFieldName, strategy, targetProp, out var dotIgnored);
                     if (dotExpr != null)
                         return dotExpr;
+                    if (dotIgnored)
+                    {
+                        ignored = true;
+                        return null;
+                    }
                 }
                 // 命名约定扁平化（AddressCity → Address.City）
-                var flatExpr = TryBuildFlattenedExpression(srcParam, sourceType, sourceFieldName, targetProp, strategy);
+                var flatExpr = TryBuildFlattenedExpression(srcParam, sourceType, sourceFieldName, targetProp, strategy, out var flatIgnored);
                 if (flatExpr != null)
                     return flatExpr;
+                if (flatIgnored) ignored = true;
                 MapTracer.Write($"{strategy.TracePrefix} 跳过目标属性 {targetProp.Name}（原因：源类型 {sourceType.Name} 中未找到源字段 {sourceFieldName}，且点路径/扁平化均无匹配路径）");
                 return null;
             }
@@ -870,6 +952,7 @@ namespace NCMapper.Internal
             // 源侧判定：异名 FromField 源字段命中全局忽略 → 剔除（与内存 Mapper.Map 双侧判定一致）
             if (ShouldIgnoreSource(sourceProp, targetProp))
             {
+                ignored = true;
                 MapTracer.Write($"{strategy.TracePrefix} 跳过目标属性 {targetProp.Name}（原因：源字段 {sourceProp.Name} 命中全局忽略清单）");
                 return null;
             }
@@ -1044,7 +1127,30 @@ namespace NCMapper.Internal
         internal static Expression? TryBuildFlattenedExpression(
             Expression srcExpr, Type sourceType, string targetPropName,
             PropertyInfo targetProp, ProjectionStrategy strategy)
+            => TryBuildFlattenedExpression(srcExpr, sourceType, targetPropName, targetProp, strategy, out _);
+
+        /// <summary>
+        /// 命名约定扁平化（带忽略命中出参）—— 区分「叶节点命中忽略」与「无候选路径可匹配」两种失败。
+        /// <para><b>为什么需要区分</b>：与 <see cref="TryBuildDotPathExpression(Expression,Type,string,ProjectionStrategy,PropertyInfo,bool)"/>
+        /// 同因——两种失败都返回 null，调用方按「跳过不绑定」处理会触发 FreeSql 根层隐式补列，
+        /// 把被忽略的敏感列重新查出来（REQ-20261206-05）。</para>
+        /// <para>判定口径与本方法不带出参的重载逐字一致：命中忽略时对**最终选中的候选路径**叶节点判定一次，
+        /// 中间导航节点不纳入判定；候选遍历顺序不变（最短路径优先）。</para>
+        /// </summary>
+        /// <param name="srcExpr">源表达式（属性链或导航链表达式）</param>
+        /// <param name="sourceType">源类型</param>
+        /// <param name="targetPropName">目标属性名（PascalCase）</param>
+        /// <param name="targetProp">目标属性信息</param>
+        /// <param name="strategy">投影策略</param>
+        /// <param name="leafIgnored">true = 某候选路径解析成功但叶节点命中全局忽略清单（与「无匹配」区分）</param>
+        /// <returns>扁平化值表达式；无可构建路径或叶节点被忽略时返回 null</returns>
+        [RequiresUnreferencedCode("TryBuildFlattenedExpression scans type members and attributes via reflection. Some members may be trimmed.")]
+        [RequiresDynamicCode("TryBuildFlattenedExpression builds expressions via MakeGenericMethod/MakeGenericType. Not supported in AOT.")]
+        internal static Expression? TryBuildFlattenedExpression(
+            Expression srcExpr, Type sourceType, string targetPropName,
+            PropertyInfo targetProp, ProjectionStrategy strategy, out bool leafIgnored)
         {
+            leafIgnored = false;
             var candidates = BuildPathCandidates(targetPropName);
 
             foreach (var candidate in candidates)
@@ -1060,6 +1166,7 @@ namespace NCMapper.Internal
                 // 叶节点源侧判定：最终选中的路径末段命中全局忽略清单 → 跳过（与运行时/源生成器一致）
                 if (leafProp != null && ShouldIgnoreSource(leafProp, targetProp))
                 {
+                    leafIgnored = true;
                     MapTracer.Write($"{strategy.TracePrefix} 跳过目标属性 {targetProp.Name}（原因：扁平化叶节点 {leafProp.Name} 命中全局忽略清单）");
                     return null;
                 }
@@ -1087,7 +1194,31 @@ namespace NCMapper.Internal
         internal static Expression? TryBuildDotPathExpression(
             Expression srcExpr, Type sourceType, string dotPath,
             ProjectionStrategy strategy, PropertyInfo targetProp)
+            => TryBuildDotPathExpression(srcExpr, sourceType, dotPath, strategy, targetProp, out _);
+
+        /// <summary>
+        /// 点路径表达式构建（带忽略命中出参）—— 区分「叶节点命中忽略」与「路径无匹配」两种失败。
+        /// <para><b>为什么需要区分</b>：本方法命中叶节点忽略时 return null，与「路径无匹配」的 null 不可区分；
+        /// 调用方一律按「跳过不绑定」处理，而 FreeSql 根层隐式补列会把该属性对应的源实体列
+        /// 重新加进 SELECT 并回填（REQ-20261206-05）。调用方据 <paramref name="leafIgnored"/>
+        /// 改绑占位常量即可堵住该列。</para>
+        /// <para>判定口径与 <see cref="TryBuildDotPathExpression(Expression,Type,string,ProjectionStrategy,PropertyInfo)"/>
+        /// 逐字一致：叶节点忽略取「最终选中路径的末段」，中间导航节点不判定。</para>
+        /// </summary>
+        /// <param name="srcExpr">源表达式（属性链或导航链表达式）</param>
+        /// <param name="sourceType">源类型</param>
+        /// <param name="dotPath">点路径（如 "Address.City"）</param>
+        /// <param name="strategy">投影策略</param>
+        /// <param name="targetProp">目标属性信息</param>
+        /// <param name="leafIgnored">true = 路径解析成功但叶节点命中全局忽略清单（与「无匹配」区分）</param>
+        /// <returns>点路径值表达式；无法构建或叶节点被忽略时返回 null</returns>
+        [RequiresUnreferencedCode("TryBuildDotPathExpression scans type members and attributes via reflection. Some members may be trimmed.")]
+        [RequiresDynamicCode("TryBuildDotPathExpression builds expressions via MakeGenericMethod/MakeGenericType. Not supported in AOT.")]
+        internal static Expression? TryBuildDotPathExpression(
+            Expression srcExpr, Type sourceType, string dotPath,
+            ProjectionStrategy strategy, PropertyInfo targetProp, out bool leafIgnored)
         {
+            leafIgnored = false;
             var segments = dotPath.Split('.');
             // 单段集合索引（无 '.'）也放行（索引段解析在 TryResolveSegmentChain）
             if (segments.Length < 2 && !dotPath.Contains('[')) return null;
@@ -1107,6 +1238,7 @@ namespace NCMapper.Internal
             // 叶节点源侧判定：路径末段命中全局忽略清单 → 跳过（与运行时/源生成器一致）
             if (leafProp != null && ShouldIgnoreSource(leafProp, targetProp))
             {
+                leafIgnored = true;
                 MapTracer.Write($"{strategy.TracePrefix} 跳过目标属性 {targetProp.Name}（原因：点路径叶节点 {leafProp.Name} 命中全局忽略清单）");
                 return null;
             }

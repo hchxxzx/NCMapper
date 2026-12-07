@@ -1,4 +1,5 @@
 using System.Text;
+using System.Linq;
 using Microsoft.CodeAnalysis;
 namespace NCMapper.SourceGen;
 
@@ -213,14 +214,27 @@ internal static partial class CodeGenerator
         // 属性图沿继承链遍历（物化期已完成最派生去重）——与分类器同口径
         var props = node.Properties.ToDictionary(p => p.Name, StringComparer.OrdinalIgnoreCase);
 
+        // 构参覆盖集：构参按名匹配的属性由 new T(args) 设置（构参外补填跳过——既有口径）。
+        // 覆盖的 required 成员仍须进对象初始化器（实测 temp/reqrule 规则探针：构造器未标
+        // [SetsRequiredMembers] 时构参覆盖不豁免 CS9035，只有初始化器条目能豁免），
+        // 故同时记录构参表达式，供初始化器同值重写复用。
+        var ctorCoveredProps = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var ctorArgExprByProp = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var param in ctor.Parameters)
+        {
+            if (props.TryGetValue(param.Name, out var matched))
+                ctorCoveredProps.Add(matched.Name);
+        }
+
         foreach (var param in ctor.Parameters)
         {
             if (props.TryGetValue(param.Name, out var prop))
             {
                 var propType = prop.Type;
+                string arg;
                 if (IsSimpleTypeValue(propType))
                 {
-                    args.Add($"src.{SourceGenEscape.Identifier(prop.Name)}");
+                    arg = $"src.{SourceGenEscape.Identifier(prop.Name)}";
                 }
                 else
                 {
@@ -228,29 +242,84 @@ internal static partial class CodeGenerator
                     // TodoList.Colour 不可空引用实测触发；不可空引用 → default!，可空引用 → null）。
                     // 差异登记：构造器参数为表达式列表，无法 if 化——若参数类型不可空且源属性可能 null，
                     // 三元 null 状态不传播仍会 CS8625（用户类型设计问题：不可空参数不应收 null；当前测试源无此场景）
-                    args.Add($"src.{SourceGenEscape.Identifier(prop.Name)} is not null ? NCMapper.Mapper.DeepCopy(src.{SourceGenEscape.Identifier(prop.Name)}, ctx)! : {TypeRefHelpers.NullLiteralFor(propType)}");
+                    arg = $"src.{SourceGenEscape.Identifier(prop.Name)} is not null ? NCMapper.Mapper.DeepCopy(src.{SourceGenEscape.Identifier(prop.Name)}, ctx)! : {TypeRefHelpers.NullLiteralFor(propType)}";
                 }
+                args.Add(arg);
+                ctorArgExprByProp[prop.Name] = arg;
             }
             else
             {
                 args.Add($"default({param.Type.FullName})");
             }
         }
-        sb.AppendLine($"            var dst = new {typeName}({string.Join(", ", args)});");
+        // required 成员补位（CS9035）：**全部** required 成员必须进对象初始化器——实测
+        // （temp/reqrule 规则探针）：构造器未标 [SetsRequiredMembers] 时，构参覆盖也不豁免
+        // CS9035（CovNoAttr(1) 报错，CovNoAttr(1) { Id = 1 } 通过），只有初始化器条目能豁免。
+        // 覆盖成员在初始化器内复用构参表达式同值重写（初始化器赋值发生在构造器体之后，
+        // 占位会把构参已传的真实值覆盖掉）；构参外成员分派形态（W-2）：
+        //  - init-only（构造后不可赋值）：初始化器内直接取 src 属性，复杂类型沿用构参三元 DeepCopy 形态；
+        //  - 非 init-only：占位值满足编译器即可，真实值由下方构参外补填语句覆盖；
+        //  - [MapIgnore]：不拷贝（既有口径），仍以占位值满足 required 契约；
+        //  - 有效 C# 要求 required 属性具备 set/init 访问器；set 为 private 的角落类型外部本不可
+        //    构造（初始化器条目由 CS9035 变 CS0272，错误数不变，均为用户类型设计问题）。
+        // 集合为空时保持原单行 new 形态——无 required 的类型产物逐字节不变。
+        var requiredProps = node.Properties
+            .Where(p => p.IsRequired)
+            .ToList();
+
+        if (requiredProps.Count > 0)
+        {
+            var inits = new List<string>();
+            foreach (var p in requiredProps)
+            {
+                var initPropType = p.Type;
+                var initName = SourceGenEscape.Identifier(p.Name);
+                string initValue;
+                if (ctorCoveredProps.Contains(p.Name))
+                {
+                    // 构参覆盖：复用构参表达式同值重写（初始化器赋值发生在构造器体之后，
+                    // 占位会把构参已传的真实值覆盖掉）。构参拷贝既有实现不查 MapIgnore，此处同口径。
+                    initValue = ctorArgExprByProp[p.Name];
+                }
+                else if (p.HasMapIgnore)
+                {
+                    // [MapIgnore]：不拷贝（既有补填口径跳过，占位永不覆盖 → 深拷贝保持默认值，
+                    // 承载「不拷贝」语义）；但 required 契约仍须初始化器占位满足（验收口径：
+                    // 全部 required 成员列入初始化器——排除会导致该角落 CS9035 复发）。
+                    initValue = TypeRefHelpers.NullLiteralFor(initPropType);
+                }
+                else if (p.SetterIsInitOnly && p.SetterIsPublic)
+                {
+                    // init-only（构造后不可赋值）：初始化器内直接取 src 属性，复杂类型沿用构参三元 DeepCopy 形态
+                    initValue = IsSimpleTypeValue(initPropType)
+                        ? $"src.{initName}"
+                        : $"src.{initName} is not null ? NCMapper.Mapper.DeepCopy(src.{initName}, ctx)! : {TypeRefHelpers.NullLiteralFor(initPropType)}";
+                }
+                else
+                {
+                    // 非 init-only：占位值满足编译器即可，真实值由下方构参外补填语句覆盖
+                    initValue = TypeRefHelpers.NullLiteralFor(initPropType);
+                }
+                inits.Add($"{initName} = {initValue}");
+            }
+            sb.AppendLine($"            var dst = new {typeName}({string.Join(", ", args)})");
+            sb.AppendLine($"            {{");
+            sb.AppendLine($"                {string.Join(", ", inits)}");
+            sb.AppendLine($"            }};");
+        }
+        else
+        {
+            sb.AppendLine($"            var dst = new {typeName}({string.Join(", ", args)});");
+        }
 
         // 构参外可写属性补填
         // 镜像运行时修复（DeepCopyCompiler.CompileFiller 去无参构造短路 + ProviderBase 占位
         // 分支补调 FillProperties）。构参已匹配的属性由构造器设置（跳过，同值重赋无意义）；
         // init-only 构参外属性无法在构造后赋值（C# CS8852），跟随
         // GenerateDeepCopyParameterlessPath 的 P1-SHOULD-8 既有口径跳过。
+        // 构参外 required 非 init-only 成员已由上方初始化器占位满足 CS9035，真实值由下方补填覆盖。
         // 本路径仅在 Acyclic shape 下生成（非 Acyclic 已回退 DeepCopyRuntimeOnly），
         // 构参外属性边已被分类图覆盖，递归 DeepCopy 无环安全。
-        var ctorCoveredProps = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var param in ctor.Parameters)
-        {
-            if (props.TryGetValue(param.Name, out var matched))
-                ctorCoveredProps.Add(matched.Name);
-        }
 
         var externalProps = node.Properties
             .Where(p => p.HasSetter
@@ -306,7 +375,49 @@ internal static partial class CodeGenerator
     /// <param name="shape">三值分类结果（决定是否省略 CycleCache 登记行）</param>
     private static void GenerateDeepCopyParameterlessPath(StringBuilder sb, DeepCopyNodeShape node, string typeName, DeepCopyGraphShape shape)
     {
-        sb.AppendLine($"            var dst = new {typeName}();");
+        // required 成员补位（CS9035）：required 属性必须出现在对象初始化器内——
+        // `new T()` 后的 dst.Prop = ... 事后赋值不被编译器认可。
+        // 集合为空时保持原单行 new 形态——无 required 的类型产物逐字节不变。
+        // 占位值 TypeRefHelpers.NullLiteralFor（值类型→default(T) / 引用类型按 NRT→null|default!），
+        // 真实值由下方既有逐属性赋值语句覆盖。分派形态（W-2）：
+        //  - init-only（构造后不可赋值，dst.X = ... 对 init-only 报 CS8852）：初始化器内直接取 src
+        //    属性（复杂类型沿用既有三元 DeepCopy 形态），不留后续语句；
+        //  - [MapIgnore]：不拷贝（既有逐属性赋值口径跳过，占位永不覆盖 → 深拷贝保持默认值）；
+        //  - 有效 C# 要求 required 属性具备 set/init 访问器；set 为 private 的角落类型外部本不可
+        //    构造（初始化器条目由 CS9035 变 CS0272，错误数不变，均为用户类型设计问题）。
+        var requiredProps = node.Properties
+            .Where(p => p.IsRequired)
+            .ToList();
+
+        if (requiredProps.Count > 0)
+        {
+            var inits = new List<string>();
+            foreach (var p in requiredProps)
+            {
+                var initPropType = p.Type;
+                var initName = SourceGenEscape.Identifier(p.Name);
+                string initValue;
+                if (p.SetterIsInitOnly && p.SetterIsPublic)
+                {
+                    initValue = IsSimpleTypeValue(initPropType)
+                        ? $"src.{initName}"
+                        : $"src.{initName} is not null ? NCMapper.Mapper.DeepCopy(src.{initName}, ctx)! : {TypeRefHelpers.NullLiteralFor(initPropType)}";
+                }
+                else
+                {
+                    initValue = TypeRefHelpers.NullLiteralFor(initPropType);
+                }
+                inits.Add($"{initName} = {initValue}");
+            }
+            sb.AppendLine($"            var dst = new {typeName}()");
+            sb.AppendLine($"            {{");
+            sb.AppendLine($"                {string.Join(", ", inits)}");
+            sb.AppendLine($"            }};");
+        }
+        else
+        {
+            sb.AppendLine($"            var dst = new {typeName}();");
+        }
 
         // T1 补丁：dst 创建后立即登记到 Mapper.DeepCopy 的循环引用检测表
         // 这样递归 Mapper.DeepCopy(src.Prop, ctx) 调用（src.Prop 循环回 src 时）

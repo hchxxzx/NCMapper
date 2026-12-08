@@ -498,11 +498,29 @@ namespace NCMapper.SourceGen.Tests
             // 反向腿 6 条是转接覆盖的实测读数；任一侧漂移都必须显式失败。
             const int forwardLeg027 = 8;
             const int reverseLeg027 = 6;
-            // 方向判定按消息内「源类型」段（正向腿：源 DateTime → 目标 Guid；反向腿：
-            // 源 Guid → 目标 DateTime）。注意反向腿消息同样含 "System.DateTime"（在目标侧），
-            // 故必须以源类型前缀判定，不能用 Contains("System.DateTime") 裸匹配。
+            // 方向判定用「类型名在消息中的先后位置」，不依赖语言标签词。
+            // NCMAP027 消息模板（zh-CN 与中性英文两套 resx）槽位顺序一致：
+            //   zh: 跳过映射属性 '{0}'：源类型 '{1}' 与目标类型 '{2}' 类型不兼容…
+            //   en: Mapping property '{0}' skipped: source type '{1}' and target type '{2}' are incompatible…
+            // {1} 恒为源类型、{2} 恒为目标类型，只有标签词（源类型/source type）随语言变。
+            // 正向腿 = 源 DateTime → 目标 Guid（DateTime 出现在 Guid 之前）；
+            // 反向腿 = 源 Guid → 目标 DateTime（Guid 在前）。
+            // 之所以不用 GetMessage().Contains("源类型 ...")：ResourceManager 按当前线程区域设置
+            // 挑 resx，英文环境（GitHub Actions 默认 en_US）上是 "source type"，按中文字面量
+            // 匹配得 0 条——实测 GitHub run 48050848946 四 TFM 全红（Expected 8 / Actual 0），
+            // 本地 LANG=zh_CN 全绿；47 上强制 LANG=en_US.UTF-8 可稳定复现同一失败。
+            const string DateTimeFullName = "System.DateTime";
+            const string GuidFullName = "System.Guid";
             static bool IsForwardLeg(Microsoft.CodeAnalysis.Diagnostic d)
-                => d.GetMessage().Contains("源类型 'System.DateTime'", System.StringComparison.Ordinal);
+            {
+                if (d.Id != "NCMAP027") return false;
+                var msg = d.GetMessage();
+                var dt = msg.IndexOf(DateTimeFullName, System.StringComparison.Ordinal);
+                var gd = msg.IndexOf(GuidFullName, System.StringComparison.Ordinal);
+                // 两侧类型名都必须出现且位置可判（防模板漂移后静默误判）
+                Assert.True(dt >= 0 && gd >= 0, $"NCMAP027 消息缺类型全名，无法判向：{msg}");
+                return dt < gd;
+            }
             Assert.Equal(forwardLeg027, diags1.Count(d => d.Id == "NCMAP027" && IsForwardLeg(d)));
             Assert.Equal(reverseLeg027, diags1.Count(d => d.Id == "NCMAP027" && !IsForwardLeg(d)));
             Assert.Equal(forwardLeg027 + reverseLeg027, diags1.Count(d => d.Id == "NCMAP027"));

@@ -125,8 +125,10 @@ namespace NCMapper.IntegrationTests
                     .AsDto()
                     .ToList<PocRoute4SiteDto>());
 
-            // 主源不匹配的专用消息（ErrorMessages.ComposeProjectionSourceTypeMismatch）
-            Assert.Contains("主映射源类型", ex.Message);
+            // 主源不匹配的专用消息（ErrorMessages.ComposeProjectionSourceTypeMismatch）。
+            // 模板措辞按当前 UI 文化分中/英两支（ErrorMessages.UseEnglish 读 CurrentUICulture），
+            // 直接断言中文字面量会在英文/Invariant 环境误红——复用 ComposeMismatchText 的双语感知口径。
+            Assert.Contains(ComposeMismatchText.TwoSources, ex.Message);
             Assert.Contains(nameof(PocSite), ex.Message);
 
             // ★ 不得被兜成降级语义的 MapConfigurationException

@@ -148,9 +148,14 @@ namespace NCMapper.IntegrationTests
             var ex = Assert.Throws<InvalidOperationException>(
                 () => FreeSqlProjectionBuilder.BuildCompose<PocCompany, PocDept, PocSiteNestedDto>());
 
-            // 断言异常来自「主源不匹配」这条权威校验，而非嵌套源参数集缺失
-            Assert.Contains("主映射源类型", ex.Message);
-            Assert.DoesNotContain("不在本次查询的用户 join 源参数集", ex.Message);
+            // 断言异常来自「主源不匹配」这条权威校验，而非嵌套源参数集缺失。
+            // 措辞按当前 UI 文化分中/英两支（ErrorMessages.UseEnglish 读 CurrentUICulture），
+            // 硬编码中文字面量会在英文/Invariant 环境误红——复用 ComposeMismatchText 的双语感知口径。
+            Assert.Contains(ComposeMismatchText.TwoSources, ex.Message);
+            // 类型级负向锚（语言无关）：fail-closed 的承载类型是 MapConfigurationException，
+            // 本用例要求抛的是内核权威校验的 InvalidOperationException——上面的 Assert.Throws
+            // 已保证类型，此处再显式声明「不是 MapConfigurationException」锁定两者不混。
+            Assert.IsNotType<MapConfigurationException>(ex);
         }
     }
 }

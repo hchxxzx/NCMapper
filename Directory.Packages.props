@@ -55,8 +55,8 @@
        ★ 实验分支：xunit 3.x → 4.x 全家桶迁移。xunit.v3 4.0.3 依赖 xunit.v3.mtp-v2（MTP 2.x），
          因此 CodeCoverage 与 FsCheck 必须同步升到要求 MTP 2.x 的版本。 -->
   <ItemGroup>
-    <PackageVersion Include="xunit.v3" Version="[4.0.3]" />
-    <PackageVersion Include="xunit.runner.visualstudio" Version="[4.0.1]" />
+    <PackageVersion Include="xunit.v3" Version="[4.0.4]" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="[4.0.2]" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="[18.12.0]" />
     <PackageVersion Include="FreeSql" Version="[3.5.103, 4.0.0)" />
     <PackageVersion Include="FreeSql.Provider.Sqlite" Version="[3.5.103, 4.0.0)" />

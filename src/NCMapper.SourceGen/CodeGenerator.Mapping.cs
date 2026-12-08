@@ -1264,7 +1264,7 @@ internal static partial class CodeGenerator
                 // 纯单表达式——探针 1/2 实证形态；可空 ?. 编译器自动生成 Condition 等价结构）
                 var effFmtSrc = GetEffectiveSourceType(pm)!;
                 return BuildFormattedAssignment(
-                    srcAccess, pm.FormatString!, IsNullableFormattedAccess(effFmtSrc), IsEnumFormattedSource(effFmtSrc));
+                    srcAccess!, pm.FormatString!, IsNullableFormattedAccess(effFmtSrc), IsEnumFormattedSource(effFmtSrc));
 
             default:
                 return null;

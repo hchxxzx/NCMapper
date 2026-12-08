@@ -59,7 +59,10 @@ esac
 # 白名单校验与 all 的展开均自动生效 —— 见下方「语言参数」段。
 # 注意：bash 关联数组需在此一次性声明，键名即语言标识（与 locales/<lang>/、docs/<lang>/ 对齐）。
 declare -A lang_cfg lang_dir lang_pkg lang_zhname lang_port
-lang_cfg[zh-Hans]="docfx.zh.json";  lang_dir[zh-Hans]="zh-Hans";  lang_pkg[zh-Hans]="NCMapper-离线包-中文";   lang_zhname[zh-Hans]="中文"; lang_port[zh-Hans]=8080
+# 包名必须纯 ASCII：zip 名会经 `gh release upload` 挂到 GitHub Release，
+# 附件名含非 ASCII 字符时被平台替换为 '.'（实测「NCMapper-离线包-中文」→「NCMapper-.-.-」）。
+# 中文标识改由 lang_zhname（仅用于日志与包内 README 文件名）承载。
+lang_cfg[zh-Hans]="docfx.zh.json";  lang_dir[zh-Hans]="zh-Hans";  lang_pkg[zh-Hans]="NCMapper-Offline-ZH";   lang_zhname[zh-Hans]="中文"; lang_port[zh-Hans]=8080
 lang_cfg[en]="docfx.en.json";       lang_dir[en]="en";            lang_pkg[en]="NCMapper-Offline-EN";       lang_zhname[en]="英文"; lang_port[en]=8081
 
 # all 展开顺序 = 本表键的显式声明顺序（bash 关联数组无序，故另存一份有序列表）
@@ -99,6 +102,15 @@ fi
 version="$(git describe --tags 2>/dev/null || git rev-parse --short HEAD)"
 # git describe 输出可能含 '/'（如 tag/branch 名），文件名中替换为 '-'（zip 命名防路径拆分）
 zip_version="${version//\//-}"
+# 统一成「带 v 前缀」形态后由 zip_name 直接使用，不再二次拼 v：
+#   - tag 形态 v1.0.0-preview4 → 原样（已有 v）
+#   - 无 tag 回退 commit hash（abc1234）→ 补 v（vabc1234）
+# 修复前 zip_name 写成 "...-v${zip_version}..."，tag 场景产出 vv1.0.0-preview4
+# （实测 2026-12-08 三个历史 Release 附件均为双 v 形态）。
+case "$zip_version" in
+  v*) ;;
+  *)  zip_version="v${zip_version}" ;;
+esac
 echo "[0/7] 版本：$version（rid：$rid，语言：${langs[*]}）"
 
 # ---- 前置检查 ----
@@ -378,7 +390,7 @@ for lang in "${langs[@]}"; do
 
   # 7/7 压缩
   echo "[7/7] 压缩（${lang_zhname[$lang]}）"
-  zip_name="${lang_pkg[$lang]}-v${zip_version}-${rid}.zip"
+  zip_name="${lang_pkg[$lang]}-${zip_version}-${rid}.zip"
   zip_path="$dist_dir/$zip_name"
   rm -f "$zip_path"
   if command -v zip >/dev/null 2>&1; then

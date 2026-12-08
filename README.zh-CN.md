@@ -289,9 +289,9 @@ public class MyService
 
 | 离线包 | 平台 | 说明 |
 | ------ | ---- | ---- |
-| `NCMapper-离线包-中文-v*-win-x64.zip` | Windows | 中文，自包含，解压即用 |
+| `NCMapper-Offline-ZH-v*-win-x64.zip` | Windows | 中文，自包含，解压即用 |
 | `NCMapper-Offline-EN-v*-win-x64.zip` | Windows | 英文，自包含 |
-| `NCMapper-离线包-中文-v*-linux-x64.zip` | Linux | 中文 |
+| `NCMapper-Offline-ZH-v*-linux-x64.zip` | Linux | 中文 |
 | `NCMapper-Offline-EN-v*-linux-x64.zip` | Linux | 英文 |
 
 每个包都是自包含的：解压后运行包内启动脚本（Windows 用 `.bat`，Linux 用 `.sh`），即可在浏览器打开本地文档站——**无需安装 .NET 运行环境，无需联网**。离线包在每次 GitHub Release 发布时自动构建并作为附件上传。

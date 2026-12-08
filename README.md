@@ -289,9 +289,9 @@ Go to the [**Releases page**](https://github.com/hchxxzx/ncmapper/releases/lates
 
 | Package | Platform | Notes |
 | ------- | -------- | ----- |
-| `NCMapper-离线包-中文-v*-win-x64.zip` | Windows | Chinese, self-contained, double-click to open |
+| `NCMapper-Offline-ZH-v*-win-x64.zip` | Windows | Chinese, self-contained, double-click to open |
 | `NCMapper-Offline-EN-v*-win-x64.zip` | Windows | English, self-contained |
-| `NCMapper-离线包-中文-v*-linux-x64.zip` | Linux | Chinese |
+| `NCMapper-Offline-ZH-v*-linux-x64.zip` | Linux | Chinese |
 | `NCMapper-Offline-EN-v*-linux-x64.zip` | Linux | English |
 
 Each package is self-contained: extract, then run the bundled start script (`.bat` on Windows / `.sh` on Linux). It launches a local documentation website that opens in your browser — no .NET runtime, no internet connection required. Packages are built automatically and attached to every GitHub Release.

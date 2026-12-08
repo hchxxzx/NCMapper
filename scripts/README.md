@@ -351,7 +351,7 @@ Windows 上 `.sh` 没有"执行"关联，只有"用某程序打开"关联——�
 
 | 语言 | 语言标识 | cmd 命令 | 包名 | 默认端口 |
 |---|---|---|---|---|
-| 中文 | `zh-Hans` | `build-offline-docs.bat win-x64 zh-Hans` | `NCMapper-离线包-中文-v{版本}-{rid}.zip` | 8080 |
+| 中文 | `zh-Hans` | `build-offline-docs.bat win-x64 zh-Hans` | `NCMapper-Offline-ZH-v{版本}-{rid}.zip` | 8080 |
 | 英文 | `en` | `build-offline-docs.bat win-x64 en` | `NCMapper-Offline-EN-v{版本}-{rid}.zip` | 8081 |
 
 > 当前脚本映射表已接入 `zh-Hans`、`en` 两种语言（端口依次 8080 / 8081）。
@@ -399,7 +399,7 @@ build-offline-docs.bat win-x64 all
 
 ```
 dist/offline/
-├─ NCMapper-离线包-中文-v{版本}-win-x64.zip      ← 中文包
+├─ NCMapper-Offline-ZH-v{版本}-win-x64.zip       ← 中文包
 ├─ NCMapper-Offline-EN-v{版本}-win-x64.zip       ← 英文包
 └─ ...（其余语言各一个）
 ```

@@ -139,7 +139,7 @@
     <value>Collection property has an available navigation of the same element type on the source type</value>
   </data>
   <data name="NCMAP010a_Message" xml:space="preserve">
-    <value>Collection property '{0}' has no same-named source property and no [MapProperty] declaration; its element type '{1}' is [MapFrom]-registered, and source type '{2}' has an unoccupied navigation '{3}' of the same element type. Map it explicitly: [MapProperty(typeof({2}), nameof({2}.{3}))]</value>
+    <value>Collection property '{0}' has no same-named source property and no [MapProperty] declaration; its element type '{1}' is [MapFrom]-registered, and source type '{2}' has an unoccupied navigation '{3}' of the same element type; map it explicitly: [MapProperty(typeof({2}), nameof({2}.{3}))]</value>
   </data>
   <data name="NCMAP010a_Description" xml:space="preserve">
     <value>The collection property cannot be filled automatically, but the source type exposes a navigation property of the same element type that is not yet consumed by any explicit [MapProperty] declaration. Copy the suggested [MapProperty] attribute verbatim to map it; without it the collection stays default (empty/null) in generated mapping code.</value>
@@ -442,7 +442,7 @@
     <value>Required member placeholder becomes the final value</value>
   </data>
   <data name="NCMAP048_Message" xml:space="preserve">
-    <value>Required member '{0}' on '{1}' (type '{2}') keeps the CS9035 placeholder value as its final value (no real source value is copied afterwards; e.g. [MapIgnore] or direction skip)</value>
+    <value>Required member '{0}' on '{1}' (type '{2}') keeps the CS9035 placeholder value as its final value (no real source value is copied afterwards; for example [MapIgnore] or direction skip)</value>
   </data>
   <data name="NCMAP048_Description" xml:space="preserve">
     <value>C# 11 required members must appear in the object initializer (CS9035); when the member is not covered by a real source value afterwards ([MapIgnore], direction skip, incompatible/inaccessible), the placeholder default(T) silently becomes the mapping result. This Info makes the data loss observable.</value>

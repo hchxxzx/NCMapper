@@ -373,6 +373,40 @@ else
   HOWTO_LABEL="How-to Guides"
 fi
 
+# 侧栏链接文字取文档正文标题，而非文件名 slug。
+# 取法：在前 40 行内依次找 H1 → H2 → H3（部分页直接从 H2/H3 起笔，无 H1）；
+# 命中去掉章节编号前缀（「2. 」「11.3 」）——编号在侧栏里是噪声。
+# 全部层级都无标题时回退到文件名 pascal 形态（保证侧栏不出现空链接文字）。
+doc_title() {
+  local f="$1" stem="$2" lvl line t
+  for lvl in '#' '##' '###'; do
+    while IFS= read -r line; do
+      case "$line" in
+        "$lvl "*)
+          # 只认 "## 标题" 形态，排除 "###标题"（无空格，非合法 ATX 标题）
+          t="${line#"$lvl" }"
+          t="${t%"${t##*[![:space:]]}"}"   # 去尾部空白
+          [ -z "$t" ] && continue
+          # 剥章节编号前缀：「2. 」「11.3 」「10. 」
+          # 判据：数字序列（段间以 '.' 连）后接空白，且该前缀里至少含一个 '.'。
+          # 反例「15 分钟上手教程」：纯数字 + 空格、无点号 → 是标题内容不是编号，不剥。
+          # 用 awk 而非 sed：sed -E 无法表达「前缀里必须含点号」这一条件约束。
+          t="$(printf '%s' "$t" | awk '{
+            if (match($0, /^[0-9]+(\.[0-9]+)*\.?[ \t]+/)) {
+              pre = substr($0, 1, RLENGTH)
+              if (pre ~ /\./) print substr($0, RLENGTH + 1); else print $0
+            } else print $0
+          }')"
+          [ -z "$t" ] && continue
+          printf '%s' "$t"
+          return 0
+          ;;
+      esac
+    done < <(head -n 40 "$f")
+  done
+  pascal "$stem"
+}
+
 sidebar="$WIKI/_Sidebar.md"
 {
   echo "## $HOWTO_LABEL"
@@ -383,10 +417,25 @@ sidebar="$WIKI/_Sidebar.md"
     for f in "$dir"*.md; do
       stem="$(basename "$f" .md)"
       # 页名与映射口径一致：<Lang>-<Domain>-<Page>
-      pages+=("- [$(pascal "$stem")]($LANG_PREFIX-$dp-$(pascal "$stem"))")
+      pages+=("- [$(doc_title "$f" "$stem")]($LANG_PREFIX-$dp-$(pascal "$stem"))")
     done
     [ ${#pages[@]} -eq 0 ] && continue
-    echo "### $dp"
+    # 域分组标题按语言取词：中文站用中文域名，避免左侧导航混排英文目录名。
+    if [ "$LANG_ID" = "zh-CN" ]; then
+      case "$domain" in
+        aot)            echo "### AOT 部署" ;;
+        compose)        echo "### 多源合成" ;;
+        declarative)    echo "### 声明式映射" ;;
+        deep-copy)      echo "### 深拷贝" ;;
+        fluent)         echo "### Fluent 链式" ;;
+        infrastructure) echo "### 基础设施" ;;
+        mapping)        echo "### 映射进阶" ;;
+        orm)            echo "### ORM 投影" ;;
+        *)              echo "### $dp" ;;
+      esac
+    else
+      echo "### $dp"
+    fi
     printf '%s\n' "${pages[@]}"
   done
   # how-to 平铺页（faq、pitfalls 等无域子目录的页）：此前只并入映射计划、未进侧栏，
@@ -395,7 +444,7 @@ sidebar="$WIKI/_Sidebar.md"
   for f in "$SRC"/how-to/*.md; do
     [ -e "$f" ] || continue
     stem="$(basename "$f" .md)"
-    flat_pages+=("- [$(pascal "$stem")]($LANG_PREFIX-$(pascal "$stem"))")
+    flat_pages+=("- [$(doc_title "$f" "$stem")]($LANG_PREFIX-$(pascal "$stem"))")
   done
   if [ ${#flat_pages[@]} -gt 0 ]; then
     if [ "$LANG_ID" = "zh-CN" ]; then echo "### 其他"; else echo "### Other"; fi
@@ -403,13 +452,23 @@ sidebar="$WIKI/_Sidebar.md"
   fi
   for pair in "getting-started:GettingStarted" "tutorials:Tutorials" "explanation:Explanation"; do
     sub="${pair%%:*}"; grp="${pair##*:}"
-    label="$grp"
+    # 分组标题按语言取词（与 HOWTO_LABEL 同口径）；中文站不显示英文组名。
+    if [ "$LANG_ID" = "zh-CN" ]; then
+      case "$sub" in
+        getting-started) label="入门" ;;
+        tutorials)       label="教程" ;;
+        explanation)     label="原理解析" ;;
+        *)               label="$grp" ;;
+      esac
+    else
+      label="$grp"
+    fi
     pages=()
     for f in "$SRC/$sub"/*.md; do
       [ -e "$f" ] || continue
       stem="$(basename "$f" .md)"
       # 页名与映射口径一致：<Lang>-<Group>-<Page>
-      pages+=("- [$stem]($LANG_PREFIX-$grp-$(pascal "$stem"))")
+      pages+=("- [$(doc_title "$f" "$stem")]($LANG_PREFIX-$grp-$(pascal "$stem"))")
     done
     [ ${#pages[@]} -eq 0 ] && continue
     echo "### $label"

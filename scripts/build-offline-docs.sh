@@ -99,7 +99,13 @@ if [ "${#langs[@]}" -eq 0 ]; then
 fi
 
 # ---- 版本号 ----
-version="$(git describe --tags 2>/dev/null || git rev-parse --short HEAD)"
+# 优先取 HEAD 上的精确 tag（发布场景：CI 由 release 事件触发，HEAD 就在 tag 上）。
+# 回退 git describe（形如 v1.0.0-preview4-3-g7692635，含「距 tag N 提交」后缀）——
+# 本地在 tag 之后还有提交时用它，如实反映「这是 tag 后第 N 个提交的构建」。
+# 两者都无（无 tag 仓库）则用 commit 短哈希。
+version="$(git describe --tags --exact-match 2>/dev/null \
+        || git describe --tags 2>/dev/null \
+        || git rev-parse --short HEAD)"
 # git describe 输出可能含 '/'（如 tag/branch 名），文件名中替换为 '-'（zip 命名防路径拆分）
 zip_version="${version//\//-}"
 # 统一成「带 v 前缀」形态后由 zip_name 直接使用，不再二次拼 v：
@@ -396,9 +402,22 @@ for lang in "${langs[@]}"; do
   if command -v zip >/dev/null 2>&1; then
     (cd "$pkg_root" && zip -qr "$zip_path" .)
   else
-    # Windows Git Bash 无 zip 时用 PowerShell Compress-Archive（路径须 Windows 风格）
+    # Windows Git Bash 无 zip 时用 PowerShell Compress-Archive（路径须 Windows 风格）。
+    # 优先 pwsh（PowerShell 7）：Windows PowerShell 5.1 的 Microsoft.PowerShell.Archive
+    # 模块在部分环境无法自动加载（实测 2026-12-09：Compress-Archive 报
+    # "module could not be loaded"），pwsh 内置同一 cmdlet 且无此问题。
     win_pkg_root="$win_root/temp/offline/pkg_${lang}_$rid"
-    powershell -NoProfile -Command "Compress-Archive -Path '$win_pkg_root/*' -DestinationPath '$win_root/dist/offline/$zip_name' -Force"
+    ps_exe=""
+    if command -v pwsh >/dev/null 2>&1; then
+      ps_exe="pwsh"
+    elif command -v powershell >/dev/null 2>&1; then
+      ps_exe="powershell"
+    fi
+    if [ -z "$ps_exe" ]; then
+      echo "[ERROR] 既无 zip 也无 pwsh/powershell，无法压缩" >&2
+      exit 1
+    fi
+    "$ps_exe" -NoProfile -Command "Compress-Archive -Path '$win_pkg_root/*' -DestinationPath '$win_root/dist/offline/$zip_name' -Force"
   fi
   if [ ! -f "$zip_path" ]; then
     echo "[ERROR] zip 产出失败：$zip_path" >&2

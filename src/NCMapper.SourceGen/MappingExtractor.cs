@@ -919,8 +919,8 @@ namespace NCMapper.SourceGen;
 
         /// <summary>
         /// 目标属性级 [Convert] 采集内核（双通道共用——特性通道直接/扁平化分支的
-        /// TryGetMethodReference → ResolveConverterMethod 采集链单点；Fluent 通道 BuildAutoMatch 复用，
-        /// REQ-20261207-10）。
+        /// TryGetMethodReference → ResolveConverterMethod 采集链单点；Fluent 通道 BuildAutoMatch 复用
+        /// 同一内核）。
         /// <para>仅采集目标属性（锚点侧）标注；解析失败（NCMAP035/036/037）诊断写入 <paramref name="info"/>，
         /// 三字段不填充（调用方按 method == null 置空）。</para>
         /// </summary>

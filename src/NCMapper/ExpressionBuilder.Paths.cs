@@ -100,7 +100,7 @@ internal static partial class ExpressionBuilder
     /// 反射扫描转换器/脱敏类型成员，须保留 AOT 标注。</para>
     /// <para>：索引段（indexes[i] 非 null）经 <see cref="ChainAccess"/> 生成
     /// ElementAtOrDefault 调用（集合 null → default；空集合/越界 → default），与生成器形态同语义。</para>
-    /// <para><b>W-2 八点转精确对（⑥，REQ-20261206-06）</b>：形参表新增
+    /// <para><b>W-2 八点转精确对（⑥）</b>：形参表新增
     /// <paramref name="rootSourceType"/>（嵌套路径的根源类型）——叶节点豁免判定改精确对口径
     /// <c>HasOverrideIgnore(targetItem, rootSourceType)</c>。多源共用 DTO 时旧并集口径
     /// （无源上下文）会让「A 源声明豁免」放行「B 源同名敏感列」（fail-open）。
@@ -562,7 +562,7 @@ internal static partial class ExpressionBuilder
     /// [ConvertBack]：转换器调用（输入 = DTO 值，仅在源非 null 分支求值）
     /// 替代类型转换；源 null → 清叶（不创建中间节点、不调转换器，N-1）。
     /// 叶节点全局忽略判定（与正向 BuildFlattenedAssignmentFromPath 对称：叶命中忽略 → 跳过 + Trace）。</para>
-    /// <para><b>W-2 八点转精确对（⑦，REQ-20261206-06）</b>：形参表新增
+    /// <para><b>W-2 八点转精确对（⑦）</b>：形参表新增
     /// <paramref name="targetSourceType"/>（反向写回的目标实体类型）——豁免判定改精确对口径
     /// <c>HasOverrideIgnore(sourceProp, targetSourceType)</c>（D2 规则：prop 恒取 DTO 侧属性
     /// <paramref name="sourceProp"/>、sourceType 恒取实体侧类型）。多源共用 DTO 时旧并集口径

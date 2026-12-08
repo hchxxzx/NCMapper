@@ -115,7 +115,7 @@ internal static class AssignmentPlanner
         // 1. Ignore 判定（含 globalIgnoreExempt 双侧——以 Block 语义为基准）
         // PropertyIgnoreChecker.ShouldIgnore(:32) 内部已含全局忽略清单 + OverrideIgnore 豁免门
         // 不再设独立 globallyIgnored 门（避免死参数或绕过豁免门）
-        // W-2 八点转精确对（⑧，REQ-20261206-06，D2 规则按方向取侧）：豁免判定改精确对口径——
+        // W-2 八点转精确对（⑧，D2 规则按方向取侧）：豁免判定改精确对口径——
         // prop 恒取 DTO 侧属性、sourceType 恒取实体侧类型，方向由 isToDto 决定：
         //   正向（ToDto）：DTO 属性 = targetItem、实体类型 = sourceItem.DeclaringType；
         //   反向（ToEntity）：DTO 属性 = sourceItem、实体类型 = targetItem.DeclaringType。

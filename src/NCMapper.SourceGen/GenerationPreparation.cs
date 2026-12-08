@@ -527,7 +527,7 @@ internal sealed class GenerationPreparation
     /// init-only 表达式化决策（C2a 前移）— 原 BuildInitOnlyAssignmentExpr 判定链逐行迁移
     /// （CodeGenerator.Mapping.cs:658-736），输出路径计划；发射端按 Kind 纯模板渲染。
     /// <para>判定序首站 = [Convert] 转换器分支（ConverterCall——镜像语句版 Convert 优先原则，
-    /// 显式转换声明豁免类型形态决策；REQ-20261208 链式 .Convert 在初始化器路径被丢修复）。</para>
+    /// 显式转换声明豁免类型形态决策；链式 .Convert 在初始化器路径被丢修复）。</para>
     /// <para>枚举分支预计算完整表达式（TryBuildEnumConversionExpr 与 srcAccess 强耦合的
     /// 5 子分支判定与表达式发射整体保留决策期，避免双调用与判定复制分叉）。</para>
     /// </summary>

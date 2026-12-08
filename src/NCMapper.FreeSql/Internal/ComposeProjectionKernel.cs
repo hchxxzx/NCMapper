@@ -206,13 +206,13 @@ internal static class ComposeProjectionKernel
                             continue;
                         }
                         // 全局忽略腿直调（D2 两段式——源字段面；OverrideIgnore 豁免保留；特性面不读）。
-                        // W-2 八点转精确对（③，REQ-20261206-06）：豁免位改精确对口径——第二参取
+                        // W-2 八点转精确对（③）：豁免位改精确对口径——第二参取
                         // <paramref name="subParam"/>.Type（副源类型直接转调）。多源共用 Compose DTO 时
                         // 旧并集口径会让「主源声明豁免」放行「副源同名敏感列」（fail-open）。
                         if (!PropertyIgnoreChecker.HasOverrideIgnore(targetProp, subParam.Type)
                             && GlobalIgnoreChecker.ShouldIgnore(sp, isToDto: true))
                         {
-                            // t5（W-3，REQ-20261206-07）：忽略命中改绑占位常量（与 t3 主链
+                            // t5（W-3）：忽略命中改绑占位常量（与 t3 主链
                             // AddIgnoredPlaceholderBinding 同语义）——跳过不绑定会让 FreeSql 根层
                             // 隐式补列把敏感列补进 SELECT（本卡探针实测：DTO 属性名与实体属性同名
                             // 形态下 SQL 出现 a."Secret"）。
@@ -289,12 +289,12 @@ internal static class ComposeProjectionKernel
                             continue;
                         }
                         // 全局忽略腿直调（对应现状 判定位——D2 两段式）。
-                        // W-2 八点转精确对（④，REQ-20261206-06）：豁免位改精确对口径——第二参取
+                        // W-2 八点转精确对（④）：豁免位改精确对口径——第二参取
                         // <paramref name="primarySourceType"/>（主源类型直接转调）。
                         if (!PropertyIgnoreChecker.HasOverrideIgnore(targetProp, primarySourceType)
                             && GlobalIgnoreChecker.ShouldIgnore(sp, isToDto: true))
                         {
-                            // t5（W-3，REQ-20261206-07）：忽略命中改绑占位常量（与 t3 主链同语义，
+                            // t5（W-3）：忽略命中改绑占位常量（与 t3 主链同语义，
                             // 堵 FreeSql 根层隐式补列——探针实测 SQL 出现 a."Secret"，见 ③ 腿注释）。
                             BindIgnoredPlaceholder(bindings, targetProp, targetType, "源字段命中全局忽略清单（主源腿）");
                             if (MapTracer.GloballyEnabled) MapTracer.Write($"[NCMapper.FreeSql] ComposeProjection({traceTable}): 跳过属性 {targetProp.Name}（原因：源字段 {sp.Name} 命中全局忽略清单）→ 已绑占位常量");
@@ -352,7 +352,7 @@ internal static class ComposeProjectionKernel
         else
         {
             // ── 兜底腿（条目命中明细不可达 / miss——现状逻辑原样；D2 决策点 6"miss/不可达路径保留原调用"）──
-            // W-2 八点转精确对（⑤，REQ-20261206-06，D4 判定顺序调整——「前置解析源类型」形态）：
+            // W-2 八点转精确对（⑤，D4 判定顺序调整——「前置解析源类型」形态）：
             // 豁免判定原在循环首行（无源上下文，旧并集口径 fail-open）。现为拿到精确对的源侧类型，
             // 把 TryGetMapPropertyInfo 提前到豁免判定之前（前置解析 fieldSourceType），判定改精确对口径
             // （第二参 = fieldSourceType）；判定位置仍在全部绑定分支（路径/源字段）之前——
@@ -366,7 +366,7 @@ internal static class ComposeProjectionKernel
 
             if (PropertyMatcher.ShouldIgnore(targetProp, isToDto: true, PropertyIgnoreChecker.HasOverrideIgnore(targetProp, fieldSourceType)))
             {
-                // t8（W-3 修复收口，REQ-20261206-07）：忽略命中改绑占位常量——与 ③④ 快照腿
+                // t8（W-3 修复收口）：忽略命中改绑占位常量——与 ③④ 快照腿
                 // （:212/:289，t5 修复）及单表主链（AddIgnoredPlaceholderBinding）同语义。
                 // 兜底腿此前「跳过不绑定」，同名形态下 FreeSql 根层隐式补列把敏感列补进
                 // SELECT（本卡 ⑤ 判别夹具实测：SQL 出现 a."Secret" 且敏感值回填 DTO——泄露实证）。
@@ -579,7 +579,7 @@ internal static class ComposeProjectionKernel
 
     /// <summary>
     /// 为「被忽略的 Compose 目标属性」补一条占位常量绑定，堵住 FreeSql 根层隐式补列
-    /// （t5 / W-3，REQ-20261206-07 —— 与共享内核
+    /// （t5 / W-3 —— 与共享内核
     /// <c>ProjectionExpressionFactory.AddIgnoredPlaceholderBinding</c> 同语义；该助手为 private
     /// 不可跨包直调，故在本包内联最小实现，取值链逐行对齐）。
     /// <para><b>背景</b>：Compose 快照腿 ③ 副源 / ④ 主源的忽略命中走「跳过不绑定」，而 FreeSql

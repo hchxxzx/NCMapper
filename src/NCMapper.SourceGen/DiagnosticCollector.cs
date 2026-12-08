@@ -28,7 +28,7 @@ internal sealed class DiagnosticCollector
     private readonly Dictionary<MappingSnapshot, MappingEntry> _byMapping = new();
 
     /// <summary>
-    /// 反向键 → 正向键 转接表（REQ-20261207-12 统一转接的注册面，键 = 正向键）
+    /// 反向键 → 正向键 转接表（统一转接的注册面，键 = 正向键）
     /// <para>反向快照是输出期独立构造的值对象，生成期以它为键追加的诊断不会命中
     /// <c>EmitDiagnostics</c> 的遍历面（该遍历只走 <c>mappings</c> 正向键）——历史发射面靠
     /// "反向腿不产生追加诊断"的构造巧合成立。本表登记「正向键 → 归属它的反向键集」，
@@ -80,7 +80,7 @@ internal sealed class DiagnosticCollector
     }
 
     /// <summary>
-    /// 登记「反向键 → 正向键」归属（REQ-20261207-12 统一转接，生成点登记）
+    /// 登记「反向键 → 正向键」归属（统一转接，生成点登记）
     /// <para>由反向快照构造点（<c>ReversePlanner.BuildReverseSnapshotTable</c>）在反向快照
     /// 落表后调用一次；此后反向腿以反向键追加的任何诊断，经
     /// <see cref="GetAppended"/> 按正向键 flush 时一并取出。</para>
@@ -104,7 +104,7 @@ internal sealed class DiagnosticCollector
 
     /// <summary>
     /// 供 EmitDiagnostics 消费：按 mapping 取出追加诊断（不存在返回空列表）
-    /// <para>REQ-20261207-12：<paramref name="mapping"/> 若为正向键，返回「正向键自身追加诊断 +
+    /// <para><paramref name="mapping"/> 若为正向键，返回「正向键自身追加诊断 +
     /// 归属于它的全部反向键追加诊断」（正向在前、反向按登记序在后——正向产物序不变）；
     /// 若传入的是反向键（未登记归属），按原语义只返回自身列表。</para>
     /// <para>单点消费保证：转接表只在生成点登记、只在本方法展开，无第二处搬运面

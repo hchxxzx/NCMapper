@@ -491,7 +491,7 @@ namespace NCMapper.Internal
                             if (pmExpr == null)
                             {
                                 // 叶节点命中全局忽略清单 → 改绑占位常量而非跳过（否则 FreeSql 根层隐式补列
-                                // 会把该列重新查出来并回填，REQ-20261206-05）；「路径无匹配」仍走跳过分支。
+                                // 会把该列重新查出来并回填）；「路径无匹配」仍走跳过分支。
                                 // EFCore 通道经 AddIgnoredPlaceholderBinding 内 no-op（保持跳过）。
                                 if (pmDotIgnored)
                                 {
@@ -512,12 +512,12 @@ namespace NCMapper.Internal
                             {
                                 // null 的成因若是命中全局忽略清单（而非「无匹配」）：改绑占位常量而非跳过——
                                 // 否则 FreeSql 根层隐式补列会把该列重新查出来并回填进 DTO
-                                //（REQ-20261206-03 实证：明细腿跳过不绑定，被压掉的敏感列仍进 SELECT 并回填）。
+                                //（实证：明细腿跳过不绑定，被压掉的敏感列仍进 SELECT 并回填）。
                                 // 与兜底腿的全局清单判定与 slot 差集重建同形态；EFCore 通道经
                                 // AddIgnoredPlaceholderBinding 内 no-op（保持跳过，SQL 形态不变）。
                                 // 判定来源为 BuildSingleSourceProjection 的出参：同名精确匹配、点路径拆分、
                                 // 命名约定扁平化三条子路径的叶节点忽略命中统一在此收口
-                                //（原实现只复查单段同名 Resolve，点路径/扁平化形态漏判——REQ-20261206-05 残余面）。
+                                //（原实现只复查单段同名 Resolve，点路径/扁平化形态漏判）。
                                 if (pmSingleIgnored)
                                 {
                                     AddIgnoredPlaceholderBinding(bindings, targetProp, targetType, strategy, "命中全局忽略清单（明细腿）");
@@ -556,8 +556,8 @@ namespace NCMapper.Internal
                     }
                     // 平面属性 miss：改绑占位常量而非跳过——生产形态下全局忽略清单命中（且无
                     // OverrideIgnore）时源生成器物化期整条移除明细，本分支即承接该形态；跳过不绑定
-                    // 会触发 FreeSql 根层隐式补列，被压掉的敏感列仍被查出并回填（与④同类缺陷，
-                    // REQ-20261206-03）。EFCore 通道经 AddIgnoredPlaceholderBinding 内 no-op（保持跳过）。
+                    // 会触发 FreeSql 根层隐式补列，被压掉的敏感列仍被查出并回填（与④同类缺陷）。
+                    // EFCore 通道经 AddIgnoredPlaceholderBinding 内 no-op（保持跳过）。
                     // 真未声明属性（无同名源字段）：占位值 = DTO 初值，与跳过结果等价，且列不再进 SELECT。
                     AddIgnoredPlaceholderBinding(bindings, targetProp, targetType, strategy, "明细无该目标属性映射声明（提取期权威）");
                     continue;
@@ -586,7 +586,7 @@ namespace NCMapper.Internal
                 {
                     // 命中的若是「路径/扁平化叶节点忽略清单」（而非「无匹配」）：改绑占位常量而非跳过——
                     // 否则 FreeSql 根层隐式补列会把该属性对应的源实体列重新查出来并回填进 DTO
-                    //（REQ-20261206-05：顶层兜底腿 :576 → :788 活路径的残余面）。
+                    //（顶层兜底腿 :576 → :788 活路径的残余面）。
                     // EFCore 通道经 AddIgnoredPlaceholderBinding 内 no-op（保持跳过，SQL 形态不变）。
                     if (valueIgnored)
                     {
@@ -751,7 +751,7 @@ namespace NCMapper.Internal
         /// <see cref="BuildSingleSourceProjection(string,Type,Expression,List{PropertyInfo},ProjectionStrategy,PropertyInfo,out bool)"/>
         /// 拿到 null 并原样返回，与「源字段不存在/类型不可转换」的 null 不可区分。顶层兜底腿
         /// （<c>:576</c> → <c>:788</c> 活路径）因此按「跳过不绑定」处理，触发 FreeSql 根层隐式补列，
-        /// 被压掉的敏感列重新进 SELECT（REQ-20261206-05）。调用方据 <paramref name="ignored"/>
+        /// 被压掉的敏感列重新进 SELECT。调用方据 <paramref name="ignored"/>
         /// 改绑占位常量即可堵住该列。</para>
         /// <para>判定口径与本方法不带出参的重载逐字一致；出参只在「源字段命中忽略清单」时置 true，
         /// 类型不可转换、导航属性缺失、Compose fail-closed 等失败形态一律保持 false（不绑占位）。</para>
@@ -904,8 +904,8 @@ namespace NCMapper.Internal
         /// 单段源字段投影表达式构建（带忽略命中出参）—— 区分「命中忽略」与「无匹配」两种 null 成因。
         /// <para><b>为什么需要区分</b>：三种子路径（同名精确匹配 <c>:851</c>、点路径 <c>:858</c>、
         /// 扁平化 <c>:863</c>）命中忽略时都返回 null，与「源字段不存在」不可区分；调用方
-        /// 按「跳过不绑定」处理会触发 FreeSql 根层隐式补列，把被忽略的敏感列重新查出来
-        /// （REQ-20261206-05）。调用方据 <paramref name="ignored"/> 改绑占位常量即可堵住该列。</para>
+        /// 按「跳过不绑定」处理会触发 FreeSql 根层隐式补列，把被忽略的敏感列重新查出来。
+        /// 调用方据 <paramref name="ignored"/> 改绑占位常量即可堵住该列。</para>
         /// <para>判定口径与本方法不带出参的重载逐字一致：命中判定粒度均为「最终选中路径的叶节点」。</para>
         /// </summary>
         /// <param name="sourceFieldName">源字段名（单段名或点路径/扁平化声明名）</param>
@@ -1135,7 +1135,7 @@ namespace NCMapper.Internal
         /// 命名约定扁平化（带忽略命中出参）—— 区分「叶节点命中忽略」与「无候选路径可匹配」两种失败。
         /// <para><b>为什么需要区分</b>：与 <see cref="TryBuildDotPathExpression(Expression,Type,string,ProjectionStrategy,PropertyInfo,out bool)"/>
         /// 同因——两种失败都返回 null，调用方按「跳过不绑定」处理会触发 FreeSql 根层隐式补列，
-        /// 把被忽略的敏感列重新查出来（REQ-20261206-05）。</para>
+        /// 把被忽略的敏感列重新查出来。</para>
         /// <para>判定口径与本方法不带出参的重载逐字一致：命中忽略时对**最终选中的候选路径**叶节点判定一次，
         /// 中间导航节点不纳入判定；候选遍历顺序不变（最短路径优先）。</para>
         /// </summary>
@@ -1202,7 +1202,7 @@ namespace NCMapper.Internal
         /// 点路径表达式构建（带忽略命中出参）—— 区分「叶节点命中忽略」与「路径无匹配」两种失败。
         /// <para><b>为什么需要区分</b>：本方法命中叶节点忽略时 return null，与「路径无匹配」的 null 不可区分；
         /// 调用方一律按「跳过不绑定」处理，而 FreeSql 根层隐式补列会把该属性对应的源实体列
-        /// 重新加进 SELECT 并回填（REQ-20261206-05）。调用方据 <paramref name="leafIgnored"/>
+        /// 重新加进 SELECT 并回填。调用方据 <paramref name="leafIgnored"/>
         /// 改绑占位常量即可堵住该列。</para>
         /// <para>判定口径与 <see cref="TryBuildDotPathExpression(Expression,Type,string,ProjectionStrategy,PropertyInfo)"/>
         /// 逐字一致：叶节点忽略取「最终选中路径的末段」，中间导航节点不判定。</para>
@@ -1580,7 +1580,7 @@ namespace NCMapper.Internal
                                 continue;
                             }
                             // 源侧全局忽略判定（全局腿直调——对应现状 判定位）。
-                            // W-2 八点转精确对（①，REQ-20261206-06）：豁免位改精确对口径——
+                            // W-2 八点转精确对（①）：豁免位改精确对口径——
                             // 第二参取嵌套投影现场的嵌套源类型 <paramref name="srcType"/>（写死判据：
                             // 「①② 源类型取 BuildNestedProjection 现场的嵌套源类型」）。旧并集重载在
                             // 多源共用嵌套 DTO 时会让「A 源声明豁免」放行「B 源同名敏感列」（fail-open）。
@@ -1616,7 +1616,7 @@ namespace NCMapper.Internal
                 }
 
                 // ── 兜底腿（嵌套对条目命中明细不可达 / miss——现状逻辑原样，D2 保留原调用）──
-                // W-2 八点转精确对（②，REQ-20261206-06）：豁免位改精确对口径——第二参取嵌套源类型
+                // W-2 八点转精确对（②）：豁免位改精确对口径——第二参取嵌套源类型
                 // <paramref name="srcType"/>（与 ① 同判据）。多源共用嵌套 DTO 时旧并集口径会 fail-open。
                 if (IsMapIgnoreDefined(tgtProp)) continue;
                 if (PropertyMatcher.ShouldIgnore(tgtProp, isToDto: true, PropertyIgnoreChecker.HasOverrideIgnore(tgtProp, srcType))) continue;

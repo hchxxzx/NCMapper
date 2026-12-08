@@ -140,7 +140,7 @@ internal static partial class CodeGenerator
                     GenerateActionMapMethod(sb, reverseMapping, methodSuffix);
                     GenerateUpdateMapMethod(sb, reverseMapping, typeNameMap, generationContext, methodSuffix);
                     GenerateMapListMethod(sb, reverseMapping, typeNameMap, generationContext, methodSuffix);
-                    // W-4（REQ-20261207-12）：反向键增量诊断统一转接——本段原先的
+                    // W-4：反向键增量诊断统一转接——本段原先的
                     // 「NCMAP048 单点重挂正向键」块已删除，改由生成点登记 + 消费点展开的
                     // 统一机制承接（DiagnosticCollector.RegisterReverseKey 于反向快照唯一
                     // 构造点 ReversePlanner.BuildReverseSnapshotTable 内登记；GetAppended 按
@@ -936,7 +936,7 @@ internal static partial class CodeGenerator
     /// <summary>
     /// 构建无参构造形态的对象初始化器后缀——<c>new T() { Prop = expr }</c> 的 <c>()</c>/<c>{ ... }</c> 部分
     /// <para>成员为空返回 <c>()</c>（无参构造必须 <c>new T()</c>——空后缀会产出
-    /// <c>var dst = new T;</c> → CS1526，REQ-20261207-07/W-1）；
+    /// <c>var dst = new T;</c> → CS1526）；
     /// 成员非空返回 <c>() { Prop = expr, ... }</c>（初始化器非空才追加 <c>{ ... }</c>）。</para>
     /// <para>与 <see cref="BuildInitializerSuffix"/>（构参形态）不共用单一返回值：
     /// 构参形态空成员后缀为空串（<c>new T(args)</c> 已合法），两形态后缀纪律各自独立

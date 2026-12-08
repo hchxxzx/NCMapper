@@ -69,7 +69,7 @@ internal static class ReversePlanner
                     }
                 }
                 table[mapping] = reverse;
-                // W-4（REQ-20261207-12）：统一转接登记——反向快照此后是生成期诊断的键，
+                // W-4：统一转接登记——反向快照此后是生成期诊断的键，
                 // 而 EmitDiagnostics 只遍历正向 mappings；在此登记归属，消费点（GetAppended）
                 // 按正向键展开反向键追加诊断。登记取「落表的最终实例」（过滤重建后的对象），
                 // 与 CodeGenerator 发射期消费的键同源（table[mapping] 恒同一引用）。
@@ -474,7 +474,7 @@ internal static class ReversePlanner
     /// <para>判据三条（D3）：① 来源为正向推导扁平化（<see cref="PathOrigin.DerivedFlatten"/>）的反向 pm
     /// 排除分组——反转时 PathOrigin 恒置 Direct、来源信息被抹掉，故从正向映射构建 DTO 属性名集合携带；
     /// ② 组内按源属性类型（反向 pm 的 Source.Type，DTO 侧）两两比对，仅同型对计入；
-    /// ③ Source == null（ReverseOnly 无源转换器）条目不参与分组（已知漏报，任务书 §六.5 备案）。</para>
+    /// ③ Source == null（ReverseOnly 无源转换器）条目不参与分组（已知漏报）。</para>
     /// <para>跨型扇出（组内无同型对）不提级——维持提取期 Warning 语义，与 D6 夹具零改动一致。</para>
     /// </summary>
     /// <param name="forward">正向映射快照（取 SourceType 简单名与 DerivedFlatten 来源集合）</param>

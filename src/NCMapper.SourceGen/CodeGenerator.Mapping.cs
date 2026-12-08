@@ -677,7 +677,7 @@ internal static partial class CodeGenerator
                 return n == null || !initOnlyMemberNames.Contains(n);
             }));
             combined.AddRange(requiredPlaceholderMembers);
-            // W-1（REQ-20261207-07）：无参形态统一「无条件 new T() + 初始化器非空才追加 { ... }」——
+            // W-1：无参形态统一「无条件 new T() + 初始化器非空才追加 { ... }」——
             // init-only 全跳过时 combined 为空 → 后缀 ()（旧 BuildInitializerSuffix 空成员返回空串，
             // 产出 var dst = new T; → CS1526）；禁止补占位成员（用户裁决①）：空初始化器是合法终态。
             sb.AppendLine($"            var dst = new {targetName}{BuildParameterlessInitializerSuffix(combined)};");
@@ -905,7 +905,7 @@ internal static partial class CodeGenerator
         var canTakeSource = sourceReachable && (convertPm != null || directlyAssignable);
         // 取源值分支：init-only（构造后不可赋值）恒须取源值；**无赋值语句流**路径
         //（内联构造器一体化 assignmentsFollow=false）下非 init-only 成员同样须取源值——
-        // 该路径构造与赋值一体，占位即终值（REQ-20261207-11，候选 A：表达式化取源值）。
+        // 该路径构造与赋值一体，占位即终值（候选 A：表达式化取源值）。
         if ((isInitOnly || !assignmentsFollow) && canTakeSource)
         {
             // [Convert]（F4 形态二）：发射转换器调用——src 直取会把声明的转换器整个无视
@@ -1111,7 +1111,7 @@ internal static partial class CodeGenerator
             // required 成员不在简单赋值集（Convert/复杂映射/被跳过）时，无参构造直接 CS9035——
             // 构造时以占位值进初始化器让编译器认账，真实值由随后的 GeneratePropertyAssignments 语句覆盖。
             var requiredMembers = BuildRequiredMembersWithDeepCopyFallback(mapping, Array.Empty<string>(), new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase), ctx);
-            // W-1 纪律统一（REQ-20261207-07）：无参形态无条件 new T() + 初始化器非空才追加 { ... }
+            // W-1 纪律统一：无参形态无条件 new T() + 初始化器非空才追加 { ... }
             //（空成员后缀 = ()）——不再依赖 requiredMembers.Count > 0 守卫，两分支收敛同一发射形态。
             sb.AppendLine($"            var dst = new {targetName}{BuildParameterlessInitializerSuffix(requiredMembers)};");
             // 分支③插入点——首条属性赋值前发射 Before（分支①降级对同经此处）

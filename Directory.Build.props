@@ -15,7 +15,7 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
     <Copyright>Copyright (c) 2026 hchxxzx</Copyright>
-    <Version>1.0.0-preview.4</Version>
+    <Version>1.0.0-preview4</Version>
 
     <!-- 强名称签名已移除 — .NET Core 默认不验证，且对性能有 -25% 影响。 -->
     <!-- P1-13 修正：供应链安全暂依赖 SourceLink + SBOM，NuGet Author Signing 待后续实现 -->

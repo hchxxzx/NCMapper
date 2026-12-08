@@ -58,10 +58,10 @@ awk '
     sub(/\{$/, "", ns)
     next
   }
-  /^[[:space:]]*public[[:space:]]+((sealed|abstract|partial|static)[[:space:]]+)*(class|interface|struct|enum|record)[[:space:]]+[A-Za-z_][A-Za-z0-9_]*/ {
+  /^[[:space:]]*public[[:space:]]+((sealed|abstract|partial|static|readonly)[[:space:]]+)*(class|interface|struct|enum|record)[[:space:]]+[A-Za-z_][A-Za-z0-9_]*/ {
     line = $0
     sub(/^[[:space:]]*public[[:space:]]+/, "", line)
-    sub(/^((sealed|abstract|partial|static)[[:space:]]+)+/, "", line)
+    sub(/^((sealed|abstract|partial|static|readonly)[[:space:]]+)+/, "", line)
     sub(/^(class|interface|struct|enum|record)[[:space:]]+/, "", line)
     sub(/[[:space:]].*$/, "", line)   # 剥离基类/泛型参数等尾部
     sub(/<.*$/, "", line)

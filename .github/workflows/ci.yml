@@ -99,9 +99,11 @@ jobs:
     # 显式墙钟上限（2026-09-23 增，143 归因）：默认 360 分钟过长，用例一旦挂起，失败现场只剩一个
     # 无从归因的 143。判据口径：超时被杀 → 结论 cancelled + "exceeded the maximum execution time" 注解；
     # 2026-09-23 那次 143 的结论是 failure 且无超时注解 → 非 job 超时，属宿主/runner 侧终止（见步骤内注释）。
-    # 取值依据：2026-09-23 绿 run 实测 test job = 10m57s（当时含覆盖率），本 job 已不含覆盖率应更快，
-    # 取 25 分钟 ≈ 2.5 倍余量——够容纳 runner 争用抖动，又能让真挂起在半小时内显性失败。
-    timeout-minutes: 25
+    # 取值依据：2026-09-23 绿 run 实测 test job = 10m57s（当时含覆盖率）；此后测试套件随 11 需求积压
+    # 大幅增长，2026-12-08 fc835f5 run 实测 >25m 超时被杀（annotation: exceeded maximum execution
+    # time of 25m0s）。25 分钟余量已不足——提到 45 分钟（≈4 倍于 9 月基线），既容纳套件增长，
+    # 又保留真挂起的显性失败能力。
+    timeout-minutes: 45
 
     steps:
     - uses: actions/checkout@v4

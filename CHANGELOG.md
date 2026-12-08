@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0-preview.4] - 2026-12-08
+
 ### 新增
 
 - **跨 ORM 体检统一入口**：`Mapper.Validate()` 现在一次调用即覆盖所有已安装 ORM 的降级判定。`MapValidationResult` 新增 `OrmVerdicts`（各 ORM 的 `OrmDowngradeVerdict` 结论）与 `Notices`（报告级提示）。扩展包在自身静态构造里向核心库登记判定函数（核心库不引用扩展包），探测用程序集名 + `RuntimeHelpers.RunClassConstructor` 触碰静态构造；提示区分四种状态：未检测到扩展包 / 已加载但初始化失败 / 已加载但未登记判定函数 / AOT 下不做判定。Dapper 无表达式树投影能力，结论恒为需降级并在原因中说明。

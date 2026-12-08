@@ -106,25 +106,36 @@ fi
 # ---------------------------------------------------------------------------
 sidebar="$WIKI/_Sidebar.md"
 {
+  # 侧栏展示顺序：中文优先（本仓读者主体为中文用户），其余按声明顺序。
+  # 语言入口列表与下方分节块共用此顺序，保证「顶部列表第一项 = 默认展开的分节」。
+  # 只影响侧栏展示，不影响页面生成顺序（页面按 declared 顺序产出）。
+  sidebar_order=()
+  for lang in "${declared[@]}"; do
+    [ "$lang" = "zh-CN" ] && sidebar_order+=("$lang")
+  done
+  for lang in "${declared[@]}"; do
+    [ "$lang" = "zh-CN" ] || sidebar_order+=("$lang")
+  done
+
   echo "<details open>"
   echo "<summary><b>Languages</b></summary>"
   echo ""
-  for lang in "${declared[@]}"; do
+  for lang in "${sidebar_order[@]}"; do
     p="$(prefix_of "$lang")"
     echo "- [$(label_of "$lang")]($p-Home)"
   done
   echo ""
   echo "</details>"
   echo ""
-  # 主导语言（第一个）完整铺开，其余收折叠
-  first="${declared[0]}"
+  # 中文段完整展开、其余收进折叠块——折叠块渲染不稳定时最坏只是变长，不丢内容。
+  first="${sidebar_order[0]}"
   echo "<details open>"
   echo "<summary><b>$(label_of "$first")</b></summary>"
   echo ""
   cat "$WIKI/.__sidebar_$first"
   echo ""
   echo "</details>"
-  for lang in "${declared[@]:1}"; do
+  for lang in "${sidebar_order[@]:1}"; do
     echo ""
     echo "<details>"
     echo "<summary><b>$(label_of "$lang")</b></summary>"

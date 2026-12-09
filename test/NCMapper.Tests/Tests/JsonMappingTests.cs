@@ -199,6 +199,102 @@ namespace NCMapper.Tests.Tests
             Assert.Equal("", dto.ScoreJson);
             Assert.Equal("", dto.TimestampJson);
         }
+
+        // ================================================================
+        // 枚举 JSON（FromJson 路径）——数字形式默认支持；名字形式需
+        // JsonStringEnumConverter，失败消息须携带底层原因 + 枚举提示（可执行出口）
+        // ================================================================
+
+        /// <summary>
+        /// 枚举数字 JSON（"[0,2]"）→ List&lt;Priority&gt; 反序列化成功（STJ 默认数字形式）
+        /// </summary>
+        [Fact]
+        public void JsonConvertToObject_EnumNumericJson_Succeeds()
+        {
+            var result = JsonConverter.JsonConvertToObject<List<Priority>>("[0,2]");
+
+            Assert.NotNull(result);
+            Assert.Equal([Priority.Low, Priority.High], result);
+        }
+
+        /// <summary>
+        /// 枚举名字 JSON（'["High"]'）→ List&lt;Priority&gt; 默认序列化器抛 MapException，
+        /// 消息须含：友好类型名（List&lt;Priority&gt; 而非 List`1）、底层原因（JsonException 消息随文）、
+        /// 枚举提示（JsonStringEnumConverter 出口指引）；InnerException 保留 JsonException
+        /// </summary>
+        [Fact]
+        public void JsonConvertToObject_EnumNameJson_ThrowsWithActionableMessage()
+        {
+            var ex = Assert.Throws<MapException>(() =>
+                JsonConverter.JsonConvertToObject<List<Priority>>("[\"High\"]"));
+
+            // 异常契约：InnerException 保留底层 JsonException
+            Assert.IsType<System.Text.Json.JsonException>(ex.InnerException);
+
+            // 友好类型名（非 CLR 显示名 List`1）
+            Assert.Contains("List<Priority>", ex.Message);
+            Assert.DoesNotContain("List`1", ex.Message);
+
+            // 底层原因随文附带（用户仅记录 ex.Message 亦可见真实失败原因；STJ 消息含全限定枚举类型名）
+            Assert.Contains("could not be converted to NCMapper.Tests.Models.Priority", ex.Message);
+
+            // 枚举提示：给出 JsonStringEnumConverter 可执行出口
+            Assert.Contains("JsonStringEnumConverter", ex.Message);
+        }
+
+        /// <summary>
+        /// 非枚举目标失败消息不追加枚举提示（提示仅类型图含枚举时出现，避免噪音）
+        /// </summary>
+        [Fact]
+        public void JsonConvertToObject_NonEnumTargetFailure_NoEnumHint()
+        {
+            var ex = Assert.Throws<MapException>(() =>
+                JsonConverter.JsonConvertToObject<AppConfig>("{invalid json"));
+
+            Assert.DoesNotContain("JsonStringEnumConverter", ex.Message);
+            // 友好类型名 + 底层原因仍适用
+            Assert.Contains("AppConfig", ex.Message);
+        }
+
+        /// <summary>
+        /// 替换 JsonSerializerBase.Current 为注册 JsonStringEnumConverter 的序列化器后，
+        /// 枚举名字 JSON 反序列化成功（验证报错提示给出的出口确实可行）；finally 恢复默认实例
+        /// </summary>
+        [Fact]
+        public void JsonConvertToObject_EnumNameJson_WithStringEnumSerializer_Succeeds()
+        {
+            var original = JsonSerializerBase.Current;
+            try
+            {
+                JsonSerializerBase.Current = new StringEnumJsonSerializer();
+                var result = JsonConverter.JsonConvertToObject<List<Priority>>("[\"High\",\"low\"]");
+                Assert.NotNull(result);
+                Assert.Equal([Priority.High, Priority.Low], result);
+            }
+            finally
+            {
+                JsonSerializerBase.Current = original;
+            }
+        }
+
+        /// <summary>
+        /// 带 JsonStringEnumConverter 的 System.Text.Json 序列化器（测试用——镜像文档推荐的替换写法）
+        /// </summary>
+        private sealed class StringEnumJsonSerializer : JsonSerializerBase
+        {
+            private readonly System.Text.Json.JsonSerializerOptions _options = new()
+            {
+                PropertyNameCaseInsensitive = true,
+                MaxDepth = 64,
+                Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() },
+            };
+
+            public override string Serialize(object? obj) =>
+                obj == null ? "" : System.Text.Json.JsonSerializer.Serialize(obj, _options);
+
+            public override object? Deserialize(string json, Type targetType) =>
+                string.IsNullOrWhiteSpace(json) ? null : System.Text.Json.JsonSerializer.Deserialize(json, targetType, _options);
+        }
     }
 
     // ================================================================

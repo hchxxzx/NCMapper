@@ -68,6 +68,7 @@ public class OrderDto
 - **null 守卫**：正向（string 源 → 引用类型目标）时，若源 JSON 文本为 `null` 或空白（`string.IsNullOrWhiteSpace`），目标直接赋 `null`，不进入反序列化流程（避免将空白误判为无效 JSON 而抛出 `JsonException`）；反向（引用类型源 → string 目标）时源为 `null` 得到空字符串（同前）。
 - **ORM 投影降级**：`IsFromJson` 字段不可翻译为 SQL，EFCore/FreeSql 投影遇到时自动降级为内存映射（二步查询）。
 - **序列化策略可替换**：默认使用 `System.Text.Json`，可通过替换 `JsonSerializerBase.Current` 切换为其他序列化方案。
+- **枚举字段**：默认配置仅支持数字形式的枚举反序列化（`"[1,2]"`）；JSON 中的枚举成员名字符串（`'["Active"]'`）需注册 `JsonStringEnumConverter`（替换 `JsonSerializerBase.Current`），配置示例见 [declarative basics §2.3「枚举与 JSON 字符串」](../how-to/declarative/basics.md)。
 
 **字符串路径支持与强类型写法：**
 

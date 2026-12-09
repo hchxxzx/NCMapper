@@ -1,4 +1,6 @@
+using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using System.Text.Json;
 namespace NCMapper;
 /// <summary>
@@ -26,12 +28,12 @@ public static class JsonConverter
         catch (JsonException ex)
         {
             // IsFromJson 反序列化异常包装为 MapException（不新增异常类型，保留 InnerException）
-            throw new MapException(ErrorMessages.JsonDeserializeFailed(typeof(T).Name), ex);
+            throw new MapException(BuildJsonDeserializeMessage(typeof(T), ex), ex);
         }
         catch (NotSupportedException ex)
         {
             // STJ 对不支持类型抛 NotSupportedException，同样包装；不得吞未预期异常
-            throw new MapException(ErrorMessages.JsonDeserializeFailed(typeof(T).Name), ex);
+            throw new MapException(BuildJsonDeserializeMessage(typeof(T), ex), ex);
         }
     }
 
@@ -54,11 +56,11 @@ public static class JsonConverter
         {
             // 序列化方向异常裸逃逸——与反序列化入口
             //（JsonConvertToObject）D7 包装契约对齐
-            throw new MapException(ErrorMessages.JsonSerializeFailed(info.GetType().Name), ex);
+            throw new MapException(ErrorMessages.JsonSerializeFailed(FormatTypeName(info.GetType()), ex.Message), ex);
         }
         catch (NotSupportedException ex)
         {
-            throw new MapException(ErrorMessages.JsonSerializeFailed(info.GetType().Name), ex);
+            throw new MapException(ErrorMessages.JsonSerializeFailed(FormatTypeName(info.GetType()), ex.Message), ex);
         }
     }
 
@@ -83,11 +85,11 @@ public static class JsonConverter
         catch (JsonException ex)
         {
             // 序列化方向原在 try 外裸逃逸——并入 D7 包装契约
-            throw new MapException(ErrorMessages.JsonSerializeFailed(typeof(Tin).Name), ex);
+            throw new MapException(ErrorMessages.JsonSerializeFailed(FormatTypeName(typeof(Tin)), ex.Message), ex);
         }
         catch (NotSupportedException ex)
         {
-            throw new MapException(ErrorMessages.JsonSerializeFailed(typeof(Tin).Name), ex);
+            throw new MapException(ErrorMessages.JsonSerializeFailed(FormatTypeName(typeof(Tin)), ex.Message), ex);
         }
         try
         {
@@ -96,12 +98,56 @@ public static class JsonConverter
         catch (JsonException ex)
         {
             // 反序列化方向同类泄漏点一并包装
-            throw new MapException(ErrorMessages.JsonDeserializeFailed(typeof(Tout).Name), ex);
+            throw new MapException(BuildJsonDeserializeMessage(typeof(Tout), ex), ex);
         }
         catch (NotSupportedException ex)
         {
             // STJ 对不支持类型抛 NotSupportedException，同样包装；不得吞未预期异常
-            throw new MapException(ErrorMessages.JsonDeserializeFailed(typeof(Tout).Name), ex);
+            throw new MapException(BuildJsonDeserializeMessage(typeof(Tout), ex), ex);
         }
+    }
+
+    /// <summary>
+    /// 反序列化失败消息组装：友好类型名（List`1 → List&lt;Status&gt;）+ 底层原因随文附带 +
+    /// 类型图含枚举时追加枚举名提示（STJ 默认仅数字形式反序列化枚举，名字串需 JsonStringEnumConverter）
+    /// </summary>
+    private static string BuildJsonDeserializeMessage(Type targetType, Exception inner)
+    {
+        var message = ErrorMessages.JsonDeserializeFailed(FormatTypeName(targetType), inner.Message);
+        if (ContainsEnumType(targetType))
+            message += ErrorMessages.JsonDeserializeEnumHint();
+        return message;
+    }
+
+    /// <summary>
+    /// 类型友好显示名（错误消息用）：泛型展开实参（List`1 → List&lt;Status&gt;）、Nullable&lt;T&gt; → T?
+    /// </summary>
+    private static string FormatTypeName(Type type)
+    {
+        var underlying = Nullable.GetUnderlyingType(type);
+        if (underlying != null)
+            return FormatTypeName(underlying) + "?";
+        if (type.IsGenericType)
+        {
+            var baseName = type.Name;
+            var tick = baseName.IndexOf('`');
+            if (tick > 0) baseName = baseName[..tick];
+            var args = string.Join(", ", type.GetGenericArguments().Select(FormatTypeName));
+            return $"{baseName}<{args}>";
+        }
+        return type.Name;
+    }
+
+    /// <summary>
+    /// 类型图是否含枚举（递归泛型实参/数组元素/Nullable 底层；深度限 4 防自引用类型无限递归）
+    /// </summary>
+    private static bool ContainsEnumType(Type type, int depth = 0)
+    {
+        if (depth > 4) return false;
+        if (type.IsEnum) return true;
+        if (type.IsArray) return ContainsEnumType(type.GetElementType()!, depth + 1);
+        var underlying = Nullable.GetUnderlyingType(type);
+        if (underlying != null) return ContainsEnumType(underlying, depth + 1);
+        return type.GetGenericArguments().Any(a => ContainsEnumType(a, depth + 1));
     }
 }

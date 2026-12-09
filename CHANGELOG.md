@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 变更
+
+- **JSON 反序列化/序列化失败消息携带底层原因 + 枚举配置提示**（`FromJson` / `IsFromJson` 路径）：旧行为 = `MapException` 消息为泛化描述（"JSON 格式非法、嵌套过深或包含不受支持的类型"），真实失败原因仅存于 `InnerException`（仅记录 `ex.Message` 时不可见），且目标类型名以 CLR 显示名呈现（`List\`1`）；新行为 = 消息随文附带底层异常消息（`底层原因：...`），类型名改为友好显示名（`List<Status>`），目标类型图含枚举时追加 `JsonStringEnumConverter` 配置提示——System.Text.Json 默认仅以数字形式反序列化枚举，JSON 中的枚举成员名字符串（如 `["Active"]`）需注册该转换器（替换 `JsonSerializerBase.Current` 即可，完整配置示例见 [declarative basics §2.3「枚举与 JSON 字符串」](docs/zh-CN/how-to/declarative/basics.md)）。API 面：`ErrorMessages.JsonDeserializeFailed` / `JsonSerializeFailed` 新增可选参数 `innerMessage`，新增 `ErrorMessages.JsonDeserializeEnumHint()`；异常类型与 `InnerException` 契约不变（D7 口径）。序列化方向默认输出维持数字形式不变（未注册转换器时）。
+
 ## [1.0.0-preview4] - 2026-12-08
 
 ### 新增

@@ -197,25 +197,46 @@ public static class ErrorMessages
     /// <summary>
     /// JSON 反序列化失败（IsFromJson 路径，D7 异常包装用）
     /// <para>用于 JsonConverter 反序列化入口将 JsonException/NotSupportedException 包装为 MapException 时的消息，
-    /// 保留 InnerException 诊断信息（JsonException 的 Path/LineNumber）。</para>
+    /// 保留 InnerException 诊断信息（JsonException 的 Path/LineNumber）。
+    /// innerMessage 非 null 时把底层原因随文附带（用户仅记录 ex.Message 亦可见真实失败原因；
+    /// null 时维持原"详情见 InnerException"口径）。</para>
     /// </summary>
-    /// <param name="targetTypeName">反序列化目标类型名</param>
+    /// <param name="targetTypeName">反序列化目标类型名（调用方传友好显示名，如 List&lt;Status&gt;）</param>
+    /// <param name="innerMessage">底层异常消息（可 null）</param>
     /// <returns>格式化后的错误消息</returns>
-    public static string JsonDeserializeFailed(string targetTypeName)
+    public static string JsonDeserializeFailed(string targetTypeName, string? innerMessage = null)
         => UseEnglish
-            ? $"Failed to deserialize JSON to type '{targetTypeName}'. The JSON is malformed, too deeply nested, or contains unsupported types. See InnerException for details."
-            : $"JSON 反序列化失败，目标类型 '{targetTypeName}'。JSON 格式非法、嵌套过深或包含不受支持的类型。详情见 InnerException。";
+            ? $"Failed to deserialize JSON to type '{targetTypeName}'. The JSON is malformed, too deeply nested, or contains unsupported types."
+              + (innerMessage != null ? $" Underlying cause: {innerMessage}" : " See InnerException for details.")
+            : $"JSON 反序列化失败，目标类型 '{targetTypeName}'。JSON 格式非法、嵌套过深或包含不受支持的类型。"
+              + (innerMessage != null ? $"底层原因：{innerMessage}" : "详情见 InnerException。");
+
+    /// <summary>
+    /// JSON 反序列化失败——枚举提示（目标类型图含枚举时由 JsonConverter 追加）
+    /// <para>System.Text.Json 默认仅以数字形式反序列化枚举；JSON 中的枚举值若为成员名字符串
+    /// （如 "Active"）会抛 JsonException。本提示给出可执行出口：替换 JsonSerializerBase.Current
+    /// 为注册了 JsonStringEnumConverter 的序列化器（详见文档「JSON 序列化策略可替换」）。</para>
+    /// </summary>
+    /// <returns>格式化后的错误消息</returns>
+    public static string JsonDeserializeEnumHint()
+        => UseEnglish
+            ? " Hint: the target type contains an enum. If enum values in the JSON are member-name strings (e.g. \"Active\"), System.Text.Json only accepts numeric forms by default - replace JsonSerializerBase.Current with a serializer that registers JsonStringEnumConverter (see docs: JSON serializer replacement)."
+            : " 提示：目标类型包含枚举。若 JSON 中的枚举值以成员名字符串表示（如 \"Active\"），System.Text.Json 默认仅接受数字形式——请替换 JsonSerializerBase.Current 为注册了 JsonStringEnumConverter 的序列化器（详见文档「JSON 序列化策略可替换」）。";
 
     /// <summary>
     /// JSON 序列化失败（A3-09，D7 异常包装用——JsonConverter 序列化入口将
-    /// JsonException/NotSupportedException 包装为 MapException 时的消息，保留 InnerException 诊断信息）
+    /// JsonException/NotSupportedException 包装为 MapException 时的消息，保留 InnerException 诊断信息；
+    /// innerMessage 非 null 时把底层原因随文附带，与 JsonDeserializeFailed 同口径）
     /// </summary>
-    /// <param name="sourceTypeName">序列化源类型名</param>
+    /// <param name="sourceTypeName">序列化源类型名（调用方传友好显示名）</param>
+    /// <param name="innerMessage">底层异常消息（可 null）</param>
     /// <returns>格式化后的错误消息</returns>
-    public static string JsonSerializeFailed(string sourceTypeName)
+    public static string JsonSerializeFailed(string sourceTypeName, string? innerMessage = null)
         => UseEnglish
-            ? $"Failed to serialize type '{sourceTypeName}' to JSON. The type contains members not supported by the JSON serializer, or the serializer failed to produce valid JSON. See InnerException for details."
-            : $"JSON 序列化失败，源类型 '{sourceTypeName}'。类型包含 JSON 序列化器不支持的成员，或序列化器未能产出合法 JSON。详情见 InnerException。";
+            ? $"Failed to serialize type '{sourceTypeName}' to JSON. The type contains members not supported by the JSON serializer, or the serializer failed to produce valid JSON."
+              + (innerMessage != null ? $" Underlying cause: {innerMessage}" : " See InnerException for details.")
+            : $"JSON 序列化失败，源类型 '{sourceTypeName}'。类型包含 JSON 序列化器不支持的成员，或序列化器未能产出合法 JSON。"
+              + (innerMessage != null ? $"底层原因：{innerMessage}" : "详情见 InnerException。");
 
     /// <summary>
     /// [Convert] 转换器表达式构建返回 null（内部错误）

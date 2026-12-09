@@ -265,7 +265,8 @@ public class ProductEntity2
 - `string → string`: `IsFromJson` has no effect—direct assignment occurs.
 - Combinations involving value types are unsupported: the property is skipped, and the skip reason is logged via `MapTracer` (visible when `GloballyEnabled` is set).
 - Empty or `null` JSON: target receives `default` (`default(T)` for value types, `null` for reference types).
-- Malformed JSON: deserialization failure throws `MapException`, wrapping the underlying `JsonException`.
+- Malformed JSON: deserialization failure throws `MapException`, wrapping the underlying `JsonException` (the message carries the underlying cause inline).
+- **Enum fields**: the default `System.Text.Json` configuration only supports **numeric** enum deserialization—`"[1,2]"` works out of the box, while `'["Active","Inactive"]'` (member-name strings) fails; supporting enum member names requires replacing the serializer and registering `JsonStringEnumConverter`—see [§2.3 Replaceable JSON Serialization Strategy](#23-replaceable-json-serialization-strategy).
 
 **Key Points**:
 
@@ -295,6 +296,43 @@ JsonSerializerBase.Current = new NewtonsoftJsonSerializer();
 - After replacement, *all* JSON bridging mappings and JSON deep copies use the new instance.
 - Configuration is code-only (not via `NCMapperOptions`).
 - ⚠️ **AOT Note**: `Serialize`/`Deserialize` in `JsonSerializerBase` are annotated with `[RequiresDynamicCode]` and `[RequiresUnreferencedCode]` — reflection-based JSON serialization is unavailable under NativeAOT; use source-generated `JsonSerializerContext` instead.
+
+#### Enums and JSON Strings
+
+NCMapper's default `System.Text.Json` configuration only supports **numeric** enum deserialization: `"[1,2]"` → `List<Status>` works out of the box; `'["Active","Inactive"]'` (member-name strings) throws `MapException` (underlying `JsonException`: The JSON value could not be converted to Status).
+
+To support enum member names, replace `JsonSerializerBase.Current` with a custom serializer that registers `JsonStringEnumConverter` (the built-in `SystemTextJsonSerializer` is `internal`; custom options require subclassing `JsonSerializerBase`):
+
+```csharp
+using System;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+public class StringEnumJsonSerializer : JsonSerializerBase
+{
+    private readonly JsonSerializerOptions _options = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        MaxDepth = 64,
+        Converters = { new JsonStringEnumConverter() }, // enum member names <-> numbers
+    };
+
+    public override string Serialize(object? obj) =>
+        obj == null ? "" : JsonSerializer.Serialize(obj, _options);
+
+    public override object? Deserialize(string json, Type targetType) =>
+        string.IsNullOrWhiteSpace(json) ? null : JsonSerializer.Deserialize(json, targetType, _options);
+}
+
+// Global replacement (run once at application startup)
+JsonSerializerBase.Current = new StringEnumJsonSerializer();
+```
+
+**Key Points**:
+
+- With `JsonStringEnumConverter` registered, **deserialization accepts both member-name strings and numbers** (`["Active"]` and `[1]` both work; name matching is case-insensitive by default).
+- **Serialization output changes from numbers to member names** (`List<Status>` → `["Active","Inactive"]`) — downstream consumers relying on numeric forms must account for this.
+- When `IsFromJson`/`.FromJson()` deserialization fails, the error message carries the underlying cause inline; if the target type contains an enum, it also includes a `JsonStringEnumConverter` configuration hint to help locate this setting.
 
 > **Related API**: `JsonConverter` — an engine-side helper for JSON interconversion (expression-tree lambdas and source-generated code use it to convert between objects and JSON strings; internally delegates to `JsonSerializerBase.Current`. Replacing `Current` replaces its underlying serialization implementation). (Source anchor: JsonConverter.cs:8)
 

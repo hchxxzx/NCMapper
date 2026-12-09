@@ -75,6 +75,8 @@ T0（无参）与 T2（整源，入参 `TSource` 类级固定）重载的方法�
 
 [!code-csharp[FromJson：JSON 字符串展开声明](~/samples/NCMapper.Samples/01-Fluent/CvModels.cs#FluentConvert_FromJson)]
 
+**枚举目标字段**：默认 `System.Text.Json` 配置仅支持**数字**形式的枚举反序列化——`"[1,2]"` 开箱即用，`'["Active","Inactive"]'`（成员名字符串）会失败。支持枚举成员名需替换 `JsonSerializerBase.Current` 为注册了 `JsonStringEnumConverter` 的序列化器（完整示例见 [declarative basics §2.3「枚举与 JSON 字符串」](../declarative/basics.md)）。反序列化失败时，报错消息随文附带底层原因，目标类型含枚举时还会附带该项配置提示。
+
 ## 属性级 [Convert] 语义
 
 自动匹配路径上的属性级 `[Convert]` 自 `REQ-20261207-10` 起生效（行为变更，详见仓库根目录的 CHANGELOG.md）：

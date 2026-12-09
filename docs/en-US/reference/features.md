@@ -72,6 +72,7 @@ Behavioral Rules:
 - **`null` guard**: In the forward direction (`string` source → reference-type target), if the source JSON string is `null` or whitespace-only (`string.IsNullOrWhiteSpace`), the target is assigned `null` directly—bypassing deserialization entirely (to avoid misinterpreting blank input as malformed JSON and throwing `JsonException`). In the reverse direction (reference-type source → `string` target), a `null` source yields an empty string (as above).
 - **ORM projection fallback**: Fields marked with `IsFromJson` cannot be translated to SQL. When EF Core or FreeSql encounters such fields during projection, they automatically fall back to in-memory mapping (two-step query).
 - **Replaceable serialization strategy**: Uses `System.Text.Json` by default. Alternate serialization implementations can be substituted by replacing `JsonSerializerBase.Current`.
+- **Enum fields**: The default configuration only supports numeric enum deserialization (`"[1,2]"`); enum member-name strings in JSON (`'["Active"]'`) require registering `JsonStringEnumConverter` (by replacing `JsonSerializerBase.Current`)—see [declarative basics §2.3 "Enums and JSON Strings"](../how-to/declarative/basics.md) for the configuration example.
 
 **String Path Support and Strongly-Typed Syntax**
 

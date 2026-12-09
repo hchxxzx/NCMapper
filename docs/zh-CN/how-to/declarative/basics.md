@@ -251,7 +251,8 @@ public class ProductEntity2
 - `string → string`：`IsFromJson` 无实际效果，直接赋值
 - 值类型参与的组合不支持：自动跳过该属性，并通过 `MapTracer` 输出跳过原因（开启 `GloballyEnabled` 时可见）
 - JSON 为空或 `null`：目标返回 `default`（值类型返回 `default(T)`，引用类型返回 `null`）
-- 畸形 JSON：反序列化失败抛 `MapException`（包装底层 `JsonException`）
+- 畸形 JSON：反序列化失败抛 `MapException`（包装底层 `JsonException`，消息随文附带底层原因）
+- **枚举字段**：默认 `System.Text.Json` 配置仅支持**数字**形式的枚举反序列化——`"[1,2]"` 开箱即用，`'["Active","Inactive"]'`（成员名字符串）会失败；支持枚举成员名需替换序列化器并注册 `JsonStringEnumConverter`，见 [§2.3 JSON 序列化策略可替换](#23-json-序列化策略可替换)
 
 **要点**：
 
@@ -283,6 +284,43 @@ JsonSerializerBase.Current = new NewtonsoftJsonSerializer();
 - 替换后，所有 JSON 中转映射与 JSON 深拷贝都使用新实例
 - 仅通过代码配置（非 `NCMapperOptions`）
 - ⚠️ **AOT 注意**：`JsonSerializerBase` 的 `Serialize`/`Deserialize` 标注了 `[RequiresDynamicCode]` 与 `[RequiresUnreferencedCode]`——反射式 JSON 序列化在 NativeAOT 下不可用，需改用源生成的 `JsonSerializerContext`
+
+#### 枚举与 JSON 字符串
+
+NCMapper 默认的 `System.Text.Json` 配置仅支持**数字**形式的枚举反序列化：`"[1,2]"` → `List<Status>` 开箱即用；`'["Active","Inactive"]'`（成员名字符串）会抛 `MapException`（底层 `JsonException`：The JSON value could not be converted to Status）。
+
+要支持枚举成员名，替换 `JsonSerializerBase.Current` 为注册了 `JsonStringEnumConverter` 的自定义序列化器（内置 `SystemTextJsonSerializer` 为 `internal`，自定义选项须继承 `JsonSerializerBase` 自行实现）：
+
+```csharp
+using System;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+public class StringEnumJsonSerializer : JsonSerializerBase
+{
+    private readonly JsonSerializerOptions _options = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        MaxDepth = 64,
+        Converters = { new JsonStringEnumConverter() }, // 枚举成员名 ↔ 数字
+    };
+
+    public override string Serialize(object? obj) =>
+        obj == null ? "" : JsonSerializer.Serialize(obj, _options);
+
+    public override object? Deserialize(string json, Type targetType) =>
+        string.IsNullOrWhiteSpace(json) ? null : JsonSerializer.Deserialize(json, targetType, _options);
+}
+
+// 全局替换（建议应用启动时执行一次）
+JsonSerializerBase.Current = new StringEnumJsonSerializer();
+```
+
+**要点**：
+
+- 注册 `JsonStringEnumConverter` 后，**反序列化同时支持成员名字符串与数字**（`["Active"]` 与 `[1]` 均可，名字匹配默认大小写不敏感）
+- **序列化方向输出会从数字变为成员名**（`List<Status>` → `["Active","Inactive"]`）——下游消费方若依赖数字形式须注意兼容
+- `IsFromJson`/`.FromJson()` 反序列化失败时，报错消息随文附带底层原因；目标类型含枚举时还会附带 `JsonStringEnumConverter` 配置提示，便于定位本项配置
 
 > **相关 API**：`JsonConverter`——引擎侧 JSON 互转辅助类（表达式树 Lambda 与源生成代码经它完成对象 ↔ JSON 字符串转换，内部转发 `JsonSerializerBase.Current`；替换 Current 即替换其底层序列化实现）（源码锚：JsonConverter.cs:8）。
 

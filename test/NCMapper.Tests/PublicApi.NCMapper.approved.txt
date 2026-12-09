@@ -94,9 +94,10 @@ namespace NCMapper
         public static string GroupByNotSupported(string featureName) { }
         public static string IEnumerableDomainReached(string methodName) { }
         public static string JsonDeepCopyFailed(string typeName, string innerMessage) { }
-        public static string JsonDeserializeFailed(string targetTypeName) { }
+        public static string JsonDeserializeEnumHint() { }
+        public static string JsonDeserializeFailed(string targetTypeName, string? innerMessage = null) { }
         public static string JsonExpressionRequiresString(string actualType) { }
-        public static string JsonSerializeFailed(string sourceTypeName) { }
+        public static string JsonSerializeFailed(string sourceTypeName, string? innerMessage = null) { }
         public static string MapCtorIncompatible(string detail) { }
         public static string MapFromNotApplied(string typeName, string feature) { }
         public static string MapListOverloadNotFound(string ncMapperVersion) { }

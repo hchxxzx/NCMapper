@@ -78,6 +78,8 @@ Runnable example (`dotnet run --scenario 102` for live validation):
 
 [!code-csharp[FromJson: JSON string expansion declaration](~/samples/NCMapper.Samples/01-Fluent/CvModels.cs#FluentConvert_FromJson)]
 
+**Enum target fields**: the default `System.Text.Json` configuration only supports **numeric** enum deserialization—`"[1,2]"` works out of the box, while `'["Active","Inactive"]'` (member-name strings) fails. Supporting enum member names requires replacing `JsonSerializerBase.Current` with a serializer that registers `JsonStringEnumConverter` (full example: [declarative basics §2.3 "Enums and JSON Strings"](../declarative/basics.md)). When deserialization fails, the error message carries the underlying cause inline; if the target type contains an enum, it also includes a hint about this configuration.
+
 ## Property-level [Convert] semantics (属性级 [Convert] 语义)
 
 Property-level `[Convert]` on auto-matched targets takes effect as of `REQ-20261207-10` (behavior change; see CHANGELOG.md in the repository root):

@@ -355,27 +355,46 @@ internal static partial class ExpressionBuilder
             throw new MapConfigurationException(
                 ErrorMessages.UnknownCollectionTypeNoMethod(displayType.FullName!));
         }
-        // 元素对分类前置判定——按 targetArg.IsValueType 严格二分（无"不可判定"兜底档）。
-        // 档1：targetArg 引用类型（类/接口/string/数组元素）→ 现状 Resolve（保留 bootstrap 语义；覆盖接口元素对
-        //      与值类型源×class 目标合法注册对——TSource 无约束，单约束下仍可注册）；
-        // 档2c：targetArg 值类型且 sourceArg 引用类型（混合对，如 string→int）——MapperBase<,> 单约束
-        //      （where TTarget : class，MapperBase.cs:17）下类型系统注定不可注册，构建期直接抛双语专用异常
-        //      （不复用 MapperDelegateNotRegistered，其"静态构造未能完成注册"语义误导）；
-        // 档2a/2b：双方值类型 → 逐元素转换管线（隐式可转换强转 / 不可隐式转换 ConvertValue，见管线内注释）
+        // 方案 B 前置闸：标量可转换元素对（enum↔string，含可空底层视图）必须在三档分类之前拦截。
+        // 判据唯一来源 TypeCompatibilityCore.IsEnumPath（经 TypeCompatAdapter.Resolve 转 TypeShape），
+        // 与 MapValidator 的可映射性判定同口径（单一判定点），不在此处另立规则。
+        // 必须前置的两处误杀：
+        //   ① List<string>→List<enum>：targetArg 值类型 × sourceArg 引用类型 → 原落档2c 混合对抛出
+        //      （MapConfigurationException，标量对并非"无映射语义"）；
+        //   ② List<enum>→List<string>：targetArg 引用类型 → 原落档1 对象映射委托，而
+        //      MapperBase<enum,string> 循环体 Constant(null, typeof(TSource))（MapperBase.cs:1136）
+        //      对值类型 TSource 非法 → 运行时 ArgumentException。
+        // 语义归属：enum↔string 无属性映射递归可言，逐元素 TypeConvertHelper.ConvertValue
+        // （enum→string = ToString :156-157；string→enum = Enum.Parse(ignoreCase:true) :198-199）
+        // 即正解，故复用值类型元素管线（转换语义与源生成器侧 1318 路径一致）。
+        // 窄口径：只取 IsEnumPath——List<string>→List<int>（用例 7 锁定）、List<int>→List<string>、
+        // 两个不同枚举互转的现状（抛出）不受影响（IsEnumPath 对它们为 false，仍走原档位）。
         Expression mapperExecMap;
-        if (!targetArg!.IsValueType)
+        if (TypeCompatibilityCore.IsEnumPath(
+                TypeCompatAdapter.Resolve(sourceArg!),
+                TypeCompatAdapter.Resolve(targetArg!)))
         {
+            mapperExecMap = BuildValueTypeElementPipeline(sourceProperty, sourceArg!, targetArg!);
+        }
+        else if (!targetArg!.IsValueType)
+        {
+            // 档1：targetArg 引用类型（类/接口/string/数组元素）→ 现状 Resolve（保留 bootstrap 语义；覆盖接口元素对
+            //      与值类型源×class 目标合法注册对——TSource 无约束，单约束下仍可注册）；
             var elementDelegate = MapperDelegateRegistry.Resolve(sourceArg!, targetArg);
             mapperExecMap = elementDelegate.MapList(sourceProperty);
         }
         else if (!sourceArg!.IsValueType)
         {
+            // 档2c：targetArg 值类型且 sourceArg 引用类型（混合对，如 string→int）——MapperBase<,> 单约束
+            //      （where TTarget : class，MapperBase.cs:17）下类型系统注定不可注册，构建期直接抛双语专用异常
+            //      （不复用 MapperDelegateNotRegistered，其"静态构造未能完成注册"语义误导）；
             // 混合对：明确失败优于隐式猜测（不尝试 string→int 等 ConvertValue 语义转换——未注册类型对无映射语义）
             throw new MapConfigurationException(
                 ErrorMessages.MixedElementTypePairNotMappable(sourceArg.Name, targetArg.Name));
         }
         else
         {
+            // 档2a/2b：双方值类型 → 逐元素转换管线（隐式可转换强转 / 不可隐式转换 ConvertValue，见管线内注释）
             mapperExecMap = BuildValueTypeElementPipeline(sourceProperty, sourceArg, targetArg);
         }
 

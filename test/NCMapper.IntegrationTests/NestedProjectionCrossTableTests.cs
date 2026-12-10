@@ -1,9 +1,9 @@
 // 嵌套投影副源腿 fail-closed
-// 锚点段：src/NCMapper/Internal/ProjectionExpressionFactory.cs:1092-1142（③ 跨表分流）
+// 锚点段：src/NCMapper/Internal/ProjectionExpressionFactory.cs:1421（BuildNestedProjectionBindings 方法——③ 跨表分流段 :1472-1537）
 // 承诺行归属（v1.6 台账）：
-//   动作1 成功链 → :1099,1100,1101,1103(internal 副源走 :1107-1108 名字回退),1116,1117,1119,1121,1122,1123
+//   动作1 成功链 → :1481,1482,1493,1495(:1483-1489 Compose 作用域 join 副源优先；internal 副源走 :1499-1500 名字回退),1507,1510,1514,1516,1517,1518
 //   动作2 SQL 列裁剪 → ToQueryString 断言（不触锚点段新行，语义回归）
-//   动作3 fail-closed → :1110,1112,1113
+//   动作3 fail-closed → :1502,1504,1505
 //   动作4 空组 → :1094,1096,1097 防御分支不可达（RuntimeComposeMapping.cs:57-60 注释自证：
 //     物化期全 Ignore 组不产 cm（MappingSnapshotBuilder.cs:357-358）、特性侧空字段名走 NCMAP005
 //     不产 cm——产物中不存在 SourcePathNames 为空的行，台账举证）

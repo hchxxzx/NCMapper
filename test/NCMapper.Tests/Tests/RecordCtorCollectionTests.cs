@@ -78,6 +78,33 @@ namespace NCMapper.Tests.Tests
     /// <param name="Items">整数集合构参（string→int 非 enum-path）</param>
     public record RecIntRuntimeDto(List<int>? Items);
 
+    // ===================== F1-b 负向锁载体：enum→enum（两不同枚举）构造器路（用户 2026-12-11 裁决 b）=====================
+
+    /// <summary>第二枚举（与 PColor 底层值不同）——F1-b enum→enum 构造器路负向锁载体</summary>
+    public enum PKind
+    {
+        /// <summary>默认</summary>
+        None = 0,
+        /// <summary>Alpha</summary>
+        Alpha = 1,
+        /// <summary>Beta</summary>
+        Beta = 2,
+    }
+
+    /// <summary>F1-b 源 — List&lt;PColor&gt; 属性</summary>
+    public class RecColorListSrc
+    {
+        /// <summary>枚举集合</summary>
+        public List<PColor>? Items { get; set; }
+    }
+
+    /// <summary>
+    /// F1-b 目标 record — List&lt;PKind&gt; 构造参数（不标 [MapFrom] → 运行时表达式树路；
+    /// PColor→PKind 两不同枚举，双闸放行入逐元素管线 → InvalidCastException，负向锁现状）
+    /// </summary>
+    /// <param name="Items">枚举集合构参（enum→enum 元素对）</param>
+    public record RecKindListRuntimeDto(List<PKind>? Items);
+
     // ===================== 发射点 3 载体：Fluent MapCtorParam 显式绑定（TryBuildBoundConstructorArg 路）=====================
 
     /// <summary>发射点 3 源 — List&lt;string&gt; 属性（形参名与源属性名不同构 → 必须显式绑定）</summary>
@@ -276,6 +303,31 @@ namespace NCMapper.Tests.Tests
             Assert.Contains(nameof(RecStrIntSrc), ex.Message);
             Assert.Contains(nameof(RecIntRuntimeDto), ex.Message);
             Assert.Contains("Items", ex.Message);
+        }
+
+        // ===================== F1-b 负向锁：enum→enum 构造器路（用户 2026-12-11 裁决 b）=====================
+
+        /// <summary>
+        /// F1-b 负向锁：enum→enum（两不同枚举 PColor→PKind）构造实参仍抛——钉住
+        /// MapException（映射期，内层 InvalidCastException）。
+        /// <para>口径（C4 复审 F1，用户 2026-12-11 裁决 b；异常类型以 F1-b 实测为准）：
+        /// 1318 双闸「双值类型」臂放行 enum→enum 元素对（两端皆值类型）入逐元素管线；
+        /// 修复前该对被 IsCtorArgConvertible 判不兼容 → 抛 MapConfigurationException（构建期
+        /// 带类型上下文），修复后 → 经 TypeConvertHelper.ConvertValue（:181）抛 MapException
+        /// （映射期），内层 InvalidCastException（枚举不可直接互转）——与列表路一致（同
+        /// ConvertValue 路径），「同一元素对两路结果一致」（AC-8 强制双闸）的必然结果。
+        /// 本用例锁定现状、防契约静默漂移。注：C4 复审 F1 原文「InvalidCastException」系
+        /// 内层异常，实测顶层为 MapException，本用例以实测为准。</para>
+        /// </summary>
+        [Fact]
+        public void EnumToEnumCtorArg_ThrowsMapException()
+        {
+            var src = new RecColorListSrc { Items = [PColor.Red, PColor.Blue] };
+
+            var ex = Assert.Throws<MapException>(
+                () => Mapper.Map<RecColorListSrc, RecKindListRuntimeDto>(src));
+            // 双层契约：顶层 MapException（映射期）+ 内层 InvalidCastException（枚举不可直接互转）
+            Assert.IsType<InvalidCastException>(ex.InnerException);
         }
 
         // ===================== 生成产物读取辅助（真实构建产物 = 权威输出）=====================

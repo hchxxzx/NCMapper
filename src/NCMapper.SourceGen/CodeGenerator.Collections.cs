@@ -380,7 +380,13 @@ internal static partial class CodeGenerator
 
                             // 守卫三元（条件假 → 构造器参数显式 default；
                             // 与 BuildConstructorArgs 同口径，内联场景独立实现）
-                            if (TypeRefHelpers.IsSameType(srcPropType, paramType))
+                            // 1318（TB-20261210-01 C2）：集合→集合 enum-path 元素对 → 逐元素转换管线
+                            //（三发射点之二·集合元素内联路；漏改本处即 MapList record 元素变红）
+                            if (TryBuildCollectionElementConstructorArg(srcPropType, paramType, srcAccess) is { } collArg)
+                            {
+                                ctorArgs.Add(ApplyWhenToConstructorArg(pm, collArg, param.Type));
+                            }
+                            else if (TypeRefHelpers.IsSameType(srcPropType, paramType))
                             {
                                 ctorArgs.Add(ApplyWhenToConstructorArg(pm, srcAccess, param.Type));
                             }

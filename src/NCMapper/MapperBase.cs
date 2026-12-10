@@ -5,6 +5,7 @@ using NCMapper.Shared;
 using System.Collections;
 using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 using static System.Linq.Expressions.Expression;
@@ -793,6 +794,7 @@ internal partial class MapperBase<TSource, TTarget> where TTarget : class
     /// <param name="sourceParam">源对象参数表达式</param>
     /// <returns>构造器信息 + 参数表达式数组</returns>
     [RequiresUnreferencedCode("BuildConstructorArgs scans type members and attributes via reflection. Some members may be trimmed.")]
+    [RequiresDynamicCode("BuildConstructorArgs resolves collection element pipelines via MakeGenericType (1318 ctor-arg element conversion). Not supported in AOT.")]
     internal static (ConstructorInfo Ctor, Expression[] Args) BuildConstructorArgs(
         Type targetType, Type sourceType, Expression sourceParam)
     {
@@ -874,6 +876,14 @@ internal partial class MapperBase<TSource, TTarget> where TTarget : class
                     {
                         args[i] = srcExpr;
                     }
+                    else if (TryBuildCollectionElementCtorArg(srcType, paramType, srcExpr) is { } collExpr)
+                    {
+                        // 1318（TB-20261210-01 C2）：构造器实参「集合→集合」标量可转换元素对
+                        //（enum-path：List<string>→List<enum>；双值类型：List<int>→List<enum> 等）
+                        // → 逐元素转换管线（判定域 = 方案 B 列表通道可达域镜像——
+                        // 同一元素对两路结果一致）；不再判不兼容抛 MapConfigurationException
+                        args[i] = collExpr;
+                    }
                     else if (IsCtorArgConvertible(srcType, paramType))
                     {
                         // 兼容转换：隐式拓宽/枚举/可空提升/显式数值/引用向上，Expression.Convert 均合法
@@ -926,6 +936,58 @@ internal partial class MapperBase<TSource, TTarget> where TTarget : class
         }
 
         return (bestCtor!, bestArgs!);
+    }
+
+    /// <summary>
+    /// 构造器实参「集合→集合」标量可转换元素对——逐元素转换管线构建（1318，TB-20261210-01 C2）
+    /// <para>判定域 = 方案 B（GetListExpression）列表通道可达域的构造器通道镜像——
+    /// 同一元素对两路结果一致（AC-7/AC-8 对齐判据）：</para>
+    /// <para>① enum-path 元素对（string↔enum，含可空底层视图，<see cref="TypeCompatibilityCore.IsEnumPath"/>）
+    /// ——1318 主修格（AC-7：List&lt;string&gt;→List&lt;enum&gt; 此前被 IsCtorArgConvertible 整对判不兼容抛出）；</para>
+    /// <para>② 双值类型元素对——运行时列表通道档2a/2b 已通域（组合矩阵「保持正常」族：
+    /// int↔enum（AC-8）、int↔long 等）的构造器通道补齐；发射镜像 <c>BuildValueTypeElementPipeline</c>
+    /// （隐式可转→逐元素强转，否则逐元素 <c>TypeConvertHelper.ConvertValue</c>——int→enum 走
+    /// ConvertValue checked 枚举语义，与列表通道逐格一致）。</para>
+    /// <para>负向锁定：string→int（AC-9②，两闸均不命中）、int→string、值类型源→string 全族
+    /// （string 非值类型）、class 元素对（非「标量可转换」，非 1318 缺陷域）——均返回 null，
+    /// 调用方落回既有链（不兼容照旧抛 MapConfigurationException）。同型集合直连由调用方既有分支承接。</para>
+    /// </summary>
+    /// <param name="srcType">源属性类型</param>
+    /// <param name="paramType">构造器参数类型</param>
+    /// <param name="srcExpr">源属性访问表达式</param>
+    /// <returns>逐元素转换管线表达式；不命中返回 null（调用方落回既有链）</returns>
+    [RequiresDynamicCode("TryBuildCollectionElementCtorArg uses MakeGenericType for the List<T> constructor. Not supported in AOT.")]
+    [RequiresUnreferencedCode("TryBuildCollectionElementCtorArg resolves element types via reflection. Some members may be trimmed.")]
+    private static Expression? TryBuildCollectionElementCtorArg(Type srcType, Type paramType, Expression srcExpr)
+    {
+        // 同型直连——调用方既有分支已承接（同型集合走既有浅拷贝/复制语义，不在此拦截）
+        if (srcType == paramType) return null;
+        // 集合元素提取（与 GetListExpression 口径一致：数组/泛型/接口链三档，字典排除；
+        // 提取失败 = 非集合对 → 不命中）
+        var sourceArg = srcType.IsArray ? srcType.GetElementType()
+            : srcType.IsGenericType ? srcType.GetGenericArguments()[0]
+            : NavigationResolver.GetCollectionElementType(srcType);
+        var targetArg = paramType.IsArray ? paramType.GetElementType()
+            : paramType.IsGenericType ? paramType.GetGenericArguments()[0]
+            : NavigationResolver.GetCollectionElementType(paramType);
+        if (sourceArg == null || targetArg == null) return null;
+        // 双闸窄口径（方案 B 列表通道可达域镜像）：① enum-path（string↔enum）；② 双值类型（档2a/2b 同域）。
+        // string→int / int→string / 值类型源→string / class 元素对均不命中 → 落回既有链抛出（负向锁定）
+        if (!TypeCompatibilityCore.IsEnumPath(
+                TypeCompatAdapter.Resolve(sourceArg), TypeCompatAdapter.Resolve(targetArg))
+            && !(sourceArg!.IsValueType && targetArg!.IsValueType)) return null;
+        // 逐元素转换管线（BuildValueTypeElementPipeline 同构：隐式可转→强转 / 否则 ConvertValue；
+        // 产出类型契约 List<targetArg> 与方案 B 管线一致，null 元素 → ConvertValue 前置 default 语义）
+        var elemParam = Parameter(sourceArg, "e");
+        Expression elemBody = TypeConverter.IsImplicitConvertible(sourceArg, targetArg)
+            ? Convert(elemParam, targetArg)
+            : Call(typeof(TypeConvertHelper), nameof(TypeConvertHelper.ConvertValue),
+                new[] { sourceArg, targetArg }, elemParam);
+        var selectCall = Call(typeof(Enumerable), nameof(Enumerable.Select),
+            new[] { sourceArg, targetArg }, srcExpr, Lambda(elemBody, elemParam));
+        var listCtor = typeof(List<>).MakeGenericType(targetArg)
+            .GetConstructor(new[] { typeof(IEnumerable<>).MakeGenericType(targetArg) });
+        return listCtor != null ? New(listCtor, selectCall) : null;
     }
 
     /// <summary>

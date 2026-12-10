@@ -599,7 +599,13 @@ internal static partial class CodeGenerator
 
                     // 守卫三元（条件假 → 构造器参数显式 default；
                     // 表达式列表上下文无法 if 化/局部变量承载，三元形态—— 风险点②）
-                    if (srcPropType == paramType)
+                    // 1318（TB-20261210-01 C2）：集合→集合 enum-path 元素对 → 逐元素转换管线
+                    //（三发射点之一·顶层 record 主路，AC-7 载体；漏改本处即 AC-7 变红）
+                    if (TryBuildCollectionElementConstructorArg(pm.Source!.Type, param.Type, srcAccess) is { } collArg)
+                    {
+                        ctorArgs.Add(ApplyWhenToConstructorArg(pm, collArg, param.Type));
+                    }
+                    else if (srcPropType == paramType)
                         ctorArgs.Add(ApplyWhenToConstructorArg(pm, $"{srcAccess}", param.Type));
                     else if (TypeRefHelpers.IsImplicitConvertible(pm.Source!.Type, param.Type))
                         ctorArgs.Add(ApplyWhenToConstructorArg(pm, $"({paramType}){srcAccess}", param.Type));

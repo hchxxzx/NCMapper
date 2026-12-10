@@ -872,6 +872,16 @@ internal static partial class CodeGenerator
         }
 
         // 类型适配链（同型直连/隐式强转/运行时转换）+ When 守卫继承（同名 pm 条件三元）
+        // 1318（TB-20261210-01 C2）：绑定实参为「集合→集合」enum-path 元素对
+        // （List<string>→List<enum> 等）→ 逐元素转换管线（与 Mapping.cs/Collections.cs
+        // 构造器路同判同渲染——三发射点齐改，漏一处即 AC-7/AC-8 不通过）；
+        // 非集合对/非 enum-path 返回 null 落下方既有标量链（AC-9①/AC-9② 负向锁定承载面）
+        if (TryBuildCollectionElementConstructorArg(boundSrc.Type, param.Type, access) is { } collArg)
+        {
+            arg = boundPm != null ? ApplyWhenToConstructorArg(boundPm, collArg, param.Type) : collArg;
+            return true;
+        }
+
         var raw = srcType == paramType
             ? access
             : TypeRefHelpers.IsImplicitConvertible(boundSrc.Type, param.Type)
@@ -879,6 +889,48 @@ internal static partial class CodeGenerator
                 : $"NCMapper.TypeConvertHelper.ConvertValue<{srcType}, {paramType}>({access})!";
         arg = boundPm != null ? ApplyWhenToConstructorArg(boundPm, raw, param.Type) : raw;
         return true;
+    }
+
+    /// <summary>
+    /// 构造器实参「集合→集合」标量可转换元素对——逐元素转换实参构造（1318 单点）
+    /// <para>三发射点共享判定 + 渲染（<c>CodeGenerator.Mapping.BuildConstructorArgs</c> 顶层
+    /// record 主路 / <c>CodeGenerator.Collections</c> 集合元素内联路 / <c>TryBuildBoundConstructorArg</c>
+    /// 显式绑定路——同逻辑独立实现、判定渲染由本 helper 单点承载，防三处口径分叉）。</para>
+    /// <para>判定域 = 运行时方案 B 列表通道（GetListExpression）可达域的镜像——同一元素对两路
+    /// 结果一致（AC-7/AC-8 对齐判据）：① enum-path 元素对（string↔enum，含可空底层视图，
+    /// <see cref="TypeCompatibilityCore.IsEnumPath"/>——1318 主修格，AC-7：List&lt;string&gt;→List&lt;enum&gt;）；
+    /// ② 双值类型元素对（列表通道档2a/2b 同域——int↔enum（AC-8）、int↔long 等组合矩阵「保持正常」族）。</para>
+    /// <para>负向锁定：string→int（AC-9②，两闸均不命中）、int→string、值类型源→string 全族
+    /// （string 非值类型）、class 元素对（非「标量可转换」）——均返回 null，调用方落回既有标量链
+    ///（标量 AC-9① 回归与非 enum-path 集合 AC-9② 抛出的承载面）。同型直连 / 隐式强转先行返回 null
+    /// ——既有分支承接，防重复分流改变既有产物形态。</para>
+    /// </summary>
+    /// <param name="srcPropType">源属性类型（构造器实参来源）</param>
+    /// <param name="paramType">构造器参数类型</param>
+    /// <param name="access">源属性访问表达式（已转义）</param>
+    /// <returns>逐元素转换实参表达式；不命中返回 null（调用方落回既有链）</returns>
+    internal static string? TryBuildCollectionElementConstructorArg(TypeRef? srcPropType, TypeRef? paramType, string access)
+    {
+        if (srcPropType == null || paramType == null) return null;
+        // 同型直连 / 隐式强转——调用方既有分支已承接，不拦截（防重复分流改变既有产物形态）
+        if (TypeRefHelpers.IsSameType(srcPropType, paramType)) return null;
+        if (TypeRefHelpers.IsImplicitConvertible(srcPropType, paramType)) return null;
+        // 集合对提取失败（非集合/字典/非泛型枚举形态）→ 不命中
+        if (!TypeRefHelpers.TryGetCollectionElementTypes(srcPropType, paramType, out var srcElem, out var tgtElem)
+            || srcElem == null || tgtElem == null) return null;
+        // 双闸窄口径（方案 B 列表通道可达域镜像）：① enum-path（string↔enum）；② 双值类型（档2a/2b 同域）。
+        // string→int / int→string / 值类型源→string / class 元素对均不命中 → 落回既有链抛出（负向锁定）
+        if (!NCMapper.Shared.TypeCompatibilityCore.IsEnumPath(
+                TypeRefCompatAdapter.Resolve(srcElem), TypeRefCompatAdapter.Resolve(tgtElem))
+            && !(srcElem.IsValueType && tgtElem.IsValueType)) return null;
+        // 逐元素转换管线（null 守恒三元——与 GenerateCollectionMapping 内联路同形态；
+        // 生成文件头无 using 区，System.Linq/List 全限定；发射形态镜像运行时
+        // BuildValueTypeElementPipeline：隐式可转→逐元素强转，否则逐元素 ConvertValue——
+        // 同一元素对两路结果一致；非法枚举名抛 MapException 与运行时方案 B 同语义）
+        var elemExpr = TypeRefHelpers.IsImplicitConvertible(srcElem, tgtElem)
+            ? $"({tgtElem.FullName})_e"
+            : $"NCMapper.TypeConvertHelper.ConvertValue<{srcElem.FullName}, {tgtElem.FullName}>(_e)!";
+        return $"{access} == null ? null : new System.Collections.Generic.List<{tgtElem.FullName}>(System.Linq.Enumerable.Select({access}, _e => {elemExpr}))";
     }
 
     /// <summary>

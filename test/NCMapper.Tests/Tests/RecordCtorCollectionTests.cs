@@ -348,17 +348,39 @@ namespace NCMapper.Tests.Tests
             return File.ReadAllText(genFile);
         }
 
-        /// <summary>子串计数（负向 grep 命中数断言用）</summary>
+        /// <summary>子串计数（负向 grep 命中数断言用）——IndexOf 起始位递进（REQ-20261211-08 修复：
+        /// 原形态 IndexOf 未带起始偏移，命中 ≥1 次时 idx 回写后仍从 0 重扫同一命中 → 死循环；
+        /// 基线未触发仅因 :202 为负向断言期望 0 命中。修复后计数语义不变（非重叠子串计数），
+        /// 与 RecordCtorCollectionTests.D2NegativeLock.cs 同名辅助同口径。
+        /// 空模式短路（repair-round-2，t4 评审 F5）：IndexOf("", idx) 恒返回 idx、idx += 0 不前进 →
+        /// 空模式死循环（修复前后同缺陷、非本卡引入）；入口短路返回 0，边界用例 CountOccurrences_EmptyPattern_ReturnsZero_NoHang 锁定）</summary>
         private static int CountOccurrences(string text, string pattern)
         {
+            if (string.IsNullOrEmpty(pattern)) return 0;
             var count = 0;
             var idx = 0;
-            while ((idx = text.IndexOf(pattern, StringComparison.Ordinal)) >= 0)
+            while ((idx = text.IndexOf(pattern, idx, StringComparison.Ordinal)) >= 0)
             {
                 count++;
                 idx += pattern.Length;
             }
             return count;
+        }
+
+        /// <summary>
+        /// CountOccurrences 边界锁定（repair-round-2，t4 评审 F5）：空模式返回 0 且不死循环——
+        /// 原形态（含起始偏移修复后）IndexOf("", idx) 恒返回 idx、idx += 0 不前进 → 死循环；
+        /// 方法入口空模式短路为修复。私有辅助——反射直调锁边界（不改变辅助可见性面）。
+        /// </summary>
+        [Fact]
+        public void CountOccurrences_EmptyPattern_ReturnsZero_NoHang()
+        {
+            var method = typeof(RecordCtorCollectionTests).GetMethod(
+                nameof(CountOccurrences), BindingFlags.NonPublic | BindingFlags.Static);
+            Assert.NotNull(method);
+            // 空模式 × 非空文本 / 空模式 × 空文本——均短路返回 0（死循环即超时变红）
+            Assert.Equal(0, method!.Invoke(null, new object[] { "abc", "" }));
+            Assert.Equal(0, method.Invoke(null, new object[] { "", "" }));
         }
     }
 }

@@ -447,6 +447,15 @@
   <data name="NCMAP048_Description" xml:space="preserve">
     <value>C# 11 required members must appear in the object initializer (CS9035); when the member is not covered by a real source value afterwards ([MapIgnore], direction skip, incompatible/inaccessible), the placeholder default(T) silently becomes the mapping result. This Info makes the data loss observable.</value>
   </data>
+  <data name="NCMAP049_Title" xml:space="preserve">
+    <value>Collection constructor argument pair is not convertible</value>
+  </data>
+  <data name="NCMAP049_Message" xml:space="preserve">
+    <value>Constructor argument pair '{0}' ({1}) → '{2}' ({3}): the collection element pair is neither an enum-path pair nor a value-type pair — direct conversion is no longer emitted; the mapping is intercepted at build time and the generated code throws MapConfigurationException with type context (aligned with the runtime channel). Declare [Convert] for the element pair, or align the collection element types.</value>
+  </data>
+  <data name="NCMAP049_Description" xml:space="preserve">
+    <value>When a constructor argument is a collection-to-collection pair whose element pair passes neither the enum-path gate nor the both-value-types gate, the source-generated mapping previously emitted a TypeConvertHelper.ConvertValue direct conversion that failed at mapping time without element/property context. This Error intercepts the pair at build time: the generated code instead throws MapConfigurationException with type context, aligned with the runtime channel's build-time failure. Fix: declare [Convert] for the element pair, or align the collection element types.</value>
+  </data>
   <data name="NCMAP030_Description" xml:space="preserve">
     <value>The explicit dot path mapping succeeds, but the generated side does not consume [Mask]/[Convert]: the target property is not masked/converted. This is a known limitation of the current version (consumption added in phase B); this diagnostic only guarantees observability and does not block mapping.</value>
   </data>

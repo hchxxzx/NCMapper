@@ -47,6 +47,7 @@ NCMAP044 | NCMapper | Error | [MapFormat] source property type does not implemen
 NCMAP045 | NCMapper | Error | [MapFormat] and [Convert] applied to the same property
 NCMAP046 | NCMapper | Warning | [MapFormat] property is skipped in reverse mapping; declare [ConvertBack] for round-tripping (severity revised 2026-09-29)
 NCMAP047 | NCMapper | Error | Property carries a mapping transform attribute ([Convert]/[Mask]/[MapFormat]/[MapWhen]) but no [MapProperty] head declaration under the [MapNoAutoMatch] whitelist — not mapped, not added to candidates; add [MapProperty] or remove the transform attribute
+NCMAP049 | NCMapper | Error | Collection constructor argument pair is not convertible — element pair is neither enum-path nor both-value-types; direct conversion is no longer emitted; build-time interception (Error blocks compilation) and generated code throws MapConfigurationException with type context, aligned with the runtime channel's build-time failure
 NCMAP_F64 | NCMapper | Error | Fluent .Format target property type is not string
 NCMAP_F65 | NCMapper | Error | Fluent .Format source property does not implement IFormattable
 NCMAP_F66 | NCMapper | Error | Fluent .Format and .Convert target the same property

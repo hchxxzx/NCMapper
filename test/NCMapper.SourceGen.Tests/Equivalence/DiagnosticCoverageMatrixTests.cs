@@ -175,13 +175,16 @@ public class DiagnosticCoverageMatrixTests
         ("NCMAP_F70", "test/NCMapper.SourceGen.Tests/Fluent/FluentMemberFoolProofTests.cs::F70_CrossSegmentSourceDuplicate_Emitted", "test/NCMapper.SourceGen.Tests/Fluent/FluentMemberFoolProofTests.cs::F70_NoAutoIncludeRepeat_IdempotentNotEmitted", ""),
         ("NCMAP_F71", "test/NCMapper.SourceGen.Tests/Fluent/FluentMemberFoolProofTests.cs::F71_MapWhenTypeArgMismatch_Emitted", "test/NCMapper.SourceGen.Tests/Fluent/FluentMemberFoolProofTests.cs::F71_MapWhenLegalForms_NotEmitted", ""),
         ("NCMAP048", "test/NCMapper.SourceGen.Tests/RequiredMemberGenerationTests.cs::MapIgnoreDirection_OnRequiredInitOnly_PositiveMapping_Matrix", "test/NCMapper.SourceGen.Tests/RequiredMemberGenerationTests.cs::MapIgnoreDirection_OnRequiredInitOnly_PositiveMapping_Matrix", ""),
+        ("NCMAP049", "test/NCMapper.Tests/Tests/RecordCtorCollectionTests.D2NegativeLock.cs::NonEnumPathCollectionCtorArg_TopLevelRecord_EmitsNCMAP049_NoDirectConversion", "test/NCMapper.Tests/Tests/RecordCtorCollectionTests.D2NegativeLock.cs::EnumPathCollectionCtorArg_StillElementPipeline_NoNCMAP049", ""),
     };
 
     // 计数守门基准（非自证派生——护栏自身不得成为下一个「自证恒绿」载体）。
     // 116 = 115 + NCMAP048（required 占位终值可见性，repair-round-2 批次登记——
     // 正例锚点 = RequiredMemberGenerationTests 场景6/7 + 场景1 补断言；反例 = 场景6 ToEntity 守门）。
-    private const int ExpectedTotalCodes = 116;
-    private const int ExpectedNumericCodes = 49;
+    // 117 = 116 + NCMAP049（非 enum-path 集合构造实参对构建期拦截，TB-20261211-03 卡3 批次登记——
+    // 正例锚点 = D2 负向锁 Neg1（顶层 record 主路拦截）；反例锚点 = enum-path 无误伤锁（管线域不拦截））。
+    private const int ExpectedTotalCodes = 117;
+    private const int ExpectedNumericCodes = 50;
     private const int ExpectedFluentCodes = 67;
 
     /// <summary>台账声明标识串——引用侧扫描据此排除「持有全量台账的文件」（抗改名，见 <see cref="EnumerateReferencedCodes"/>）。</summary>

@@ -447,6 +447,15 @@
   <data name="NCMAP048_Description" xml:space="preserve">
     <value>C# 11 required 成员必须出现在对象初始化器中（CS9035）；当成员随后未被真实源值覆盖（[MapIgnore]、方向跳过、不相容/不可访问等）时，占位 default(T) 将静默成为映射结果。本 Info 诊断使该数据缺失可观测。</value>
   </data>
+  <data name="NCMAP049_Title" xml:space="preserve">
+    <value>集合构造实参对不可转换</value>
+  </data>
+  <data name="NCMAP049_Message" xml:space="preserve">
+    <value>构造器实参对 '{0}' ({1}) → '{2}' ({3})：集合元素对既非 enum-path 对亦非双值类型对——不再发射直转；映射在构建期被拦截，生成代码抛 MapConfigurationException（带类型上下文，与运行时通道对齐）。请为元素对声明 [Convert]，或对齐集合元素类型。</value>
+  </data>
+  <data name="NCMAP049_Description" xml:space="preserve">
+    <value>构造器实参为「集合→集合」对、但元素对既过不了 enum-path 闸也过不了双值类型闸时，源生成映射旧形态发射 TypeConvertHelper.ConvertValue 直转，映射期才失败且无元素/属性上下文。本 Error 级诊断在构建期拦截该对：生成代码改抛 MapConfigurationException（带类型上下文），与运行时通道构建期失败对齐。出路：为元素对声明 [Convert]，或对齐集合元素类型。</value>
+  </data>
   <data name="NCMAP030_Description" xml:space="preserve">
     <value>显式点路径映射成功，但生成端不消费 [Mask]/[Convert]：目标属性不会脱敏/转换。这是当前版本的已知限制（阶段 B 补消费），本诊断仅保证可观测，不阻断映射.</value>
   </data>

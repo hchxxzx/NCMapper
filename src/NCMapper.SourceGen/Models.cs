@@ -150,6 +150,8 @@ internal enum ConditionShape
                 [TransformWithoutMapPropertyUnderNoAutoMatchRule.Id] = TransformWithoutMapPropertyUnderNoAutoMatchRule,
                 // required 占位终值可见性（review-3 发现③——漏登记 = FromId 查空回落 NCMAP099）
                 [RequiredPlaceholderTerminalRule.Id] = RequiredPlaceholderTerminalRule,
+                // 非 enum-path 集合构造实参对构建期拦截（TB-20261211-03 卡3——漏登记 = FromId 查空回落 NCMAP099）
+                [CollectionCtorPairNotConvertibleRule.Id] = CollectionCtorPairNotConvertibleRule,
             };
             // Fluent 通道描述符（NCMAP_F02/F04~F08/F11~F15）注册
             DiagnosticDescriptorsFluent.Register(map);
@@ -882,6 +884,23 @@ internal enum ConditionShape
             defaultSeverity: DiagnosticSeverity.Info,
             isEnabledByDefault: true,
             description: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP048_Description), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)));
+
+        /// <summary>
+        /// NCMAP049: 非 enum-path 集合构造实参对构建期拦截 — Error 级诊断
+        /// <para>构造器实参为「集合→集合」对、但元素对既非 enum-path 亦非双值类型对时
+        ///（<see cref="CodeGenerator.TryBuildCollectionElementConstructorArg"/> 双闸均不命中），生成通道
+        /// 不再发射 ConvertValue 集合直转（映射期才抛且无元素/属性上下文），改为构建期拦截：
+        /// 本诊断（Error，阻断编译）＋生成代码发射 throw MapConfigurationException（带类型
+        /// 上下文，与运行时通道 MapperBase.BuildConstructorArgs 的构建期抛出对齐）。</para>
+        /// </summary>
+        public static readonly DiagnosticDescriptor CollectionCtorPairNotConvertibleRule = new(
+            id: "NCMAP049",
+            title: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP049_Title), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)),
+            messageFormat: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP049_Message), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)),
+            category: "NCMapper",
+            defaultSeverity: DiagnosticSeverity.Error,
+            isEnabledByDefault: true,
+            description: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP049_Description), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)));
     }
 
     /// <summary>

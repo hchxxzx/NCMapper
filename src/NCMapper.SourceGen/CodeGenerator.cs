@@ -837,12 +837,16 @@ internal static partial class CodeGenerator
     /// F51 已拦截，防御）返回 false 落回既有同名匹配。
     /// <para>param.SourcePropertyName 为 null（未用 MapCtorParam）恒返回 false——调用方产物
     /// 与现状逐字节等价（B9 字节门）。</para>
+    /// <para>NCMAP049 构建期拦截（三发射点之三）：绑定实参为「集合→集合」对、但元素对既非
+    /// enum-path 亦非双值类型对时，不再发射 ConvertValue 集合直转——发诊断＋发射 throw
+    /// （<see cref="IsCollectionCtorPairNotConvertible"/> 判定域，与另两发射点同判同渲染）。</para>
     /// </summary>
     /// <param name="mapping">映射快照（源属性从 SourceProperties 按名解析）</param>
     /// <param name="param">构造器形参快照（SourcePropertyName 非空 = 绑定命中）</param>
     /// <param name="arg">产出实参表达式（命中时有效）</param>
+    /// <param name="ctx">生成期上下文（NCMAP049 诊断登记；null 时静默）</param>
     /// <returns>true = 绑定实参已构造（调用方跳过同名匹配）</returns>
-    internal static bool TryBuildBoundConstructorArg(MappingSnapshot mapping, ConstructorParameterRef param, out string arg)
+    internal static bool TryBuildBoundConstructorArg(MappingSnapshot mapping, ConstructorParameterRef param, out string arg, GenerationContext? ctx = null)
     {
         arg = "";
         var boundName = param.SourcePropertyName;
@@ -882,11 +886,20 @@ internal static partial class CodeGenerator
             return true;
         }
 
-        var raw = srcType == paramType
-            ? access
-            : TypeRefHelpers.IsImplicitConvertible(boundSrc.Type, param.Type)
-                ? $"({paramType}){access}"
-                : $"NCMapper.TypeConvertHelper.ConvertValue<{srcType}, {paramType}>({access})!";
+        // NCMAP049 构建期拦截（三发射点之三）：集合对但元素对双闸均不命中 →
+        // 发诊断＋发射 throw（不再发射 ConvertValue 集合直转）；标量对不拦截（落下方回退链）
+        string raw;
+        if (srcType == paramType)
+            raw = access;
+        else if (TypeRefHelpers.IsImplicitConvertible(boundSrc.Type, param.Type))
+            raw = $"({paramType}){access}";
+        else if (IsCollectionCtorPairNotConvertible(boundSrc.Type, param.Type))
+        {
+            ReportCollectionCtorPairNotConvertible(ctx, mapping, boundSrc.Name, boundSrc.Type, param.Name, param.Type);
+            raw = BuildCollectionCtorPairThrowArg(mapping, boundSrc.Name, boundSrc.Type, param.Name, param.Type);
+        }
+        else
+            raw = $"NCMapper.TypeConvertHelper.ConvertValue<{srcType}, {paramType}>({access})!";
         arg = boundPm != null ? ApplyWhenToConstructorArg(boundPm, raw, param.Type) : raw;
         return true;
     }
@@ -931,6 +944,75 @@ internal static partial class CodeGenerator
             ? $"({tgtElem.FullName})_e"
             : $"NCMapper.TypeConvertHelper.ConvertValue<{srcElem.FullName}, {tgtElem.FullName}>(_e)!";
         return $"{access} == null ? null : new System.Collections.Generic.List<{tgtElem.FullName}>(System.Linq.Enumerable.Select({access}, _e => {elemExpr}))";
+    }
+
+    /// <summary>
+    /// NCMAP049 判定域——集合构造实参对不可转换（<see cref="TryBuildCollectionElementConstructorArg"/>
+    /// 双闸拒绝面的镜像）：集合对（元素类型对可提取）且 !IsEnumPath(元素对) 且 !(双值类型)。
+    /// <para>同型直连 / 隐式强转 / 非集合对（标量构造实参）均返回 false——调用方既有分支承接，
+    /// 防过度拦截改变标量回归面（AC-9①）；enum-path / 双值类型元素对返回 false——逐元素管线承接
+    /// （不得误伤，AC-7/AC-8）。判定序与双闸逐条对齐，防口径分叉。</para>
+    /// </summary>
+    /// <param name="srcPropType">源属性类型（构造器实参来源）</param>
+    /// <param name="paramType">构造器参数类型</param>
+    /// <returns>true = 构建期拦截域（发 NCMAP049 ＋ 发射 throw，不再发射 ConvertValue 集合直转）</returns>
+    internal static bool IsCollectionCtorPairNotConvertible(TypeRef? srcPropType, TypeRef? paramType)
+    {
+        if (srcPropType == null || paramType == null) return false;
+        // 同型直连 / 隐式强转——调用方既有分支已承接，不拦截
+        if (TypeRefHelpers.IsSameType(srcPropType, paramType)) return false;
+        if (TypeRefHelpers.IsImplicitConvertible(srcPropType, paramType)) return false;
+        // 集合对提取失败（非集合/字典/非泛型枚举形态）＝标量对——不拦截（落既有标量回退链）
+        if (!TypeRefHelpers.TryGetCollectionElementTypes(srcPropType, paramType, out var srcElem, out var tgtElem)
+            || srcElem == null || tgtElem == null) return false;
+        // 双闸窄口径（与 TryBuildCollectionElementConstructorArg 同判）：① enum-path；② 双值类型。
+        // 两闸均不命中 → 拦截域
+        return !NCMapper.Shared.TypeCompatibilityCore.IsEnumPath(
+                TypeRefCompatAdapter.Resolve(srcElem), TypeRefCompatAdapter.Resolve(tgtElem))
+            && !(srcElem.IsValueType && tgtElem.IsValueType);
+    }
+
+    /// <summary>
+    /// NCMAP049 生成代码处理——发射 throw（构造器实参位的可编译 throw 表达式）。
+    /// <para>形态 = 立即调用的 lambda 强转：映射执行到该实参即抛
+    /// <c>MapConfigurationException</c>（消息复用 <c>ErrorMessages.MapCtorIncompatible</c>，
+    /// detail 形态与运行时通道 MapperBase.BuildConstructorArgs 抛出面同构——源类型.属性(源类型)
+    /// → 目标类型..ctor(形参)），带类型上下文。Error 诊断已阻断编译，本表达式为严重度经
+    /// .editorconfig 降级形态的防御纵深——生成文本不得残留 ConvertValue 集合直转。</para>
+    /// </summary>
+    /// <param name="mapping">映射快照（源/目标类型上下文）</param>
+    /// <param name="sourcePropertyName">源属性名（detail 素材）</param>
+    /// <param name="sourceType">源属性类型（detail 素材＋typeof 上下文）</param>
+    /// <param name="ctorParamName">构造器形参名（detail 素材）</param>
+    /// <param name="ctorParamType">构造器参数类型（Func 泛型实参）</param>
+    /// <returns>throw 表达式（构造器实参位）</returns>
+    internal static string BuildCollectionCtorPairThrowArg(MappingSnapshot mapping, string sourcePropertyName, TypeRef sourceType, string ctorParamName, TypeRef ctorParamType)
+    {
+        var detail = $"{mapping.SourceType.SimpleName}.{sourcePropertyName}({sourceType.MetadataName}) → {mapping.TargetType.SimpleName}..ctor({ctorParamName})";
+        return $"((System.Func<{ctorParamType.FullName}>)(() => throw new NCMapper.MapConfigurationException("
+            + $"NCMapper.ErrorMessages.MapCtorIncompatible(\"{detail}\"), "
+            + $"typeof({mapping.SourceType.NonNullableFullName}), typeof({mapping.TargetType.NonNullableFullName}))))()";
+    }
+
+    /// <summary>
+    /// NCMAP049 诊断登记——三发射点共用（AddDistinct 按 (mapping, 诊断值) 去重，同对只报一次）；
+    /// ctx 为 null 时静默（与 F37 发射点同口径，兼容无上下文调用）。
+    /// </summary>
+    /// <param name="ctx">生成期上下文（null 时静默）</param>
+    /// <param name="mapping">映射快照</param>
+    /// <param name="sourcePropertyName">源属性名（Args[0]）</param>
+    /// <param name="sourceType">源属性类型（Args[1]）</param>
+    /// <param name="ctorParamName">构造器形参名（Args[2]）</param>
+    /// <param name="ctorParamType">构造器参数类型（Args[3]）</param>
+    internal static void ReportCollectionCtorPairNotConvertible(GenerationContext? ctx, MappingSnapshot mapping, string sourcePropertyName, TypeRef sourceType, string ctorParamName, TypeRef ctorParamType)
+    {
+        if (ctx == null) return;
+        ctx.Diagnostics.AddDistinct(mapping, new DiagnosticSnapshot
+        {
+            DescriptorId = DiagnosticDescriptors.CollectionCtorPairNotConvertibleRule.Id,
+            Args = new[] { sourcePropertyName, sourceType.FullName, ctorParamName, ctorParamType.FullName },
+            Location = mapping.TargetIdentifierLocation,
+        });
     }
 
     /// <summary>

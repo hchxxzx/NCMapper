@@ -551,11 +551,14 @@ internal static partial class CodeGenerator
 
     /// <summary>
     /// 构造器参数匹配公共逻辑 — 遍历构造器参数，匹配源属性并生成类型转换代码
+    /// <para>NCMAP049 构建期拦截（三发射点之一·顶层 record 主路同名臂）：集合对但元素对
+    /// 双闸均不命中 → 发诊断＋发射 throw（不再发射 ConvertValue 集合直转）。</para>
     /// </summary>
     /// <param name="mapping">映射信息</param>
     /// <param name="ctor">目标类型构造器</param>
+    /// <param name="ctx">生成期上下文（NCMAP049 诊断登记；null 时静默）</param>
     /// <returns>构造器参数表达式列表</returns>
-    private static List<string> BuildConstructorArgs(MappingSnapshot mapping, ConstructorRef ctor)
+    private static List<string> BuildConstructorArgs(MappingSnapshot mapping, ConstructorRef ctor, GenerationContext? ctx = null)
     {
         var ctorArgs = new List<string>();
         foreach (var param in ctor.Parameters)
@@ -563,7 +566,7 @@ internal static partial class CodeGenerator
             var matched = false;
             // 显式绑定优先——绑定表命中替代同名比对（谓词变化）；
             // SourcePropertyName null（未用 MapCtorParam）恒 false——产物与现状逐字节等价
-            if (TryBuildBoundConstructorArg(mapping, param, out var boundArg))
+            if (TryBuildBoundConstructorArg(mapping, param, out var boundArg, ctx))
             {
                 ctorArgs.Add(boundArg);
                 continue; // 绑定已产实参——跳过同名匹配与 default 回落
@@ -609,6 +612,13 @@ internal static partial class CodeGenerator
                         ctorArgs.Add(ApplyWhenToConstructorArg(pm, $"{srcAccess}", param.Type));
                     else if (TypeRefHelpers.IsImplicitConvertible(pm.Source!.Type, param.Type))
                         ctorArgs.Add(ApplyWhenToConstructorArg(pm, $"({paramType}){srcAccess}", param.Type));
+                    else if (IsCollectionCtorPairNotConvertible(pm.Source!.Type, param.Type))
+                    {
+                        // NCMAP049 构建期拦截（三发射点之一）：集合对但元素对双闸均不命中 →
+                        // 发诊断＋发射 throw（不再发射 ConvertValue 集合直转；标量对不拦截，落下方回退臂）
+                        ReportCollectionCtorPairNotConvertible(ctx, mapping, pm.Source!.Name, pm.Source!.Type, param.Name, param.Type);
+                        ctorArgs.Add(ApplyWhenToConstructorArg(pm, BuildCollectionCtorPairThrowArg(mapping, pm.Source!.Name, pm.Source!.Type, param.Name, param.Type), param.Type));
+                    }
                     else
                         ctorArgs.Add(ApplyWhenToConstructorArg(pm, $"NCMapper.TypeConvertHelper.ConvertValue<{srcPropType}, {paramType}>({srcAccess})!", param.Type));
 
@@ -690,7 +700,7 @@ internal static partial class CodeGenerator
             return false;
         }
 
-        var ctorArgs = BuildConstructorArgs(mapping, ctor);
+        var ctorArgs = BuildConstructorArgs(mapping, ctor, ctx);
         // Q7构造器参数 + init-only 成员对象初始化器（C# 允许 new T(args) { Prop = expr }）
         // required 成员（CS9035 防护，W-2 规则探针实测口径）：构造器实参**不豁免** required 义务
         //（未标 [SetsRequiredMembers] 时 new T(args) 仍报 CS9035）——被构参覆盖的 required 成员

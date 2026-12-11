@@ -350,7 +350,7 @@ internal static partial class CodeGenerator
                     var param = ctor.Parameters[pi];
                     // 显式绑定优先——与 BuildConstructorArgs 同款
                     // helper（内联独立实现三处之二——004 R-2 内联匹配同步）；未命中走既有同名循环
-                    if (TryBuildBoundConstructorArg(mapping, param, out var boundArg))
+                    if (TryBuildBoundConstructorArg(mapping, param, out var boundArg, ctx))
                     {
                         ctorArgs.Add(boundArg);
                         continue;
@@ -393,6 +393,13 @@ internal static partial class CodeGenerator
                             else if (TypeRefHelpers.IsImplicitConvertible(srcPropType, paramType))
                             {
                                 ctorArgs.Add(ApplyWhenToConstructorArg(pm, $"({paramType.FullName}){srcAccess}", param.Type));
+                            }
+                            else if (IsCollectionCtorPairNotConvertible(srcPropType, paramType))
+                            {
+                                // NCMAP049 构建期拦截（三发射点之二）：集合对但元素对双闸均不命中 →
+                                // 发诊断＋发射 throw（不再发射 ConvertValue 集合直转；标量对不拦截，落下方回退臂）
+                                ReportCollectionCtorPairNotConvertible(ctx, mapping, pm.Source!.Name, srcPropType, param.Name, paramType);
+                                ctorArgs.Add(ApplyWhenToConstructorArg(pm, BuildCollectionCtorPairThrowArg(mapping, pm.Source!.Name, srcPropType, param.Name, paramType), param.Type));
                             }
                             else
                             {
@@ -489,7 +496,7 @@ internal static partial class CodeGenerator
         List<string> requiredMembers;
         if (ctor != null && ctor.Parameters.Count > 0)
         {
-            var ctorArgs0 = BuildConstructorArgs(mapping, ctor);
+            var ctorArgs0 = BuildConstructorArgs(mapping, ctor, ctx);
             requiredMembers = BuildRequiredCtorPathMembers(mapping, ctor, ctorArgs0, typeNameMap, initOnlyMembers, ctx);
             var coveredSet = new System.Collections.Generic.HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
             if (initOnlyMembers != null)
@@ -528,7 +535,7 @@ internal static partial class CodeGenerator
             return;
         }
 
-        var ctorArgs = BuildConstructorArgs(mapping, ctor);
+        var ctorArgs = BuildConstructorArgs(mapping, ctor, ctx);
         // Q7构造器参数 + init-only 成员对象初始化器 + required 成员补充（CS9035 防护；
         // 构参覆盖 → 构参表达式复用已并入 combinedRequired）
         sb.AppendLine($"{indent}var dst = new {targetName}({string.Join(", ", ctorArgs)}){BuildInitializerSuffix(combinedRequired)};");

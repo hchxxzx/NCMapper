@@ -59,6 +59,7 @@ wiki-id: diagnostics/rules
 | NCMAP045 | ❌ Error | `[MapFormat]` 与 `[Convert]` 同时标注于同一属性（语义重叠互斥），请二选一 |
 | NCMAP046 | ⚠️ Warn | `[MapFormat]` 属性反向不赋值——格式化输出不可反解析（有损且随文化），反向映射跳过该属性（实体侧保持原值）；需要往返请自行声明 `[ConvertBack]` |
 | NCMAP047 | ❌ Error | `[MapNoAutoMatch]` 白名单模式下属性带映射变换特性（`[Convert]`/`[Mask]`/`[MapFormat]`/`[MapWhen]`）但未同身标注 `[MapProperty]`——白名单只映射点名声明的属性，该属性不映射、不入候选。最小示例：`[MapFrom(typeof(U))] [MapNoAutoMatch] class UDto { [Convert(typeof(C))] public string Name { get; set; } }` → 本码（`Name` 无 `[MapProperty]`）。两条出路：补 `[MapProperty]` 显式声明，或移除变换特性 |
+| NCMAP048 | ℹ️ Info | required 成员占位值成为终值——C# 11 required 成员必须出现在对象初始化器中（CS9035）；当成员随后未被真实源值覆盖（[MapIgnore]、方向跳过、不相容/不可访问等）时，占位 default(T) 将静默成为映射结果。本 Info 使该数据缺失可观测 |
 | NCMAP049 | ❌ Error | 集合构造实参对不可转换——构造器实参为「集合→集合」对、但元素对既非 enum-path 亦非双值类型对：不再发射直转，构建期拦截（本码阻断编译），生成代码抛 `MapConfigurationException`（带类型上下文，与运行时通道构建期失败对齐）。出路：为元素对声明 `[Convert]`，或对齐集合元素类型 |
 | NCMAP_F55 | ⚠️ Warn | Fluent 多段目标路径不支持（`Map(d => d.Address.City, ...)` 形态当前无实现），该声明跳过 |
 | NCMAP_F18 | ❌ Error | `ConvertBack` 反向写回目标不存在：实体类型上不存在锚点对应属性（写回目标按「同名 → 自动扁平化叶 → lambda 体」三级顺序解析均未命中，或 lambda 体不在收窄规则内——只认形参上的单层成员访问 / 直接使用字段形参，复合表达式不猜测）。出路：为实体类型补充该属性、修改锚点名称、移除 `ConvertBack` 声明，或异名时用 lambda 形态自行指明写回目标 |

@@ -144,13 +144,13 @@ namespace NCMapper.Internal
             // BeforeMapping 分类——前置钩子同样不可投影翻译
             if (!string.IsNullOrEmpty(meta.BeforeMappingMethodRef))
                 return "BeforeMapping";
-            // 
-            // 通道限定 Channel==MapFrom——特性侧白名单协议位强制降级（20261010-005 "先降级保
-            // 正确、后优化"；列裁剪优化方向登记 /#18）；Fluent 侧白名单语义由提取期收窄
-            // 承载（MappingSnapshotBuilder：NoAutoInclude 时自动匹配不入候选——明细即白名单面），维持
-            // 不降级（现状）。双通道不对称属机制差异；用户裁决（2026-12-11）：须统一，加急另案处理，不在跨通道一致性专项范围。
-            if (meta.Channel == RuntimeMappingChannel.MapFrom && meta.NoAutoInclude)
-                return "NoAutoMatch";
+            // 白名单对（NoAutoInclude）不再按通道强制降级——B' 统一（用户裁决 2026-12-11，REQ-20261211-05）：
+            // 白名单语义由提取期收窄承载（MappingSnapshotBuilder/MappingExtractor：NoAutoInclude 时未声明属性
+            // 不入候选），投影快照腿 slot 差集重建保证仅声明列入 SELECT（POC P1/P3 实测：SELECT 仅声明列）。
+            // 原 :152 明细腿（Channel==MapFrom && NoAutoInclude → "NoAutoMatch"）移除——对投影正确性属冗余防线。
+            // 统一规则：「明细可达 → 投影（白名单由提取期收窄承载）；明细不可达 → 降级」，判定不再区分通道。
+            // 反射形态（无快照，三态③ miss）防线不变：[MapNoAutoMatch].RequiresDowngrade 协议位腿（类级扫描）
+            // 仍强制降级——POC P4 实证投影兜底腿无白名单门，移除协议位腿将泄漏未声明列（全 B 见 REQ-20261211-09）。
             foreach (var p in meta.Properties)
             {
                 if (p.HasMask) return "Mask";

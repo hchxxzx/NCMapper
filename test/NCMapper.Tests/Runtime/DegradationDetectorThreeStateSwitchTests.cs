@@ -29,7 +29,7 @@ public class DegradationDetectorThreeStateSwitchTests
     public class DdsAttrEntity { public int Id { get; set; } public string Ext { get; set; } = ""; }
     public class DdsAttrDto { public int Id { get; set; } public string Ext { get; set; } = ""; }
 
-    // NoAutoMatch（对齐表 #9——双通道不对称）
+    // NoAutoMatch（对齐表 #9——B' 统一：双通道快照注册对均走投影不降级）
     public class DdsNaEntity { public int Id { get; set; } public string Name { get; set; } = ""; }
     public class DdsNaDto { public int Id { get; set; } public string Alias { get; set; } = ""; }
 
@@ -256,11 +256,15 @@ public class DegradationDetectorThreeStateSwitchTests
         }
     }
 
-    // ===== 对齐表 #9：NoAutoMatch 分类（通道限定——F4 防误伤）=====
+    // ===== 对齐表 #9：NoAutoMatch（B' 统一——REQ-20261211-05：:152 明细腿删，白名单对降级判定不再区分通道）=====
 
     [Fact]
-    public void NoAutoMatch_MapFromChannel_Degrades()
+    public void NoAutoMatch_MapFromChannel_SnapshotRegistered_NotDegrades()
     {
+        // B'（用户裁决 2026-12-11）：:152 明细腿（Channel==MapFrom && NoAutoInclude → "NoAutoMatch"）删除——
+        // 白名单语义由提取期收窄承载，快照注册白名单对走投影（仅声明列入 SELECT，POC P1/P3 实测）。
+        // 反射形态（无快照）降级防线不变——协议位腿（类级扫描）仍强制降级
+        //（NoAutoMatchRuntimeTests.ProjectionDowngrade_ReasonNamesMapNoAutoMatchAttribute 锁定）。
         try
         {
             RuntimeSnapshotStore.Clear();
@@ -269,8 +273,7 @@ public class DegradationDetectorThreeStateSwitchTests
             EfCoreDegradationDetector.ClearCache();
 
             var needs = EfCoreDegradationDetector.NeedsDegradation(typeof(DdsNaEntity), typeof(DdsNaDto), out var reason);
-            Assert.True(needs, "特性侧白名单协议位强制降级（对齐表 #9——20261010-005 D3）");
-            Assert.Contains("NoAutoMatch", reason);
+            Assert.False(needs, $"B' 统一：快照注册白名单对不再因 NoAutoMatch 分类降级（明细腿已删）——reason: {reason}");
         }
         finally
         {
@@ -282,7 +285,8 @@ public class DegradationDetectorThreeStateSwitchTests
     [Fact]
     public void NoAutoMatch_FluentChannel_NotDegrades()
     {
-        // F4 防误伤：Fluent 侧白名单语义由提取期收窄承载（明细即白名单面），维持不降级
+        // B' 统一（REQ-20261211-05）：:152 明细腿删除后，白名单对降级判定不再区分通道——
+        // Fluent 侧本就由提取期收窄承载（明细即白名单面）不降级，特性侧快照注册对同口径（见上例）。
         try
         {
             RuntimeSnapshotStore.Clear();
@@ -291,8 +295,8 @@ public class DegradationDetectorThreeStateSwitchTests
             EfCoreDegradationDetector.ClearCache();
 
             var needs = EfCoreDegradationDetector.NeedsDegradation(typeof(DdsNaEntity), typeof(DdsNaDto), out var reason);
-            Assert.False(needs, $"Fluent 通道 NoAutoInclude 不因 NoAutoMatch 分类降级（通道限定——F4）——reason: {reason}");
-            // 直调分类单点：通道限定判据
+            Assert.False(needs, $"Fluent 通道 NoAutoInclude 不因 NoAutoMatch 分类降级（B' 统一——明细腿已删）——reason: {reason}");
+            // 直调分类单点：明细腿删除后任意通道 NoAutoInclude 均返回 null（不再区分 Channel）
             Assert.Null(DegradationDetectorBase.ClassifyUntranslatableDeclaration(
                 Meta(typeof(DdsNaEntity), typeof(DdsNaDto), RuntimeMappingChannel.Fluent, noAutoInclude: true)));
         }

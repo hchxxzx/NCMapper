@@ -432,14 +432,15 @@ internal static class CapabilitySurfaceRegistry
                 "格式化 ToString(format, null) 为 CLR 路径，SQL 不可翻译——恒降级（pm 级 FormatString 承载；Fluent .Format 同字段）",
                 ClassifyCategory: "Format"),
             // 批内登记（评审 002-P1-1 承载门禁——计数 11→12）：MapNoAutoMatch 门禁登记——
-            // 对级承载 RuntimeMapperMetadata.NoAutoInclude（Fluent 对级 NoAutoMatch() 同字段，双侧同承载）；
-            // 白名单开关本身纯元数据，但开启即关自动三样（同名配对/配置感知补匹配/自动扁平化），
-            // 未声明列不得被读出 → 投影强制降级（内存映射）——协议位沿 MapFormat/MapWhen/AfterMapping 全族先例。
-            // NoAutoMatch 分类落地（对齐表 #9——通道限定 Channel==MapFrom：
-            // 特性侧协议位强制降级 / Fluent 侧提取期收窄承载维持不降级，双通道不对称属机制差异）
+            // 对级承载 RuntimeMapperMetadata.NoAutoInclude（Fluent 对级 NoAutoMatch() 同字段，双侧同承载）。
+            // B' 统一（用户裁决 2026-12-11，REQ-20261211-05）：删 :152 明细腿（Channel==MapFrom && NoAutoInclude
+            // → "NoAutoMatch" 分类）——白名单语义由提取期收窄承载，快照注册白名单对走投影（仅声明列入 SELECT，
+            // POC P1/P3 实测）。降级收敛到协议位腿（IProjectionPolicy 类级扫描）：仅反射形态（无快照，三态③ miss）
+            // 强制降级——POC P4 实证投影兜底腿无白名单门，协议位腿是反射形态唯一防线（全 B 见 REQ-20261211-09）。
+            // 故本行 ClassifyCategory=null（无 Classify 分类分支）——门禁④走协议位承载分支（反射验 RequiresDowngrade=true）。
             ["MapNoAutoMatchAttribute"] = new(true, null,
-                "对级白名单开关纯元数据但开启即关自动三样，未声明列不得被读出——投影强制降级（内存映射；对级 NoAutoInclude 承载，Fluent For<S,T>().NoAutoMatch() 同字段）",
-                PairCarryPath: "NoAutoInclude", ClassifyCategory: "NoAutoMatch"),
+                "对级白名单开关——B' 统一后快照注册对白名单由提取期收窄承载走投影；反射形态（无快照）由协议位腿（IProjectionPolicy 类级扫描）强制降级（对级 NoAutoInclude 承载，Fluent For<S,T>().NoAutoMatch() 同字段）",
+                PairCarryPath: "NoAutoInclude"),
         };
     }
 
@@ -452,7 +453,9 @@ internal static class CapabilitySurfaceRegistry
 /// <param name="Note">语义说明</param>
 /// <param name="PairCarryPath">对级承载字段名（RuntimeMapperMetadata 起的单段反射名；钩子为对级承载）</param>
 /// <param name="ClassifyCategory">ClassifyUntranslatableDeclaration 分类分支名（门禁④"Classify 实际消费"
-/// 核查的期望值；null = RequiresDowngrade=false 纯元数据无分类——门禁④对 null 行跳过）</param>
+/// 核查的期望值）。null 两态：① RequiresDowngrade=false 纯元数据无分类（门禁④跳过）；
+/// ② RequiresDowngrade=true 协议位承载（B'，REQ-20261211-05——降级经 IProjectionPolicy 类级扫描腿，
+/// 无 Classify 分类分支；门禁④走协议位分支反射验 RequiresDowngrade=true）</param>
 internal sealed record ProjectionDowngradeCarryRow(
     bool RequiresDowngrade,
     string? FluentCarryPath,

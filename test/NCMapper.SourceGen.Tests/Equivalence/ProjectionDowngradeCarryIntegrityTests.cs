@@ -91,12 +91,16 @@ public class ProjectionDowngradeCarryIntegrityTests
     }
 
     /// <summary>
-    /// 门禁④（门禁前移——出口判据）：
-    /// "Classify 实际消费"核查——RequiresDowngrade=true 的登记行必须登记分类分支名
-    ///（<see cref="ProjectionDowngradeCarryRow.ClassifyCategory"/>，分类集登记缺项即红），
-    /// 且按登记承载位构造的最小明细被 <c>ClassifyUntranslatableDeclaration</c> 实际消费
-    ///（返回登记分类名）。判据升级语义：门禁②③仅验"承载路径存在/可达"，本门禁验
-    /// "可达且被消费"——分类分支被删或承载位漂移即红（先例判据升级为双核查）。
+    /// 门禁④（门禁前移——出口判据）："降级承载实际消费"核查，两类承载——
+    /// ① Classify 承载（ClassifyCategory != null）：RequiresDowngrade=true 的登记行必须登记分类分支名
+    ///（<see cref="ProjectionDowngradeCarryRow.ClassifyCategory"/>），且按登记承载位构造的最小明细被
+    /// <c>ClassifyUntranslatableDeclaration</c> 实际消费（返回登记分类名）；
+    /// ② 协议位承载（B'，ClassifyCategory == null 且 RequiresDowngrade=true，REQ-20261211-05）：降级经
+    /// IProjectionPolicy 类级扫描腿（MapNoAutoMatchAttribute——:152 明细腿已删），反射实例化验属性实际
+    /// RequiresDowngrade=true（类级扫描腿消费条件），防 RequiresDowngrade 翻转 → 静默不降级缺口
+    ///（端到端消费另由 NoAutoMatchRuntimeTests.ProjectionDowngrade_ReasonNamesMapNoAutoMatchAttribute 锁定）。
+    /// 判据升级语义：门禁②③仅验"承载路径存在/可达"，本门禁验"可达且被消费"——分类分支被删/承载位漂移/
+    /// 协议位翻转即红（先例判据升级为双核查）。
     /// </summary>
     [Fact]
     public void RequiresDowngradeTrue_ClassifyActuallyConsumes()
@@ -105,13 +109,25 @@ public class ProjectionDowngradeCarryIntegrityTests
         {
             if (!row.RequiresDowngrade) continue;
 
-            Assert.True(row.ClassifyCategory != null,
-                $"{attrName} RequiresDowngrade=true 但未登记 ClassifyCategory（分类集登记缺项——门禁④：实现者 × 分类分支名 × 承载位三列闭环，新增缺项即红）");
-
-            var probe = BuildClassifyProbeMeta(attrName);
-            var actual = NCMapper.Internal.DegradationDetectorBase.ClassifyUntranslatableDeclaration(probe);
-            Assert.True(actual == row.ClassifyCategory,
-                $"{attrName} 登记分类 '{row.ClassifyCategory}' 未被 ClassifyUntranslatableDeclaration 实际消费（实际返回 '{actual ?? "null"}'）——分类分支被删或承载位漂移，构成降级漏判缺口（F5 同族）");
+            if (row.ClassifyCategory != null)
+            {
+                // ① Classify 承载：按登记承载位构造的最小明细被 Classify 实际消费（返回登记分类名）
+                var probe = BuildClassifyProbeMeta(attrName);
+                var actual = NCMapper.Internal.DegradationDetectorBase.ClassifyUntranslatableDeclaration(probe);
+                Assert.True(actual == row.ClassifyCategory,
+                    $"{attrName} 登记分类 '{row.ClassifyCategory}' 未被 ClassifyUntranslatableDeclaration 实际消费（实际返回 '{actual ?? "null"}'）——分类分支被删或承载位漂移，构成降级漏判缺口（F5 同族）");
+            }
+            else
+            {
+                // ② 协议位承载（B'）：反射实例化验属性实际 RequiresDowngrade=true（类级扫描腿消费条件）
+                var attrType = typeof(NCMapper.Mapper).Assembly.GetTypes()
+                    .FirstOrDefault(t => t.Name == attrName && !t.IsAbstract);
+                Assert.True(attrType != null,
+                    $"{attrName} 协议位承载行于 IProjectionPolicy 机械面未解析到具体类型——登记与机械面不一致");
+                var policy = Activator.CreateInstance(attrType!) as NCMapper.IProjectionPolicy;
+                Assert.True(policy != null && policy.RequiresDowngrade,
+                    $"{attrName} 登记 RequiresDowngrade=true 但属性实际 RequiresDowngrade 非 true——协议位腿（类级扫描）不消费，构成静默不降级缺口");
+            }
         }
     }
 
@@ -155,7 +171,8 @@ public class ProjectionDowngradeCarryIntegrityTests
             $"ComposeMappings 侧 {composeCapability} 承载未返回分类 '{expectedCategory}'（实际 '{actual ?? "null"}'）——G-5 五类扫描缺支，跨表能力位漏判");
     }
 
-    /// <summary>按登记行构造最小 probe 明细（每行仅含该行承载位声明——互不串扰；NoAutoMatch 通道限定判据 ⇒ probe 恒 MapFrom）。</summary>
+    /// <summary>按登记行构造最小 probe 明细（每行仅含该行承载位声明——互不串扰；仅 Classify 承载行——
+    /// 协议位承载行（B' MapNoAutoMatch，ClassifyCategory=null）走门禁④反射分支，不构造 probe）。</summary>
     private static RuntimeMapperMetadata BuildClassifyProbeMeta(string attrName)
     {
         RuntimePropertyMapping Pm(bool hasMask = false, bool hasConverter = false, bool isFromJson = false,
@@ -177,13 +194,12 @@ public class ProjectionDowngradeCarryIntegrityTests
             "AfterMappingAttribute" => Meta(after: "Probe.After"),
             "BeforeMappingAttribute" => Meta(before: "Probe.Before"),
             "MapSubclassAttribute" => Meta(subclass: true),
-            "MapNoAutoMatchAttribute" => Meta(noAuto: true), // Channel==MapFrom 通道限定——probe 恒 MapFrom
             _ => throw new InvalidOperationException(
                 $"未知承载登记行 '{attrName}'——BuildClassifyProbeMeta 需同步（新分类行必须可构造 probe）"),
         };
 
         static RuntimeMapperMetadata Meta(RuntimePropertyMapping? pm = null, string? after = null,
-            string? before = null, bool subclass = false, bool noAuto = false)
+            string? before = null, bool subclass = false)
             => new()
             {
                 SourceType = typeof(ProbeEntity), TargetType = typeof(ProbeDto),
@@ -193,7 +209,6 @@ public class ProjectionDowngradeCarryIntegrityTests
                 AfterMappingMethodRef = after,
                 BeforeMappingMethodRef = before,
                 HasSubclassDispatch = subclass,
-                NoAutoInclude = noAuto,
             };
     }
 
@@ -232,27 +247,28 @@ public class ProjectionDowngradeCarryIntegrityTests
     }
 
     [Fact]
-    public void SelfProof_MissingClassifyCategory_Detected()
+    public void SelfProof_PolicyScanCarry_UnresolvableAttr_Detected()
     {
-        // 模拟分类集登记缺项（门禁④——新 RequiresDowngrade=true 行未登记 ClassifyCategory）：
-        // 与门禁④同一判据（镜像）——缺项必被拒
-        var mutated = CapabilitySurfaceRegistry.ProjectionDowngradeCarry["MapNoAutoMatchAttribute"];
-        var missingCategory = mutated.RequiresDowngrade && mutated.ClassifyCategory == null;
-        // 实登记非缺项（门禁④绿的前提）——变异注入（剥掉 ClassifyCategory）后必命中拒绝条件
-        Assert.False(missingCategory, "变异前置：实登记行不应缺项（否则门禁④本已红）");
-        var injected = mutated with { ClassifyCategory = null };
-        Assert.True(injected.RequiresDowngrade && injected.ClassifyCategory == null,
-            "缺项注入后未命中门禁④拒绝条件（row.ClassifyCategory != null 断言失效）——门禁④判据失真");
+        // B'（REQ-20261211-05）后 ClassifyCategory=null 是协议位承载合法态（MapNoAutoMatch），原「缺分类即红」
+        // 判据失效——门禁④协议位分支改验「属性可解析 ∧ 实际 RequiresDowngrade=true」。本变异验前者：
+        // 注入指向机械面不存在属性名的协议位承载行，门禁④反射解析必失败（镜像同一判据）。
+        var fakeAttrName = "FakePolicyScanAttr";
+        var attrType = typeof(NCMapper.Mapper).Assembly.GetTypes()
+            .FirstOrDefault(t => t.Name == fakeAttrName && !t.IsAbstract);
+        Assert.True(attrType == null, "变异前置：注入属性名应不可于 IProjectionPolicy 机械面解析");
+        // 门禁④协议位分支 Assert.True(attrType != null) 对此行必红（镜像判据命中）
     }
 
     [Fact]
     public void SelfProof_WrongClassifyCategory_Detected()
     {
-        // 模拟分类名漂移（Classify 分支被改名/删除而登记未同步）：与门禁④同一比对（镜像）——
-        // actual != expected 必红。变异注入：期望值改错 → probe 实际返回（NoAutoMatch）不等于漂移值
-        var row = CapabilitySurfaceRegistry.ProjectionDowngradeCarry["MapNoAutoMatchAttribute"];
-        var probe = BuildClassifyProbeMeta("MapNoAutoMatchAttribute");
+        // 模拟分类名漂移（Classify 分支被改名/删除而登记未同步）：与门禁④ Classify 分支同一比对（镜像）——
+        // actual != expected 必红。变异注入：期望值改错 → probe 实际返回（Mask）不等于漂移值。
+        // B'（REQ-20261211-05）后 MapNoAutoMatch 转协议位承载（无 Classify 分类），本 SelfProof 改以 Mask 承载行为例。
+        var row = CapabilitySurfaceRegistry.ProjectionDowngradeCarry["MaskAttribute"];
+        var probe = BuildClassifyProbeMeta("MaskAttribute");
         var actual = NCMapper.Internal.DegradationDetectorBase.ClassifyUntranslatableDeclaration(probe);
+        Assert.Equal("Mask", actual); // 变异前置：probe 实际返回登记分类（否则比对无效）
         var drifted = row.ClassifyCategory + "_Renamed";
         Assert.True(actual != drifted,
             $"变异前置：漂移值 '{drifted}' 不应等于实际返回 '{actual}'（否则变异无效——门禁④比对失真）");

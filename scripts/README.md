@@ -230,9 +230,9 @@ dotnet build src/NCMapper.SourceGen/NCMapper.SourceGen.csproj -c Release --no-in
    → `python3` → `python`；三者皆不可用时**回退 WSL**（`wsl -e bash -lc` + `/mnt/` 路径换算，
    输出仍按 `[L1] count:` 基线判定）——WSL 预检失败（无发行版 / WSL 内无 python3 / 通道拦截）
    才落 `[SKIP]` 并输出 WARN（不计 PASS 也不计 FAIL，不落假红）
-3. `check-comment-symbol-refs.ps1` — 测试面注释符号引用门：**退出码硬门**（未解析引用清零才绿；
-   HISTORICAL 态行透出为 informational 不判红）；`scanned` 引用数 = 0 时判红
-   （vacuous 护栏，防空跑假绿）
+3. `check-comment-symbol-refs.ps1` — 测试面+src 面注释符号引用门（默认 `-Include test;src`，REQ-20261211-02）：
+   **退出码硬门**（未解析引用清零才绿；HISTORICAL 态行透出为 informational 不判红）；
+   `scanned` 引用数 = 0 时判红（vacuous 护栏，防空跑假绿）
 4. `check-comment-process-noise.ps1` — 注释/资源文本过程噪声门（§7）：脚本本体为**退出码硬门**，
    挂载腿为**红面基线比对判定**（当前命中 ⊆ 入库红面基线即 PASS，出现基线外新命中即 FAIL；
    基线 = `scripts/tests/fixtures/comment-noise/redface-<开工日>.txt`，随清偿批次单调下降）；

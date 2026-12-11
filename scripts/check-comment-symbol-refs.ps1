@@ -52,11 +52,11 @@ Repository root (default: parent of the scripts directory).
 
 .PARAMETER Include
 Semicolon-separated directories (relative to RepoRoot) whose .cs comments are scanned.
-Default 'test' - repository-wide test tree, widened after the sweep
-cleared the unresolved phantoms and adjudicated the 30 historical references (point-at-real-name,
-de-naming, or explicit retired-marker exemption). The original narrow default
-'test/NCMapper.SourceGen.Tests/Equivalence' (where the discipline was established)
-can still be selected explicitly.
+Default 'test;src' - repository-wide test tree plus src/ (REQ-20261211-02: the gate must
+catch phantom references in src comments too; the test-side sweep had cleared its unresolved
+phantoms and adjudicated the historical references by point-at-real-name, de-naming, or
+retired-marker exemption). The original narrow default 'test/NCMapper.SourceGen.Tests/Equivalence'
+(where the discipline was established) can still be selected explicitly.
 
 .EXAMPLE
 pwsh scripts/check-comment-symbol-refs.ps1
@@ -65,7 +65,7 @@ pwsh scripts/check-comment-symbol-refs.ps1 -Include "test"
 [CmdletBinding()]
 param(
     [string]$RepoRoot = "",
-    [string]$Include = 'test'
+    [string]$Include = 'test;src'
 )
 
 $ErrorActionPreference = 'Stop'

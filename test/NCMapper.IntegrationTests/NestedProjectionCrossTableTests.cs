@@ -4,8 +4,8 @@
 //   动作1 成功链 → :1481,1482,1493,1495(:1483-1489 Compose 作用域 join 副源优先；internal 副源走 :1499-1500 名字回退),1507,1510,1514,1516,1517,1518
 //   动作2 SQL 列裁剪 → ToQueryString 断言（不触锚点段新行，语义回归）
 //   动作3 fail-closed → :1502,1504,1505
-//   动作4 空组 → :1094,1096,1097 防御分支不可达（RuntimeComposeMapping.cs:57-60 注释自证：
-//     物化期全 Ignore 组不产 cm（MappingSnapshotBuilder.cs:357-358）、特性侧空字段名走 NCMAP005
+//   动作4 空组 → :1474,1476,1477 防御分支不可达（RuntimeComposeMapping.cs:57-60 注释自证：
+//     物化期全 Ignore 组不产 cm（MappingSnapshotBuilder.cs:359-360）、特性侧空字段名走 NCMAP005
 //     不产 cm——产物中不存在 SourcePathNames 为空的行，台账举证）
 using Xunit;
 using Microsoft.EntityFrameworkCore;
@@ -47,7 +47,7 @@ namespace NCMapper.IntegrationTests.Models
         /// <summary>公司导航（动作 1 跨表副源——public 类型，SubSourceTypeRef 非 null）</summary>
         [global::FreeSql.DataAnnotations.Navigate(nameof(CompanyId))]
         public NpCompany? Company { get; set; }
-        /// <summary>许可导航（:1107-1108 触发源——类型 internal → 发射器 SubSourceTypeRef=null，
+        /// <summary>许可导航（:1499-1500 触发源——类型 internal → 发射器 SubSourceTypeRef=null，
         /// 运行时走 SubSourceTypeName 名字归一匹配回退；EF 显式配置，FreeSql 忽略 internal 属性）</summary>
         internal NpLicense? License { get; set; }
     }
@@ -102,7 +102,7 @@ namespace NCMapper.IntegrationTests.Models
 
     /// <summary>
     /// 部门 DTO（嵌套元素）——CompanyName 动作 1 成功链；LicenseKey 走 internal 副源
-    /// 名字回退链（:1107-1108）；BadgeCode 副源无导航 → fail-closed（:1110-1113）
+    /// 名字回退链（:1499-1500）；BadgeCode 副源无导航 → fail-closed（:1502-1505）
     /// </summary>
     [MapFrom(typeof(NpDept))]
     public class NpDeptDto
@@ -110,16 +110,16 @@ namespace NCMapper.IntegrationTests.Models
         public int Id { get; set; }
         public string? Name { get; set; }
 
-        /// <summary>动作 1：跨表副源（NpCompany.Name，public 类型 → :1101→:1103 引用解析）</summary>
+        /// <summary>动作 1：跨表副源（NpCompany.Name，public 类型 → :1493→:1495 引用解析）</summary>
         [MapProperty(typeof(NpCompany), nameof(NpCompany.Name))]
         public string? CompanyName { get; set; }
 
-        /// <summary>:1107-1108：跨表副源 internal（NpLicense → SubSourceTypeRef=null →
-        /// :1107 名字回退在 public 属性集内查找，internal 导航不可见 → :1110-1113 fail-closed）</summary>
+        /// <summary>:1499-1500：跨表副源 internal（NpLicense → SubSourceTypeRef=null →
+        /// :1499 名字回退在 public 属性集内查找，internal 导航不可见 → :1502-1505 fail-closed）</summary>
         [MapProperty(typeof(NpLicense), nameof(NpLicense.Key))]
         public string? LicenseKey { get; set; }
 
-        /// <summary>动作 3：跨表副源无导航（NpDept 无 NpBadge 导航 → :1110-1113 fail-closed）</summary>
+        /// <summary>动作 3：跨表副源无导航（NpDept 无 NpBadge 导航 → :1502-1505 fail-closed）</summary>
         [MapProperty(typeof(NpBadge), nameof(NpBadge.Code))]
         public string? BadgeCode { get; set; }
     }
@@ -143,7 +143,7 @@ namespace NCMapper.IntegrationTests
     // EF Core 侧（SQLite 内存库）
     // ================================================================
 
-    /// <summary> EF 夹具（动作 1a/2/3a——覆盖 :1099-1123 承诺行）</summary>
+    /// <summary> EF 夹具（动作 1a/2/3a——覆盖 :1481-1518 承诺行）</summary>
     public class NestedCrossTableEfTests : IDisposable
     {
         private readonly DbContext _db;
@@ -189,9 +189,9 @@ namespace NCMapper.IntegrationTests
 
         /// <summary>
         /// 动作 1a（EF）：嵌套元素 DTO 内层跨表字段 = 副源表实际值（非 null）。
-        /// CompanyName 走 :1103 引用解析链；LicenseKey 走 :1107-1108 名字回退链（internal 副源）；
+        /// CompanyName 走 :1495 引用解析链；LicenseKey 走 :1499-1500 名字回退链（internal 副源）；
         /// BadgeCode 副源无导航——fail-closed 置 null（动作 3a 同夹具，此处只断不抛+全链值正确）。
-        /// 覆盖承诺行：1099,1100,1101,1103,1107,1108,1110,1112,1113,1116,1117,1119,1121,1122,1123
+        /// 覆盖承诺行：1481,1482,1493,1495,1499,1500,1502,1504,1505,1507,1510,1514,1516,1517,1518
         /// </summary>
         [Fact]
         public void EF_Nested_CrossTable_Fields_EqualsSubSourceValues()
@@ -205,10 +205,10 @@ namespace NCMapper.IntegrationTests
             var dept = Assert.Single(dto.Depts!);
             Assert.Equal(10, dept.Id);
             Assert.Equal("IT", dept.Name);
-            // 动作 1a：public 副源实际值（:1103 链）
+            // 动作 1a：public 副源实际值（:1495 链）
             Assert.Equal("ACME", dept.CompanyName);
-            // :1107-1108：internal 副源 → SubSourceTypeRef=null → 名字回退查找限定 public 属性集
-            //（GetPublicInstanceProperties BindingFlags.Public）→ internal 导航不可见 → 落 :1110-1113
+            // :1499-1500：internal 副源 → SubSourceTypeRef=null → 名字回退查找限定 public 属性集
+            //（GetPublicInstanceProperties BindingFlags.Public）→ internal 导航不可见 → 落 :1502-1505
             // fail-closed（行执行即命中；行为=保守 null，非缺陷）
             Assert.Null(dept.LicenseKey);
             // 动作 3a：fail-closed——不抛、字段 null、其余正确（上两断言即"其余正确"）
@@ -281,7 +281,7 @@ namespace NCMapper.IntegrationTests
         /// 动作 1b/3b（FreeSql）：引用导航嵌套 DTO 内层跨表字段 = 副源表实际值（非 null）；
         /// BadgeCode 副源无导航 → fail-closed 置 null 不抛，其余字段正确。
         /// <para><b>修复后取消 Skip</b>（原 Skip 挂）：共享内核 IIF null
-        /// 保护（ProjectionExpressionFactory.cs:1029-1031）FreeSql 翻译不了——修复 = SQL 消费前剥保护
+        /// 保护（ProjectionExpressionFactory.cs:1409-1411）FreeSql 翻译不了——修复 = SQL 消费前剥保护
         /// （FreeSqlNullGuardStripVisitor；C3：Build 本体纯净不剥，测试直跑处显式 Strip）。
         /// 跨表 CompanyName 字段剥保护后 SQL 投影可译（评估 20261029-006 A1 实证），断言保留原意。
         /// 集合嵌套形态另见 FreeSqlProjectionBuilder.cs:35 保守策略（预期）。</para>

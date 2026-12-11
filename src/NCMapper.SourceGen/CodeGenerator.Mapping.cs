@@ -1440,7 +1440,7 @@ internal static partial class CodeGenerator
     /// <para> 范围扩大：生成侧源侧 [MapIgnore] 补齐
     /// 既有实现只查目标属性（ShouldSkipForDirection(pm.Target)），源属性上的
     /// [MapIgnore]（Both/ToDto）在运行时 PropertyIgnoreChecker 双侧判定生效、生成侧不处理
-    /// （实测 MapIgnore_On_Source_Side 分叉）。双侧判定与运行时 GetPropertyList 源侧过滤对齐；
+    /// （实测原 MapIgnore_On_Source_Side 分叉，锁定测试随源侧腿退役移除）。双侧判定与运行时 GetPropertyList 源侧过滤对齐；
     /// [Convert] 无源属性场景（SourceProperty=null）判空跳过源侧。</para>
     /// </summary>
     /// <param name="pm">属性映射信息</param>
@@ -1745,7 +1745,7 @@ internal static partial class CodeGenerator
             {
                 // 对象 → string：序列化（范围扩大：null 守卫与运行时
                 // GetJsonByObjectExpression 的 Condition null guard 对齐——null 源 → null 而非 ""，
-                // 实测 Map_ObjectToJson_NullSource 分叉）
+                // 实测 Map_ObjectToJson_NullSource_ReturnsNull 分叉）
                 sb.AppendLine($"{indent}dst.{SourceGenEscape.Identifier(pm.Target.Name)} = {srcAccess2} == null ? null : global::NCMapper.JsonConverter.ObjectConvertToJson({srcAccess2});");
             }
             else

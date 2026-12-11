@@ -314,7 +314,7 @@ if ($Phase -contains 'scan') {
             Write-Host "[FAIL] check-comment-symbol-refs 脚本缺失: $refsScript" -ForegroundColor Red
             $scanOk = $false
         } else {
-            Write-Host ">> check-comment-symbol-refs.ps1（默认面 test；退出码硬门——未解析注释符号引用即红）"
+            Write-Host ">> check-comment-symbol-refs.ps1（默认面 test;src；退出码硬门——未解析注释符号引用即红）"
             $refsAltShell = if (Get-Command pwsh -ErrorAction SilentlyContinue) { 'pwsh' } else { 'powershell' }
             $refsOut = @(& $refsAltShell -NoProfile -ExecutionPolicy Bypass -File $refsScript -RepoRoot $RepoRoot 2>&1)
             $refsExit = $LASTEXITCODE

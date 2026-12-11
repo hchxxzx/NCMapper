@@ -19,7 +19,7 @@ internal sealed record EquivalenceCapability(string Id, string Name, string? Fix
 /// <summary>
 /// Equivalence capability registry — sole source of truth for CI gate checks 1/2/3 and fixture integrity.
 /// 条目计数不在此登记（防漂移）——总数与 A/B/C 分类计数由
-/// EquivalenceRegistryIntegrityTests.Registry_Has24Entries_23A_1B_0C 钉死
+/// EquivalenceRegistryIntegrityTests.Registry_Has25Entries_24A_1B_0C 钉死
 ///（A 类须 fixture / B 类 Fluent 独有 / C 类已退役）。
 ///（历史计数漂移注记已删：计数以该测试为唯一口径；A-14/A-15 退役与
 /// →A-25 转类的实数核写过程见各任务归档，不在本注留陈旧数字。）
@@ -39,13 +39,17 @@ internal sealed record EquivalenceCapability(string Id, string Name, string? Fix
 /// .MapCtorParam 直喂形参 ↔ 等价 .Map（同通道终端对），fixture 自定义 L1 机制/L2 文本断言).
 /// A-25 added by (→ A-25 migration，等价机制第十一批能力转类——
 /// 特性侧 [MapNoAutoMatch] 对级白名单落地，NoAutoInclude 承载字段由通道性 Stripped 转 Compared).
+/// A-26 added by (REQ-20261211-01 源侧 [Convert] 兜底双通道对齐——
+/// Fluent 自动匹配直接/扁平化分支补源侧 [Convert] 兜底（锚点优先，原则 1：标注位置不影响结果），
+/// 与特性侧 X1-1b 源侧消费 / ExtractMaskAndConverterForPath 叶兜底同口径；
+/// 等价 fixture EquivalenceTests.ConvertSourceSide.cs，第十二批能力登记).
 /// </summary>
 internal static class EquivalenceRegistry
 {
     internal static readonly IReadOnlyList<EquivalenceCapability> AllCapabilities = new EquivalenceCapability[]
     {
         // ---- A class: dual-channel equivalent pairs (fixture required; A-14/A-15 retired)
-        //      条目计数由 EquivalenceRegistryIntegrityTests.Registry_Has24Entries_23A_1B_0C 钉死 ----
+        //      条目计数由 EquivalenceRegistryIntegrityTests.Registry_Has25Entries_24A_1B_0C 钉死 ----
         new("A-01", "Map",              "EquivalenceTests.Map.cs",              ChannelSupport.Both),
         new("A-02", "Ignore",           "EquivalenceTests.Ignore.cs",            ChannelSupport.Both),
         new("A-03", "Mask",             "EquivalenceTests.Mask.cs",              ChannelSupport.Both),
@@ -100,6 +104,11 @@ internal static class EquivalenceRegistry
         // 等价 fixture EquivalenceTests.NoAutoMatch.cs（L1 快照字段级含 NoAutoInclude 参与比较 + L2 方法体
         // 文本级 + 运行时四象限/反向/写回段负例/NCMAP007 双零），第十一批能力转类）
         new("A-25", "NoAutoMatch",      "EquivalenceTests.NoAutoMatch.cs",      ChannelSupport.Both),
+        // A-26 ConvertSourceSide 新增（源侧 [Convert] 兜底双通道等价化——
+        // Fluent 自动匹配直接分支传源属性、扁平化分支传路径叶属性作为源侧兜底承载，
+        // 锚点（目标属性）优先；与特性侧 X1-1b 源侧消费 / ExtractMaskAndConverterForPath 叶兜底同口径。
+        // 等价 fixture EquivalenceTests.ConvertSourceSide.cs，第十二批能力登记）
+        new("A-26", "ConvertSourceSide", "EquivalenceTests.ConvertSourceSide.cs", ChannelSupport.Both),
 
         // ---- B class: Fluent-only (single-channel exclusive) ----
         // NoAutoMatch 迁入 A-25（特性侧 [MapNoAutoMatch] 落地，

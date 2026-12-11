@@ -918,29 +918,44 @@ namespace NCMapper.SourceGen;
         }
 
         /// <summary>
-        /// 目标属性级 [Convert] 采集内核（双通道直接分支共用——特性通道 ProcessSameSourceMapping 直接分支
-        /// 与 Fluent 通道 BuildAutoMatch 直接分支同调本方法：TryGetMethodReference → ResolveConverterMethod
-        /// 采集链单点；特性通道扁平化分支走 ExtractMaskAndConverterForPath（锚点优先 + 叶兜底，语义不同））。
-        /// <para>仅采集目标属性（锚点侧）标注；解析失败（NCMAP035/036/037）诊断写入 <paramref name="info"/>，
+        /// 目标属性级 [Convert] 采集内核（特性通道直接分支 + Fluent 通道自动匹配两分支共用——特性通道
+        /// ProcessSameSourceMapping 直接分支与 Fluent 通道 BuildAutoMatch 直接/扁平化分支同调本方法：
+        /// TryGetMethodReference → ResolveConverterMethod 采集链单点；特性通道扁平化分支走
+        /// ExtractMaskAndConverterForPath（同批采集 [Mask]/[ConvertBack]，采集面更宽）。
+        /// <para>锚点优先 + 源侧兜底（原则 1：标注位置不影响结果）：先读目标属性（锚点）标注；锚点无
+        /// [Convert] 且 <paramref name="sourceSideProp"/> 非 null 时改读源侧标注（承载属性随之为源侧属性，
+        /// 与 ExtractMaskAndConverterForPath 的对侧（叶属性）兜底同构）。</para>
+        /// <para>解析失败（NCMAP035/036/037）诊断写入 <paramref name="info"/>，
         /// 三字段不填充（调用方按 method == null 置空）。</para>
         /// </summary>
         /// <param name="info">映射信息（诊断收集）</param>
-        /// <param name="prop">目标属性（[Convert] 标注载体）</param>
+        /// <param name="prop">目标属性（锚点；[Convert] 优先承载，另作 TTarget 基准）</param>
         /// <param name="sourceFieldType">源字段类型基准（相等匹配；扁平化 = 路径叶属性类型）</param>
         /// <param name="sourceEntityType">源实体类型基准</param>
         /// <param name="method">解析命中的方法符号；null = 无标注或解析失败</param>
         /// <param name="shape">命中的签名模板</param>
+        /// <param name="sourceSideProp">源侧兜底承载（直接匹配 = 源属性；扁平化 = 路径叶属性）；
+        /// null = 仅目标属性级（现行为不变）</param>
         internal static void TryCollectPropertyConverter(MappingInfo info, IPropertySymbol prop,
             ITypeSymbol sourceFieldType, INamedTypeSymbol sourceEntityType,
-            out IMethodSymbol? method, out ConverterShape shape)
+            out IMethodSymbol? method, out ConverterShape shape,
+            IPropertySymbol? sourceSideProp = null)
         {
             method = null;
             shape = ConverterShape.None;
             var converterAttr = prop.GetAttributes().FirstOrDefault(a =>
                 AttrSymbolCache.DisplayName(a.AttributeClass) == AttributeNames.Convert);
+            var converterAttrProp = prop;
+            // 锚点无 [Convert] → 源侧兜底（标注位置不影响结果）
+            if (converterAttr == null && sourceSideProp != null)
+            {
+                converterAttr = sourceSideProp.GetAttributes().FirstOrDefault(a =>
+                    AttrSymbolCache.DisplayName(a.AttributeClass) == AttributeNames.Convert);
+                converterAttrProp = sourceSideProp;
+            }
             if (converterAttr == null || converterAttr.ConstructorArguments.Length < 1) return;
             // 方法引用形态：单参锚定类型 = 标注属性所属类型
-            if (TryGetMethodReference(converterAttr, prop, out var mrAnchorType, out var mrMethodName))
+            if (TryGetMethodReference(converterAttr, converterAttrProp, out var mrAnchorType, out var mrMethodName))
             {
                 ResolveConverterMethod(mrAnchorType, mrMethodName, sourceFieldType, sourceEntityType, prop.Type,
                     prop.Name, prop.Locations.FirstOrDefault(), info.Diagnostics, out method, out shape);

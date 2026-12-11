@@ -126,11 +126,11 @@ public class EquivalenceRegistryIntegrityTests
     }
 
     // ----------------------------------------------------------------
-    // Registry entry count verification (24 total)
+    // Registry entry count verification (25 total)
     // ----------------------------------------------------------------
 
     [Fact]
-    public void Registry_Has24Entries_23A_1B_0C()
+    public void Registry_Has25Entries_24A_1B_0C()
     {
         // C-01 → A-09 迁移（ConvertBack 双通道等价化）
         // C-02 → A-10 / C-04 → A-11 / C-05 → A-12 迁移（第二批能力转类）
@@ -151,15 +151,23 @@ public class EquivalenceRegistryIntegrityTests
         // → A-25 迁移（对级白名单 [MapNoAutoMatch] ↔ .NoAutoMatch()
         //   双通道等价化，第十一批能力转类；方法名按新计数订正——原名 Registry_Has23Entries_22A_1B_0C
         //   自 A-24 登记起已名实漂移（方案书 A.4 注 5 / 任务书 E4），N-1 实数核写同批修复）
-        Assert.Equal(24, EquivalenceRegistry.AllCapabilities.Count);
+        // A-26 新增（源侧 [Convert] 兜底双通道等价化，第十二批能力登记——
+        //   Fluent 自动匹配直接/扁平化分支补源侧 [Convert] 兜底；方法名按新计数订正为 25/24A/1B/0C）
+        Assert.Equal(25, EquivalenceRegistry.AllCapabilities.Count);
 
         var aClass = EquivalenceRegistry.AllCapabilities.Where(c => c.Support == ChannelSupport.Both).ToList();
         var bClass = EquivalenceRegistry.AllCapabilities.Where(c => c.Support == ChannelSupport.FluentOnly).ToList();
         var cClass = EquivalenceRegistry.AllCapabilities.Where(c => c.Support == ChannelSupport.AttrOnly).ToList();
 
-        Assert.Equal(23, aClass.Count);
+        Assert.Equal(24, aClass.Count);
         Assert.Equal(1, bClass.Count);
         Assert.Equal(0, cClass.Count);
+
+        // A-26 归位断言：源侧 [Convert] 兜底能力双通道化 + fixture 绑定
+        var a26 = Assert.Single(EquivalenceRegistry.AllCapabilities, c => c.Id == "A-26");
+        Assert.Equal("ConvertSourceSide", a26.Name);
+        Assert.Equal("EquivalenceTests.ConvertSourceSide.cs", a26.FixtureFile);
+        Assert.Equal(ChannelSupport.Both, a26.Support);
 
         // A-25 归位断言：对级白名单能力双通道化 + fixture 绑定
         var a25 = Assert.Single(EquivalenceRegistry.AllCapabilities, c => c.Id == "A-25");

@@ -20,7 +20,8 @@ namespace NCMapper.SourceGen;
 /// 声明的属性不做自动匹配（含转换失败场景，防静默覆盖显式意图）；Ignore 跳过属性
 ///（[MapIgnore(Both)] 同位）；NoAutoInclude 时未声明属性不匹配不入候选；
 /// 显式 Map/Convert 声明不发 NCMAP002（声明式跨类型意图，由内建 ConvertValue 转换承接）；
-/// 属性级 [Convert] 生效（[ConvertBack] 维持既有生效路径），其余属性级特性维持不生效
+/// 属性级 [Convert] 生效（含自动匹配路径的源侧 [Convert] 兜底——锚点优先，原则 1：标注位置不影响结果；
+/// [ConvertBack] 维持既有生效路径），其余属性级特性维持不生效
 ///（[MapIgnore] 已生效除外）——[Mask]/[MapProperty]/[MapFormat]/[MapWhen] 不读取。</list>
 /// </list>
 /// </summary>
@@ -1287,10 +1288,11 @@ internal static partial class MappingSnapshotBuilder
     /// 自动匹配（未显式声明 && !NoAutoInclude）——按名匹配（OrdinalIgnoreCase）→ 扁平化兜底 →
     /// NCMAP001（受 ReportUnmappedTargetMembers 选项过滤，与 [MapFrom] 同口径）；
     /// 命中后类型不兼容发 NCMAP002（自动路径与 [MapFrom] 逐字节同口径）。
-    /// <para>目标属性级 [Convert] 生效：直接匹配与扁平化两条产物路径均调同一采集内核
+    /// <para>属性级 [Convert] 生效：直接匹配与扁平化两条产物路径均调同一采集内核
     /// MappingExtractor.TryCollectPropertyConverter（诊断 NCMAP035/036/037 同口径）——
-    /// 直接匹配与特性通道直接分支共用该内核；两通道扁平化路径采集语义不同构，
-    /// 见下方扁平化段注记。源侧 [MapProperty]/[Convert] 反向标注仍不读取。</para>
+    /// 直接匹配与特性通道直接分支共用该内核；两条路径均传源侧承载（直接 = 源属性、
+    /// 扁平化 = 路径叶属性），实现「锚点（目标属性）优先 + 源侧兜底」（原则 1：标注位置不影响结果）。
+    /// 源侧 [MapProperty]/[Mask] 仍不读取。</para>
     /// <para>：返回产物 pm（命中为 pm——含扁平化写回链；未命中为 null
     /// ConvertBack 场景 4 判据：仅当实体同名属性 write-only 时未命中可达）。</para>
     /// </summary>
@@ -1307,11 +1309,12 @@ internal static partial class MappingSnapshotBuilder
             if (judgment.FlatPath != null)
             {
                 var flatPm = MappingExtractor.BuildFlattenMapping(prop, judgment.FlatPath);
-                // 扁平化路径 × 目标属性级 [Convert]：TField 同构、采集语义不同构（特性通道扁平化有
-                // 源侧叶属性 [Convert] 兜底——ExtractMaskAndConverterForPath 锚点优先 + 叶兜底，
-                // Fluent 通道无——另案 REQ-20261211-01 待裁决）；本卡只订正注释、不改代码。
+                // 扁平化路径 × [Convert]：TField 取路径叶属性类型；采集语义与特性通道扁平化对齐——
+                // 锚点（目标属性）优先 + 叶属性兜底（源侧承载 = 路径叶属性，原则 1：标注位置不影响结果）。
+                // 采集面窄于特性通道扁平化（ExtractMaskAndConverterForPath 同批采集 [Mask]/[ConvertBack]，
+                // 本通道不读这两类属性级特性）。
                 MappingExtractor.TryCollectPropertyConverter(info, prop, judgment.FlatPath[judgment.FlatPath.Count - 1].Type, sourceType,
-                    out var flatConvMethod, out var flatConvShape);
+                    out var flatConvMethod, out var flatConvShape, judgment.FlatPath[judgment.FlatPath.Count - 1]);
                 MappingExtractor.ApplyConverterMethodReference(flatPm, flatConvMethod, flatConvShape);
                 info.PropertyMappings.Add(flatPm);
                 return flatPm;
@@ -1323,10 +1326,11 @@ internal static partial class MappingSnapshotBuilder
         }
 
         var pm = MappingExtractor.BuildDirectMapping(prop, judgment.SourceProp);
-        // 直接匹配 × 目标属性级 [Convert]：与特性通道直接分支共用采集内核 TryCollectPropertyConverter
-        //（特性侧 ProcessSameSourceMapping 直接分支同调本内核，参数口径一一对应）
+        // 直接匹配 × [Convert]：与特性通道直接分支共用采集内核 TryCollectPropertyConverter
+        //（特性侧 ProcessSameSourceMapping 直接分支同调本内核，参数口径一一对应）；
+        // 源侧承载 = 源属性（锚点无 [Convert] 时兜底消费，与特性通道 X1-1b 同口径）
         MappingExtractor.TryCollectPropertyConverter(info, prop, judgment.SourceProp.Type, sourceType,
-            out var convMethod, out var convShape);
+            out var convMethod, out var convShape, judgment.SourceProp);
         MappingExtractor.ApplyConverterMethodReference(pm, convMethod, convShape);
         info.PropertyMappings.Add(pm);
 

@@ -8,7 +8,8 @@ namespace NCMapper.Tests.Tests;
 
 /// <summary>
 /// REQ-20261207-10（W-2）：Fluent 通道属性级 [Convert] 生效化——正常 + 四条负向锚。
-/// <para>语义边界（方案 20261207-002 §2.2）：仅目标属性级 [Convert] 在自动匹配路径生效；
+/// <para>语义边界（REQ-20261211-01 订正，原则 1：标注位置不影响结果）：自动匹配路径的
+/// [Convert] 采集为「锚点（目标属性）优先 + 源侧兜底」——直接匹配读源属性标注、扁平化读路径叶属性标注；
 /// [ConvertBack] 维持既有生效路径（不新增采集）；[Mask]/[MapProperty] 等其余属性级特性维持不生效。</para>
 /// <para>断言方式：内存编译 + 源生成器 + Emit 加载（与 InitOnlyDefaultPreservationTests 同构），
 /// 运行时值断言 + 生成代码字面锚双承载。</para>
@@ -131,6 +132,193 @@ public class FluentPropertyConvertTests
 
         // 生成代码锚：扁平化源访问（多段路径空条件链）× 静态转换器调用（T1 形态直传）
         Assert.Contains("global::FpcFlatConv.City(src.Address?.City)", code);
+    }
+
+    // ═════════════════════ 验收 2：源侧 [Convert] 兜底（原则 1：标注位置不影响结果）═════════════════════
+
+    /// <summary>
+    /// 直接匹配夹具：源实体 Age 带 [Convert]（转换器 FpcConv.Age 复用共用夹具），目标 Age 无标注。
+    /// <para>旧行为（只读目标属性）：源侧 [Convert] 静默失效 → int→string 内建转换 "42"；
+    /// 新行为：源侧兜底消费 → "CONV:42"。</para>
+    /// </summary>
+    private const string DtoWithSourceConvert = """
+        [MapperConfig]
+        internal class FpcSrcConvMapper
+        {
+            public static void Configure(FluentMappingConfig cfg)
+                => cfg.For<FpcSrcConvEntity, FpcSrcConvDto>();
+        }
+
+        public class FpcSrcConvEntity
+        {
+            [Convert(typeof(FpcConv), nameof(FpcConv.Age))]
+            public int Age { get; set; }
+            public string Name { get; set; } = "";
+        }
+
+        public class FpcSrcConvDto
+        {
+            public string Age { get; set; } = "";
+            public string Name { get; set; } = "";
+        }
+        """;
+
+    /// <summary>
+    /// 扁平化夹具：源侧叶属性（FpcFlatSrcAddress.City）带 [Convert]，目标展平属性 AddressCity 无标注。
+    /// <para>转换器参数取 int?（扁平化源访问 src.Address?.City 为可空 int），与既有
+    /// FlattenPath_PropertyConvert 夹具同口径；R6 相等匹配按 Nullable 解包比较。</para>
+    /// </summary>
+    private const string DtoWithFlattenSourceConvert = """
+        [MapperConfig]
+        internal class FpcFlatSrcConvMapper
+        {
+            public static void Configure(FluentMappingConfig cfg)
+                => cfg.For<FpcFlatSrcEntity, FpcFlatSrcDto>();
+        }
+
+        public class FpcFlatSrcEntity
+        {
+            public FpcFlatSrcAddress Address { get; set; } = new();
+            public int Other { get; set; }
+        }
+        public class FpcFlatSrcAddress
+        {
+            [Convert(typeof(FpcFlatConv), nameof(FpcFlatConv.City))]
+            public int City { get; set; }
+        }
+        public static class FpcFlatConv
+        {
+            public static string City(int? value) => "FLAT:" + value;
+        }
+
+        public class FpcFlatSrcDto
+        {
+            public string AddressCity { get; set; } = "";
+            public int Other { get; set; }
+        }
+        """;
+
+    /// <summary>
+    /// 直接匹配 × 源属性 [Convert]：转换器被真实调用——运行时值 = 转换器输出（"CONV:42"，
+    /// 非内建转换 "42"），生成体含静态转换器调用。
+    /// <para>旧行为（源侧标注不读取）：int→string 内建转换 → "42"（或空串）；生成体无转换器调用。
+    /// 未来重构破坏直接分支源侧兜底时本用例变红。</para>
+    /// </summary>
+    [Fact]
+    public void DirectMatch_SourceConvert_InvokesConverter()
+    {
+        var (asm, code) = CompileAndCapture(Fixtures + DtoWithSourceConvert);
+        var dto = Map(asm, "FpcSrcConvEntity", "FpcSrcConvDto", e => Set(e, "Age", 42));
+
+        // 运行时：转换器被调用（值 = 转换器输出；非内建转换 "42"）
+        Assert.Equal("CONV:42", dto.Age);
+        Assert.NotEqual("42", dto.Age);
+
+        // 生成代码锚：源侧标注 → 静态转换器调用（T1 形态直传源属性）
+        Assert.Contains("global::FpcConv.Age(src.Age)", code);
+    }
+
+    /// <summary>
+    /// 扁平化路径 × 源侧叶属性 [Convert]：转换器被真实调用——运行时值 = "FLAT:42"，
+    /// 生成体含扁平化源访问（src.Address?.City 空条件链）× 转换器调用。
+    /// <para>旧行为（源侧叶标注不读取）：叶 int → string 目标内建转换 → "42" 或空串；
+    /// 与特性通道扁平化（ExtractMaskAndConverterForPath 锚点优先 + 叶兜底）语义对齐后成立。</para>
+    /// </summary>
+    [Fact]
+    public void FlattenPath_SourceLeafConvert_InvokesConverter()
+    {
+        var (asm, code) = CompileAndCapture(Fixtures + DtoWithFlattenSourceConvert);
+        var dto = Map(asm, "FpcFlatSrcEntity", "FpcFlatSrcDto", e =>
+        {
+            var addrType = asm.GetType("FpcFlatSrcAddress", throwOnError: true)!;
+            var addr = Activator.CreateInstance(addrType)!;
+            addrType.GetProperty("City")!.SetValue(addr, 42);
+            Set(e, "Address", addr);
+            Set(e, "Other", 7);
+        });
+
+        Assert.Equal("FLAT:42", dto.AddressCity);
+        Assert.NotEqual("42", dto.AddressCity);
+
+        Assert.Contains("global::FpcFlatConv.City(src.Address?.City)", code);
+    }
+
+    /// <summary>
+    /// 锚点优先（边界负向）：目标属性与源属性同时带 [Convert] → 目标（锚点）赢、源侧不消费。
+    /// <para>目标用 FpcConv.DeepAge（"DEEP:"）、源用 FpcConv.Age（"CONV:"）；运行时值与生成体
+    /// 双锚锁定目标侧转换器，源侧转换器不得出现在生成体中。</para>
+    /// </summary>
+    private const string DtoWithBothConvert = """
+        [MapperConfig]
+        internal class FpcBothConvMapper
+        {
+            public static void Configure(FluentMappingConfig cfg)
+                => cfg.For<FpcBothEntity, FpcBothDto>();
+        }
+
+        public class FpcBothEntity
+        {
+            [Convert(typeof(FpcConv), nameof(FpcConv.Age))]
+            public int Age { get; set; }
+        }
+
+        public class FpcBothDto
+        {
+            [Convert(typeof(FpcConv), nameof(FpcConv.DeepAge))]
+            public string Age { get; set; } = "";
+        }
+        """;
+
+    [Fact]
+    public void AnchorPriority_TargetConvertBeatsSource()
+    {
+        var (asm, code) = CompileAndCapture(Fixtures + DtoWithBothConvert);
+        var dto = Map(asm, "FpcBothEntity", "FpcBothDto", e => Set(e, "Age", 42));
+
+        // 目标（锚点）转换器赢
+        Assert.Equal("DEEP:42", dto.Age);
+        Assert.NotEqual("CONV:42", dto.Age);
+
+        // 生成体：目标转换器在、源侧转换器不在
+        Assert.Contains("global::FpcConv.DeepAge(src.Age)", code);
+        Assert.DoesNotContain("global::FpcConv.Age(src.Age)", code);
+    }
+
+    /// <summary>
+    /// 源侧 [Convert] 解析失败（异常路径）：发 NCMAP035/036/037 之一，不静默吞掉；
+    /// 且转换器三字段不填充（生成体不出现该转换器调用，回落内建转换）。
+    /// </summary>
+    private const string DtoWithUnresolvableSourceConvert = """
+        [MapperConfig]
+        internal class FpcBadSrcConvMapper
+        {
+            public static void Configure(FluentMappingConfig cfg)
+                => cfg.For<FpcBadSrcConvEntity, FpcBadSrcConvDto>();
+        }
+
+        public class FpcBadSrcConvEntity
+        {
+            [Convert(typeof(FpcConv), "NoSuchMethod")]
+            public int Age { get; set; }
+        }
+
+        public class FpcBadSrcConvDto
+        {
+            public string Age { get; set; } = "";
+        }
+        """;
+
+    [Fact]
+    public void SourceConvert_Unresolvable_EmitsDiagnostic()
+    {
+        var (code, diagnostics) = CompileAndGetDiagnostics(Fixtures + DtoWithUnresolvableSourceConvert);
+
+        // 诊断发射（NCMAP035 不可达 / 036 歧义 / 037 签名不匹配——解析失败三码之一）
+        Assert.Contains(diagnostics, d =>
+            d.Id is "NCMAP035" or "NCMAP036" or "NCMAP037");
+
+        // 解析失败不静默降级成「假装有转换器」：生成体无该转换器调用（回落内建转换）
+        Assert.DoesNotContain("FpcConv", code);
     }
 
     // ═════════════════════ 验收 1：属性级 [Convert] 生效 ═════════════════════
@@ -276,6 +464,15 @@ public class FluentPropertyConvertTests
 
     private static (Assembly Asm, string Code) CompileAndCapture(string source)
     {
+        var (asm, code, _) = CompileAndCaptureWithDiagnostics(source);
+        return (asm, code);
+    }
+
+    /// <summary>
+    /// 同 <see cref="CompileAndCapture"/>，额外返回生成器诊断（异常路径用例断言 NCMAP035/036/037 用）。
+    /// </summary>
+    private static (Assembly Asm, string Code, IReadOnlyList<Diagnostic> Diagnostics) CompileAndCaptureWithDiagnostics(string source)
+    {
         var references = AppDomain.CurrentDomain.GetAssemblies()
             .Where(a => !a.IsDynamic && !string.IsNullOrEmpty(a.Location))
             .Select(a => (MetadataReference)MetadataReference.CreateFromFile(a.Location))
@@ -292,7 +489,7 @@ public class FluentPropertyConvertTests
 
         var driver = CSharpGeneratorDriver.Create(new NCMapperSourceGenerator());
         driver = (CSharpGeneratorDriver)driver.RunGeneratorsAndUpdateCompilation(
-            compilation, out var outputCompilation, out _);
+            compilation, out var outputCompilation, out var diagnostics);
 
         var code = outputCompilation.SyntaxTrees
             .Where(t => t.FilePath.EndsWith("GeneratedMapper.g.cs", StringComparison.Ordinal))
@@ -304,7 +501,38 @@ public class FluentPropertyConvertTests
         Assert.True(emitResult.Success,
             "编译含生成器的源码失败: " + string.Join("; ",
                 emitResult.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).Take(10)));
-        return (Assembly.Load(ms.ToArray()), code);
+        return (Assembly.Load(ms.ToArray()), code, diagnostics);
+    }
+
+    /// <summary>
+    /// 只跑生成器（不 Emit）：返回生成代码 + 生成器诊断。
+    /// <para>异常路径用例专用——源侧 [Convert] 解析失败时生成器发 NCMAP035/036/037（Error 级），
+    /// 走 Emit 会被这些诊断拦下，故本路径只断言「诊断已发 + 生成体未冒充转换器」。</para>
+    /// </summary>
+    private static (string Code, IReadOnlyList<Diagnostic> Diagnostics) CompileAndGetDiagnostics(string source)
+    {
+        var references = AppDomain.CurrentDomain.GetAssemblies()
+            .Where(a => !a.IsDynamic && !string.IsNullOrEmpty(a.Location))
+            .Select(a => (MetadataReference)MetadataReference.CreateFromFile(a.Location))
+            .ToList();
+        var ncmapper = typeof(NCMapper.Mapper).Assembly.Location;
+        if (!references.Any(r => r.Display == ncmapper))
+            references.Add(MetadataReference.CreateFromFile(ncmapper));
+
+        var compilation = CSharpCompilation.Create(
+            "FluentPropertyConvertTest",
+            new[] { CSharpSyntaxTree.ParseText(source) },
+            references,
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
+
+        var driver = CSharpGeneratorDriver.Create(new NCMapperSourceGenerator());
+        driver.RunGeneratorsAndUpdateCompilation(compilation, out var outputCompilation, out var diagnostics);
+
+        var code = outputCompilation.SyntaxTrees
+            .Where(t => t.FilePath.EndsWith("GeneratedMapper.g.cs", StringComparison.Ordinal))
+            .Select(t => t.GetText().ToString())
+            .SingleOrDefault() ?? "";
+        return (code, diagnostics);
     }
 
     private static string ExtractMethod(string code, string signature)

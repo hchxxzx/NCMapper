@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 新增
+
+- **集合构造实参拦截诊断 NCMAP049（Error）**：构造器实参为「集合→集合」对、但元素对既非 enum-path 亦非双值类型对时，不再发射 `ConvertValue<List,List>` 直转，改为构建期拦截（本码阻断编译）＋生成代码抛 `MapConfigurationException`（带类型上下文，与运行时通道构建期失败对齐）。**存量影响**：此前静默发射直转的存量代码升级后可能新见 NCMAP049 编译错误——属「配置不可能成立」的显式化（与 NCMAP019/031/035/036/037 同族）；请按诊断指引为元素对声明 `[Convert]` 或对齐集合元素类型，或经 `<NoWarn>` 单独抑制并附注释说明。
+
 ### 变更
 
 - **JSON 反序列化/序列化失败消息携带底层原因 + 枚举配置提示**（`FromJson` / `IsFromJson` 路径）：旧行为 = `MapException` 消息为泛化描述（"JSON 格式非法、嵌套过深或包含不受支持的类型"），真实失败原因仅存于 `InnerException`（仅记录 `ex.Message` 时不可见），且目标类型名以 CLR 显示名呈现（`List\`1`）；新行为 = 消息随文附带底层异常消息（`底层原因：...`），类型名改为友好显示名（`List<Status>`），目标类型图含枚举时追加 `JsonStringEnumConverter` 配置提示——System.Text.Json 默认仅以数字形式反序列化枚举，JSON 中的枚举成员名字符串（如 `["Active"]`）需注册该转换器（替换 `JsonSerializerBase.Current` 即可，完整配置示例见 [declarative basics §2.3「枚举与 JSON 字符串」](docs/zh-CN/how-to/declarative/basics.md)）。API 面：`ErrorMessages.JsonDeserializeFailed` / `JsonSerializeFailed` 新增可选参数 `innerMessage`，新增 `ErrorMessages.JsonDeserializeEnumHint()`；异常类型与 `InnerException` 契约不变（D7 口径）。序列化方向默认输出维持数字形式不变（未注册转换器时）。
+
+- **[行为变更] 特性通道 [Convert] 采集单点收敛（O1 敞口对齐内核窄门）**：X1-1b 内联采集块（宽门 `ConverterDeclaringType==null`）归并至共享内核 `TryCollectPropertyConverter`，特性通道与 Fluent 内核单点同口径；直接分支补 `sourceSideProp` 实参、扁平化两调用点改走内核，O1 敞口对齐内核窄门「锚点无 [Convert] 才读源侧」。等价语义不变（A-26 等价对 DirectMatch/FlattenLeaf/DualAnnotation/AnchorResolveFailure 锁定，Equivalence 792/792 绿）。
 
 ## [1.0.0-preview4] - 2026-12-08
 

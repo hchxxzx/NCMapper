@@ -641,9 +641,9 @@ namespace NCMapper.SourceGen;
 
         /// <summary>
         /// 路径映射（推导扁平化/显式点路径）的 [Mask]/[Convert] 提取与验证
-        /// <para>与直接属性分支同构：Mask 验证目标 string + 实现 IMask；Convert 经生成端解析器
-        /// 解析方法引用（TField 取路径叶属性类型）。验证失败输出对应诊断且不填充。
-        /// Convert 对侧消费：锚点无 [Convert] 时检查叶属性标注（与直接分支 X1-1b 同构）。</para>
+        /// <para>与直接属性分支同构：Mask 验证目标 string + 实现 IMask；Convert 经共享采集内核
+        /// TryCollectPropertyConverter 解析方法引用（TField 取路径叶属性类型；D1 收敛——锚点优先 +
+        /// 叶属性兜底单点化）。验证失败输出对应诊断且不填充。</para>
         /// </summary>
         /// <param name="info">映射信息（诊断收集）</param>
         /// <param name="prop">目标属性</param>
@@ -702,32 +702,16 @@ namespace NCMapper.SourceGen;
                 }
             }
 
-            // [Convert] 自定义转换器 — 锚点优先，对侧（叶属性）兜底（原则 1：标注位置不影响结果）
-            var converterAttr = prop.GetAttributes().FirstOrDefault(a =>
-                AttrSymbolCache.DisplayName(a.AttributeClass) == AttributeNames.Convert);
-            var converterAttrProp = prop;
-            if (converterAttr == null)
-            {
-                converterAttr = leafProp.GetAttributes().FirstOrDefault(a =>
-                    AttrSymbolCache.DisplayName(a.AttributeClass) == AttributeNames.Convert);
-                converterAttrProp = leafProp;
-            }
-            if (converterAttr != null && converterAttr.ConstructorArguments.Length >= 1)
-            {
-                // 索引路径时有效源类型 = 集合元素类型
-                // （转换器输入 = ElementAtOrDefault 结果；集合属性类型会误判 TField）
-                var effectiveLeafType = pathHasIndex
-                    ? (TryGetCollectionElementType(leafProp.Type) ?? leafProp.Type)
-                    : leafProp.Type;
-
-                // 方法引用形态：单参锚定类型 = 携带特性的属性所属类型；索引路径 TField 基准 = 元素类型；
-                // 采集侧：解析命中经 out 传出（调用方物化 pm 三字段）
-                if (TryGetMethodReference(converterAttr, converterAttrProp, out var mrAnchorType, out var mrMethodName))
-                {
-                    ResolveConverterMethod(mrAnchorType, mrMethodName, effectiveLeafType, sourceEntityType, prop.Type,
-                        prop.Name, prop.Locations.FirstOrDefault(), info.Diagnostics, out converterMethod, out converterShape);
-                }
-            }
+            // [Convert] 自定义转换器 — 采集单点化（D1 收敛，TB-20261211-03 卡2）：
+            // 锚点优先 + 叶属性兜底全部由共享内核 TryCollectPropertyConverter 承载
+            //（与直接分支调用同口径；源侧承载 = 路径叶属性，原则 1：标注位置不影响结果）。
+            // 索引路径时有效源类型 = 集合元素类型（转换器输入 = ElementAtOrDefault 结果；
+            // 集合属性类型会误判 TField）。
+            var effectiveLeafType = pathHasIndex
+                ? (TryGetCollectionElementType(leafProp.Type) ?? leafProp.Type)
+                : leafProp.Type;
+            TryCollectPropertyConverter(info, prop, effectiveLeafType, sourceEntityType,
+                out converterMethod, out converterShape, leafProp);
 
             // [ConvertBack] 校验 — 仅承载侧（DTO 属性 prop）
             // 原"叶属性兜底"支随 实体叶兜底
@@ -918,13 +902,13 @@ namespace NCMapper.SourceGen;
         }
 
         /// <summary>
-        /// 目标属性级 [Convert] 采集内核（特性通道直接分支 + Fluent 通道自动匹配两分支共用——特性通道
-        /// ProcessSameSourceMapping 直接分支与 Fluent 通道 BuildAutoMatch 直接/扁平化分支同调本方法：
-        /// TryGetMethodReference → ResolveConverterMethod 采集链单点；特性通道扁平化分支走
-        /// ExtractMaskAndConverterForPath（同批采集 [Mask]/[ConvertBack]，采集面更宽）。
+        /// 目标属性级 [Convert] 采集内核（特性通道直接/扁平化分支 + Fluent 通道自动匹配两分支共用——
+        /// 特性通道 ProcessSameSourceMapping 直接分支、扁平化分支 ExtractMaskAndConverterForPath
+        ///（同批另采 [Mask]/[ConvertBack]，采集面更宽）与 Fluent 通道 BuildAutoMatch 直接/扁平化分支
+        /// 均调本方法：TryGetMethodReference → ResolveConverterMethod 采集链单点（D1 收敛收口）。
         /// <para>锚点优先 + 源侧兜底（原则 1：标注位置不影响结果）：先读目标属性（锚点）标注；锚点无
-        /// [Convert] 且 <paramref name="sourceSideProp"/> 非 null 时改读源侧标注（承载属性随之为源侧属性，
-        /// 与 ExtractMaskAndConverterForPath 的对侧（叶属性）兜底同构）。</para>
+        /// [Convert] 且 <paramref name="sourceSideProp"/> 非 null 时改读源侧标注（承载属性随之为源侧属性；
+        /// 直接匹配 = 源属性、扁平化 = 路径叶属性，O1 窄口径「锚点无 [Convert] 才读源侧」单点承载）。</para>
         /// <para>解析失败（NCMAP035/036/037）诊断写入 <paramref name="info"/>，
         /// 三字段不填充（调用方按 method == null 置空）。</para>
         /// </summary>

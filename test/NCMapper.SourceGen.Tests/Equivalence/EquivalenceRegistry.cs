@@ -107,7 +107,10 @@ internal static class EquivalenceRegistry
         // A-26 ConvertSourceSide 新增（源侧 [Convert] 兜底双通道等价化——
         // Fluent 自动匹配直接分支传源属性、扁平化分支传路径叶属性作为源侧兜底承载，
         // 锚点（目标属性）优先；与特性侧 X1-1b 源侧消费 / ExtractMaskAndConverterForPath 叶兜底同口径。
-        // 等价 fixture EquivalenceTests.ConvertSourceSide.cs，第十二批能力登记）
+        // 等价 fixture EquivalenceTests.ConvertSourceSide.cs，第十二批能力登记。
+        // D1 收敛（TB-20261211-03 卡2）扩充锁定面：③双标注并存（锚点优先）＋
+        // ④锚点解析失败 × 源侧成功（O1 窄口径「锚点无 [Convert] 才读源侧」）——
+        // 同 fixture 追加 [EqPair("A-26")] 方法承载，不新增登记（计数断言 25/24A/1B/0C 不变））
         new("A-26", "ConvertSourceSide", "EquivalenceTests.ConvertSourceSide.cs", ChannelSupport.Both),
 
         // ---- B class: Fluent-only (single-channel exclusive) ----

@@ -490,49 +490,20 @@ internal static partial class MappingExtractor
             }
             // ===== B1 改动点 3 结束 =====
 
-            // X1-1b 消费端：对侧（源属性）[Convert] 消费
-            // 覆盖两子场景：①反向匹配命中（reverseAttr 为 ConvertUsing）；②按名匹配成功（reverseAttr == null）——
-            // sourceProp.GetAttributes() 补读（与 B1 改动点 3 IsFromJson 补读模式同构）。
-            // 语义点①a：锚点无 ConvertUsing + 源侧带 ConvertUsing → fallback 消费转换器（标注位置不影响结果，原则 1）。
-            if (pm.ConverterDeclaringType == null)
-            {
-                AttributeData? srcConvAttr = reverseAttr;
-                if (srcConvAttr == null || AttrSymbolCache.DisplayName(srcConvAttr.AttributeClass) != AttributeNames.Convert)
-                {
-                    var srcAttrsForConv = sourceProp.GetAttributes();
-                    if (srcAttrsForConv.Length > 0)
-                    {
-                        srcConvAttr = srcAttrsForConv.FirstOrDefault(a =>
-                            AttrSymbolCache.DisplayName(a.AttributeClass) == AttributeNames.Convert);
-                    }
-                }
-                if (srcConvAttr != null
-                    && AttrSymbolCache.DisplayName(srcConvAttr.AttributeClass) == AttributeNames.Convert
-                    && srcConvAttr.ConstructorArguments.Length >= 1)
-                {
-                    // 方法引用形态：单参锚定类型 = 携带特性的源属性所属类型；
-                    // 采集侧：解析命中物化 pm 三字段
-                    if (TryGetMethodReference(srcConvAttr, sourceProp, out var mrAnchorType, out var mrMethodName))
-                    {
-                        ResolveConverterMethod(mrAnchorType, mrMethodName, sourceProp.Type, info.SourceType, prop.Type,
-                            prop.Name, prop.Locations.FirstOrDefault(), info.Diagnostics, out var mrMethod, out var mrShape);
-                        ApplyConverterMethodReference(pm, mrMethod, mrShape);
-                    }
-                }
-            }
-
-            // 检查 [Convert] 自定义转换器——采集收敛至共享内核 TryCollectPropertyConverter
-            //（与 Fluent 通道 BuildAutoMatch 直接分支同一实现；原内联「取特性 → 解析 → 物化」三段已删除）。
+            // 检查 [Convert] 自定义转换器——采集单点化（D1 收敛，TB-20261211-03 卡2）：
+            // 锚点优先 + 源侧兜底（原则 1：标注位置不影响结果）全部由共享内核
+            // TryCollectPropertyConverter 承载——原 X1-1b 内联块（对侧源属性 [Convert] 消费，
+            // 宽门 pm.ConverterDeclaringType == null，锚点解析失败也读源侧）已归并至内核
+            // sourceSideProp 兜底；O1 口径随之对齐内核窄门「锚点无 [Convert] 才读源侧」
+            //（锚点带 [Convert] 但解析失败不回退——A-26 场景④锁定用例承载）。
             // 实参一一对应旧内联：TField 基准 = sourceProp.Type、TSource = info.SourceType；
-            // 诊断载体 info 同样透传（NCMAP035/036/037 口径不变）。
-            // 等价依据：内核自带「无 [Convert] 特性 / 构造参数 <1」早退门（与旧内联门同构）；
+            // 诊断载体 info 同样透传（NCMAP035/036/037 口径不变）；反向匹配命中的源侧
+            // [Convert]（reverseAttr 承载路径）经内核读 sourceProp 标注同承载。
             // 解析失败时 method = null，ApplyConverterMethodReference 对 null 直接 return 不动模型
             //（MappingExtractor.cs:903）——故无条件调用 Apply 与旧「仅解析成功时写模型」逐字等价。
-            // 独立块：与上方源侧 [Convert] 消费分支的 out var mrMethod/mrShape 构成兄弟作用域
-            //（避免 CS0136 同名冲突）；源侧分支锚点=源属性、语义不同，不并入本内核。
             {
                 TryCollectPropertyConverter(info, prop, sourceProp.Type, info.SourceType,
-                    out var mrMethod, out var mrShape);
+                    out var mrMethod, out var mrShape, sourceProp);
                 ApplyConverterMethodReference(pm, mrMethod, mrShape);
             }
 

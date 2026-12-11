@@ -153,6 +153,8 @@ public class EquivalenceRegistryIntegrityTests
         //   自 A-24 登记起已名实漂移（方案书 A.4 注 5 / 任务书 E4），N-1 实数核写同批修复）
         // A-26 新增（源侧 [Convert] 兜底双通道等价化，第十二批能力登记——
         //   Fluent 自动匹配直接/扁平化分支补源侧 [Convert] 兜底；方法名按新计数订正为 25/24A/1B/0C）
+        // A-26 扩充（TB-20261211-03 卡2 D1 收敛——同 fixture 追加「双标注并存」「锚点解析失败」
+        //   两锁定用例，不新增登记；计数断言 25/24A/1B/0C 维持现值）
         Assert.Equal(25, EquivalenceRegistry.AllCapabilities.Count);
 
         var aClass = EquivalenceRegistry.AllCapabilities.Where(c => c.Support == ChannelSupport.Both).ToList();

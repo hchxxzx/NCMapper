@@ -521,19 +521,19 @@ internal static partial class MappingExtractor
                 }
             }
 
-            // 检查 [Convert] 自定义转换器
-            var converterAttr = prop.GetAttributes().FirstOrDefault(a =>
-                AttrSymbolCache.DisplayName(a.AttributeClass) == AttributeNames.Convert);
-            if (converterAttr != null && converterAttr.ConstructorArguments.Length >= 1)
+            // 检查 [Convert] 自定义转换器——采集收敛至共享内核 TryCollectPropertyConverter
+            //（与 Fluent 通道 BuildAutoMatch 直接分支同一实现；原内联「取特性 → 解析 → 物化」三段已删除）。
+            // 实参一一对应旧内联：TField 基准 = sourceProp.Type、TSource = info.SourceType；
+            // 诊断载体 info 同样透传（NCMAP035/036/037 口径不变）。
+            // 等价依据：内核自带「无 [Convert] 特性 / 构造参数 <1」早退门（与旧内联门同构）；
+            // 解析失败时 method = null，ApplyConverterMethodReference 对 null 直接 return 不动模型
+            //（MappingExtractor.cs:903）——故无条件调用 Apply 与旧「仅解析成功时写模型」逐字等价。
+            // 独立块：与上方源侧 [Convert] 消费分支的 out var mrMethod/mrShape 构成兄弟作用域
+            //（避免 CS0136 同名冲突）；源侧分支锚点=源属性、语义不同，不并入本内核。
             {
-                // 方法引用形态：单参锚定类型 = 标注属性所属类型；
-                // 采集侧：解析命中物化 pm 三字段
-                if (TryGetMethodReference(converterAttr, prop, out var mrAnchorType, out var mrMethodName))
-                {
-                    ResolveConverterMethod(mrAnchorType, mrMethodName, sourceProp.Type, info.SourceType, prop.Type,
-                        prop.Name, prop.Locations.FirstOrDefault(), info.Diagnostics, out var mrMethod, out var mrShape);
-                    ApplyConverterMethodReference(pm, mrMethod, mrShape);
-                }
+                TryCollectPropertyConverter(info, prop, sourceProp.Type, info.SourceType,
+                    out var mrMethod, out var mrShape);
+                ApplyConverterMethodReference(pm, mrMethod, mrShape);
             }
 
             // 检查 [ConvertBack] 反向自定义转换器

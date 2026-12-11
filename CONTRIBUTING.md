@@ -124,6 +124,14 @@ If both pass, open the PR — CI will report anything else. You do **not** need 
 
 See `scripts/README.md` for the full list of checks and what each one guards.
 
+### Channel impact check
+
+Mapping behaviour can be declared through three channels — the `[MapFrom]` attribute channel, the Fluent channel, and the runtime expression-tree engine. A change to one channel must not silently change how another channel behaves for the same mapping intent.
+
+- **Check item**: does this change alter the behaviour of another channel for the same mapping intent?
+- **Criterion**: the corresponding cell of the cross-channel equivalence matrix — after the change the cell's label is unchanged, or updated in sync with this change; if a new divergence appears, register it in the matrix before merging.
+- **Machine enforcement**: changes to the materialization surfaces (`MappingExtractor*`, `FluentExtractor*`, `MappingSnapshotBuilder*`, …) must keep the equivalence pairs under `test/NCMapper.SourceGen.Tests/Equivalence/` in sync; the CI `equivalence-gate` job (`scripts/verify-equivalence-gate.ps1`) fails the PR otherwise. See the dual-channel equivalence tests section of `docs/en-US/contributing/testing.md`.
+
 ### Reproducing CI on Linux
 
 `scripts/verify-linux.sh` is the Linux counterpart of `local-ci-check.ps1`: it runs the CI stages that are executable outside Windows (AOT is Windows/MSVC-only and is covered separately by `NCMapper.AotTests`). Use it to reproduce a red CI job without pushing.

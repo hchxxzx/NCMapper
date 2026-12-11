@@ -34,6 +34,7 @@
 - [ ] Public API snapshot updated if the public surface changed (`PublicApiTests`)
 - [ ] Generated-code byte baseline updated if codegen output changed
 - [ ] New behaviour is covered by tests
+- [ ] Channel impact checked: this change does not alter how another mapping channel (`[MapFrom]` attribute / Fluent / runtime expression tree) behaves for the same mapping intent. Criterion: the corresponding cell of the cross-channel equivalence matrix — after the change the cell's label is unchanged, or updated in sync; if a new divergence appears, register it in the matrix before merging (equivalence pairs: `test/NCMapper.SourceGen.Tests/Equivalence/`; gate: `scripts/verify-equivalence-gate.ps1`)
 
 <details>
 <summary>Command output</summary>

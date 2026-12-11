@@ -148,7 +148,7 @@ namespace NCMapper.Internal
             // 通道限定 Channel==MapFrom——特性侧白名单协议位强制降级（20261010-005 "先降级保
             // 正确、后优化"；列裁剪优化方向登记 /#18）；Fluent 侧白名单语义由提取期收窄
             // 承载（MappingSnapshotBuilder：NoAutoInclude 时自动匹配不入候选——明细即白名单面），维持
-            // 不降级（现状）。双通道不对称属机制差异（有意），统一化归 后续方向
+            // 不降级（现状）。双通道不对称属机制差异；用户裁决（2026-12-11）：须统一，加急另案处理，不在跨通道一致性专项范围。
             if (meta.Channel == RuntimeMappingChannel.MapFrom && meta.NoAutoInclude)
                 return "NoAutoMatch";
             foreach (var p in meta.Properties)

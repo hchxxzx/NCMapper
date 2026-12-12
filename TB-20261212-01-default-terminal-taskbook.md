@@ -1,0 +1,216 @@
+# NCMapper Default 终端任务书
+
+| 字段 | 内容 |
+|---|---|
+| **任务书编号** | TB-20261212-01 |
+| **创建日期** | 2026-12-12 |
+| **状态** | ✋ 待用户批准发卡（2026-12-12 19:05：照已终签方案书 PD-20261212-01 拆分，路线 A，不重新设计；呈报等批准；未做项指针：§6 遗留与挂账） |
+| **一句话目标** | 把 Default 终端（Fluent `.Default` + 特性 `[MapDefault]`、积极投影、空串显式选项、Ignore 否决）落成可验收实现，过全量回归与一路复审 |
+| **一句话结果** | （收官时填） |
+| **依据** | [方案书 PD-20261212-01（✅ 已通过，用户终签 2026-12-12）](PD-20261212-01-default-terminal-plan.md)；[三路评审汇总](PD-20261212-01-plan-summary.md)；[单路复核](PD-20261212-01-plan-recheck.md)；[Ignore 否决优先级审计](PD-20261212-01-ignore-priority-audit.md)；用户裁决全集见方案书表头「依据」行；中央库 #1299（本需求）、#1377（Ignore 组件化后续批次·挂账） |
+| **命名与模板** | 文件名 TB-YYYYMMDD-NN；模板 `02-任务书模板.md` 687 行 sha256 前 16 位 B0230DFC47929FB2、`00-契约基线.md` 366 行 53FEA2C3E2CBE8A4、`04-评审清单模板.md` 468 行 84498C01E1D8246A（`~/.dsh/skills/write-taskbook/refs/`） |
+
+**路线判定**：本任务书走**路线 A**（有方案/详细设计且已过三路评审）——任务书阶段不再三路评审，全部实现卡完成后由 1 路 review 复审（§8）。
+
+## 1. 批次结构
+
+| 批次 | 卡 | owner | kind | 依赖 | 范围摘要 |
+|---|---|---|---|---|---|
+| 1 | C1 核心双通道实现 | dev-1 | implementation | 方案卡 R0 | 双通道提取 + 共用发射内核 + 快照六步 + 运行时三件套 + 反向正向专属 + 诊断（两族） |
+| 2 | C2 投影积极路线 | dev-2 | implementation | C1 | FreeSql 探针（前置闸）+ 投影工厂 CASE WHEN + IProjectionPolicy 消费面 + Compose HasDefault |
+| 3 | C3 门禁同步与文档 | dev-3 | implementation | C1,C2 | 公开 API 基线 + Check4/5/6/7 登记 + 两族 rules.md + locales + architecture-map + samples + CHANGELOG |
+| 4 | C4 全量回归验证 | qa-1 | verification | C1,C2,C3 | 相对基线无新增失败 + 门禁脚本复跑（收口闸） |
+| 5 | C5 一路复审 | review-1 | review | C1,C2,C3,C4 | 评审范围 = 全部实现卡产物 + 跨批次接口一致性 |
+
+- **R0 方案卡**：建团队时先建一张 `kind=requirements` 卡承接已终签的方案书 PD-20261212-01（`verdict=pass` 收口），C1~C3 的依赖闭包挂它（满足 implementation 依赖栅栏）。
+- **串行理由**：C2 依赖 C1 的快照字段、C3 依赖 C1/C2 的最终 API 面；且三卡 `inScope` 均触及 `test/` 与 `src/`，并行会触发范围相交拒绝。
+- **人员轮换**：dev-1/2/3 各做一批即换人；qa-1 ≠ 任何实现卡 owner；review-1 ≠ 任何实现卡 owner（路线 A 单路复审）。
+
+## 2. 接口写死清单（实现者不得自设计，照此落地）
+
+| 项 | 写死值 |
+|---|---|
+| Fluent API | `MemberConfig<TSource,TTarget,TProp>.Default(TProp defaultValue, bool emptyAsNull = false, bool overrideIgnore = false)`（挂 `MemberHead`/`MemberConfig` 配置段，From 之后叠加） |
+| 特性 | `[MapDefault(object defaultValue)]`，命名属性 `EmptyAsNull`（bool，默认 false）；落 `NCMapper.Attributes` 命名空间；`[AttributeUsage(AttributeTargets.Property)]`；实现 `IProjectionPolicy`，`RequiresDowngrade => false` |
+| 特性全名常量 | `attributenames.cs` 加 `MapDefault` 全名常量（`NCMapper.Attributes.MapDefaultAttribute`） |
+| NCMAP019 家族清单 | `MappingExtractor.cs:1811-1822` 12 项 → 13 项（加 `MapDefault`） |
+| 快照字段 | `PropertyMappingSnapshot` 加 `HasDefault`(bool) + `DefaultValue`(object?) + `EmptyAsNull`(bool)；六步 SOP 全做（字段→Equals→GetHashCode→注册表登记行→`SnapshotEquivalenceComparer.Compare*`→守恒期望集与缓存键，`SnapshotFieldRegistry.cs:27-36`） |
+| 运行时承载 | `RuntimePropertyMapping` 加 `HasDefault`(bool)（仿 `HasConverter`/`HasMask`）；`RuntimeComposeMapping` 加 `HasDefault`(bool) |
+| AssignmentKind | `Shared/assignmentplan.cs:13` 枚举**追加于末尾** `Default`（严禁插中间——14 槽全表错配） |
+| 运行时策略 | 新类 `Strategies/DefaultStrategy.cs`（仿 `ConvertStrategy`）；`AssignmentStrategyResolver` 槽位注册（按 `(int)Kind` 下标）；`AssignmentPlanner` 规则表同步 |
+| 发射内核 | 源生成器「null 判定 + 回退」单一发射函数（Fluent 与特性两通道物化产物共用）；`emptyAsNull=true` 发「null 或空串判定 + 回退」；发射点全部置于 `ShouldSkipForDirectionPair` 判定之后 |
+| 等价对 | A-27（A-26 为当前最大，A-14/A-15 退役不复用）；fixture `EquivalenceTests.Default.cs`，`[EqPair("A-27")]` + `[Trait("Capability","A-27")]`，登记 `EquivalenceRegistry`；`EquivalenceRegistryIntegrityTests.cs:158-166` 四计数 25/24/1/0 → 26/25/1/0 |
+| 测试类 | 源生成器路径 `DefaultTerminalTests`（落 `test/NCMapper.SourceGen.Tests`）；特性路径 `MapDefaultAttributeTests`（`test/NCMapper.SourceGen.Tests` + `test/NCMapper.Tests` 各一份） |
+| 诊断码（数字族，落卡时按登记面现状复核编号） | NCMAP050 特性侧归一失败 / NCMAP051 MapIgnore 否决 Default（Info）/ NCMAP052 源不可达 / NCMAP053 源非可空死配置（Info）/ NCMAP054 反向不消费 / NCMAP055 emptyAsNull 非 string 目标 |
+| 诊断码（F 族） | F72+ 预占（F71 为最大）；同维度重复 `.Default()` **复用既有 `NCMAP_F70` 加分支**（不加新码） |
+| 投影翻译 | null-only：`CASE WHEN src IS NOT NULL THEN src ELSE c END`；emptyAsNull：`CASE WHEN src IS NOT NULL AND src <> '' THEN src ELSE c END`；源须可空/string 才发 Condition（`ProjectionBuilder.cs:199` 判据） |
+| Compose | `RuntimeComposeMapping.HasDefault` 消费面 = Compose 循环降级判定（`DegradationDetectorBase.cs:173-181`）：Compose 场景带 Default 的属性走降级（二步映射、内存阶段生效）；主 AsDto 路径不降级 |
+
+## 3. 卡合同
+
+### C1 核心双通道实现（dev-1，implementation）
+
+- **objective**：在源生成器与运行时双引擎落地 Default 终端的值路径——Fluent `.Default()` 与特性 `[MapDefault]` 双通道提取、共用发射内核、快照六步、运行时三件套、反向正向专属、两族诊断；达到「源 null 落常量、源非 null 赋源值、双通道等价、不静默失效」。
+- **acceptance**（每条点名用例；正常 + 异常分列）：
+  1. （正常）Fluent 源 null 落常量、源非 null 赋源值 → 跑 `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~DefaultTerminalTests" --minimum-expected-tests 12` → 退出码 0，`DefaultTerminalTests` 的 `null_source_falls_back_to_constant` 与 `non_null_source_takes_source_value` 通过；
+  2. （正常）目标 `int?` + `.Default(0)` 归一允许不报诊断 → 同命令 → `nullable_target_normalization_allowed` 通过；
+  3. （异常）默认空串不回退（仍赋 `""`）→ 同命令 → `empty_string_not_fallback_by_default` 通过；
+  4. （异常）`emptyAsNull=true`（string 目标）空串回退到常量 → 同命令 → `empty_as_null_string_falls_back` 通过；
+  5. （异常）`emptyAsNull=true` 用于非 string 目标报 NCMAP055 → 同命令 → `empty_as_null_non_string_reports` 通过；
+  6. （异常）特性侧 `[MapDefault(1.5)]` 对 decimal 属性报归一失败 NCMAP050 → 跑 `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~MapDefaultAttributeTests" --minimum-expected-tests 8` → 退出码 0，`attribute_normalization_failure_reports` 通过；
+  7. （异常）无锚 `[MapDefault]` 被 NCMAP019 编译期拦截 → 同命令 → `unanchored_mapdefault_blocked` 通过；
+  8. （异常）同字段两次 `.Default()` 报 `NCMAP_F70` → 同命令 → `duplicate_default_reports_f70` 通过；
+  9. （异常）特性侧 `[MapIgnore]+[MapDefault]` 同标 → Default 不生效（属性不被赋值）且报 NCMAP051 Info → 同命令 → `mapignore_vetoes_mapdefault_info` 通过；
+  10. （正常）运行时反射路径 Default 生效 → 跑 `dotnet test test/NCMapper.Tests --filter "FullyQualifiedName~MapDefaultAttributeTests" --minimum-expected-tests 8` → 退出码 0，`runtime_reflection_path_assigns_default` 通过（断言赋值发生，非「没报错」）；
+  11. （异常）反向映射不写回默认值且报 NCMAP054 → 同命令 → `reverse_does_not_write_back` 通过；
+  12. （正常）双通道等价 A-27（基元/string/enum/null 四档 × 两形态）→ 跑 `dotnet test test/NCMapper.SourceGen.Tests --filter-trait "EqPair=A-27"` → 退出码 0；
+  13. （正常）共用发射内核结构性断言：快照层两通道默认值/空串开关字段同值 + 变异验证（删发射函数一分支 → 两通道测试同时红）→ 跑 `SnapshotEquivalenceComparer` 断言用例 → passed；
+  14. （正常）组合面四条（两通道各一条用例）：① Convert+Default 次序（候选 B：先变换、结果为 null 才回退）② Default+Mask（掩码作用于回退常量）③ Default+Format（同②）④ Default+MapWhen（条件假 → 属性不赋值；条件真且源 null → 落回退值）→ 跑 `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~DefaultTerminalTests" --minimum-expected-tests 12` → 退出码 0，`combination_order_convert_then_default`、`combination_mask_applies_to_fallback`、`combination_format_applies_to_fallback`、`combination_mapwhen_guard_inside` 通过；
+  15. （正常）构造器实参路径 Default 生效（null 落回退值）+ init-only 目标回退值正确发射 + required+init-only 可达集含 Default → 同命令 → `ctor_arg_default_applies`、`init_only_fallback_emitted`、`required_init_only_reachable` 通过；
+  16. （异常）深拷贝不消费 Default（克隆体 = 原件、null 保持 null）→ 同命令 → `deep_copy_does_not_consume_default` 通过；
+  17. （异常）源不可达（`From` 指向不存在的源字段）报 NCMAP052 → 同命令 → `source_unreachable_reports` 通过；
+  18. （负向·回退）decimal/Guid/DateTime 档等价门禁不声称逐点等价、登记允许差异栏 → 看 `dual-channel.md` 允许差异表含该档 → 文件存在且含指定内容。
+- **inScope**：`src/NCMapper.SourceGen/`、`src/NCMapper/`、`test/NCMapper.SourceGen.Tests/`、`test/NCMapper.Tests/`
+- **outOfScope**：`src/NCMapper.FreeSql/`、`src/NCMapper.EFCore/`、`docs/`、`samples/`、`locales/`（归 C2/C3）
+- **verify**：
+  1. `dotnet build NCMapper.slnx`（基线绿）；
+  2. `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~DefaultTerminalTests" --minimum-expected-tests 12`；
+  3. `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~MapDefaultAttributeTests" --minimum-expected-tests 8`；
+  4. `dotnet test test/NCMapper.Tests --filter "FullyQualifiedName~MapDefaultAttributeTests" --minimum-expected-tests 8`；
+  5. `dotnet test test/NCMapper.SourceGen.Tests --filter-trait "EqPair=A-27"`；
+  6. `pwsh scripts/verify-equivalence-gate.ps1 -BaseRef {基线}`（exit 0）。
+- **deliverables**：`src/NCMapper.SourceGen/FluentExtractor.cs`、`src/NCMapper.SourceGen/MappingExtractor.cs`、`src/NCMapper.SourceGen/attributenames.cs`、`src/NCMapper.SourceGen/CodeGenerator.Mapping.cs`、`src/NCMapper.SourceGen/MappingSnapshotBuilder.cs`、`src/NCMapper.SourceGen/ReversePlanner.cs`、`src/NCMapper.SourceGen/DiagnosticDescriptors.Fluent.cs`、`src/NCMapper/MapDefaultAttribute.cs`、`src/NCMapper/Strategies/DefaultStrategy.cs`、`src/NCMapper/Shared/assignmentplan.cs`、`src/NCMapper/Shared/assignmentplanner.cs`、`src/NCMapper/Strategies/AssignmentStrategyResolver.cs`、`src/NCMapper/Runtime/RuntimePropertyMapping.cs`、`test/NCMapper.SourceGen.Tests/DefaultTerminalTests.cs`、`test/NCMapper.SourceGen.Tests/MapDefaultAttributeTests.cs`、`test/NCMapper.Tests/MapDefaultAttributeTests.cs`、`test/NCMapper.SourceGen.Tests/Equivalence/EquivalenceTests.Default.cs`
+- **nonGoals**：不做投影翻译（C2）、不做门禁登记面/文档（C3）、不做表达式回退、不做空串默认回退、不做特性侧 decimal/Guid/DateTime、不做反向双向、深拷贝路径不消费 Default（仅断言不消费，不新增深拷贝逻辑）
+- **coverageOf**：方案书 AC-1、AC-2、AC-3、AC-4、AC-7、AC-8、AC-9、AC-10、AC-11
+- **回退验证**（≥2 行）：
+  | 改回的错误写法 | 应被哪条验收抓住 |
+  |---|---|
+  | `AssignmentKind` 把 `Default` 插枚举中间 | acceptance 10（运行时槽位错配 → `runtime_reflection_path_assigns_default` 红） |
+  | 快照字段漏 `Equals`/`GetHashCode` | acceptance 13（增量缓存判等 → 变异验证红） |
+  | 发射内核两通道各发一份 | acceptance 13（结构性断言红） |
+- **交付前自查清单**：① 测试文件存在且入 deliverables ② 每条 acceptance 指到用例名 ③ verify 实跑贴输出（含退出码）④ 回退验证 ≥2 条 ⑤ deliverables 逐条真实存在 ⑥ 「无异常路径」标注如有则列理由 ⑦ 依赖接口签名与 §2 写死一致。
+- **完成时回填**：`acceptanceResults`（与 acceptance 逐条同序同文）、`commandsRun`（与 verify 逐条同序同文，evidence 四段式）、`changedPaths`（全在 inScope）、`output`（含回退验证记录）。
+
+### C2 投影积极路线（dev-2，implementation，依赖 C1）
+
+- **objective**：落地 Default 的投影可翻译性——FreeSql IIF 缺口探针（前置闸）+ 投影工厂 CASE WHEN 翻译（两形态）+ IProjectionPolicy 消费面 + Compose HasDefault 降级承接；达到「带 Default 的 DTO 主 AsDto 不降级、SQL 含 CASE WHEN、Compose 下 Default 仍生效」。
+- **acceptance**：
+  1. （前置闸）FreeSql 探针翻两形态（`CASE WHEN src IS NOT NULL THEN src ELSE 常量` 与 `... AND src <> '' ...`）→ 跑探针测试 → passed，产物入库（不留 `temp/`）；**探针任一形态失败 → 停批升级用户重裁路线，不得静默改保守**；
+  2. （正常）EF Core 带 Default 的 DTO `AsDto` 不降级 → 跑 `dotnet test test/NCMapper.IntegrationTests --filter "FullyQualifiedName~DefaultProjection" --minimum-expected-tests 6` → 退出码 0，`efcore_default_no_degradation` 通过（断言 `EfCoreDegradationDetector.NeedsDegradation(...) == false`）；
+  3. （正常）FreeSql 同上 → 同命令 → `freesql_default_no_degradation` 通过（断言 `FreeSqlDegradationDetector.NeedsDegradation(...) == false`）；
+  4. （正常）抓 SQL 含 CASE WHEN（null-only 与 emptyAsNull 各一条）→ 同命令 → `sql_contains_case_when_null_only` 与 `sql_contains_case_when_or_empty` 通过（`ToQueryString`/`ToSql`）；
+  5. （异常·反向断言）对照组同字段 Convert 仍降级 → 同命令 → `control_convert_still_degrades` 通过（**明禁**「SQL 出现 CASE WHEN 即没降级」）；
+  6. （正常）Compose 场景带 Default 的属性走降级（二步映射、内存阶段 Default 生效）→ 同命令 → `compose_default_degrades_but_applies` 通过；
+  7. （负向）源非可空时 Default 恒不触发报 NCMAP053 Info → 同命令 → `non_nullable_source_dead_config_info` 通过。
+- **inScope**：`src/NCMapper.SourceGen/ProjectionExpressionFactory.cs`、`src/NCMapper.FreeSql/`、`src/NCMapper.EFCore/`、`src/NCMapper/IProjectionPolicy.cs`、`src/NCMapper/Internal/DegradationDetectorBase.cs`、`test/NCMapper.IntegrationTests/`
+- **outOfScope**：`docs/`、`samples/`、`locales/`（归 C3）
+- **verify**：
+  1. `dotnet build NCMapper.slnx`；
+  2. `dotnet test test/NCMapper.IntegrationTests --filter "FullyQualifiedName~DefaultProjection" --minimum-expected-tests 6`；
+  3. FreeSql 探针测试（前置闸，产物入库）。
+- **deliverables**：`src/NCMapper.SourceGen/ProjectionExpressionFactory.cs`、`src/NCMapper.FreeSql/Internal/FreeSqlNullGuardStripVisitor.cs`（探针相关）、`src/NCMapper.EFCore/`（门面消费）、`test/NCMapper.IntegrationTests/DefaultProjectionTests.cs`、FreeSql 探针产物（入库 `test/NCMapper.IntegrationTests/` 下，**不留 `temp/`**）
+- **nonGoals**：不做门禁登记面/文档（C3）、不改主 AsDto 之外的降级口径
+- **coverageOf**：方案书 AC-3（投影侧等价）、AC-5、AC-6
+- **回退验证**：
+  | 改回的错误写法 | 应被哪条验收抓住 |
+  |---|---|
+  | 投影工厂把 Default 翻成恒降级（保守） | acceptance 2/3（`NeedsDegradation == false` 红） |
+  | emptyAsNull 形态漏翻 OR 空串 | acceptance 4（`sql_contains_case_when_or_empty` 红） |
+  | Compose HasDefault 加字段不接消费面 | acceptance 6（`compose_default_degrades_but_applies` 红） |
+- **交付前自查清单**：同 C1 七条。
+- **完成时回填**：同 C1 四项。
+
+### C3 门禁同步与文档（dev-3，implementation，依赖 C1,C2）
+
+- **objective**：同步仓库全部机械门禁登记面与双语文档——公开 API 基线、Check4/5/6/7、两族 rules.md、locales、architecture-map、samples、CHANGELOG；达到「全部守门测试绿、文档双语齐、samples 门禁过」。
+- **acceptance**：
+  1. （正常）公开 API 基线含 `.Default()` + `MapDefaultAttribute` → 跑 `dotnet test test/NCMapper.Tests --filter "FullyQualifiedName~PublicApiTests"` → 退出码 0；
+  2. （正常）Check4 能力面登记（type 行 + 构造器/属性行，`RequiresDowngrade` 登记 NA 类）→ 跑 `CapabilitySurfaceIntegrityTests` → 退出码 0（无 UNREGISTERED/DRIFT）；
+  3. （正常）Check5 能力标签分层：A-27 于 L3(`NCMapper.Tests`)+L4(`IntegrationTests`) 各 ≥1 `[Trait("Capability","A-27")]`，两列锚点各 ≥1 非空或 `N/A:<理由>` → 同测试 → 退出码 0；
+  4. （正常）Check6 签名台账 + Check7 诊断矩阵（每码正例 + 邻界反例锚点 + 计数 115/48/67 更新）→ 跑 `SignatureCoverageIntegrityTests` + `DiagnosticCoverageMatrixTests` → 退出码 0；
+  5. （正常）数字族过三方对账 → 跑 `bash scripts/check-diagnostics-sync.sh` → exit 0；
+  6. （正常）API 参考/架构图登记 → 跑 `bash scripts/check-api-coverage.sh` + `bash scripts/check-api-demo-coverage.sh` → 均 exit 0；
+  7. （正常）双语文档章节路径一一对应（人工逐路径核对写进交付证据）+ locales-drift → 跑 `pwsh scripts/check-locales-drift.ps1` → exit 0；
+  8. （异常·负向）无锚 `[MapDefault]` 拦截用例在 FluentNegativeCases 可复现 → 跑 `bash scripts/check-fluent-negative-cases.sh` → exit 0；
+  9. （正常）samples 场景门禁 + CHANGELOG `[Unreleased]` → 跑 samples 门禁脚本 → exit 0，CHANGELOG 含 Default 条目。
+- **inScope**：`test/NCMapper.Tests/`、`test/NCMapper.SourceGen.Tests/Equivalence/`、`test/NCMapper.FluentNegativeCases/`、`docs/zh-CN/`、`docs/en-US/`、`docs/zh-CN/reference/`、`samples/`、`locales/`、`CHANGELOG.md`
+- **outOfScope**：`src/`（实现归 C1/C2，本卡只动登记面/文档/基线/测试锚点）
+- **verify**：
+  1. `dotnet test test/NCMapper.Tests --filter "FullyQualifiedName~PublicApiTests"`；
+  2. `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~CapabilitySurfaceIntegrityTests"`；
+  3. `bash scripts/check-diagnostics-sync.sh`；
+  4. `bash scripts/check-api-coverage.sh`；
+  5. `bash scripts/check-api-demo-coverage.sh`；
+  6. `pwsh scripts/check-locales-drift.ps1`；
+  7. `bash scripts/check-fluent-negative-cases.sh`。
+- **deliverables**：`test/NCMapper.Tests/PublicApi.NCMapper.approved.txt`、`test/NCMapper.SourceGen.Tests/Equivalence/CapabilitySurfaceRegistry.cs`（Check4 type 行 + 属性行 + `FluentExitAnchors` 出口锚点登记）、`test/NCMapper.SourceGen.Tests/Equivalence/EquivalenceRegistry.cs`（A-27 登记）、`docs/zh-CN/diagnostics/rules.md`、`docs/en-US/diagnostics/rules.md`、`docs/zh-CN/reference/architecture-map.md`、`locales/zh-Hans/NCMapper.xml`、`samples/`（Default 场景）、`CHANGELOG.md`、双语文档章节（Default 终端 + 边界表 + 空串/FromJson/MapTree/深拷贝说明）
+- **nonGoals**：不改实现逻辑（C1/C2）、不动 V-1/V-2 构参违反（中央库 #1377 后续批次）
+- **coverageOf**：方案书 AC-10（登记面）、AC-12（门禁脚本）、AC-13（文档与 samples）
+- **回退验证**：
+  | 改回的错误写法 | 应被哪条验收抓住 |
+  |---|---|
+  | approved.txt 不随新 API 重生成 | acceptance 1（PublicApiTests 红） |
+  | Check4 漏登记 MapDefaultAttribute | acceptance 2（UNREGISTERED 红） |
+  | rules.md 只改 zh 不改 en | acceptance 6/7（api-coverage / locales-drift 红） |
+- **交付前自查清单**：同 C1 七条。
+- **完成时回填**：同 C1 四项。
+
+### C4 全量回归验证（qa-1，verification，依赖 C1,C2,C3）
+
+- **objective**：独立复跑全量回归与门禁，确认交付态相对基线无新增失败（收口闸）。
+- **acceptance**：
+  1. 测试执行集合相对基线无新增失败 → 跑 `dotnet test test/NCMapper.SourceGen.Tests` + `dotnet test test/NCMapper.Tests` + `dotnet test test/NCMapper.IntegrationTests`（三工程四 TFM）→ 各退出码 0，基线失败项（如有）在卡面注明登记编号；
+  2. 门禁脚本集合全绿 → 跑 `bash scripts/check-fluent-negative-cases.sh` + `dotnet build test/NCMapper.AotTests`（构建门，`IsTestProject=false` 不产生测试计数）+ symbol-refs / locales-drift / comment-noise 门禁 → 各 exit 0；
+  3. （负向）AotTests 仅构建、无测试运行计数 → 跑 `dotnet build test/NCMapper.AotTests` 后看输出 → 无 `Passed!`/测试汇总行（仅构建成功），退出码 0。
+- **inScope**：`test/`、`scripts/`（只读复跑，零改动）
+- **verify**：同 acceptance 所列命令。
+- **deliverables**：[]（零改动验证卡）
+- **nonGoals**：不改任何代码
+- **coverageOf**：方案书 AC-12
+- **回退验证**：qa 卡为只读验证，回退验证不适用（标注：本卡无异常路径——只读复跑，无代码改动；理由 = 验证卡不产生交付物）。
+- **交付前自查清单**：① verify 实跑贴输出（含退出码）② 基线失败项注明 ③ changedPaths 为空（合法）。
+- **完成时回填**：`acceptanceResults` + `commandsRun`（evidence 四段式）；`changedPaths: []`。
+
+### C5 一路复审（review-1，review，依赖 C1,C2,C3,C4）
+
+- **objective**：对全部实现卡产物做一路复审（`reviewedTaskId` 指向 C3 或任一代表整体的卡，描述写明评审范围 = C1~C4 全部产物），重点跨批次接口一致性 + 验收标准可判性 + 测试有效性。
+- **acceptance**（评审卡，verdict 语义）：
+  1. 先判验收标准能不能判（四问逐条）→ 任一条答不出第 1/2 问 → blocker + needs_revision；
+  2. 查测试用例真实存在且有效（deliverables 含测试、三类场景、断言业务结果、acceptance 点名用例、故意失败抽查 1~2 条）；
+  3. 跨批次接口一致性（C1 快照字段 ↔ C2 投影消费 ↔ C3 登记面）；
+  4. output 三段齐全（逐条结论 + 命令证据 + 盲区）；pass 也至少 1 条 finding。
+- **inScope**：[]（评审只读）
+- **verify**：[]（评审卡无 verify；结论写 output）
+- **deliverables**：评审结论（output）
+- **coverageOf**：方案书全部 AC（复审覆盖）
+- **回退验证**：评审卡只读，不适用。
+- **交付前自查清单**：评审人 ≠ 任何实现卡 owner；判完 pass 后不再改被审文件。
+- **完成时回填**：`verdict`（pass/needs_revision）+ `findings`（needs_revision 必 ≥1）+ `output` 三段。
+
+## 4. 硬性要求（全卡适用）
+
+1. `kind` 显式（implementation/verification/review），不得省略。
+2. `inScope` 目录带尾斜杠、工作区相对 POSIX 路径、不含默认排除路径。
+3. 验收标准两段式（做什么→跑命令→看到客观结果），每条点名测试用例，正常 + 异常分列。
+4. verify 命令本地实跑过、基线绿；evidence 四段式（命令原文/退出码/输出首行/输出末行）。
+5. 完成时 `acceptanceResults`/`commandsRun` 与合同逐条同序同文；`changedPaths` 全在 inScope。
+6. 返工新建 repair 卡（sourceTaskId 指回 failed 卡），不复活旧卡。
+7. 每张卡末尾带交付前自查清单 + 完成时回填 + 回退验证表。
+8. 成员遇恒假判据/跑不通的 verify → 停并报 captain amend，不得伪造 passed。
+
+## 5. 发卡时序
+
+1. 用户批准本任务书 → captain 建团队（成员：dev-1/dev-2/dev-3/qa-1/review-1 + 方案卡 owner）。
+2. 建 R0 方案卡（requirements，承接 PD-20261212-01，verdict=pass 收口；acceptance 含「任务书状态行已按节点更新」条）。
+3. 建 C1（依赖 R0）→ C2（依赖 C1）→ C3（依赖 C1,C2）→ C4（依赖 C1,C2,C3）→ C5（依赖 C1~C4）。
+4. 按批次串行派工；每批完成即换人。
+5. C4 全绿 + C5 pass → captain 收官（状态行翻 ✅+⏳，附时刻与提交号）→ 用户确认 → 归档。
+
+## 6. 遗留与挂账（非本任务书范围）
+
+- **中央库 #1377（挂账）**：Ignore 否决优先级组件化后续批次——V-1（MapCtorParam 构参绑定不查 Ignore）/ V-2（record 深拷贝构参不查 MapIgnore）违反修复 + U-1/U-2 统一族诊断 + U-3/U-4 全局原则章（`docs/zh-CN/explanation/ignore-priority.md`）。**触发条件：Default 批次（本任务书）收口后另开小批次开卡。**
+- **方案书 §6 未决 2 项**：诊断码具体编号（C1/C3 落卡时按登记面现状复核）、FreeSql 探针失败回退处置（触发时用户重裁）。
+
+---
+
+*本任务书照已终签方案书 PD-20261212-01 拆分（路线 A，不重新设计）；接口写死清单见 §2，各卡合同见 §3；解释性内容归模板，本任务书只写结果与要求。*

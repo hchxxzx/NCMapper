@@ -952,6 +952,8 @@ internal static partial class CodeGenerator
     /// <para>同型直连 / 隐式强转 / 非集合对（标量构造实参）均返回 false——调用方既有分支承接，
     /// 防过度拦截改变标量回归面（AC-9①）；enum-path / 双值类型元素对返回 false——逐元素管线承接
     /// （不得误伤，AC-7/AC-8）。判定序与双闸逐条对齐，防口径分叉。</para>
+    /// <para>字典形态对（任一侧字典）返回 true——两通道均无字典 K/V 转换路径，运行时侧构建期抛、
+    /// 生成侧拦截对齐（字典构参分叉修复；混合对 List↔Dict 同口径）。</para>
     /// </summary>
     /// <param name="srcPropType">源属性类型（构造器实参来源）</param>
     /// <param name="paramType">构造器参数类型</param>
@@ -962,7 +964,15 @@ internal static partial class CodeGenerator
         // 同型直连 / 隐式强转——调用方既有分支已承接，不拦截
         if (TypeRefHelpers.IsSameType(srcPropType, paramType)) return false;
         if (TypeRefHelpers.IsImplicitConvertible(srcPropType, paramType)) return false;
-        // 集合对提取失败（非集合/字典/非泛型枚举形态）＝标量对——不拦截（落既有标量回退链）
+        // 字典形态构造实参对（NCMAP049 判定域扩字典——字典构参分叉修复）：任一侧为字典即拦截。
+        // 两通道均无字典 K/V 转换路径——运行时侧 IsCtorArgConvertible 对字典对判不兼容构建期抛
+        //（MapperBase.TryBuildCollectionElementCtorArg 同批字典排除，KEY 误读崩溃边一并修复）；
+        // 生成侧对齐拦截（NCMAP049 ＋ throw），不再发射 ConvertValue<Dict,*> 直转
+        //（该形态编译通过、映射期才抛且无构造器上下文——跨通道分叉根因）。
+        // 混合对（List↔Dict）同口径：运行时侧同抛，双通道构建期失败对齐。
+        if (TypeRefHelpers.IsDictionaryType(srcPropType) || TypeRefHelpers.IsDictionaryType(paramType))
+            return true;
+        // 集合对提取失败（非集合/非泛型枚举形态）＝标量对——不拦截（落既有标量回退链）
         if (!TypeRefHelpers.TryGetCollectionElementTypes(srcPropType, paramType, out var srcElem, out var tgtElem)
             || srcElem == null || tgtElem == null) return false;
         // 双闸窄口径（与 TryBuildCollectionElementConstructorArg 同判）：① enum-path；② 双值类型。

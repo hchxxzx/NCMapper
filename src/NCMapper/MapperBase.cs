@@ -950,7 +950,8 @@ internal partial class MapperBase<TSource, TTarget> where TTarget : class
     /// ConvertValue checked 枚举语义，与列表通道逐格一致）。</para>
     /// <para>负向锁定：string→int（AC-9②，两闸均不命中）、int→string、值类型源→string 全族
     /// （string 非值类型）、class 元素对（非「标量可转换」，非 1318 缺陷域）——均返回 null，
-    /// 调用方落回既有链（不兼容照旧抛 MapConfigurationException）。同型集合直连由调用方既有分支承接。</para>
+    /// 调用方落回既有链（不兼容照旧抛 MapConfigurationException）。同型集合直连由调用方既有分支承接。
+    /// 字典形态对（任一侧字典）同样返回 null——KEY 误读防线，落既有链构建期抛出。</para>
     /// </summary>
     /// <param name="srcType">源属性类型</param>
     /// <param name="paramType">构造器参数类型</param>
@@ -962,6 +963,13 @@ internal partial class MapperBase<TSource, TTarget> where TTarget : class
     {
         // 同型直连——调用方既有分支已承接（同型集合走既有浅拷贝/复制语义，不在此拦截）
         if (srcType == paramType) return null;
+        // 字典形态排除（与生成侧 TryGetCollectionElementTypes 字典排除口径对齐——字典构参分叉修复）：
+        // 字典 GetGenericArguments()[0] 是 KEY 类型而非元素类型——不排除时 KEY 对为 enum-path 的字典对
+        //（string↔enum）会误发 List<目标KEY> 管线，Expression.New 构造器实参类型不匹配崩溃
+        //（InvalidOperationException 而非干净 MapConfigurationException）；混合对（List↔Dict）同理误读。
+        // 排除后字典涉及对落 IsCtorArgConvertible → 判不兼容 → 构建期抛出
+        //（与生成侧 NCMAP049 拦截对齐——双通道构建期失败同调）。
+        if (CollectionTypeDetector.IsDictionary(srcType) || CollectionTypeDetector.IsDictionary(paramType)) return null;
         // 集合元素提取（与 GetListExpression 口径一致：数组/泛型/接口链三档，字典排除；
         // 提取失败 = 非集合对 → 不命中）
         var sourceArg = srcType.IsArray ? srcType.GetElementType()

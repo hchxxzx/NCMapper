@@ -1108,6 +1108,150 @@ namespace NCMapper.SourceGen.Resources
             }
         }
 
+        internal static string NCMAP050_Title
+        {
+            get
+            {
+                return ResourceManager.GetString("NCMAP050_Title", resourceCulture);
+            }
+        }
+
+        internal static string NCMAP050_Message
+        {
+            get
+            {
+                return ResourceManager.GetString("NCMAP050_Message", resourceCulture);
+            }
+        }
+
+        internal static string NCMAP050_Description
+        {
+            get
+            {
+                return ResourceManager.GetString("NCMAP050_Description", resourceCulture);
+            }
+        }
+
+        internal static string NCMAP051_Title
+        {
+            get
+            {
+                return ResourceManager.GetString("NCMAP051_Title", resourceCulture);
+            }
+        }
+
+        internal static string NCMAP051_Message
+        {
+            get
+            {
+                return ResourceManager.GetString("NCMAP051_Message", resourceCulture);
+            }
+        }
+
+        internal static string NCMAP051_Description
+        {
+            get
+            {
+                return ResourceManager.GetString("NCMAP051_Description", resourceCulture);
+            }
+        }
+
+        internal static string NCMAP052_Title
+        {
+            get
+            {
+                return ResourceManager.GetString("NCMAP052_Title", resourceCulture);
+            }
+        }
+
+        internal static string NCMAP052_Message
+        {
+            get
+            {
+                return ResourceManager.GetString("NCMAP052_Message", resourceCulture);
+            }
+        }
+
+        internal static string NCMAP052_Description
+        {
+            get
+            {
+                return ResourceManager.GetString("NCMAP052_Description", resourceCulture);
+            }
+        }
+
+        internal static string NCMAP053_Title
+        {
+            get
+            {
+                return ResourceManager.GetString("NCMAP053_Title", resourceCulture);
+            }
+        }
+
+        internal static string NCMAP053_Message
+        {
+            get
+            {
+                return ResourceManager.GetString("NCMAP053_Message", resourceCulture);
+            }
+        }
+
+        internal static string NCMAP053_Description
+        {
+            get
+            {
+                return ResourceManager.GetString("NCMAP053_Description", resourceCulture);
+            }
+        }
+
+        internal static string NCMAP054_Title
+        {
+            get
+            {
+                return ResourceManager.GetString("NCMAP054_Title", resourceCulture);
+            }
+        }
+
+        internal static string NCMAP054_Message
+        {
+            get
+            {
+                return ResourceManager.GetString("NCMAP054_Message", resourceCulture);
+            }
+        }
+
+        internal static string NCMAP054_Description
+        {
+            get
+            {
+                return ResourceManager.GetString("NCMAP054_Description", resourceCulture);
+            }
+        }
+
+        internal static string NCMAP055_Title
+        {
+            get
+            {
+                return ResourceManager.GetString("NCMAP055_Title", resourceCulture);
+            }
+        }
+
+        internal static string NCMAP055_Message
+        {
+            get
+            {
+                return ResourceManager.GetString("NCMAP055_Message", resourceCulture);
+            }
+        }
+
+        internal static string NCMAP055_Description
+        {
+            get
+            {
+                return ResourceManager.GetString("NCMAP055_Description", resourceCulture);
+            }
+        }
+
         internal static string NCMAP_F02_Title
         {
             get

@@ -21,7 +21,7 @@ namespace NCMapper.SourceGen.Tests.Equivalence;
 /// 构造器不计。<c>FlattenHierarchy</c> 对实例方法实测零增量（PoC [a]），保留属无害。</para>
 /// <para><b>声明类简单名归一</b> = <c>Type.Name</c> 去 <c>`n</c> arity 后缀（四个开放泛型类的 <c>Type.Name</c>
 /// 实为 <c>FluentTypeConfig`2</c> 等）——人工子表与反射投影必须走同一归一函数，否则双向锁首跑全表假红（001 建议-3）。</para>
-/// <para><b>计数守门</b>pairs == 29 ∧ distinct 方法名 == 19 ∧ 类数 == 5（基准 = 表合计，
+/// <para><b>计数守门</b>pairs == 31 ∧ distinct 方法名 == 20 ∧ 类数 == 5（基准 = 表合计，
 /// 非本类自证派生——护栏自身不得成为下一个 A-2，001）。</para>
 /// <para><b>检出力边界（不夸大）</b>拦截新增公开方法名、既有方法换类挂载、锚点子表与公开面漂移、
 /// 能力号失效；**不拦截**既有 (类, 方法) 对上的新增重载/参数形态扩展（同名对已存在）——该形态由
@@ -39,9 +39,9 @@ public class FluentSurfaceIntegrityTests
         "NCMapper.AfterIgnore`2",
     };
 
-    // 计数守门基准（表合计：29 对 / 19 去重名 / 5 声明类）
-    private const int ExpectedPairs = 29;
-    private const int ExpectedDistinctMethodNames = 19;
+    // 计数守门基准（表合计：31 对 / 20 去重名 / 5 声明类）
+    private const int ExpectedPairs = 31;
+    private const int ExpectedDistinctMethodNames = 20;
     private const int ExpectedDeclaringTypeCount = 5;
 
     // ----------------------------------------------------------------

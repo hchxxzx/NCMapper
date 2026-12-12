@@ -152,6 +152,13 @@ internal enum ConditionShape
                 [RequiredPlaceholderTerminalRule.Id] = RequiredPlaceholderTerminalRule,
                 // 非 enum-path 集合构造实参对构建期拦截（TB-20261211-03 卡3——漏登记 = FromId 查空回落 NCMAP099）
                 [CollectionCtorPairNotConvertibleRule.Id] = CollectionCtorPairNotConvertibleRule,
+                // Default 终端诊断族（NCMAP050~055——TB-20261212-01 C1；漏登记 = FromId 查空回落 NCMAP099）
+                [DefaultValueNotConvertibleRule.Id] = DefaultValueNotConvertibleRule,
+                [DefaultVetoedByMapIgnoreRule.Id] = DefaultVetoedByMapIgnoreRule,
+                [DefaultSourceUnreachableRule.Id] = DefaultSourceUnreachableRule,
+                [DefaultSourceNotNullableRule.Id] = DefaultSourceNotNullableRule,
+                [DefaultNotConsumedInReverseRule.Id] = DefaultNotConsumedInReverseRule,
+                [EmptyAsNullRequiresStringRule.Id] = EmptyAsNullRequiresStringRule,
             };
             // Fluent 通道描述符（NCMAP_F02/F04~F08/F11~F15）注册
             DiagnosticDescriptorsFluent.Register(map);
@@ -901,6 +908,98 @@ internal enum ConditionShape
             defaultSeverity: DiagnosticSeverity.Error,
             isEnabledByDefault: true,
             description: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP049_Description), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)));
+
+        // ============ Default 终端诊断族（NCMAP050~NCMAP055）============
+        // 号段动态复核：NCMAP049 为落卡时登记面最大号（Models.cs CollectionCtorPairNotConvertibleRule），
+        // 故本族自 050 顺延。两族分列：数字族 = 特性侧（[MapDefault]），F 族 = Fluent 侧；
+        // 同维度重复 .Default() 复用既有 NCMAP_F70（不加新码——多开码撞 Check7 计数 + rules.md 双红）。
+
+        /// <summary>
+        /// NCMAP050: [MapDefault] 默认值无法归一为目标属性类型 — Error 级诊断
+        /// <para>特性侧唯一可达的归一失败形态：形参 <c>object</c> 导致常量装箱，
+        /// <c>[MapDefault(1.5)]</c> 对 <c>decimal</c> 属性可编译（装箱类型是 <c>double</c>）
+        /// 但无到 <c>decimal</c> 的隐式常量转换。Fluent 侧 <c>.Default(...)</c> 由泛型签名
+        /// 在编译期拦截同类误用，故无对应码。</para>
+        /// </summary>
+        public static readonly DiagnosticDescriptor DefaultValueNotConvertibleRule = new(
+            id: "NCMAP050",
+            title: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP050_Title), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)),
+            messageFormat: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP050_Message), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)),
+            category: "NCMapper",
+            defaultSeverity: DiagnosticSeverity.Error,
+            isEnabledByDefault: true,
+            description: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP050_Description), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)));
+
+        /// <summary>
+        /// NCMAP051: [MapIgnore] 否决 [MapDefault] — Info 级提示
+        /// <para>Ignore 优先级最高（与 MapWhen 否决同原则）：同标时 Default 不执行
+        /// （属性不被赋值），本提示让「标注了却不生效」可见；<c>OverrideIgnore</c> 不免除否决
+        /// （NCMAP022 口径——属性级 [MapIgnore] 为显式忽略）。不阻断编译。</para>
+        /// </summary>
+        public static readonly DiagnosticDescriptor DefaultVetoedByMapIgnoreRule = new(
+            id: "NCMAP051",
+            title: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP051_Title), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)),
+            messageFormat: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP051_Message), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)),
+            category: "NCMapper",
+            defaultSeverity: DiagnosticSeverity.Info,
+            isEnabledByDefault: true,
+            description: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP051_Description), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)));
+
+        /// <summary>
+        /// NCMAP052: Default 的源属性不可达 — Error 级诊断
+        /// <para>Default 需源值判空；源不可达则回退无从发射。旧形态此场景落入通用
+        /// 「属性未映射」路径，完全不体现回退被丢弃 → 显式化。</para>
+        /// </summary>
+        public static readonly DiagnosticDescriptor DefaultSourceUnreachableRule = new(
+            id: "NCMAP052",
+            title: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP052_Title), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)),
+            messageFormat: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP052_Message), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)),
+            category: "NCMapper",
+            defaultSeverity: DiagnosticSeverity.Error,
+            isEnabledByDefault: true,
+            description: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP052_Description), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)));
+
+        /// <summary>
+        /// NCMAP053: Default 死配置（源非可空值类型）— Info 级提示
+        /// <para>非可空值类型源恒有值，null 判定永不成立、回退永不触发。保持映射正常
+        /// （走常规类型转换路径），仅让死配置可见。</para>
+        /// </summary>
+        public static readonly DiagnosticDescriptor DefaultSourceNotNullableRule = new(
+            id: "NCMAP053",
+            title: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP053_Title), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)),
+            messageFormat: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP053_Message), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)),
+            category: "NCMapper",
+            defaultSeverity: DiagnosticSeverity.Info,
+            isEnabledByDefault: true,
+            description: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP053_Description), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)));
+
+        /// <summary>
+        /// NCMAP054: 反向映射不消费 Default — Warning 级诊断
+        /// <para>正向专属（§4.1 裁决）：反向回填默认值会让「显式清空实体字段为 null」
+        /// 变得不可能。与 [MapFormat] 反向跳过诊断族（NCMAP046/F67）同口径。</para>
+        /// </summary>
+        public static readonly DiagnosticDescriptor DefaultNotConsumedInReverseRule = new(
+            id: "NCMAP054",
+            title: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP054_Title), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)),
+            messageFormat: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP054_Message), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)),
+            category: "NCMapper",
+            defaultSeverity: DiagnosticSeverity.Warning,
+            isEnabledByDefault: true,
+            description: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP054_Description), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)));
+
+        /// <summary>
+        /// NCMAP055: EmptyAsNull 要求 string 目标 — Error 级诊断
+        /// <para>空串只存在于 string 目标；其他类型上该开关无可观测效果的空转，
+        /// 会静默放大声明意图 → 编译期拒绝。</para>
+        /// </summary>
+        public static readonly DiagnosticDescriptor EmptyAsNullRequiresStringRule = new(
+            id: "NCMAP055",
+            title: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP055_Title), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)),
+            messageFormat: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP055_Message), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)),
+            category: "NCMapper",
+            defaultSeverity: DiagnosticSeverity.Error,
+            isEnabledByDefault: true,
+            description: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP055_Description), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)));
     }
 
     /// <summary>
@@ -1341,6 +1440,25 @@ internal enum ConditionShape
         public string? FormatString { get; set; }
 
         /// <summary>
+        /// 是否有 Default 终端声明（[MapDefault] / Fluent .Default；false=无）
+        /// <para>与 <see cref="DefaultValue"/>/<see cref="EmptyAsNull"/> 同族承载；
+        /// 物化期透传 PropertyMappingSnapshot 同名三字段。</para>
+        /// </summary>
+        public bool HasDefault { get; set; }
+
+        /// <summary>
+        /// Default 回退常量（装箱 CLR 值；null = 无或常量本身为 null）
+        /// <para>特性侧经 <c>TypedConstant</c> 解析，Fluent 侧经常量实参解析；
+        /// 均须为编译期常量（表达式回退不在能力面内，走 [Convert]）。</para>
+        /// </summary>
+        public object? DefaultValue { get; set; }
+
+        /// <summary>
+        /// 空串是否视为 null（仅 string 目标可用；false = 只处理 null）
+        /// </summary>
+        public bool EmptyAsNull { get; set; }
+
+        /// <summary>
         /// JSON 转换标志 — 标注了 [MapProperty(IsFromJson = true)] 时为 true
         /// <para>生成代码调用 JsonConverter 完成 string ↔ 对象 转换</para>
         /// </summary>
@@ -1461,6 +1579,10 @@ internal enum ConditionShape
                    // FormatString 镜像（定案同款——不加入则
                    // 「改格式串」的增量失效漏判坐实，与 MaskType 同族）
                    && string.Equals(FormatString, other.FormatString, System.StringComparison.Ordinal)
+                   // Default 三字段镜像（增量缓存正确性——改默认值/空串开关必须触发失效）
+                   && HasDefault == other.HasDefault
+                   && Equals(DefaultValue, other.DefaultValue)
+                   && EmptyAsNull == other.EmptyAsNull
                    && IsFromJson == other.IsFromJson
                    // Fluent 注入两字段镜像（定案同款——不加入则
                    // 「改 overrideIgnore 实参/改 Direction」的增量失效漏判）
@@ -1521,6 +1643,10 @@ internal enum ConditionShape
                 hash = hash * 31 + BackConverterShape.GetHashCode();
                 hash = hash * 31 + (MaskType != null ? SymbolEqualityComparer.Default.GetHashCode(MaskType) : 0);
                 hash = hash * 31 + (FormatString != null ? System.StringComparer.Ordinal.GetHashCode(FormatString) : 0);
+                // Default 三字段镜像（与 Equals 字段集对齐）
+                hash = hash * 31 + HasDefault.GetHashCode();
+                hash = hash * 31 + (DefaultValue?.GetHashCode() ?? 0);
+                hash = hash * 31 + EmptyAsNull.GetHashCode();
                 hash = hash * 31 + IsFromJson.GetHashCode();
                 // Fluent 注入两字段镜像（与 Equals 字段集对齐）
                 hash = hash * 31 + FluentOverrideIgnore.GetHashCode();
@@ -1647,6 +1773,22 @@ internal enum ConditionShape
         public string? FormatString { get; set; }
 
         /// <summary>
+        /// 是否有 Default 终端声明（块内 [MapDefault]/Fluent Default；false=无）
+        /// <para>与 <see cref="ComposeMappingSnapshot.HasDefault"/> 同构（Compose 子映射承载）。</para>
+        /// </summary>
+        public bool HasDefault { get; set; }
+
+        /// <summary>
+        /// Default 回退常量（null = 无或常量本身为 null）
+        /// </summary>
+        public object? DefaultValue { get; set; }
+
+        /// <summary>
+        /// 空串是否视为 null（仅 string 目标可用）
+        /// </summary>
+        public bool EmptyAsNull { get; set; }
+
+        /// <summary>
         /// JSON 转换标志 — 标注了 [MapProperty(IsFromJson = true)] 时为 true（已校验值——
         /// 镜像主源值类型守卫（源/目标含非 string 值类型 → 整条丢弃））
         /// </summary>
@@ -1706,6 +1848,10 @@ internal enum ConditionShape
                    && SymbolEqualityComparer.Default.Equals(MaskType, other.MaskType)
                    // FormatString 镜像（与 PropertyMapping 口径一致）
                    && string.Equals(FormatString, other.FormatString, System.StringComparison.Ordinal)
+                   // Default 三字段镜像（与 PropertyMapping 口径一致——改默认值/开关必须触发失效）
+                   && HasDefault == other.HasDefault
+                   && Equals(DefaultValue, other.DefaultValue)
+                   && EmptyAsNull == other.EmptyAsNull
                    && IsFromJson == other.IsFromJson
                    // 条件守卫四字段镜像
                    && string.Equals(ConditionMethodRef, other.ConditionMethodRef, System.StringComparison.Ordinal)
@@ -1748,6 +1894,10 @@ internal enum ConditionShape
                 // Mask/Json 新字段镜像（与 Equals 字段集对齐）
                 hash = hash * 31 + (MaskType != null ? SymbolEqualityComparer.Default.GetHashCode(MaskType) : 0);
                 hash = hash * 31 + (FormatString != null ? System.StringComparer.Ordinal.GetHashCode(FormatString) : 0);
+                // Default 三字段镜像（与 Equals 字段集对齐）
+                hash = hash * 31 + HasDefault.GetHashCode();
+                hash = hash * 31 + (DefaultValue?.GetHashCode() ?? 0);
+                hash = hash * 31 + EmptyAsNull.GetHashCode();
                 hash = hash * 31 + IsFromJson.GetHashCode();
                 // 以下 7 项补齐 Equals 字段集（条件守卫四字段、
                 // B 形态转换器三字段）——集合以 foreach 聚合参与；null 与空组 Equals 视角

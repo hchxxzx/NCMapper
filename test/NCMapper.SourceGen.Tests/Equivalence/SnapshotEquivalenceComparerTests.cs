@@ -55,12 +55,11 @@ public class SnapshotEquivalenceComparerTests
             .Select(p => p.Name)
             .OrderBy(n => n, StringComparer.Ordinal)
             .ToList();
-
-        // PropertyMappingSnapshot: 20 init storage props + 2 expression-bodied derived (stripped)
+        // PropertyMappingSnapshot: 23 init storage props + 2 expression-bodied derived (stripped)
         // (ConditionMethodRef/ConditionMethodBody/ConditionMethodParamName/ConditionShape 4 守卫字段)
-        // (ConverterMethodBody/ConverterMethodParamTypes/ConverterMethodParamNames 3 B 形态转换器字段)
+        // (HasDefault/DefaultValue/EmptyAsNull 3 Default 三字段承载——A-27 双通道同值锚)
         // (FormatString 格式化串承载)
-        Assert.Equal(20, covered.Count);
+        Assert.Equal(23, covered.Count);
         Assert.Equal(2, stripped.Count);  // HasIndex + IsReverseWriteBack (expression-bodied derived)
 
         var coverUnionStripped = covered.ToList();

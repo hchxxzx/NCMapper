@@ -555,6 +555,10 @@ internal static partial class MappingExtractor
                 }
             }
 
+            // 检查 [MapDefault] 默认值回退（Default 终端）——采集→校验（050/055/053）→置位。
+            // 号段 050/055/053 属特性侧（数字族）；Fluent 侧镜像由 .Default 提取链发射（见 FluentExtractor）。
+            TryApplyDefaultAttribute(info, prop, sourceProp, pm, isCompose: false);
+
             // 检查 [MapWhen] 条件守卫
             // 方法在被标注属性声明类型上按名解析（单类型自足）；T1 字段值 / T2 整源按
             // "单参 == 源实体类型判整源，否则判字段值"判定（Convert 族同规则）；
@@ -800,4 +804,261 @@ internal static partial class MappingExtractor
                 });
             }
         }
+
+        /// <summary>
+        /// Default 终端采集内核（特性侧 [MapDefault]）——采集→校验→置位三段式
+        /// （镜像 [Mask]/[MapFormat] 同区形态）。
+        /// <para><b>校验顺序（不可调换）</b>：</para>
+        /// <list type="number">
+        /// <item><description><b>NCMAP051 Info</b>：[MapIgnore] 同标 → Ignore 最高优先级否决 Default
+        /// （Default 不执行、不置位），仅 Info 提示让「标注了却不生效」可见。本条不 return——
+        /// 与 [MapIgnore] 的 continue 并行不悖（该属性本就不会建 pm，Info 先行记录）。</description></item>
+        /// <item><description><b>NCMAP055 Error</b>：<c>EmptyAsNull=true</c> 但目标非 string → 拒绝声明
+        /// （空串只存在于 string 目标，开关在别处是无可观测效果的空转）。</description></item>
+        /// <item><description><b>NCMAP050 Error</b>：形参 <c>object</c> 导致常量装箱，须「可隐式常量转换归一」
+        /// 到目标属性类型；归一失败（如 <c>[MapDefault(1.5)]</c> 对 <c>decimal</c>）→ 拒绝声明。
+        /// 这是特性侧唯一可达的归一失败形态（Fluent 侧泛型签名由编译器保证，无对应码）。</description></item>
+        /// <item><description><b>NCMAP053 Info</b>：源属性非可空值类型 → Default 恒不触发（死配置），
+        /// 只提示不拒绝（映射照常走类型转换路径）。</description></item>
+        /// </list>
+        /// <para>校验通过 → 置位 <c>HasDefault/DefaultValue/EmptyAsNull</c> 三字段
+        /// （与 Fluent .Default 填同一组字段——双通道共用发射内核的承载前提）。</para>
+        /// <para>源不可达由调用方在 <c>sourceProp == null</c> 分支单独处理（NCMAP052——本内核只处理
+        /// 「源可达」的形态，无源场景的 Default 语义无从判定）。</para>
+        /// </summary>
+        /// <param name="info">映射信息（诊断收集）</param>
+        /// <param name="prop">目标属性（[MapDefault] 承载位）</param>
+        /// <param name="sourceProp">源属性（可空判定与归一基准）</param>
+        /// <param name="pm">属性映射（置位目标）</param>
+        /// <param name="isCompose">true = Compose 子源通道（源属性来自子源，诊断口径一致）</param>
+        internal static void TryApplyDefaultAttribute(MappingInfo info, IPropertySymbol prop,
+            IPropertySymbol? sourceProp, PropertyMapping pm, bool isCompose)
+        {
+            var defaultAttr = prop.GetAttributes().FirstOrDefault(a =>
+                AttrSymbolCache.DisplayName(a.AttributeClass) == AttributeNames.MapDefault);
+            if (defaultAttr == null || defaultAttr.ConstructorArguments.Length < 1) return;
+
+            // ① NCMAP051 Info：[MapIgnore] 同标 → Ignore 否决 Default（不置位）
+            if (prop.GetAttributes().Any(a =>
+                AttrSymbolCache.DisplayName(a.AttributeClass) == AttributeNames.MapIgnore))
+            {
+                info.Diagnostics.Add(new DiagnosticInfo
+                {
+                    Descriptor = DiagnosticDescriptors.DefaultVetoedByMapIgnoreRule,
+                    Args = new object[] { prop.Name },
+                    Location = prop.Locations.FirstOrDefault(),
+                });
+                return;
+            }
+
+            // EmptyAsNull 命名属性（bool，编译期常量）
+            var emptyAsNull = defaultAttr.NamedArguments
+                .Any(kv => kv.Key == "EmptyAsNull" && kv.Value.Value is true);
+
+            // ② NCMAP055 Error：EmptyAsNull 仅 string 目标可用
+            if (emptyAsNull && prop.Type.SpecialType != SpecialType.System_String)
+            {
+                info.Diagnostics.Add(new DiagnosticInfo
+                {
+                    Descriptor = DiagnosticDescriptors.EmptyAsNullRequiresStringRule,
+                    Args = new object[] { prop.Name, prop.Type.ToDisplayString() },
+                    Location = prop.Locations.FirstOrDefault(),
+                });
+                return;
+            }
+
+            // ③ NCMAP050 Error：常量归一（object 形参装箱 → 须可隐式常量转换到目标类型）
+            var defaultValue = ResolveDefaultConstant(defaultAttr.ConstructorArguments[0]);
+            if (!IsDefaultConstantConvertible(defaultValue, prop.Type))
+            {
+                info.Diagnostics.Add(new DiagnosticInfo
+                {
+                    Descriptor = DiagnosticDescriptors.DefaultValueNotConvertibleRule,
+                    Args = new object[]
+                    {
+                        prop.Name,
+                        FormatDefaultConstantForDiagnostic(defaultValue, defaultAttr.ConstructorArguments[0]),
+                        defaultValue?.GetType().Name ?? "null",
+                        prop.Type.ToDisplayString(),
+                    },
+                    Location = prop.Locations.FirstOrDefault(),
+                });
+                return;
+            }
+
+            // ④ NCMAP053 Info：源非可空值类型 → Default 恒不触发（死配置，只提示）
+            if (sourceProp != null && sourceProp.Type.IsValueType
+                && !IsNullableValueTypeSymbol(sourceProp.Type))
+            {
+                info.Diagnostics.Add(new DiagnosticInfo
+                {
+                    Descriptor = DiagnosticDescriptors.DefaultSourceNotNullableRule,
+                    Args = new object[] { prop.Name, sourceProp.Type.ToDisplayString() },
+                    Location = prop.Locations.FirstOrDefault(),
+                });
+            }
+
+            // 校验通过 → 三字段置位（双通道同承载）
+            pm.HasDefault = true;
+            pm.DefaultValue = defaultValue;
+            pm.EmptyAsNull = emptyAsNull;
+        }
+
+        /// <summary>
+        /// [MapDefault] 构造实参解析为 CLR 常量值（编译期常量语义）。
+        /// <para>特性实参为 <see cref="TypedConstant"/>：<c>IsNull</c> → null；
+        /// 基元/string/枚举 → <c>Value</c> 直取；枚举以底层整数值承载（发射端按目标枚举类型回铸）。
+        /// 非编译期常量形态（数组/typeof 等）返回 null（归一校验会拒绝，走 NCMAP050）。</para>
+        /// </summary>
+        private static object? ResolveDefaultConstant(TypedConstant arg)
+        {
+            if (arg.IsNull) return null;
+            if (arg.Kind == TypedConstantKind.Enum)
+                return arg.Value; // 底层整数值；发射端按目标枚举类型回铸
+            if (arg.Kind == TypedConstantKind.Primitive)
+                return arg.Value;
+            return null;
+        }
+
+        /// <summary>
+        /// Default 常量是否可「隐式常量转换归一」到目标属性类型。
+        /// <para>判据（与 C# 常量转换口径同构）：</para>
+        /// <list type="bullet">
+        /// <item>null → 目标须引用类型或 <see cref="Nullable{T}"/>（并集语义：无法装箱到非可空值类型）。</item>
+        /// <item>目标为 <see cref="Nullable{T}"/> → 按底层类型 T 判定后放行（<c>.Default(0)</c> 对 <c>int?</c>）。</item>
+        /// <item>目标为枚举 → 常量须为枚举符号本身或整数（<c>[MapDefault(Status.Unknown)]</c> 的 Value 是枚举成员，
+        /// Roslyn 对非 const 枚举值给出 <see cref="TypedConstantKind.Primitive"/>+底层值）。</item>
+        /// <item>其余 → <c>Equals(目标类型, 常量类型)</c> 或 <c>TypeConverter.IsImplicitConvertible(常量类型, 目标类型)</c>。</item>
+        /// </list>
+        /// <para>反例（本判据应拒）：<c>[MapDefault(1.5)]</c> 对 <c>decimal</c>——<c>double</c> → <c>decimal</c>
+        /// 无<b>隐式常量</b>转换（C# 语言层面需显式转换或 <c>m</c> 后缀）。</para>
+        /// </summary>
+        private static bool IsDefaultConstantConvertible(object? value, ITypeSymbol targetType)
+        {
+            if (value == null)
+                return !targetType.IsValueType || IsNullableValueTypeSymbol(targetType);
+
+            // Nullable<T> 目标：按底层类型判定
+            var effectiveTarget = IsNullableValueTypeSymbol(targetType)
+                ? ((INamedTypeSymbol)targetType).TypeArguments[0]
+                : targetType;
+
+            // 枚举目标：常量承载为底层整数或枚举成员
+            if (effectiveTarget.TypeKind == TypeKind.Enum)
+            {
+                if (value.GetType().IsEnum) return true;
+                return value is sbyte or byte or short or ushort or int or uint or long or ulong;
+            }
+
+            // string 目标
+            if (effectiveTarget.SpecialType == SpecialType.System_String)
+                return value is string;
+
+            // 基元/结构目标：同类型或用既有隐式转换表判定
+            var valueType = value.GetType();
+            var targetSpecial = effectiveTarget.SpecialType;
+            if (targetSpecial == SpecialType.None) return false;
+
+            if (MatchesSpecialType(valueType, targetSpecial)) return true;
+
+            // 数值常量隐式拓宽（int 常量 → long 等）；double → decimal 不在此列（C# 无隐式常量转换）
+            return IsImplicitNumericWidening(valueType, targetSpecial);
+        }
+
+        /// <summary>CLR 类型是否等于指定 <see cref="SpecialType"/>（值类型归一比对）</summary>
+        private static bool MatchesSpecialType(Type valueType, SpecialType target) => target switch
+        {
+            SpecialType.System_Boolean => valueType == typeof(bool),
+            SpecialType.System_Char => valueType == typeof(char),
+            SpecialType.System_SByte => valueType == typeof(sbyte),
+            SpecialType.System_Byte => valueType == typeof(byte),
+            SpecialType.System_Int16 => valueType == typeof(short),
+            SpecialType.System_UInt16 => valueType == typeof(ushort),
+            SpecialType.System_Int32 => valueType == typeof(int),
+            SpecialType.System_UInt32 => valueType == typeof(uint),
+            SpecialType.System_Int64 => valueType == typeof(long),
+            SpecialType.System_UInt64 => valueType == typeof(ulong),
+            SpecialType.System_Single => valueType == typeof(float),
+            SpecialType.System_Double => valueType == typeof(double),
+            SpecialType.System_Decimal => valueType == typeof(decimal),
+            SpecialType.System_String => valueType == typeof(string),
+            SpecialType.System_Object => true,
+            _ => false,
+        };
+
+        /// <summary>
+        /// 数值常量的隐式拓宽判定（C# 常量转换的隐式数值转换子集；<b>不含</b>浮点→decimal）。
+        /// <para>收紧理由：<c>double</c> → <c>decimal</c> 在 C# 中是显式转换，C# 常量表达式亦无隐式通路
+        /// （<c>decimal d = 1.5;</c> 编译失败，须 <c>1.5m</c>），故须拒（NCMAP050 的正例形态）。</para>
+        /// </summary>
+        private static bool IsImplicitNumericWidening(Type source, SpecialType target)
+        {
+            var src = System.Type.GetTypeCode(source);
+            return (src, target) switch
+            {
+                (TypeCode.SByte, SpecialType.System_Int16) => true,
+                (TypeCode.SByte, SpecialType.System_Int32) => true,
+                (TypeCode.SByte, SpecialType.System_Int64) => true,
+                (TypeCode.SByte, SpecialType.System_Single) => true,
+                (TypeCode.SByte, SpecialType.System_Double) => true,
+                (TypeCode.Byte, SpecialType.System_Int16) => true,
+                (TypeCode.Byte, SpecialType.System_UInt16) => true,
+                (TypeCode.Byte, SpecialType.System_Int32) => true,
+                (TypeCode.Byte, SpecialType.System_UInt32) => true,
+                (TypeCode.Byte, SpecialType.System_Int64) => true,
+                (TypeCode.Byte, SpecialType.System_UInt64) => true,
+                (TypeCode.Byte, SpecialType.System_Single) => true,
+                (TypeCode.Byte, SpecialType.System_Double) => true,
+                (TypeCode.Int16, SpecialType.System_Int32) => true,
+                (TypeCode.Int16, SpecialType.System_Int64) => true,
+                (TypeCode.Int16, SpecialType.System_Single) => true,
+                (TypeCode.Int16, SpecialType.System_Double) => true,
+                (TypeCode.UInt16, SpecialType.System_Int32) => true,
+                (TypeCode.UInt16, SpecialType.System_UInt32) => true,
+                (TypeCode.UInt16, SpecialType.System_Int64) => true,
+                (TypeCode.UInt16, SpecialType.System_UInt64) => true,
+                (TypeCode.UInt16, SpecialType.System_Single) => true,
+                (TypeCode.UInt16, SpecialType.System_Double) => true,
+                (TypeCode.Int32, SpecialType.System_Int64) => true,
+                (TypeCode.Int32, SpecialType.System_Single) => true,
+                (TypeCode.Int32, SpecialType.System_Double) => true,
+                (TypeCode.Int32, SpecialType.System_Decimal) => true, // int 常量 → decimal 为隐式（C# 规范）
+                (TypeCode.UInt32, SpecialType.System_Int64) => true,
+                (TypeCode.UInt32, SpecialType.System_UInt64) => true,
+                (TypeCode.UInt32, SpecialType.System_Single) => true,
+                (TypeCode.UInt32, SpecialType.System_Double) => true,
+                (TypeCode.UInt32, SpecialType.System_Decimal) => true,
+                (TypeCode.Int64, SpecialType.System_Single) => true,
+                (TypeCode.Int64, SpecialType.System_Double) => true,
+                (TypeCode.Int64, SpecialType.System_Decimal) => true,
+                (TypeCode.UInt64, SpecialType.System_Single) => true,
+                (TypeCode.UInt64, SpecialType.System_Double) => true,
+                (TypeCode.UInt64, SpecialType.System_Decimal) => true,
+                (TypeCode.Single, SpecialType.System_Double) => true,
+                (TypeCode.Char, SpecialType.System_UInt16) => true,
+                (TypeCode.Char, SpecialType.System_Int32) => true,
+                (TypeCode.Char, SpecialType.System_UInt32) => true,
+                (TypeCode.Char, SpecialType.System_Int64) => true,
+                (TypeCode.Char, SpecialType.System_UInt64) => true,
+                (TypeCode.Char, SpecialType.System_Single) => true,
+                (TypeCode.Char, SpecialType.System_Double) => true,
+                (TypeCode.Char, SpecialType.System_Decimal) => true,
+                _ => false,
+            };
+        }
+
+        /// <summary>[MapDefault] 实参的诊断显示形态（<c>[MapDefault(1.5)]</c> → "1.5"）</summary>
+        private static string FormatDefaultConstantForDiagnostic(object? value, TypedConstant arg)
+        {
+            if (arg.IsNull) return "null";
+            if (value == null) return "null";
+            return value is string s
+                ? "\"" + s + "\""
+                : Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture) ?? "";
+        }
+
+        /// <summary>类型符号是否 <see cref="Nullable{T}"/></summary>
+        private static bool IsNullableValueTypeSymbol(ITypeSymbol type)
+            => type is INamedTypeSymbol named
+               && named.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T;
 }

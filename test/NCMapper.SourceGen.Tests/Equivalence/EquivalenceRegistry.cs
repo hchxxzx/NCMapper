@@ -112,6 +112,12 @@ internal static class EquivalenceRegistry
         // ④锚点解析失败 × 源侧成功（O1 窄口径「锚点无 [Convert] 才读源侧」）——
         // 同 fixture 追加 [EqPair("A-26")] 方法承载，不新增登记（计数断言 25/24A/1B/0C 不变））
         new("A-26", "ConvertSourceSide", "EquivalenceTests.ConvertSourceSide.cs", ChannelSupport.Both),
+        // A-27 DefaultTerminal 新增（Default 终端双通道等价化——
+        // 特性 [MapDefault] 与 Fluent .Default 填同一组快照字段
+        // HasDefault/DefaultValue/EmptyAsNull，共用同一发射内核 GenerateDefaultAssignment。
+        // 等价 fixture EquivalenceTests.Default.cs，第十三批能力登记；四档 × 两形态
+        // （基元/string/enum/null；string 档追加 emptyAsNull 形态）。计数断言 26/25A/1B/0C）
+        new("A-27", "DefaultTerminal", "EquivalenceTests.Default.cs", ChannelSupport.Both),
 
         // ---- B class: Fluent-only (single-channel exclusive) ----
         // NoAutoMatch 迁入 A-25（特性侧 [MapNoAutoMatch] 落地，

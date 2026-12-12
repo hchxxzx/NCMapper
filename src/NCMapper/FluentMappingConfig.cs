@@ -327,6 +327,38 @@ public class MemberHead<TSource, TTarget, TProp>
     public MemberConfig<TSource, TTarget, TProp> Format(string format, bool overrideIgnore = false) => new();
 
     /// <summary>
+    /// 默认值回退（Default 终端）— 源字段为 null 时目标字段落 <paramref name="defaultValue"/>；
+    /// 源非 null 时照常赋源值（语义镜像特性侧 <c>[MapDefault]</c>，两通道共用同一发射内核）。
+    /// <para><b>类型约束由泛型签名保证</b>：<typeparamref name="TProp"/> 已由
+    /// <see cref="FluentTypeConfig{TSource,TTarget}.Member{TProp}"/> 锚定为目标字段类型，
+    /// 实参须可隐式转换为该类型——可隐式归一即合法（目标 <c>int?</c> + <c>.Default(0)</c> 允许），
+    /// 归一失败由编译器直接拦截（故 Fluent 侧无「归一失败」诊断码）。</para>
+    /// <para><b>空串口径</b>：默认只处理 null，空串不回退（与 <c>??</c> 语义一致）。
+    /// <paramref name="emptyAsNull"/>=true 时空串也回退到常量——<b>仅 string 目标可用</b>，
+    /// 非 string 目标误用报 NCMAP055（编译期拦截）。「空」只认 <c>""</c>，
+    /// 不扩展到纯空格 / 字面 <c>"null"</c>。</para>
+    /// <para><b>组合次序（候选 B）</b>：先变换（Convert/Format/Mask/FromJson）、结果为 null 才回退；
+    /// <see cref="MapWhen(System.Func{TProp,bool})"/> 守卫在外层——条件假时整个属性不赋值
+    /// （Default 亦不生效）。与 <see cref="Ignore()"/> 天然互斥（Ignore 返回独唱终态，无本方法）。</para>
+    /// <para><b>边界</b>：同字段重复 <c>.Default()</c> 报 NCMAP_F70（同维度重复，非静默 last-wins）；
+    /// 反向映射不消费本声明（正向专属，报 NCMAP054）；深拷贝不消费；
+    /// 源属性非可空时本声明恒不触发（NCMAP053 Info 提示死配置）；
+    /// <c>overrideIgnore</c> 可豁免<b>全局</b>忽略清单，但不豁免属性级 <c>[MapIgnore]</c>。</para>
+    /// <para><b>投影</b>：积极路线——翻译为 <c>CASE WHEN</c>，不触发 AsDto 降级；
+    /// Compose 场景（FromSource 块内）为保证默认值必生效，该属性走二步映射降级。</para>
+    /// <para>本类型与既有 Fluent 终端一致，仅作为编译期源生成器扫描的语法锚点——所有方法
+    /// 不做任何运行时工作。</para>
+    /// </summary>
+    /// <param name="defaultValue">回退常量（编译期常量；须可隐式转换到目标字段类型）</param>
+    /// <param name="emptyAsNull">true = 空串也回退到常量（仅 string 目标）；默认 false = 只处理 null</param>
+    /// <param name="overrideIgnore">true = 全局忽略命中该字段时豁免；默认 false</param>
+    /// <returns>字段"配置"对象（继承对级——回到外层）</returns>
+    public MemberConfig<TSource, TTarget, TProp> Default(
+        TProp defaultValue,
+        bool emptyAsNull = false,
+        bool overrideIgnore = false) => new();
+
+    /// <summary>
     /// JSON 字符串展开 — 迁移自旧 <c>FromJson&lt;TProp&gt;(dest)</c>（#7）
     /// <para>语义镜像特性侧 <c>[MapProperty(IsFromJson = true)]</c>：源侧 string 属性经
     /// <see cref="NCMapper.JsonConverter"/> 反序列化为目标复杂类型字段（正向 string→对象；
@@ -599,6 +631,38 @@ public class MemberConfig<TSource, TTarget, TProp> : FluentTypeConfig<TSource, T
     /// <param name="overrideIgnore">true = 全局忽略命中该字段时豁免；默认 false</param>
     /// <returns>this（字段"配置"段——可继续叠加或回到外层）</returns>
     public MemberConfig<TSource, TTarget, TProp> Format(string format, bool overrideIgnore = false) => new();
+
+    /// <summary>
+    /// 默认值回退（Default 终端）— 源字段为 null 时目标字段落 <paramref name="defaultValue"/>；
+    /// 源非 null 时照常赋源值（语义镜像特性侧 <c>[MapDefault]</c>，两通道共用同一发射内核）。
+    /// <para><b>类型约束由泛型签名保证</b>：<typeparamref name="TProp"/> 已由
+    /// <see cref="FluentTypeConfig{TSource,TTarget}.Member{TProp}"/> 锚定为目标字段类型，
+    /// 实参须可隐式转换为该类型——可隐式归一即合法（目标 <c>int?</c> + <c>.Default(0)</c> 允许），
+    /// 归一失败由编译器直接拦截（故 Fluent 侧无「归一失败」诊断码）。</para>
+    /// <para><b>空串口径</b>：默认只处理 null，空串不回退（与 <c>??</c> 语义一致）。
+    /// <paramref name="emptyAsNull"/>=true 时空串也回退到常量——<b>仅 string 目标可用</b>，
+    /// 非 string 目标误用报 NCMAP055（编译期拦截）。「空」只认 <c>""</c>，
+    /// 不扩展到纯空格 / 字面 <c>"null"</c>。</para>
+    /// <para><b>组合次序（候选 B）</b>：先变换（Convert/Format/Mask/FromJson）、结果为 null 才回退；
+    /// <see cref="MapWhen(System.Func{TProp,bool})"/> 守卫在外层——条件假时整个属性不赋值
+    /// （Default 亦不生效）。与 <see cref="Ignore()"/> 天然互斥（Ignore 返回独唱终态，无本方法）。</para>
+    /// <para><b>边界</b>：同字段重复 <c>.Default()</c> 报 NCMAP_F70（同维度重复，非静默 last-wins）；
+    /// 反向映射不消费本声明（正向专属，报 NCMAP054）；深拷贝不消费；
+    /// 源属性非可空时本声明恒不触发（NCMAP053 Info 提示死配置）；
+    /// <c>overrideIgnore</c> 可豁免<b>全局</b>忽略清单，但不豁免属性级 <c>[MapIgnore]</c>。</para>
+    /// <para><b>投影</b>：积极路线——翻译为 <c>CASE WHEN</c>，不触发 AsDto 降级；
+    /// Compose 场景（FromSource 块内）为保证默认值必生效，该属性走二步映射降级。</para>
+    /// <para>本类型与既有 Fluent 终端一致，仅作为编译期源生成器扫描的语法锚点——所有方法
+    /// 不做任何运行时工作。</para>
+    /// </summary>
+    /// <param name="defaultValue">回退常量（编译期常量；须可隐式转换到目标字段类型）</param>
+    /// <param name="emptyAsNull">true = 空串也回退到常量（仅 string 目标）；默认 false = 只处理 null</param>
+    /// <param name="overrideIgnore">true = 全局忽略命中该字段时豁免；默认 false</param>
+    /// <returns>字段"配置"对象（继承对级——回到外层）</returns>
+    public MemberConfig<TSource, TTarget, TProp> Default(
+        TProp defaultValue,
+        bool emptyAsNull = false,
+        bool overrideIgnore = false) => new();
 
     /// <summary>
     /// JSON 字符串展开 — 语义/源侧契约同

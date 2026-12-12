@@ -153,6 +153,11 @@ namespace NCMapper.SourceGen
                 // 格式化串物化（符号态 PropertyMapping.FormatString → 值态快照；
                 // 发射端条件发射——null 不落产物行）
                 FormatString = pm.FormatString,
+                // Default 三字段物化（符号态 → 值态；双通道同承载——
+                // 特性 [MapDefault] 与 Fluent .Default 填同一组字段）
+                HasDefault = pm.HasDefault,
+                DefaultValue = pm.DefaultValue,
+                EmptyAsNull = pm.EmptyAsNull,
                 IsFromJson = pm.IsFromJson,
                 // 条件守卫四字段物化（承载联动面——Fluent/特性双侧同字段，
                 // 符号态 PropertyMapping → 值态 PropertyMappingSnapshot；SourceIgnoreDirection 同款通道）
@@ -191,6 +196,11 @@ namespace NCMapper.SourceGen
                 // 下游只见值对象"）：符号态 ComposePropertyMapping.FormatString 过出口即丢，
                 // 漏物化 = Compose 场景格式化静默失效且无诊断
                 FormatString = cm.FormatString,
+                // Compose Default 三字段物化（同铁律：符号态过出口即丢——漏物化 =
+                // 块内 Default 静默失效；消费面 = RuntimeComposeMapping.HasDefault 的降级判定）
+                HasDefault = cm.HasDefault,
+                DefaultValue = cm.DefaultValue,
+                EmptyAsNull = cm.EmptyAsNull,
                 IsFromJson = cm.IsFromJson,
                 // 块内 MapWhen 条件守卫四字段物化
                 // （发射落点 = Update_{Sub}_To_{Target} 赋值层）

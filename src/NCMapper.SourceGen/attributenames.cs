@@ -100,6 +100,13 @@ internal static class AttributeNames
     /// （IsMappingAttributeClass）/ 运行时反射腿（RuntimeSnapshotStore.IsNoAutoMatch 纯反射腿））
     /// </summary>
     public const string MapNoAutoMatch = "NCMapper.Attributes.MapNoAutoMatchAttribute";
+
+    /// <summary>
+    /// [MapDefault] 特性全名（属性级默认值回退——Default 终端特性侧形态；
+    /// 消费点：NCMAP019 家族清单（IsMappingAttributeClass）/ NCMAP022 矛盾谓词面 /
+    /// OverrideIgnore 采集面 / 提取链采集与归一校验 / 反向不消费诊断）
+    /// </summary>
+    public const string MapDefault = "NCMapper.Attributes.MapDefaultAttribute";
 }
 
 /// <summary>

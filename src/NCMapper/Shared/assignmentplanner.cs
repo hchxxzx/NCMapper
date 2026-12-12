@@ -259,6 +259,32 @@ internal static class AssignmentPlanner
         if (hasConvertUsing && isToDto)
             return new AssignmentPlan(AssignmentKind.ConvertUsing);
 
+        // 5.5 Default 终端判定（正向专属，插在变换族之后、类型形态决策之前）
+        // 语义：源 null → 落常量；源非 null → 照常赋源值。
+        // **次序（候选 B：先变换、结果为 null 才回退）**：
+        // 上方 ConvertUsing / Format / Mask 命中时先行返回其自身 Kind（变换优先）；
+        // 未命中变换的 Default 在此产 Default Kind，由 DefaultStrategy 渲染
+        // 「(变换结果) == null ? 常量 : (变换结果)」——目标同时标 [Convert] 时由
+        // DefaultStrategy 内调 BuildConverterValue 组合（变换在内、回退在外），
+        // 保证「先变换、结果为 null 才回退」与生成侧同序。
+        // 方向门：**正向专属**——反向不消费（属性照常按类型转换写回），生成侧报 NCMAP054。
+        // 承载侧锚门：特性锚（与 Convert/Mask/Format 同口径——Fluent 对不消费 [MapDefault]）。
+        // 源可空门：源属性须可空/引用类型才可能为 null；非可空值类型源 → 恒不触发，
+        // 降级为普通类型形态决策（生成侧报 NCMAP053 Info 提示死配置）。
+        if (isToDto
+            && sourceItem != null
+            && RuntimeAnchorGate.HasAttributeAnchor(targetItem.DeclaringType!))
+        {
+            var defaultAttrForPlan = PropertyIgnoreChecker.GetMapDefaultAttribute(targetItem);
+            if (defaultAttrForPlan != null
+                && IsSourceNullableForDefault(sourceItem.PropertyType)
+                // EmptyAsNull 仅 string 目标可用（生成侧 NCMAP055 编译期拦截；运行时理论路径不消费）
+                && (!defaultAttrForPlan.EmptyAsNull || targetItem.PropertyType == typeof(string)))
+            {
+                return new AssignmentPlan(AssignmentKind.Default);
+            }
+        }
+
         // 6. 无源属性且无 ConvertUsing → Skip
         if (sourceItem == null)
             return new AssignmentPlan(AssignmentKind.Skip);
@@ -368,6 +394,15 @@ internal static class AssignmentPlanner
         // 3-10. 类型形态决策（复用 PlanTypeShape）
         return PlanTypeShape(sourcePropType, targetPropType, isFromJson, crossTableFromSource, isConvertedFromConvertUsing: false);
     }
+
+    /// <summary>
+    /// 源属性类型是否「可能为 null」——Default 终端的可触发前置条件。
+    /// <para>引用类型（含 string）与 <see cref="Nullable{T}"/> 可为 null；
+    /// 非可空值类型恒有值，Default 永不触发（生成侧 NCMAP053 Info 提示死配置）。
+    /// 与生成侧 <c>MappingSnapshotBuilder</c> 的 Default 源可空判定同口径。</para>
+    /// </summary>
+    private static bool IsSourceNullableForDefault(Type sourceType)
+        => !sourceType.IsValueType || Nullable.GetUnderlyingType(sourceType) != null;
 
     /// <summary>
     /// 源属性类型是否满足 IFormattable 约束

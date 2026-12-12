@@ -123,7 +123,7 @@ namespace NCMapper.SourceGen.Tests.Equivalence;
 /// <see cref="SelfProof19_SelfFileExclusion_IsLoadBearing"/> 每次运行实测（<b>本注不写死命中数</b>）。</para>
 /// </para>
 ///
-/// <para><b>台账首态（已订正）</b>：全量 57 行（Fluent 面 46 + 属性面 11）现<b>全部为实锚</b>——
+    /// <para><b>台账首态（已订正）</b>：全量 59 行（Fluent 面 48 + 属性面 11）现<b>全部为实锚</b>——
 /// 缺口行已由（Fluent 面 8 行）与（属性面 7 行）补齐，常量
 /// <see cref="ExpectedUncoveredRowsAtFirstRun"/> 已归零（0）。<b>历史</b>：建立册首态曾为 15 行
 /// （8 签名 + 7 属性）显式未覆盖标记 <see cref="UncoveredMarker"/>，以「先证红」形态承载缺口；
@@ -179,6 +179,9 @@ public class SignatureCoverageIntegrityTests
         ("MemberConfig", "Format", "0|[String]", "test/NCMapper.SourceGen.Tests/Equivalence/EquivalenceTests.MemberCombination.cs::A24_FromPlusFormat_AttributeChannel_Matches_FluentChannel", 15, @"\.Format\s*[(<]"),
         ("MemberConfig", "FromJson", "0|[]", "test/NCMapper.SourceGen.Tests/Equivalence/EquivalenceTests.MemberCombination.cs::A24_FromPlusFromJson_AttributeChannel_Matches_FluentChannel", 13, @"\.FromJson\s*[(<]"),
         ("MemberConfig", "MapTree", "0|[]", "test/NCMapper.SourceGen.Tests/Fluent/FluentMemberConfigSegmentCoverageTests.cs::MapTree_ConfigSegment_EmitsRecursion", 16, @"\.MapTree\s*[(<]"),
+        // A-27 Default 终端（成员配置段形态）——MinCount = 实际行使方法数：
+        // DefaultTerminalTests 的 member-chain 用例 + EquivalenceTests.Default.cs 的等价对
+        ("MemberConfig", "Default", "0|[^2]", "test/NCMapper.SourceGen.Tests/DefaultTerminalTests.cs::null_source_falls_back_to_constant", 4, @"\.Default\s*[(<]"),
         ("MemberConfig", "MapWhen", "0|[Func<^2,Boolean>]", "test/NCMapper.SourceGen.Tests/Equivalence/EquivalenceTests.MemberCombination.cs::A24_FromPlusMapWhen_AttributeChannel_Matches_FluentChannel", 42, @"\.MapWhen\s*[(<]"),
         ("MemberConfig", "MapWhen", "1|[Func<!0,Boolean>]", "test/NCMapper.SourceGen.Tests/Fluent/FluentMemberFoolProofTests.cs::", 42, @"\.MapWhen\s*[(<]"),
         ("MemberConfig", "Mask", "1|[]", "test/NCMapper.SourceGen.Tests/Equivalence/EquivalenceTests.MemberCombination.cs::A24_FromPlusMask_AttributeChannel_Matches_FluentChannel", 114, @"\.Mask\s*[(<]"),
@@ -198,6 +201,9 @@ public class SignatureCoverageIntegrityTests
         ("MemberHead", "Ignore", "0|[Direction]", "test/NCMapper.Tests/Runtime/FluentRuntimeIgnoreIndexPathTests.cs::", 35, @"\.Ignore\s*[(<]"),
         ("MemberHead", "Ignore", "0|[]", "test/NCMapper.Tests/Runtime/FluentRuntimeIgnoreIndexPathTests.cs::", 35, @"\.Ignore\s*[(<]"),
         ("MemberHead", "MapTree", "0|[]", "test/NCMapper.SourceGen.Tests/Fluent/FluentFamilyCoverageTests.cs::", 16, @"\.MapTree\s*[(<]"),
+        // A-27 Default 终端（成员链头形态）——与 MemberConfig 行分列（跨面两行不得共享 CountPattern，
+        // 故本行 Pattern 携 MemberHead 链上下文 `.Member(...)` 前置）
+        ("MemberHead", "Default", "0|[^2]", "test/NCMapper.SourceGen.Tests/DefaultTerminalTests.cs::non_null_source_takes_source_value", 3, @"\.Member\s*\([^)]*\)\s*\.Default\s*[(<]"),
         ("MemberHead", "MapWhen", "0|[Func<^2,Boolean>]", "test/NCMapper.SourceGen.Tests/Fluent/FluentMemberCombinationTests.cs::", 42, @"\.MapWhen\s*[(<]"),
         ("MemberHead", "MapWhen", "1|[Func<!0,Boolean>]", "test/NCMapper.SourceGen.Tests/Fluent/FluentMemberCombinationTests.cs::", 42, @"\.MapWhen\s*[(<]"),
         ("MemberHead", "Mask", "1|[]", "test/NCMapper.SourceGen.Tests/Equivalence/EquivalenceTests.Mask.cs::", 114, @"\.Mask\s*[(<]"),
@@ -323,7 +329,7 @@ public class SignatureCoverageIntegrityTests
     };
 
     // 计数守门基准（非自证派生——护栏自身不得成为下一个「自证恒绿」载体）。
-    private const int ExpectedFluentSignatureRows = 46;
+    private const int ExpectedFluentSignatureRows = 48;
     private const int ExpectedAttributeRows = 11;
     private const int ExpectedOrmTerminalRows = 80;
 
@@ -465,7 +471,7 @@ public class SignatureCoverageIntegrityTests
         Assert.True(failures.Count == 0, "台账完整性判据 FAILED:\n" + string.Join("\n", failures));
     }
 
-    /// <summary>计数守门：台账 = 46 签名 + 11 属性 + 80 ORM 终端 + 方言面实产行，且形态键集与扫描面<b>双向双射</b>。</summary>
+    /// <summary>计数守门：台账 = 48 签名 + 11 属性 + 80 ORM 终端 + 方言面实产行，且形态键集与扫描面<b>双向双射</b>。</summary>
     [Fact]
     public void SignatureCoverage_CountGate_And_ShapeKeyBijection()
     {
@@ -690,7 +696,7 @@ public class SignatureCoverageIntegrityTests
         Assert.Equal(11, failures.Count(f => f.Contains("STALE") && f.Contains("MapDefaultsAttribute.")));
     }
 
-    /// <summary>自证 ⑩：Fluent 面扫描面清空（部分 vacuous）→ 46 行孤儿台账 STALE 红——防反射口径漂移致签名面台账漂移。</summary>
+    /// <summary>自证 ⑩：Fluent 面扫描面清空（部分 vacuous）→ 48 行孤儿台账 STALE 红——防反射口径漂移致签名面台账漂移。</summary>
     [Fact]
     public void SelfProof10_EmptyFluentSurface_FluentRowsStale()
     {
@@ -709,7 +715,7 @@ public class SignatureCoverageIntegrityTests
             SignatureCoverageRows);
 
         Assert.DoesNotContain(failures, f => f.Contains("VACUOUS"));
-        Assert.Equal(46, failures.Count(f => f.Contains("STALE")));
+        Assert.Equal(48, failures.Count(f => f.Contains("STALE")));
     }
 
     /// <summary>自证 ⑪：锚点 method 段为空 = 仅文件存在性弱校验（契约固化——不因空段误报 ANCHOR）。</summary>

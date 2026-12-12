@@ -168,6 +168,10 @@ public class EqualityConservationTests
                 new Mutation("MaskType", () => typeB),
                 // FormatString 变异行（守恒面新增字段——改格式串触发失效）
                 new Mutation("FormatString", () => "yyyy-MM-dd"),
+                // Default 终端三字段变异行（A-27——改默认值/开关必须触发失效）
+                new Mutation("HasDefault", () => true),
+                new Mutation("DefaultValue", () => (object)18),
+                new Mutation("EmptyAsNull", () => true),
                 new Mutation("IsFromJson", () => true),
                 new Mutation("FluentOverrideIgnore", () => true),
                 new Mutation("FluentIgnoreDirection", () => 1),
@@ -222,6 +226,10 @@ public class EqualityConservationTests
                 new Mutation("MaskType", () => typeB),
                 // FormatString 变异行（Compose 符号态守恒面）
                 new Mutation("FormatString", () => "N2"),
+                // Default 终端三字段变异行（Compose 符号态——A-27 块内承载）
+                new Mutation("HasDefault", () => true),
+                new Mutation("DefaultValue", () => (object)"anon"),
+                new Mutation("EmptyAsNull", () => true),
                 new Mutation("IsFromJson", () => true),
                 new Mutation("ConditionMethodRef", () => "a::b"),
                 new Mutation("ConditionMethodBody", () => "body"),
@@ -249,6 +257,9 @@ public class EqualityConservationTests
                 ConverterShape = ConverterShape.T1SingleValue,
                 MaskType = null,
                 FormatString = null,
+                HasDefault = false,
+                DefaultValue = null,
+                EmptyAsNull = false,
                 IsFromJson = false,
                 ConditionMethodRef = null,
                 ConditionMethodBody = null,
@@ -273,6 +284,10 @@ public class EqualityConservationTests
                 new Mutation("MaskType", () => MakeTypeRef("T:mask")),
                 // FormatString 变异行（pm 值态守恒面）
                 new Mutation("FormatString", () => "yyyy-MM-dd"),
+                // Default 终端三字段变异行（pm 值态——A-27 双通道承载）
+                new Mutation("HasDefault", () => true),
+                new Mutation("DefaultValue", () => (object)18),
+                new Mutation("EmptyAsNull", () => true),
                 new Mutation("IsFromJson", () => true),
                 new Mutation("ConditionMethodRef", () => "a::b"),
                 new Mutation("ConditionMethodBody", () => "body"),
@@ -298,6 +313,9 @@ public class EqualityConservationTests
                 ConverterShape = ConverterShape.T1SingleValue,
                 MaskType = null,
                 FormatString = null,
+                HasDefault = false,
+                DefaultValue = null,
+                EmptyAsNull = false,
                 IsFromJson = false,
                 ConditionMethodRef = null,
                 ConditionMethodBody = null,
@@ -320,6 +338,10 @@ public class EqualityConservationTests
                 new Mutation("MaskType", () => MakeTypeRef("T:mask")),
                 // FormatString 变异行（Compose 值态守恒面）
                 new Mutation("FormatString", () => "D"),
+                // Default 终端三字段变异行（Compose 值态——A-27 块内承载）
+                new Mutation("HasDefault", () => true),
+                new Mutation("DefaultValue", () => (object)"anon"),
+                new Mutation("EmptyAsNull", () => true),
                 new Mutation("IsFromJson", () => true),
                 new Mutation("ConditionMethodRef", () => "a::b"),
                 new Mutation("ConditionMethodBody", () => "body"),

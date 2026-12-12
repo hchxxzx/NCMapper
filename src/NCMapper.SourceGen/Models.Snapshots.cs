@@ -692,6 +692,27 @@ namespace NCMapper.SourceGen
         public string? FormatString { get; init; }
 
         /// <summary>
+        /// 是否有 Default 终端声明（[MapDefault] / Fluent .Default；false=无）
+        /// <para>发射端条件发射——false 时不落产物行（字节不变门）。
+        /// 与 <see cref="DefaultValue"/>/<see cref="EmptyAsNull"/> 三者同族承载。</para>
+        /// </summary>
+        public bool HasDefault { get; init; }
+
+        /// <summary>
+        /// Default 回退常量（[MapDefault(常量)] / Fluent .Default(常量)；
+        /// 快照四处之主链值态；null = 无或常量本身为 null）
+        /// <para>值携带口径：特性侧经 <c>TypedConstant</c> 解析为 CLR 值（基元/string/枚举/null）；
+        /// Fluent 侧经 lambda/常量实参解析。发射端由 <c>BuildDefaultFallbackLiteral</c>
+        /// 单点渲染为目标类型字面量。</para>
+        /// </summary>
+        public object? DefaultValue { get; init; }
+
+        /// <summary>
+        /// 空串是否视为 null（仅 string 目标可用；false = 只处理 null，默认口径）
+        /// </summary>
+        public bool EmptyAsNull { get; init; }
+
+        /// <summary>
         /// 是否标注 [MapProperty(IsFromJson=true)]（JSON 反序列化形态）
         /// </summary>
         public bool IsFromJson { get; init; }
@@ -755,6 +776,11 @@ namespace NCMapper.SourceGen
                    && Equals(MaskType, other.MaskType)
                    // FormatString 镜像（增量缓存正确性——改格式串必须触发失效）
                    && string.Equals(FormatString, other.FormatString, StringComparison.Ordinal)
+                   // Default 三字段镜像（增量缓存正确性——改默认值/开关必须触发失效；
+                   // 漏此三行 → 默认值不同的快照被判等 → 生成期陈旧复用，测试红兜不住）
+                   && HasDefault == other.HasDefault
+                   && Equals(DefaultValue, other.DefaultValue)
+                   && EmptyAsNull == other.EmptyAsNull
                    && IsFromJson == other.IsFromJson
                    // 条件守卫四字段镜像（HasMask 三件套同款
                    // 增量缓存正确性：改谓词（方法组/内联体）必须触发失效）
@@ -796,6 +822,11 @@ namespace NCMapper.SourceGen
                 hash = hash * 31 + ConverterShape.GetHashCode();
                 hash = hash * 31 + (MaskType?.GetHashCode() ?? 0);
                 hash = hash * 31 + (FormatString != null ? StringComparer.Ordinal.GetHashCode(FormatString) : 0);
+                // Default 三字段镜像（与 Equals 字段集对齐——漏此项哈希分布与 Equals 不一致，
+                // 缓存正确性与命中率双损；与 HasDefault 语义位配套）
+                hash = hash * 31 + HasDefault.GetHashCode();
+                hash = hash * 31 + (DefaultValue?.GetHashCode() ?? 0);
+                hash = hash * 31 + EmptyAsNull.GetHashCode();
                 hash = hash * 31 + IsFromJson.GetHashCode();
                 // 条件守卫四字段镜像（与 Equals 字段集对齐）
                 hash = hash * 31 + (ConditionMethodRef != null ? StringComparer.Ordinal.GetHashCode(ConditionMethodRef) : 0);
@@ -943,6 +974,23 @@ namespace NCMapper.SourceGen
         public string? FormatString { get; init; }
 
         /// <summary>
+        /// 是否有 Default 终端声明（块内 [MapDefault]/Fluent Default；false=无）
+        /// <para>与 <see cref="PropertyMappingSnapshot.HasDefault"/> 同构（Compose 子映射承载）；
+        /// 物化期由块内声明的 Default 槽/特性采集填值。</para>
+        /// </summary>
+        public bool HasDefault { get; init; }
+
+        /// <summary>
+        /// Default 回退常量（null = 无或常量本身为 null）
+        /// </summary>
+        public object? DefaultValue { get; init; }
+
+        /// <summary>
+        /// 空串是否视为 null（仅 string 目标可用）
+        /// </summary>
+        public bool EmptyAsNull { get; init; }
+
+        /// <summary>
         /// 是否标注 [MapProperty(IsFromJson=true)]（JSON 反序列化形态；
         /// 已校验镜像通道：值类型守卫通过）
         /// </summary>
@@ -1000,6 +1048,10 @@ namespace NCMapper.SourceGen
                    && Equals(MaskType, other.MaskType)
                    // FormatString 镜像（与 PropertyMappingSnapshot 口径一致）
                    && string.Equals(FormatString, other.FormatString, StringComparison.Ordinal)
+                   // Default 三字段镜像（与 PropertyMappingSnapshot 口径一致——增量缓存正确性）
+                   && HasDefault == other.HasDefault
+                   && Equals(DefaultValue, other.DefaultValue)
+                   && EmptyAsNull == other.EmptyAsNull
                    && IsFromJson == other.IsFromJson
                    // 条件守卫四字段镜像
                    && string.Equals(ConditionMethodRef, other.ConditionMethodRef, StringComparison.Ordinal)
@@ -1031,6 +1083,10 @@ namespace NCMapper.SourceGen
                 // Mask/Json 新字段镜像（与 Equals 字段集对齐）
                 hash = hash * 31 + (MaskType?.GetHashCode() ?? 0);
                 hash = hash * 31 + (FormatString != null ? StringComparer.Ordinal.GetHashCode(FormatString) : 0);
+                // Default 三字段镜像（与 Equals 字段集对齐）
+                hash = hash * 31 + HasDefault.GetHashCode();
+                hash = hash * 31 + (DefaultValue?.GetHashCode() ?? 0);
+                hash = hash * 31 + EmptyAsNull.GetHashCode();
                 hash = hash * 31 + IsFromJson.GetHashCode();
                 // 条件守卫四字段镜像（与 Equals 字段集对齐）
                 hash = hash * 31 + (ConditionMethodRef != null ? StringComparer.Ordinal.GetHashCode(ConditionMethodRef) : 0);

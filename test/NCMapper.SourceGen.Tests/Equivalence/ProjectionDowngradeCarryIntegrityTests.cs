@@ -45,7 +45,7 @@ public class ProjectionDowngradeCarryIntegrityTests
             $"IProjectionPolicy 实现特性缺少投影降级承载登记行: [{string.Join(", ", missing)}]——新增影响投影能力的特性必须同步登记（DegradationDetectorBase.ClassifyUntranslatableDeclaration/特性扫描双消费）");
         Assert.True(stale.Count == 0,
             $"承载登记表存在已退役特性行: [{string.Join(", ", stale)}]");
-        Assert.Equal(12, mechanical.Count); // 20261010-005 后 12 实现（Mask/ConvertUsing/MapProperty/MapFrom/MapIgnore/ConvertBackUsing/BeforeMapping/AfterMapping/MapWhen/MapSubclass/MapFormat/MapNoAutoMatch——计数链条 6→8（008）→9（009）→10（010）→11（20260929-001）→12（20261010-005））
+        Assert.Equal(13, mechanical.Count); // 20261212-001 后 13 实现（Mask/ConvertUsing/MapProperty/MapFrom/MapIgnore/ConvertBackUsing/BeforeMapping/AfterMapping/MapWhen/MapSubclass/MapFormat/MapNoAutoMatch/MapDefault——计数链条 6→8（008）→9（009）→10（010）→11（20260929-001）→12（20261010-005）→13（20261212-001 Default 终端，RequiresDowngrade=false 正路线 CASE WHEN））
     }
 
     /// <summary>门禁②：登记的 Fluent 承载路径于 RuntimePropertyMapping 反射可达；对级承载路径于 RuntimeMapperMetadata 反射可达。</summary>

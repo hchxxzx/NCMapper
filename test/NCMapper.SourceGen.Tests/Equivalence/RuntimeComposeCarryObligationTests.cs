@@ -30,7 +30,14 @@ public class RuntimeComposeCarryObligationTests
         "ConverterMethodParamNames",
         "ConverterMethodParamTypes",
         "ConverterShape",
+        // A-27 Default 终端块内承载三字段（Compose 块内 [MapDefault] / Fluent Default）——
+        // 五关联点已同批同步：SnapshotFieldRegistry（Compared 三行）/ SnapshotEquivalenceComparer
+        // （CompareComposeMapping 三比较）/ SnapshotMetadataEmitter（EmitComposeMapping 条件发射）/
+        // Models.Snapshots 类型 Equals+GetHashCode / Materialize 物化传递
+        "DefaultValue",
+        "EmptyAsNull",
         "FormatString",
+        "HasDefault",
         "HasIndex",
         "IsFromJson",
         "MaskType",

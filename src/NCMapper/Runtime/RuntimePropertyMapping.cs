@@ -50,6 +50,25 @@ public sealed class RuntimePropertyMapping
     public string? MaskTypeName { get; init; }
 
     /// <summary>
+    /// 默认值回退承载（[MapDefault]/Fluent Default；false=无）
+    /// <para>消费面：降级判定（Default 为积极路线，主 AsDto 不降级——本字段仅作可观测承载）
+    /// 与运行时反射腿的特性查询短路（HasDefault=false 时不查 MapDefaultAttribute）。</para>
+    /// </summary>
+    public bool HasDefault { get; init; }
+
+    /// <summary>
+    /// 默认值回退常量（映射对级；null = 无或常量本身为 null）
+    /// <para>emit 端条件发射——HasDefault=false 时不落产物行（字节不变门）。</para>
+    /// </summary>
+    public object? DefaultValue { get; init; }
+
+    /// <summary>
+    /// 空串是否视为 null（[MapDefault(EmptyAsNull=true)]/Fluent .Default(emptyAsNull:true)）
+    /// <para>仅 string 目标可用；false = 只处理 null（默认口径）。emit 端条件发射。</para>
+    /// </summary>
+    public bool EmptyAsNull { get; init; }
+
+    /// <summary>
     /// 映射对级格式化承载（[MapFormat]/Fluent Format 的格式串文本；null=无）
     /// <para>
     /// 唯一真实消费方为降级判定（DegradationDetectorBase.ClassifyUntranslatableDeclaration 读"Format"分类）；

@@ -325,7 +325,64 @@ internal static class SnapshotMetadataEmitter
             }
         }
 
+        // pm 级 Default 承载（[MapDefault] / Fluent .Default——双通道同字段）。
+        // 条件发射（与 FormatString/ConditionMethodRef 同口径）：HasDefault=false 不落行，
+        // 无 Default 声明的映射对产物逐字节不变（字节不变门）。
+        // DefaultValue 的 object? 常量为编译期常量——按 CLR 类型渲染字面量（不引入运行时反射；
+        // 枚举按目标枚举类型回铸，与发射内核 BuildDefaultFallbackLiteral 同口径）。
+        if (pm.HasDefault)
+        {
+            sb.AppendLine("                        HasDefault = true,");
+            if (pm.DefaultValue != null)
+            {
+                sb.AppendLine($"                        DefaultValue = {RenderDefaultValueLiteral(pm.DefaultValue, pm.Target.Type)},");
+            }
+            if (pm.EmptyAsNull)
+            {
+                sb.AppendLine("                        EmptyAsNull = true,");
+            }
+        }
+
         sb.AppendLine("                    },");
+    }
+
+    /// <summary>
+    /// 快照 DefaultValue 字段的 object 字面量渲染（RuntimePropertyMapping.DefaultValue 为 object?）。
+    /// <para>要点：字面量必须**装箱为 object**（字段类型是 object?），故枚举/数值/字符串均按
+    /// 其 CLR 类型渲染后作为 object 实参——C# 隐式装箱即可（无需显式 cast）；
+    /// 枚举按目标枚举类型回铸（快照存底层整数，与发射内核 BuildDefaultFallbackLiteral 同口径）。</para>
+    /// <para>空字符串等边界值由 <see cref="SourceGenEscape.Literal"/> 统一转义。</para>
+    /// </summary>
+    private static string RenderDefaultValueLiteral(object value, TypeRef targetType)
+    {
+        // 可空目标剥到可空性后判定枚举（与发射内核同判据）
+        var bareTarget = TypeRefHelpers.IsNullableValueType(targetType)
+            ? TypeRefHelpers.GetUnderlyingType(targetType)!
+            : targetType;
+
+        if (bareTarget.EnumMembers is { Count: > 0 })
+        {
+            return $"({bareTarget.FullName})({Convert.ToString(value, CultureInfo.InvariantCulture)})";
+        }
+
+        return value switch
+        {
+            bool b => b ? "true" : "false",
+            string s => SourceGenEscape.Literal(s),
+            char c => $"'\\u{(int)c:X4}'",
+            float f => f.ToString("R", CultureInfo.InvariantCulture) + "f",
+            double d => d.ToString("R", CultureInfo.InvariantCulture) + "d",
+            decimal m => m.ToString(CultureInfo.InvariantCulture) + "m",
+            long l => l.ToString(CultureInfo.InvariantCulture) + "L",
+            ulong ul => ul.ToString(CultureInfo.InvariantCulture) + "UL",
+            uint ui => ui.ToString(CultureInfo.InvariantCulture) + "U",
+            int i => i.ToString(CultureInfo.InvariantCulture),
+            short sh => $"(short){sh.ToString(CultureInfo.InvariantCulture)}",
+            ushort us => $"(ushort){us.ToString(CultureInfo.InvariantCulture)}",
+            byte by => $"(byte){by.ToString(CultureInfo.InvariantCulture)}",
+            sbyte sbv => $"(sbyte){sbv.ToString(CultureInfo.InvariantCulture)}",
+            _ => SourceGenEscape.Literal(value.ToString() ?? ""),
+        };
     }
 
     /// <summary>
@@ -363,6 +420,21 @@ internal static class SnapshotMetadataEmitter
         {
             // netstandard2.0 string.IsNullOrEmpty 无 [NotNullWhen]（:193 同型——模式匹配收窄）
             sb.AppendLine($"                        ConditionMethodRef = {SourceGenEscape.Literal(cmWhenRef)},");
+        }
+        // Compose 侧 Default 承载（块内 [MapDefault]/Fluent Default；条件发射同主源口径）。
+        // 消费面 = Compose 循环降级判定（见 RuntimeComposeMapping.HasDefault 注释）——
+        // 降级是唯一保证「Default 必生效、不静默忽略」的形态。
+        if (cm.HasDefault)
+        {
+            sb.AppendLine("                        HasDefault = true,");
+            if (cm.DefaultValue != null)
+            {
+                sb.AppendLine($"                        DefaultValue = {RenderDefaultValueLiteral(cm.DefaultValue, cm.Target.Type)},");
+            }
+            if (cm.EmptyAsNull)
+            {
+                sb.AppendLine("                        EmptyAsNull = true,");
+            }
         }
         sb.AppendLine("                    },");
     }

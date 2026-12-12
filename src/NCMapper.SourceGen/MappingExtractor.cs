@@ -1807,7 +1807,8 @@ namespace NCMapper.SourceGen;
             var fqn = attrClass.ToDisplayString();
             // （接入面 b）：MapFormat 纳入家族清单；
             // （D2 承接）：MapNoAutoMatch 纳入（现 12 项，含 MapFrom）
-            // 漏改 = 无锚 [MapNoAutoMatch] 不被编译期拦截、标注静默无效
+            // （Default 终端）：MapDefault 纳入（现 13 项，含 MapFrom）——漏改 = 无锚
+            // [MapDefault] 不被编译期拦截、标注静默无效（重演 REQ-20261207-10 缺陷族）
             return fqn == AttributeNames.MapFrom
                 || fqn == AttributeNames.MapProperty
                 || fqn == AttributeNames.MapIgnore
@@ -1819,7 +1820,8 @@ namespace NCMapper.SourceGen;
                 || fqn == AttributeNames.AfterMapping
                 || fqn == AttributeNames.MapWhen
                 || fqn == AttributeNames.MapFormat
-                || fqn == AttributeNames.MapNoAutoMatch;
+                || fqn == AttributeNames.MapNoAutoMatch
+                || fqn == AttributeNames.MapDefault;
         }
 
         /// <summary>类型（含其属性成员）是否标注映射特性——类级特性 + 属性成员特性

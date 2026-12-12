@@ -604,23 +604,32 @@ internal static partial class CodeGenerator
                     // 表达式列表上下文无法 if 化/局部变量承载，三元形态—— 风险点②）
                     // 1318（TB-20261210-01 C2）：集合→集合 enum-path 元素对 → 逐元素转换管线
                     //（三发射点之一·顶层 record 主路，AC-7 载体；漏改本处即 AC-7 变红）
+                    string rawArg;
                     if (TryBuildCollectionElementConstructorArg(pm.Source!.Type, param.Type, srcAccess) is { } collArg)
                     {
-                        ctorArgs.Add(ApplyWhenToConstructorArg(pm, collArg, param.Type));
+                        rawArg = collArg;
                     }
                     else if (srcPropType == paramType)
-                        ctorArgs.Add(ApplyWhenToConstructorArg(pm, $"{srcAccess}", param.Type));
+                        rawArg = $"{srcAccess}";
                     else if (TypeRefHelpers.IsImplicitConvertible(pm.Source!.Type, param.Type))
-                        ctorArgs.Add(ApplyWhenToConstructorArg(pm, $"({paramType}){srcAccess}", param.Type));
+                        rawArg = $"({paramType}){srcAccess}";
                     else if (IsCollectionCtorPairNotConvertible(pm.Source!.Type, param.Type))
                     {
                         // NCMAP049 构建期拦截（三发射点之一）：集合对但元素对双闸均不命中 →
                         // 发诊断＋发射 throw（不再发射 ConvertValue 集合直转；标量对不拦截，落下方回退臂）
                         ReportCollectionCtorPairNotConvertible(ctx, mapping, pm.Source!.Name, pm.Source!.Type, param.Name, param.Type);
-                        ctorArgs.Add(ApplyWhenToConstructorArg(pm, BuildCollectionCtorPairThrowArg(mapping, pm.Source!.Name, pm.Source!.Type, param.Name, param.Type), param.Type));
+                        rawArg = BuildCollectionCtorPairThrowArg(mapping, pm.Source!.Name, pm.Source!.Type, param.Name, param.Type);
                     }
                     else
-                        ctorArgs.Add(ApplyWhenToConstructorArg(pm, $"NCMapper.TypeConvertHelper.ConvertValue<{srcPropType}, {paramType}>({srcAccess})!", param.Type));
+                        rawArg = $"NCMapper.TypeConvertHelper.ConvertValue<{srcPropType}, {paramType}>({srcAccess})!";
+
+                    // Default 终端（[MapDefault] / Fluent .Default）——构造器实参是**表达式上下文**，
+                    // 用三元形态承载「取值链为 null → 回退常量」，与赋值层同序（变换在内、回退在外）。
+                    // 共用 BuildDefaultFallbackLiteral 常量单点 + BuildDefaultTernaryExpr 三元单点。
+                    if (pm.HasDefault)
+                        rawArg = BuildDefaultTernaryExprForCtor(pm, rawArg, param.Type);
+
+                    ctorArgs.Add(ApplyWhenToConstructorArg(pm, rawArg, param.Type));
 
                     matched = true;
                     break;
@@ -1248,6 +1257,22 @@ internal static partial class CodeGenerator
         // 均在 Source 判空之后）；BuildSourceAccess 前置 Source 非空，null 直传转换器分支
         // （BuildStaticConverterCall fieldAccess=null → default 字面量承载）
         var srcAccess = pm.Source != null ? BuildSourceAccess(pm) : null;
+        var expr = RenderInitOnlyBaseExpr(pm, plan, srcAccess);
+        if (expr == null) return null;
+        // Default 终端（[MapDefault] / Fluent .Default）——init-only 初始化器为**表达式上下文**
+        // （对象初始化器成员无法 if 化），用三元形态承载「变换结果 null → 回退常量」；
+        // 与赋值层 GenerateDefaultAssignment 同源同序（先变换、结果为 null 才回退），
+        // 常量渲染共用 BuildDefaultFallbackLiteral 单点。
+        // 位置在基础表达式求出**之后**包裹：保证变换在内、回退在外（候选 B）。
+        return pm.HasDefault ? BuildDefaultTernaryExpr(pm, expr) : expr;
+    }
+
+    /// <summary>
+    /// init-only 基础表达式渲染（Default 包裹前的「取值链」本体）——按 <see cref="InitOnlyExprPlan"/>
+    /// 分派纯渲染，语义与改造前逐行等价（拆分只为让 Default 包裹成为单点后置动作）。
+    /// </summary>
+    private static string? RenderInitOnlyBaseExpr(PropertyMappingSnapshot pm, InitOnlyExprPlan plan, string? srcAccess)
+    {
         switch (plan.Kind)
         {
             case InitOnlyExprKind.SameTypeDirect:
@@ -1636,6 +1661,18 @@ internal static partial class CodeGenerator
 
     private static void GenerateSinglePropertyAssignment(StringBuilder sb, PropertyMappingSnapshot pm, string indent, Dictionary<TypeRef, string> typeNameMap, string methodSuffix = "", MappingSnapshot? mapping = null, GenerationContext? ctx = null, string? srcAccessOverride = null)
     {
+        // Default 终端（[MapDefault] / Fluent .Default）——**共用发射内核**：
+        // 双通道填同一组快照字段（HasDefault/DefaultValue/EmptyAsNull），本分支是唯一发射点。
+        // 位置必须最先：Default 是最外层兜底（候选 B「先变换、结果为 null 才回退」——
+        // 变换（Convert/Format）在内、回退在外），故须在下方 [Convert] 优先分支**之前**拦截。
+        // .MapWhen 守卫由 EmitGuardedSinglePropertyAssignment 在**外层**包裹 → 条件假时整段不执行
+        // （属性不赋值、Default 亦不生效，语义正确）。
+        if (pm.HasDefault && pm.Source != null)
+        {
+            GenerateDefaultAssignment(sb, pm, indent, methodSuffix, srcAccessOverride);
+            return;
+        }
+
         // [Convert] 自定义转换器 — 优先于所有其他转换路径
         // 必须最先判断：pm.Source 可能为 null!（[Convert] 无匹配源属性场景，
         // 如 UserDetailDto.FullName），此时不能访问 pm.Source!.Type
@@ -1839,6 +1876,213 @@ internal static partial class CodeGenerator
             sb.AppendLine($"{indent}dst.{SourceGenEscape.Identifier(pm.Target.Name)} = NCMapper.TypeConvertHelper.ConvertValue<{srcPropType}, {tgtPropType}>({srcAccess2})!;");
         }
     }
+
+    /// <summary>
+    /// <b>Default 终端共用发射内核</b>——<c>[MapDefault]</c> 与 Fluent <c>.Default()</c> 的<b>唯一</b>发射点。
+    /// <para><b>为什么是"共用"</b>：两通道只在提取链分叉（特性采集 vs Fluent 声明），
+    /// 到快照层已汇流为同一组字段（<c>HasDefault/DefaultValue/EmptyAsNull</c>）。
+    /// 本内核只读快照、不区分通道——这就是 A-27 双通道等价的<b>结构性保证</b>：
+    /// 删掉本内核任一分支，两通道会同时失效（变异验证即以此取证）。</para>
+    /// <para><b>组合次序（候选 B）</b>：先变换、结果为 null 才回退。本内核先按既有变换链
+    /// 求出「取值表达式」（有 [Convert] 时即转换器调用结果，有 [MapFormat] 时即格式化结果），
+    /// 再对该结果判空并落回退常量。变换结果本身恒非 null 时（如 string 目标格式化），
+    /// 仍保留 null 判定（格式化输入 null → 输出 null，回退仍应生效）。</para>
+    /// <para><b>空串口径</b>：默认只判 null（与 <c>??</c> 一致，空串不回退）；
+    /// <c>EmptyAsNull=true</c>（仅 string 目标，NCMAP055 已保证）时叠加 <c>== ""</c>。只认 <c>""</c>，
+    /// 不扩展到纯空格 / 字面 <c>"null"</c>。</para>
+    /// <para><b>回退常量渲染</b>：编译期字面量（<see cref="BuildDefaultFallbackLiteral"/>）——
+    /// 不引入运行时装箱/反射，AOT 安全。枚举常量按目标枚举类型回铸（快照存底层整数）。</para>
+    /// <para><b>局部变量承载</b>：取值链先落 <c>var __default_src_&lt;Prop&gt;</c> 一次求值，
+    /// 判空与赋值共用——避免三元两支各调一次转换器/格式化（值语义不变，副作用不重复）。</para>
+    /// </summary>
+    /// <param name="sb">产物缓冲</param>
+    /// <param name="pm">属性映射（HasDefault=true，Source 非 null）</param>
+    /// <param name="indent">缩进</param>
+    /// <param name="methodSuffix">方法后缀（Mask 字段命名用）</param>
+    /// <param name="srcAccessOverride">源访问覆盖（MapWhen T1 局部变量承载）</param>
+    private static void GenerateDefaultAssignment(StringBuilder sb, PropertyMappingSnapshot pm, string indent,
+        string methodSuffix, string? srcAccessOverride)
+    {
+        var propName = SourceGenEscape.Identifier(pm.Target.Name);
+        var tgtTypeName = pm.Target.Type.FullName;
+        var localName = $"__default_src_{SanitizeIdentifier(pm.Target.Name)}";
+        var effectiveSrcType = GetEffectiveSourceType(pm)!;
+
+        // ---- ① 取值链（变换在内）----
+        string valueExpr;
+        // [Convert] 优先（与下方常规分支同序：Convert 优先于所有其他转换路径）
+        if (pm.ConverterDeclaringType != null)
+        {
+            var srcAccess = srcAccessOverride ?? BuildSourceAccess(pm);
+            valueExpr = BuildStaticConverterCall(pm.ConverterDeclaringType, pm.ConverterMethodName!,
+                pm.ConverterShape, srcAccess, "src");
+        }
+        // [MapFormat] 格式化（目标 string 且源 IFormattable——与既有 Format 分支同判据）
+        else if (pm.FormatString != null
+            && pm.Target.Type.SpecialType == SpecialType.System_String
+            && GenerationPreparation.IsFormattableTypeRef(effectiveSrcType))
+        {
+            var srcAccess = srcAccessOverride ?? BuildSourceAccess(pm);
+            valueExpr = BuildFormattedAssignment(srcAccess, pm.FormatString!,
+                IsNullableFormattedAccess(effectiveSrcType), IsEnumFormattedSource(effectiveSrcType));
+        }
+        // 无变换：直接取源值（类型转换由下方转换动作承接）
+        else
+        {
+            valueExpr = srcAccessOverride ?? BuildSourceAccess(pm);
+        }
+
+        sb.AppendLine($"{indent}var {localName} = {valueExpr};");
+        sb.AppendLine($"{indent}if ({localName} == null{(pm.EmptyAsNull ? $" || {localName} == \"\"" : "")})");
+        sb.AppendLine($"{indent}{{");
+
+        // 脱敏字段名（Default + Mask 组合：回退常量同样进脱敏链路——否则常量明文透出）
+        string? maskFieldName = pm.MaskType != null
+            ? BuildMaskFieldName(pm.Target.ContainingType?.SimpleName ?? "Anon", methodSuffix, pm.Target.Name)
+            : null;
+
+        // ---- ② 回退分支：编译期常量 ----
+        var fallback = BuildDefaultFallbackLiteral(pm.DefaultValue, pm.Target.Type);
+        sb.AppendLine($"{indent}    {BuildDefaultStore(pm, propName, fallback, maskFieldName)}");
+        sb.AppendLine($"{indent}}}");
+        sb.AppendLine($"{indent}else");
+        sb.AppendLine($"{indent}{{");
+
+        // ---- ③ 非空分支：落取值（必要时按既有类型适配动作补转换）----
+        var valueType = pm.ConverterDeclaringType != null
+            // 转换器返回目标类型（三字段模板已含目标侧）；格式化恒 string
+            ? pm.Target.Type
+            : pm.FormatString != null ? pm.Target.Type : effectiveSrcType;
+        var assignExpr = localName;
+        if (!TypeRefHelpers.IsSameType(valueType, pm.Target.Type))
+        {
+            // 复用既有类型适配：隐式可转 → 显式 cast；否则 ConvertValue 兜底（与常规分支口径一致）
+            assignExpr = TypeRefHelpers.IsImplicitConvertible(valueType, pm.Target.Type)
+                ? $"({tgtTypeName}){localName}"
+                : $"NCMapper.TypeConvertHelper.ConvertValue<{valueType.FullName}, {tgtTypeName}>({localName})!";
+        }
+        sb.AppendLine($"{indent}    {BuildDefaultStore(pm, propName, assignExpr, maskFieldName)}");
+        sb.AppendLine($"{indent}}}");
+    }
+
+    /// <summary>
+    /// Default 落值语句单点（两分支共用）——<c>dst.Prop = value;</c>，
+    /// 带 <c>[Mask]</c> 时改 <c>dst.Prop = maskField.Mask(value);</c>
+    /// （回退常量与非空取值同经脱敏链路，避免常量明文透出）。
+    /// </summary>
+    /// <param name="pm">属性映射（取脱敏对象信息）</param>
+    /// <param name="propName">已转义的目标属性名</param>
+    /// <param name="valueExpr">落值表达式</param>
+    /// <param name="maskFieldName">脱敏字段名（null = 无脱敏）</param>
+    /// <returns>完整赋值语句文本（含分号）</returns>
+    private static string BuildDefaultStore(PropertyMappingSnapshot pm, string propName,
+        string valueExpr, string? maskFieldName)
+        => maskFieldName != null
+            ? $"dst.{BuildMaskedAssignment(pm.Target.Name, maskFieldName, valueExpr)};"
+            : $"dst.{propName} = {valueExpr};";
+
+    /// <summary>
+    /// <b>Default 回退常量的编译期字面量渲染</b>——共用发射内核的常量单点。
+    /// <para>快照承载装箱 <c>object?</c>（特性侧 <c>TypedConstant.Value</c> / Fluent 侧常量求值，
+    /// 枚举已落底层整数）→ 按目标类型渲染 C# 字面量，避免运行时装箱与反射（AOT 友好）。</para>
+    /// <list type="bullet">
+    /// <item><c>null</c> → 引用类型/E<a cref="Nullable{T}"/> 用 <c>null</c>；非可空值类型用 <c>default(T)</c>。</item>
+    /// <item>string → 转义字面量；char → <c>'\xNNNN'</c> 规避转义歧义。</item>
+    /// <item>bool → <c>true</c>/<c>false</c>（并降级为小写，C# 关键字）。</item>
+    /// <item>数值 → InvariantCulture 文本 + 目标类型后缀（<c>m</c>/<c>f</c>/<c>d</c>/<c>L</c>/<c>UL</c>）；
+    /// 目标为 <c>Nullable&lt;T&gt;</c> 时剥到 T 再取后缀（可空提升由赋值隐式完成）。</item>
+    /// <item>枚举目标 → <c>(TargetEnum)N</c> 显式回铸（值来自快照底层整数）。</item>
+    /// </list>
+    /// </summary>
+    /// <param name="value">快照承载的装箱常量</param>
+    /// <param name="targetType">目标属性类型引用</param>
+    /// <returns>C# 字面量文本</returns>
+    private static string BuildDefaultFallbackLiteral(object? value, TypeRef targetType)
+    {
+        // 可空目标剥到可空性（Nullable<T> → T；引用类型注解不影响字面量）
+        var bareTarget = TypeRefHelpers.IsNullableValueType(targetType)
+            ? TypeRefHelpers.GetUnderlyingType(targetType)!
+            : targetType;
+
+        if (value == null)
+        {
+            return bareTarget.IsValueType
+                ? $"default({bareTarget.FullName})"
+                : TypeRefHelpers.NullLiteralFor(targetType);
+        }
+
+        // 枚举目标：快照存底层整数 → 按目标枚举回铸
+        if (bareTarget.EnumMembers is { Count: > 0 })
+        {
+            return $"({bareTarget.FullName})({Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture)})";
+        }
+
+        return value switch
+        {
+            bool b => b ? "true" : "false",
+            string s => SourceGenEscape.Literal(s),
+            char c => $"'\\u{(int)c:X4}'",
+            float f => f.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + "f",
+            double d => d.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + "d",
+            decimal m => m.ToString(System.Globalization.CultureInfo.InvariantCulture) + "m",
+            long l => l.ToString(System.Globalization.CultureInfo.InvariantCulture) + "L",
+            ulong ul => ul.ToString(System.Globalization.CultureInfo.InvariantCulture) + "UL",
+            uint ui => ui.ToString(System.Globalization.CultureInfo.InvariantCulture) + "U",
+            int i => i.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            short sh => $"(short){sh.ToString(System.Globalization.CultureInfo.InvariantCulture)}",
+            ushort us => $"(ushort){us.ToString(System.Globalization.CultureInfo.InvariantCulture)}",
+            byte by => $"(byte){by.ToString(System.Globalization.CultureInfo.InvariantCulture)}",
+            sbyte sbv => $"(sbyte){sbv.ToString(System.Globalization.CultureInfo.InvariantCulture)}",
+            // 兜底：转字符串形态的字面量（非预期类型——归一校验已拦）
+            _ => SourceGenEscape.Literal(value.ToString() ?? ""),
+        };
+    }
+
+    /// <summary>
+    /// <b>Default 终端调用点</b>——供构造器实参路径与 init-only 初始化器路径共用
+    /// （表达式上下文无法 if 化，用三元形态；与赋值层同序：先变换、结果为 null 才回退）。
+    /// <para>与 <see cref="GenerateDefaultAssignment"/> 同源同序，仅形态从 if/else 变三元——
+    /// 两处产物语义一致（赋值层用 if/else 是为了避开三元两支重复求值，此处调用方已是
+    /// 单次求值的表达式位，故三元足够）。</para>
+    /// </summary>
+    /// <param name="pm">属性映射（HasDefault=true）</param>
+    /// <param name="srcExpr">源取值表达式（已含变换/路径访问）</param>
+    /// <returns>三元表达式文本</returns>
+    private static string BuildDefaultTernaryExpr(PropertyMappingSnapshot pm, string srcExpr)
+    {
+        var fallback = BuildDefaultFallbackLiteral(pm.DefaultValue, pm.Target.Type);
+        var emptyClause = pm.EmptyAsNull ? $" || {srcExpr} == \"\"" : "";
+        return $"{srcExpr} == null{emptyClause} ? {fallback} : {srcExpr}";
+    }
+
+    /// <summary>
+    /// <b>Default 三元（构造器实参位专用口径）</b>——判空对象是「已按参数类型适配过的实参表达式」
+    /// （构造器路径的取值链包含类型转换/集合转换，与属性赋值路径的形态不同）。
+    /// <para>判空对象取 <paramref name="argExpr"/>：它可能是 <c>(T)x</c> 强转或 <c>ConvertValue&lt;,&gt;(x)!</c>
+    /// ——两者在源为 null 时分别产生 <c>null</c>（引用/可空）与运行期异常。
+    /// 因此本重载的判空条件回到**源访问表达式**，回退常量按参数类型渲染——语义为
+    /// 「源为 null → 参数落回退值；否则走既有适配链」，与赋值层同序。</para>
+    /// </summary>
+    /// <param name="pm">属性映射（HasDefault=true）</param>
+    /// <param name="argExpr">已适配的构造器实参表达式（非空分支）</param>
+    /// <param name="paramType">构造器形参类型</param>
+    /// <returns>三元表达式文本</returns>
+    private static string BuildDefaultTernaryExprForCtor(PropertyMappingSnapshot pm, string argExpr, TypeRef paramType)
+    {
+        // 判空基准 = 源访问（构造器路径的 argExpr 在源 null 时形态不可靠——强转/ConvertValue 皆然）
+        var srcAccess = BuildSourceAccess(pm);
+        var fallback = BuildDefaultFallbackLiteralForType(pm.DefaultValue, paramType);
+        var emptyClause = pm.EmptyAsNull ? $" || {srcAccess} == \"\"" : "";
+        return $"{srcAccess} == null{emptyClause} ? {fallback} : {argExpr}";
+    }
+
+    /// <summary>
+    /// Default 回退常量的字面量渲染（按**任意**目标类型——构造器形参位与属性位共用常量单点）。
+    /// <para>与 <see cref="BuildDefaultFallbackLiteral"/> 同判据，仅入参形态从 TypeRef 快照放宽到
+    /// 调用方给定的目标类型（构造器形参类型可能与目标属性类型不同——record 主构造器场景）。</para>
+    /// </summary>
+    private static string BuildDefaultFallbackLiteralForType(object? value, TypeRef targetType)
+        => BuildDefaultFallbackLiteral(value, targetType);
 
     /// <summary>
     /// 按赋值计划渲染— GenerateSinglePropertyAssignment

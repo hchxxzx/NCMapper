@@ -283,6 +283,20 @@ internal static class SnapshotEquivalenceComparer
         if (expected.IsFromJson != actual.IsFromJson)
             differences.Add(new EquivalenceDifference(path + ".IsFromJson", expected.IsFromJson.ToString(), actual.IsFromJson.ToString(), "Table 2"));
 
+        // Default 三字段（A-27 双通道等价——HasDefault/DefaultValue/EmptyAsNull 必须同值，
+        // 这是"双通道共用发射内核"的结构性锚：任一通道提取链漏填即在此显形）。
+        // DefaultValue 为装箱常量（object?）——两侧直比静态 object.Equals（枚举已在两侧
+        // 统一为底层整数口径，装箱类型一致）。
+        if (expected.HasDefault != actual.HasDefault)
+            differences.Add(new EquivalenceDifference(path + ".HasDefault",
+                expected.HasDefault.ToString(), actual.HasDefault.ToString(), "Table 2"));
+        if (!Equals(expected.DefaultValue, actual.DefaultValue))
+            differences.Add(new EquivalenceDifference(path + ".DefaultValue",
+                FormatVal(expected.DefaultValue), FormatVal(actual.DefaultValue), "Table 2"));
+        if (expected.EmptyAsNull != actual.EmptyAsNull)
+            differences.Add(new EquivalenceDifference(path + ".EmptyAsNull",
+                expected.EmptyAsNull.ToString(), actual.EmptyAsNull.ToString(), "Table 2"));
+
         // 条件守卫四字段（Compared——双侧同承载 P-e：Fluent .Member(dest).MapWhen 与
         // 特性 [MapWhen] 填同一字段，值语义双通道一致；B 形态 ConditionMethodBody/ParamName 为
         // Fluent 独有（表达力不对称 D-n）——特性侧恒 null，null==null 比较 Through）
@@ -588,6 +602,17 @@ internal static class SnapshotEquivalenceComparer
 
         if (expected.IsFromJson != actual.IsFromJson)
             differences.Add(new EquivalenceDifference(path + ".IsFromJson", expected.IsFromJson.ToString(), actual.IsFromJson.ToString(), "Table 6"));
+
+        // Compose 侧 Default 三字段（A-27——与主源同构，块内 Default 亦须双通道同值）
+        if (expected.HasDefault != actual.HasDefault)
+            differences.Add(new EquivalenceDifference(path + ".HasDefault",
+                expected.HasDefault.ToString(), actual.HasDefault.ToString(), "Table 6"));
+        if (!Equals(expected.DefaultValue, actual.DefaultValue))
+            differences.Add(new EquivalenceDifference(path + ".DefaultValue",
+                FormatVal(expected.DefaultValue), FormatVal(actual.DefaultValue), "Table 6"));
+        if (expected.EmptyAsNull != actual.EmptyAsNull)
+            differences.Add(new EquivalenceDifference(path + ".EmptyAsNull",
+                expected.EmptyAsNull.ToString(), actual.EmptyAsNull.ToString(), "Table 6"));
 
         // 块内 MapWhen 条件守卫四字段（Compared——与
         // PropertyMappingSnapshot 条件四字段比较同构）

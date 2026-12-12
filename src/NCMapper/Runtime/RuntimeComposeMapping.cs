@@ -51,6 +51,27 @@ public sealed class RuntimeComposeMapping
     /// <summary>格式化承载（Compose 侧 FormatString 同载—— 教训）</summary>
     public string? FormatString { get; init; }
 
+    /// <summary>
+    /// 默认值回退承载（块内 [MapDefault]/Fluent Default；false=无）
+    /// <para><b>消费面定死</b>：Compose 循环降级判定
+    /// （<see cref="NCMapper.Internal.DegradationDetectorBase"/> 的 Compose 分类臂，仿
+    /// HasConverter/HasMask/IsFromJson 五类消费面先例）——Compose 场景下带 Default 的属性
+    /// 走降级（二步映射，Default 在内存阶段生效、语义不丢）。理由：投影工厂 Compose 对内的
+    /// Default 翻译位未核实，降级是唯一保证「Default 必生效、不静默忽略」的形态；
+    /// 主 AsDto 路径仍走积极路线（CASE WHEN 不降级）。</para>
+    /// </summary>
+    public bool HasDefault { get; init; }
+
+    /// <summary>
+    /// 默认值回退常量（null = 无或常量本身为 null）；emit 端条件发射
+    /// </summary>
+    public object? DefaultValue { get; init; }
+
+    /// <summary>
+    /// 空串是否视为 null；仅 string 目标可用；emit 端条件发射
+    /// </summary>
+    public bool EmptyAsNull { get; init; }
+
     /// <summary>条件守卫方法引用（块内 [MapWhen]；null=无条件）</summary>
     public string? ConditionMethodRef { get; init; }
 

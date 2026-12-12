@@ -278,6 +278,26 @@ internal static class CapabilitySurfaceRegistry
             "IProjectionPolicy 协议位（恒 true——isinst 分派链 SQL 不可翻译，投影恒降级，分类 SubclassDispatch）",
             "投影降级判定协议位而非映射能力声明面"),
 
+        // ================= MapDefaultAttribute（Default 终端）=================
+        // 双通道等价（A-27）：特性 [MapDefault] ↔ Fluent .Default(defaultValue, emptyAsNull, overrideIgnore)。
+        // 两通道填同一组快照字段 HasDefault/DefaultValue/EmptyAsNull，共用同一发射内核
+        // GenerateDefaultAssignment（语句层 if/else）+ 三元承载（init-only / 构造器实参）。
+        // RequiresDowngrade 恒 false —— 正路线（CASE WHEN）而非 AsDto 降级（与 MapWhen/MapFormat 相反）。
+        new("MapDefaultAttribute", null, "Property", CapabilitySurfaceClass.A, "A-27",
+            "Default 终端双通道等价——Fluent .Default(defaultValue) ↔ 特性 [MapDefault(defaultValue)]"
+            + "（A-27 fixture EquivalenceTests.Default.cs 锁定；两通道填同一组字段、共用同一发射内核）",
+            "test/NCMapper.SourceGen.Tests/DefaultTerminalTests.cs::null_source_falls_back_to_constant",
+            "test/NCMapper.SourceGen.Tests/Equivalence/EquivalenceTests.Default.cs::A27_Default_Primitive_AttributeChannel_Matches_FluentChannel"),
+        new("MapDefaultAttribute", "DefaultValue", "Object", CapabilitySurfaceClass.A, "A-27",
+            "回退常量实参并入 A-27 Default 终端能力（同类型行；归一校验 NCMAP050，归一失败即 Error）"),
+        new("MapDefaultAttribute", "EmptyAsNull", "Boolean", CapabilitySurfaceClass.A, "A-27",
+            "空串视为 null 开关并入 A-27 能力（仅 string 目标可用——非 string 目标报 NCMAP055）"),
+        new("MapDefaultAttribute", "OverrideIgnore", "Boolean", CapabilitySurfaceClass.A, "A-27",
+            "忽略豁免参数并入 A-27 能力（与其他五终端同口径；[MapIgnore] 否决权不可被本参数解除）"),
+        new("MapDefaultAttribute", "RequiresDowngrade", "Boolean", CapabilitySurfaceClass.NA,
+            "IProjectionPolicy 协议位（恒 false——Default 是正路线 CASE WHEN，非 AsDto 降级）",
+            "投影降级判定协议位而非映射能力声明面"),
+
         // ================= MapFormatAttribute（属性级格式化）=================
         // 批内机械登记（评审 P1-1 方案①）→ C→A 迁移收口（2026-09-29）：
         // 等价 fixture EquivalenceTests.MapFormat.cs 已落地（A-23），三行摘除追踪号转 A 类
@@ -352,6 +372,7 @@ internal static class CapabilitySurfaceRegistry
         new("MemberHead", "ConvertBack", "A-09"),
         new("MemberHead", "MapWhen", "A-21"),
         new("MemberHead", "NoAutoInclude", "A-18"),
+        new("MemberHead", "Default", "A-27"),
 
         // ---- MemberConfig<,,>（成员配置段终端；与 MemberHead 同名跨类挂载各成一对）----
         new("MemberConfig", "Mask", "A-03"),
@@ -362,6 +383,7 @@ internal static class CapabilitySurfaceRegistry
         new("MemberConfig", "ConvertBack", "A-09"),
         new("MemberConfig", "MapWhen", "A-21"),
         new("MemberConfig", "NoAutoInclude", "A-18"),
+        new("MemberConfig", "Default", "A-27"),
 
         // ---- AfterIgnore<,>（Ignore 之后回挂段）----
         new("AfterIgnore", "NoAutoInclude", "A-18"),
@@ -402,6 +424,11 @@ internal static class CapabilitySurfaceRegistry
                 "纯元数据方向忽略，恒不降级；Fluent .Ignore 声明物化 pm 信号槽方向（投影正向过滤消费——段二）"),
             ["ConvertBackAttribute"] = new(false, null,
                 "反向转换器元数据，恒不降级；运行时回退通道不消费 BackConverter*（G6/ 边界，双通道同构）"),
+            // Default 终端门禁登记：RequiresDowngrade 恒 false —— 正路线（CASE WHEN）
+            // 而非 AsDto 降级；Fluent 承载 = pm.HasDefault 三字段（.Default 终端），
+            // 无降级分类分支（ClassifyUntranslatableDeclaration 不消费）。
+            ["MapDefaultAttribute"] = new(false, "HasDefault",
+                "Default 回退为正路线 CASE WHEN，SQL 可翻译，恒不降级；Fluent .Default 声明物化 pm.HasDefault 三字段"),
             // 门禁①（门禁红线提前至 Batch-1 收口——新特性不登记 CI 即红）：
             // 钩子为对级承载（RuntimeMapperMetadata.{Before,After}MappingMethodRef，ClassifyUntranslatableDeclaration
             // 直读对级字段），非 pm 级 → FluentCarryPath=null + PairCarryPath 登记；RequiresDowngrade=true（恒降级）

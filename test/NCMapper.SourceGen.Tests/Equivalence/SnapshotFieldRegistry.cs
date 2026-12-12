@@ -150,6 +150,11 @@ internal static class SnapshotFieldRegistry
         // 格式化串承载（Compared——双侧同承载：特性 [MapFormat] 与
         // Fluent .Format 填同一字段；增量缓存正确性——改格式串必须触发失效）
         Compared("FormatString", "Direct (双侧同承载——格式化串)"),
+        // Default 三字段（Compared——双侧同承载，A-27：特性 [MapDefault] 与 Fluent .Default
+        // 填同一组字段；这是"双通道共用发射内核"的结构性锚，登记即参与 L1 比较）
+        Compared("HasDefault", "Direct (双侧同承载——Default 语义位)"),
+        Compared("DefaultValue", "Boxed constant, Ordinal text compare (双侧同承载——回退常量)"),
+        Compared("EmptyAsNull", "Direct (双侧同承载——空串开关)"),
         Compared("IsFromJson", "Direct"),
         // 条件守卫四字段（Compared——双侧同承载 P-e：Fluent .MapWhen 与
         // 特性 [MapWhen] 填同一字段；B 形态 Body/ParamName 为 Fluent 独有（D-n），特性侧恒 null）
@@ -261,6 +266,11 @@ internal static class SnapshotFieldRegistry
         // Compose 格式化串承载（Compared——已校验镜像通道，与主源
         // PropertyMappingSnapshot.FormatString Compared 同构；物化管线出口值化漏项即静默失效）
         Compared("FormatString", "Direct (已校验镜像通道——Compose 格式化串)"),
+        // Compose 侧 Default 三字段（Compared——与主源同构；块内 Default 为 Fluent 独有承载位，
+        // 特性对 ComposeMappings 恒无该值——null==null/false==false 比较 Through）
+        Compared("HasDefault", "Direct (块内 Default 语义位)"),
+        Compared("DefaultValue", "Boxed constant, Ordinal text compare (块内回退常量)"),
+        Compared("EmptyAsNull", "Direct (块内空串开关)"),
         Compared("IsFromJson", "Direct (已校验镜像通道——行为驱动字段)"),
         // 块内 MapWhen 条件守卫四字段（Compared——与主源
         // PropertyMappingSnapshot 条件四字段同构；块内声明为 Fluent 独有承载位（特性侧无块形态），

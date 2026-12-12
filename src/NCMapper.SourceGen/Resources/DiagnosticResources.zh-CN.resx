@@ -456,6 +456,60 @@
   <data name="NCMAP049_Description" xml:space="preserve">
     <value>构造器实参为「集合→集合」对、但元素对既过不了 enum-path 闸也过不了双值类型闸时，源生成映射旧形态发射 TypeConvertHelper.ConvertValue 直转，映射期才失败且无元素/属性上下文。本 Error 级诊断在构建期拦截该对：生成代码改抛 MapConfigurationException（带类型上下文），与运行时通道构建期失败对齐。出路：为元素对声明 [Convert]，或对齐集合元素类型。</value>
   </data>
+  <data name="NCMAP050_Title" xml:space="preserve">
+    <value>[MapDefault] 默认值无法归一为目标属性类型</value>
+  </data>
+  <data name="NCMAP050_Message" xml:space="preserve">
+    <value>属性 '{0}'：[MapDefault({1})] 的常量（{2}）无法隐式转换到目标属性类型 '{3}'。[MapDefault] 形参为 object，常量会被装箱，须是目标类型可常量转换的值。请改用类型正确的常量（如 decimal 目标用 1.0m），或改用 Fluent .Default(...)（泛型签名由编译器校验）。该属性的 Default 回退不生效。</value>
+  </data>
+  <data name="NCMAP050_Description" xml:space="preserve">
+    <value>特性侧类型归一是该通道唯一可达的失败形态：[MapDefault(1.5)] 作用于 decimal 属性可以编译（装箱类型是 double），但没有到 decimal 的隐式常量转换。Fluent .Default(...) 的 TProp 即目标类型，此类误用在编译期即被拒绝，故 Fluent 侧无对应码。本 Error 在编译期暴露特性侧失败，而不是静默跳过回退。</value>
+  </data>
+  <data name="NCMAP051_Title" xml:space="preserve">
+    <value>[MapDefault] 被同属性的 [MapIgnore] 否决</value>
+  </data>
+  <data name="NCMAP051_Message" xml:space="preserve">
+    <value>属性 '{0}' 同时标注了 [MapIgnore] 与 [MapDefault]。[MapIgnore] 优先级最高（与 MapWhen 否决同原则）：该属性根本不被赋值，Default 回退永不执行。OverrideIgnore 不免除该否决——属性级 [MapIgnore] 是显式忽略声明。请删除两者之一。</value>
+  </data>
+  <data name="NCMAP051_Description" xml:space="preserve">
+    <value>Default 只在「属性确实要被赋值」的前提下才有意义。[MapIgnore] 是最高优先级的否决声明，故 [MapIgnore] + [MapDefault] 解析为「已忽略」、回退为空转。本诊断是 Info 级提示、不阻断编译：映射照常生成、忽略语义不变，只是让「标注了却不生效」可见，而不是静默丢弃声明。</value>
+  </data>
+  <data name="NCMAP052_Title" xml:space="preserve">
+    <value>[MapDefault] 的源属性不可达</value>
+  </data>
+  <data name="NCMAP052_Message" xml:space="preserve">
+    <value>属性 '{0}' 声明了 Default 回退，但源属性无法解析（源类型 '{2}' 上没有名为 '{1}' 的可读成员）。Default 终端需要一个源值来判定 null；源不可达时回退无从发射。请修正 .From(...) 路径或 [MapProperty] 的源字段名，或删除该 Default 声明。</value>
+  </data>
+  <data name="NCMAP052_Description" xml:space="preserve">
+    <value>源不可达的 Default 声明会静默永不触发：没有可比对 null 的源，就没有回退点。旧形态此场景落入「属性未映射」的通用路径，完全不体现回退已被丢弃。本 Error 点名失败的源成员与类型，使用户必须修正或删除该声明。</value>
+  </data>
+  <data name="NCMAP053_Title" xml:space="preserve">
+    <value>[MapDefault] 是死配置：源属性不可为 null</value>
+  </data>
+  <data name="NCMAP053_Message" xml:space="preserve">
+    <value>属性 '{0}' 声明了 Default 回退，但源属性类型 '{1}' 是非可空值类型——它恒有值，null 判定永不成立、回退永不触发。请删除 Default 声明，或在「确实可能缺值」时把源改为可空（如 '{1}?'）。</value>
+  </data>
+  <data name="NCMAP053_Description" xml:space="preserve">
+    <value>Default 只在 null 时触发。非可空值类型源永远不为 null，声明成为静默空转。本 Info 级诊断保持映射正常工作（走常规类型转换路径），同时让死配置可见——避免用户以为回退生效而实际没有。</value>
+  </data>
+  <data name="NCMAP054_Title" xml:space="preserve">
+    <value>[MapDefault] 在反向映射中不被消费</value>
+  </data>
+  <data name="NCMAP054_Message" xml:space="preserve">
+    <value>属性 '{0}' 声明了 Default 回退，该回退仅作用于正向（Entity→DTO）。反向映射（DTO→Entity）按常规类型转换写回，不回填默认常量。这是有意设计：反向回填默认值会让「显式把实体字段清空为 null」变得不可能。</value>
+  </data>
+  <data name="NCMAP054_Description" xml:space="preserve">
+    <value>反向派生会翻转每一条正向属性映射，而 Default 回退没有反向语义（默认值是正向展示关切，写回即编数据）。若无本提示，反向行为会被当成功能缺失。Warning 级，与 [MapFormat] 反向跳过诊断族同口径。</value>
+  </data>
+  <data name="NCMAP055_Title" xml:space="preserve">
+    <value>EmptyAsNull 要求目标属性为 string</value>
+  </data>
+  <data name="NCMAP055_Message" xml:space="preserve">
+    <value>属性 '{0}' 在 Default 声明上设置了 EmptyAsNull=true，但目标属性类型 '{1}' 不是 string。空串回退只对 string 目标有意义（其他类型不存在空串）。请设 EmptyAsNull=false，或对齐目标属性类型。</value>
+  </data>
+  <data name="NCMAP055_Description" xml:space="preserve">
+    <value>EmptyAsNull 把 null 判定扩展到空串，而空串只存在于 string 目标。在其他目标类型上该开关是无可观测效果的空转，会静默放大声明的意图。本 Error 在编译期拒绝该误配，而不是接受一个无意义的开关。</value>
+  </data>
   <data name="NCMAP030_Description" xml:space="preserve">
     <value>显式点路径映射成功，但生成端不消费 [Mask]/[Convert]：目标属性不会脱敏/转换。这是当前版本的已知限制（阶段 B 补消费），本诊断仅保证可观测，不阻断映射.</value>
   </data>

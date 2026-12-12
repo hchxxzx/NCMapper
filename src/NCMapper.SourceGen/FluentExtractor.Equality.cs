@@ -450,6 +450,15 @@ internal sealed class ComposeFluentDeclaration : IEquatable<ComposeFluentDeclara
     /// <summary>格式化串（块内 Format only；物化期校验后置位 cm.FormatString）</summary>
     public string? FormatString { get; }
 
+    /// <summary>是否有 Default 声明（块内 Default only；物化期校验后置位 cm.HasDefault）</summary>
+    public bool HasDefaultDeclared { get; }
+
+    /// <summary>Default 回退常量（块内 Default only）</summary>
+    public object? DefaultValue { get; }
+
+    /// <summary>空串是否视为 null（块内 Default only；仅 string 目标可用）</summary>
+    public bool EmptyAsNull { get; }
+
     public ComposeFluentDeclaration(
         INamedTypeSymbol subSourceType,
         string targetPropertyName,
@@ -460,7 +469,10 @@ internal sealed class ComposeFluentDeclaration : IEquatable<ComposeFluentDeclara
         FluentDeclarationKind? blockKind = null,
         INamedTypeSymbol? maskType = null,
         ComposeConverterRef? converter = null,
-        string? formatString = null)
+        string? formatString = null,
+        bool hasDefaultDeclared = false,
+        object? defaultValue = null,
+        bool emptyAsNull = false)
     {
         SubSourceType = subSourceType;
         TargetPropertyName = targetPropertyName;
@@ -472,6 +484,9 @@ internal sealed class ComposeFluentDeclaration : IEquatable<ComposeFluentDeclara
         MaskType = maskType;
         Converter = converter;
         FormatString = formatString;
+        HasDefaultDeclared = hasDefaultDeclared;
+        DefaultValue = defaultValue;
+        EmptyAsNull = emptyAsNull;
     }
 
     /// <inheritdoc />
@@ -488,7 +503,10 @@ internal sealed class ComposeFluentDeclaration : IEquatable<ComposeFluentDeclara
                && BlockKind == other.BlockKind
                && SymbolEqualityComparer.Default.Equals(MaskType, other.MaskType)
                && Equals(Converter, other.Converter)
-               && string.Equals(FormatString, other.FormatString, StringComparison.Ordinal);
+               && string.Equals(FormatString, other.FormatString, StringComparison.Ordinal)
+               && HasDefaultDeclared == other.HasDefaultDeclared
+               && Equals(DefaultValue, other.DefaultValue)
+               && EmptyAsNull == other.EmptyAsNull;
     }
 
     /// <inheritdoc />
@@ -509,6 +527,9 @@ internal sealed class ComposeFluentDeclaration : IEquatable<ComposeFluentDeclara
             hash = hash * 31 + (MaskType != null ? SymbolEqualityComparer.Default.GetHashCode(MaskType) : 0);
             hash = hash * 31 + (Converter?.GetHashCode() ?? 0);
             hash = hash * 31 + (FormatString != null ? StringComparer.Ordinal.GetHashCode(FormatString) : 0);
+            hash = hash * 31 + HasDefaultDeclared.GetHashCode();
+            hash = hash * 31 + (DefaultValue?.GetHashCode() ?? 0);
+            hash = hash * 31 + EmptyAsNull.GetHashCode();
             return hash;
         }
     }

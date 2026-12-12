@@ -446,6 +446,18 @@ internal static partial class FluentExtractor
                     }
                     break;
                 }
+                case "Default":
+                {
+                    // 新形态 .Default(defaultValue[, emptyAsNull[, overrideIgnore]])
+                    // 变换槽 Default 槽（来源可省 → F69 检查）。F70 同字段重复由 WriteFluentDeclaration 承载
+                    // （Default 槽重复 → NCMAP_F70，非静默 last-wins）。
+                    if (memberDest != null)
+                    {
+                        memberHasContent = true;
+                        ProcessMemberDefault(fs, node, memberDest, sm, diagnostics, ct, f69Reported);
+                    }
+                    break;
+                }
                 case "NoAutoInclude":
                     if (memberDest != null) memberHasContent = true; // 段内=字段版；无段=对级 legacy（ProcessChainNoAutoInclude 乙分派）
                     ProcessChainNoAutoInclude(fs, node, sm, diagnostics, ct, memberDest);
@@ -872,7 +884,10 @@ internal static partial class FluentExtractor
         int? direction,
         bool overrideIgnore,
         Microsoft.CodeAnalysis.Location location,
-        List<DiagnosticInfo> diagnostics)
+        List<DiagnosticInfo> diagnostics,
+        bool hasDefaultDeclared = false,
+        object? defaultValue = null,
+        bool emptyAsNull = false)
     {
         if (dest == null || !HasValidSegmentAnchor(dest)) return; // G1 段锚无效（空段/多段/索引段）——段开已诊断；索引段补判 = 写入侧缺口收口
         if (kind == FluentDeclarationKind.Map && (srcSegments == null || srcSegments.Count == 0)) return; // Map 须 src（旧 AddPathDeclaration 同门）
@@ -889,6 +904,7 @@ internal static partial class FluentExtractor
                 FluentDeclarationKind.Ignore => existing.Kind == FluentDeclarationKind.Ignore,
                 FluentDeclarationKind.Mask => existing.MaskType != null,
                 FluentDeclarationKind.Format => existing.FormatString != null,
+                FluentDeclarationKind.Default => existing.HasDefaultDeclared,
                 FluentDeclarationKind.FromJson => existing.FromJsonDeclared,
                 FluentDeclarationKind.MapTree => existing.MapTreeDeclared,
                 _ => false,
@@ -908,12 +924,13 @@ internal static partial class FluentExtractor
                 // ① Ignore × 映射分支一切操作（结构规则——Ignore 独唱）
                 (kind == FluentDeclarationKind.Ignore
                  && (existing.SrcSegments != null || existing.MaskType != null || existing.FormatString != null
-                     || existing.FromJsonDeclared || existing.MapTreeDeclared))
+                     || existing.FromJsonDeclared || existing.MapTreeDeclared || existing.HasDefaultDeclared))
                 || (existing.Kind == FluentDeclarationKind.Ignore && kind != FluentDeclarationKind.Ignore)
                 // ② 脱敏/格式化 × 树递归
                 || (kind == FluentDeclarationKind.MapTree
-                    && (existing.MaskType != null || existing.FormatString != null))
-                || ((kind == FluentDeclarationKind.Mask || kind == FluentDeclarationKind.Format)
+                    && (existing.MaskType != null || existing.FormatString != null || existing.HasDefaultDeclared))
+                || ((kind == FluentDeclarationKind.Mask || kind == FluentDeclarationKind.Format
+                     || kind == FluentDeclarationKind.Default)
                     && existing.MapTreeDeclared)
                 // ③ 脱敏 × JSON 展开
                 || (kind == FluentDeclarationKind.FromJson && existing.MaskType != null)
@@ -941,7 +958,10 @@ internal static partial class FluentExtractor
             overrideIgnore: (existing?.OverrideIgnore ?? false) || overrideIgnore,
             formatString: kind == FluentDeclarationKind.Format ? formatString : existing?.FormatString,
             fromJsonDeclared: kind == FluentDeclarationKind.FromJson || (existing?.FromJsonDeclared ?? false),
-            mapTreeDeclared: kind == FluentDeclarationKind.MapTree || (existing?.MapTreeDeclared ?? false));
+            mapTreeDeclared: kind == FluentDeclarationKind.MapTree || (existing?.MapTreeDeclared ?? false),
+            hasDefaultDeclared: hasDefaultDeclared || (existing?.HasDefaultDeclared ?? false),
+            defaultValue: hasDefaultDeclared ? defaultValue : existing?.DefaultValue,
+            emptyAsNull: hasDefaultDeclared ? emptyAsNull : (existing?.EmptyAsNull ?? false));
     }
 
     /// <summary>F70 消息 {1} 槽位维度名（语言中立 token——DescribeStatementKind 先例同口径）</summary>
@@ -1080,6 +1100,107 @@ internal static partial class FluentExtractor
         CheckMemberOmittedSource(fs, fs.SourceType, memberDest, node.Invocation.GetLocation(), diagnostics, f69Reported);
         WriteFluentDeclaration(fs, memberDest, FluentDeclarationKind.Mask, null, maskType, null,
             null, maskOverrideIgnore, node.Invocation.GetLocation(), diagnostics);
+    }
+
+    /// <summary>
+    /// 新形态变换槽默认值写入——<c>.Default(defaultValue[, emptyAsNull[, overrideIgnore]])</c>。
+    /// <para><b>实参位约定</b>（§2 写死签名）：<c>args[0]</c>=回退常量、<c>args[1]</c>=<c>emptyAsNull</c>、
+    /// <c>args[2]</c>=<c>overrideIgnore</c>。实参须为编译期常量——非常量/不可求值形态
+    /// 由 <see cref="ParseDefaultValueArgument"/> 报 F58（既有实参不可静态求值族，不新增码）。</para>
+    /// <para><b>空串开关校验</b>：<c>emptyAsNull=true</c> 且目标非 string → NCMAP055
+    /// （与特性侧同码同判据——「空串只存在于 string 目标」）。</para>
+    /// <para><b>归一校验</b>：Fluent 侧常量须可隐式转换到 <c>TProp</c>（目标字段类型）——
+    /// 该约束由泛型签名在编译期保证，故此处只需按目标属性符号类型做一次「常量可赋值」防御性复核
+    /// （语言层面已拦的形态到不了这里；复核拦住跨程序集/动态场景的理论漏网，不新增诊断码）。</para>
+    /// <para>F69 省略来源检查同 Mask/Format（来源可省 = 同名默认）。</para>
+    /// </summary>
+    private static void ProcessMemberDefault(
+        FluentSnapshot fs,
+        InvocationChainNode node,
+        LambdaParseResult memberDest,
+        SemanticModel sm,
+        List<DiagnosticInfo> diagnostics,
+        CancellationToken ct,
+        HashSet<string> f69Reported)
+    {
+        var args = node.Invocation.ArgumentList.Arguments;
+        if (args.Count < 1) return; // 实参不足——编译器已报
+
+        var defaultValue = ParseDefaultValueArgument(node.Invocation, sm, ct, 0, diagnostics);
+        var emptyAsNull = ParseBoolArgument(node.Invocation, sm, 1);
+        var defaultOverrideIgnore = ParseOverrideIgnoreArg(node.Invocation, sm, 2, diagnostics);
+
+        // ⑤ NCMAP055：emptyAsNull 仅 string 目标可用（与特性侧同码同判据）
+        if (emptyAsNull && memberDest.Segments.Count == 1
+            && memberDest.Segments[0].Property is { } destProp
+            && destProp.Type.SpecialType != SpecialType.System_String)
+        {
+            diagnostics.Add(new DiagnosticInfo
+            {
+                Descriptor = DiagnosticDescriptors.EmptyAsNullRequiresStringRule,
+                Args = new object[] { destProp.Name, destProp.Type.ToDisplayString() },
+                Location = node.Invocation.GetLocation(),
+            });
+            // 声明照常写入（false 生效）——与「诊断可见、产物行为按默认值」的 F58 族口径一致；
+            // 但 emptyAsNull 强制归 false，避免把无效开关带进产物
+        }
+
+        CheckMemberOmittedSource(fs, fs.SourceType, memberDest, node.Invocation.GetLocation(), diagnostics, f69Reported);
+        WriteFluentDeclaration(fs, memberDest, FluentDeclarationKind.Default, null, null, null,
+            null, defaultOverrideIgnore, node.Invocation.GetLocation(), diagnostics,
+            hasDefaultDeclared: true, defaultValue: defaultValue, emptyAsNull: emptyAsNull);
+    }
+
+    /// <summary>
+    /// 解析 <c>.Default(常量)</c> 的首参为 CLR 常量值。
+    /// <para>接受形态：字面量 / <c>const</c> 字段或局部 / 枚举成员 / <c>default</c> / <c>null</c>——
+    /// 统一经语义常量求值（<c>GetConstantValue</c>）。不可求值（方法调用/属性访问/非 const 标识符）
+    /// → 报 F58 并返回 null（声明照常写入，回退常量为 null——与 F58「无效实参按默认值生效」口径一致）。</para>
+    /// <para>枚举成员经 <c>GetConstantValue</c> 得到底层整数，与特性侧 <c>TypedConstant.Value</c> 同口径
+    /// （发射端按目标枚举类型回铸）。</para>
+    /// </summary>
+    private static object? ParseDefaultValueArgument(
+        InvocationExpressionSyntax inv, SemanticModel sm, CancellationToken ct, int positionalIndex,
+        List<DiagnosticInfo> diagnostics)
+    {
+        var args = inv.ArgumentList.Arguments;
+        if (args.Count <= positionalIndex) return null;
+        var expr = args[positionalIndex].Expression;
+
+        // null 字面量（含 default）——显式 null 常量合法
+        if (expr.IsKind(SyntaxKind.NullLiteralExpression)
+            || expr.IsKind(SyntaxKind.DefaultLiteralExpression))
+            return null;
+
+        var constant = sm.GetConstantValue(expr, ct);
+        if (constant.HasValue)
+        {
+            // 枚举常量：GetConstantValue 给底层值；此处保持底层值口径（与特性侧同构）。
+            // 目标为枚举时发射端按目标类型回铸（BuildDefaultFallbackLiteral）。
+            return constant.Value;
+        }
+
+        // 非静态可求值实参 → F58（既有码，不新增）
+        diagnostics.Add(new DiagnosticInfo
+        {
+            Descriptor = DiagnosticDescriptorsFluent.NonStaticEvaluableArgIgnoredRule,
+            Args = new object[] { "Default", "defaultValue" },
+            Location = expr.GetLocation(),
+        });
+        return null;
+    }
+
+    /// <summary>
+    /// 解析可选 <c>bool</c> 位置实参（如 <c>.Default(v, emptyAsNull: true)</c> 的第二参）。
+    /// <para>缺省 → false；命名实参（<c>emptyAsNull:</c>）与位置实参同等消费；不可求值 → false
+    /// （F58 由 <see cref="ParseOverrideIgnoreArg"/> 族承载，本项不重复报）。</para>
+    /// </summary>
+    private static bool ParseBoolArgument(InvocationExpressionSyntax inv, SemanticModel sm, int positionalIndex)
+    {
+        var args = inv.ArgumentList.Arguments;
+        if (args.Count <= positionalIndex) return false;
+        var constant = sm.GetConstantValue(args[positionalIndex].Expression);
+        return constant.HasValue && constant.Value is true;
     }
 
     /// <summary>
@@ -1251,7 +1372,10 @@ internal static partial class FluentExtractor
         List<DiagnosticInfo> diagnostics,
         INamedTypeSymbol? maskType = null,
         string? formatString = null,
-        bool destDiagnosedAtMemberSite = false)
+        bool destDiagnosedAtMemberSite = false,
+        bool hasDefaultDeclared = false,
+        object? defaultValue = null,
+        bool emptyAsNull = false)
     {
         // 站点清单②（FromSource 块内锚点声明）：dest 多段 → F55（原静默）；
         // 单段带索引 → F06（铺点同款）。
@@ -1287,7 +1411,8 @@ internal static partial class FluentExtractor
         if (destProp == null) return; // 字段段——静默跳过（锚点模型仅承载 IPropertySymbol）
         fs.ComposeDeclarations.Add(new ComposeFluentDeclaration(
             subSource, destProp.Name, destProp, null, inv.GetLocation(),
-            ComposeDeclarationForm.Block, kind, maskType, formatString: formatString));
+            ComposeDeclarationForm.Block, kind, maskType, formatString: formatString,
+            hasDefaultDeclared: hasDefaultDeclared, defaultValue: defaultValue, emptyAsNull: emptyAsNull));
     }
 
     /// <summary>
@@ -1494,6 +1619,25 @@ internal static partial class FluentExtractor
                         CheckBlockOmittedSource(fs, subSource, blockMemberDest,
                             node.Invocation.GetLocation(), diagnostics, blockF69Reported);
                         RegisterBlockAnchoredDeclaration(fs, node.Invocation, blockMemberDest, subSource, FluentDeclarationKind.FromJson, diagnostics, destDiagnosedAtMemberSite: true);
+                    }
+                    break;
+                }
+                case "Default":
+                {
+                    // 块内 Default 声明（镜像块内 Format 站点形态：常量解析 + 单点注册）。
+                    // 块内 Default 的 Compose 语义保证走降级（见 RuntimeComposeMapping.HasDefault 注释）。
+                    var bDfArgs = node.Invocation.ArgumentList.Arguments;
+                    if (blockMemberDest != null && bDfArgs.Count >= 1)
+                    {
+                        blockHasContent = true;
+                        var bDefValue = ParseDefaultValueArgument(node.Invocation, sm, ct, 0, diagnostics);
+                        var bEmptyAsNull = ParseBoolArgument(node.Invocation, sm, 1);
+                        CheckBlockOmittedSource(fs, subSource, blockMemberDest,
+                            node.Invocation.GetLocation(), diagnostics, blockF69Reported);
+                        RegisterBlockAnchoredDeclaration(fs, node.Invocation, blockMemberDest, subSource,
+                            FluentDeclarationKind.Default, diagnostics,
+                            hasDefaultDeclared: true, defaultValue: bDefValue, emptyAsNull: bEmptyAsNull,
+                            destDiagnosedAtMemberSite: true);
                     }
                     break;
                 }

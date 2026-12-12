@@ -476,7 +476,7 @@ namespace NCMapper.Internal
                             MapTracer.Write($"{strategy.TracePrefix} 跳过目标属性 {targetProp.Name}（原因：类型 {cmExpr.Type.Name}→{targetProp.PropertyType.Name} 不可转换）");
                             continue;
                         }
-                        bindings.Add(Expression.Bind(targetProp, cmConverted));
+                        bindings.Add(Expression.Bind(targetProp, ApplyComposeDefaultFallback(cmConverted, cm, targetProp)));
                         continue;
                     }
                     // ④ Properties 明细（主源——pm 未命中即矩阵 miss，不回退特性）
@@ -541,7 +541,7 @@ namespace NCMapper.Internal
                             MapTracer.Write($"{strategy.TracePrefix} 跳过目标属性 {targetProp.Name}（原因：类型 {pmExpr.Type.Name}→{targetProp.PropertyType.Name} 不可转换）");
                             continue;
                         }
-                        bindings.Add(Expression.Bind(targetProp, pmConverted));
+                        bindings.Add(Expression.Bind(targetProp, ApplyDefaultFallback(pmConverted, pm, targetProp, strategy, sourceType)));
                         continue;
                     }
                     // ⑤ 属性级 miss（矩阵：∈slots ∧ ∉Properties ∧ ∉Compose → 跳过 + Trace，
@@ -1066,7 +1066,8 @@ namespace NCMapper.Internal
         [RequiresUnreferencedCode("AddTypeCompatibleBinding scans type members and attributes via reflection. Some members may be trimmed.")]
         private static void AddTypeCompatibleBinding(
             Expression valExpr, PropertyInfo tgtProp, Type srcType, Type tgtType,
-            int depth, ProjectionStrategy strategy, List<MemberBinding> nestedBindings)
+            int depth, ProjectionStrategy strategy, List<MemberBinding> nestedBindings,
+            RuntimePropertyMapping? pm = null)
         {
             var sType = valExpr.Type;
             var tType = tgtProp.PropertyType;
@@ -1113,7 +1114,113 @@ namespace NCMapper.Internal
                     return;
             }
 
-            nestedBindings.Add(Expression.Bind(tgtProp, valExpr));
+            nestedBindings.Add(Expression.Bind(tgtProp, ApplyDefaultFallback(valExpr, pm, tgtProp, strategy, srcType)));
+        }
+
+        /// <summary>
+        /// <b>Default 终端的投影承载（正路线 CASE WHEN）</b>——把取值表达式包成
+        /// <c>src == null[ || src == ""] ? fallback : src</c>，SQL 侧翻译为 CASE WHEN。
+        /// <para>为什么必须是正路线而非 AsDto 降级：<see cref="Attributes.MapDefaultAttribute.RequiresDowngrade"/>
+        /// 恒 <c>false</c>——Default 是可翻译语义（CASE WHEN），强制降级会让「投影下 Default 不生效」
+        /// 成为静默失败（这正是本卡要消除的失败形态）。</para>
+        /// <para>空值判定对象是**源取值表达式**（<paramref name="valExpr"/> 为已适配目标类型的形态，
+        /// 对可空源其 null 语义不变；对已 Convert 的值类型提升形态仍为 Nullable——
+        /// 故判空仍成立，且回退常量按目标类型渲染后由 <see cref="Expression.Constant"/> 承载）。</para>
+        /// </summary>
+        /// <param name="valExpr">已适配目标类型的取值表达式</param>
+        /// <param name="pm">属性映射明细（null 或无 Default → 原样返回）</param>
+        /// <param name="tgtProp">目标属性</param>
+        /// <param name="strategy">投影策略（Trace 前缀）</param>
+        /// <param name="srcType">源类型（Trace 用）</param>
+        /// <returns>包裹后的表达式；无 Default 时原样返回</returns>
+        private static Expression ApplyDefaultFallback(
+            Expression valExpr, RuntimePropertyMapping? pm, PropertyInfo tgtProp,
+            ProjectionStrategy strategy, Type srcType)
+        {
+            if (pm is not { HasDefault: true }) return valExpr;
+
+            var tgtType = tgtProp.PropertyType;
+            var isRefType = !tgtType.IsValueType || Nullable.GetUnderlyingType(tgtType) != null;
+            if (!isRefType)
+            {
+                // 非可空值类型目标：源为 null 时 Expression.Constant(null) 不可比较（值类型恒非 null）
+                // ——Default 对非可空值类型目标的可触发条件只有「源可空 + 目标非可空」这一组合，
+                // 而那种组合下 valExpr 已被 Convert 提升为 Nullable（见上方 ConvertProjectionType），
+                // 故此处走到说明源本身非可空 → Default 永不触发（与生成侧 NCMAP053 同判据）。
+                MapTracer.Write($"{strategy.TracePrefix} 投影 {srcType.Name}→{tgtProp.DeclaringType?.Name} 属性 {tgtProp.Name} 的 Default 不生效（目标非可空且源非可空——死配置）");
+                return valExpr;
+            }
+
+            var nullCheck = Expression.Equal(valExpr, Expression.Constant(null, valExpr.Type));
+            if (pm.EmptyAsNull && tgtType == typeof(string))
+            {
+                nullCheck = Expression.OrElse(nullCheck,
+                    Expression.Equal(valExpr, Expression.Constant("", typeof(string))));
+            }
+
+            var fallback = BuildProjectionDefaultConstant(pm.DefaultValue, tgtType);
+            return Expression.Condition(nullCheck, fallback, valExpr);
+        }
+
+        /// <summary>
+        /// Compose 侧 Default 投影承载（与 <see cref="ApplyDefaultFallback"/> 同形态，
+        /// 判空对象为 Compose 子源取值表达式）。
+        /// </summary>
+        /// <param name="valExpr">已适配目标类型的 Compose 取值表达式</param>
+        /// <param name="cm">Compose 明细（null 或无 Default → 原样返回）</param>
+        /// <param name="tgtProp">目标属性</param>
+        /// <returns>包裹后的表达式；无 Default 时原样返回</returns>
+        private static Expression ApplyComposeDefaultFallback(
+            Expression valExpr, RuntimeComposeMapping? cm, PropertyInfo tgtProp)
+        {
+            if (cm is not { HasDefault: true }) return valExpr;
+
+            var tgtType = tgtProp.PropertyType;
+            if (!tgtType.IsValueType || Nullable.GetUnderlyingType(tgtType) != null)
+            {
+                var nullCheck = Expression.Equal(valExpr, Expression.Constant(null, valExpr.Type));
+                if (cm.EmptyAsNull && tgtType == typeof(string))
+                {
+                    nullCheck = Expression.OrElse(nullCheck,
+                        Expression.Equal(valExpr, Expression.Constant("", typeof(string))));
+                }
+                var fallback = BuildProjectionDefaultConstant(cm.DefaultValue, tgtType);
+                return Expression.Condition(nullCheck, fallback, valExpr);
+            }
+            return valExpr;
+        }
+
+        /// <summary>
+        /// Default 回退常量的投影侧渲染——按目标类型构造 <see cref="Expression.Constant"/>，
+        /// 枚举/可空目标按底层/包装类型归一（与生成侧 <c>BuildDefaultFallbackLiteral</c> 同口径）。
+        /// </summary>
+        /// <param name="value">快照承载的装箱常量</param>
+        /// <param name="tgtType">目标属性类型</param>
+        /// <returns>常量表达式</returns>
+        private static Expression BuildProjectionDefaultConstant(object? value, Type tgtType)
+        {
+            var underlying = Nullable.GetUnderlyingType(tgtType);
+            var bareType = underlying ?? tgtType;
+
+            if (value == null)
+                return Expression.Constant(null, tgtType);
+
+            // 枚举目标：快照存底层整数（与生成侧同口径）→ 回铸
+            if (bareType.IsEnum)
+            {
+                var raw = value is Enum e ? Convert.ChangeType(e, Enum.GetUnderlyingType(bareType)) : value;
+                var enumValue = Enum.ToObject(bareType, raw!);
+                return Expression.Constant(enumValue, tgtType);
+            }
+
+            // 可空目标：常量按底层类型构造后提升（Expression.Constant 允许 T 值配 typeof(T?)）
+            if (underlying != null && value.GetType() != tgtType)
+            {
+                var converted = Convert.ChangeType(value, bareType);
+                return Expression.Constant(converted, tgtType);
+            }
+
+            return Expression.Constant(value, tgtType);
         }
 
         /// <summary>
@@ -1616,7 +1723,7 @@ namespace NCMapper.Internal
                             }
                             pmExpr = Expression.Property(srcExpr, sp);
                         }
-                        AddTypeCompatibleBinding(pmExpr, tgtProp, srcType, tgtType, depth, strategy, nestedBindings);
+                        AddTypeCompatibleBinding(pmExpr, tgtProp, srcType, tgtType, depth, strategy, nestedBindings, pm);
                         continue;
                     }
                     // ⑤ 属性级 miss（矩阵——跳过 + Trace，提取期权威）。

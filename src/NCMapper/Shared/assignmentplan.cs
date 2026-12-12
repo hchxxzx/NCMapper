@@ -94,6 +94,17 @@ internal enum AssignmentKind
     /// 生成侧从 Snapshot 取 FormatString + MaskType。</para>
     /// </summary>
     FormatThenMask,
+
+    /// <summary>
+    /// Default 终端赋值（[MapDefault] / Fluent .Default；源 null → 落编译期常量）
+    /// <para>运行时渲染器反射查询 MapDefaultAttribute 实例
+    /// （PropertyIgnoreChecker.GetMapDefaultAttribute 缓存方法）；
+    /// 生成侧渲染器按此 Kind 从 PropertyMappingSnapshot 的
+    /// <c>HasDefault/DefaultValue/EmptyAsNull</c> 三字段取值。</para>
+    /// <para><b>追加于末尾（严禁插中间）</b>：策略数组按 <c>(int)Kind</c> 下标注册，
+    /// 插中间会让既有 14 个槽位全表错配且不抛异常不报警。</para>
+    /// </summary>
+    Default,
 }
 
 /// <summary>

@@ -42,6 +42,12 @@ internal static class PropertyIgnoreChecker
     private static readonly ConcurrentDictionary<PropertyInfo, MapFormatAttribute?> s_mapFormatAttrCache = new();
 
     /// <summary>
+    /// MapDefaultAttribute 缓存：Plan(PropertyInfo) 前置判定（Default 终端决策）
+    /// + DefaultStrategy 按 Kind 查特性时复用（家族惯例同 Mask/Format）。
+    /// </summary>
+    private static readonly ConcurrentDictionary<PropertyInfo, MapDefaultAttribute?> s_mapDefaultAttrCache = new();
+
+    /// <summary>
     /// MapPropertyAttribute 缓存
     /// <para>构建期属性匹配热路径（GetPropertyList/GetSourceItemByTargetItem/TryGetMapPropertyInfo）
     /// 逐属性反射查询统一收敛到本缓存族——消除 O(n×m) 匹配循环内重复 GetCustomAttribute 反射。
@@ -192,6 +198,19 @@ internal static class PropertyIgnoreChecker
             : s_mapFormatAttrCache.GetOrAdd(prop, p => p.GetCustomAttribute<MapFormatAttribute>());
 
     /// <summary>
+    /// 查询属性的 [MapDefault] 特性（带缓存）
+    /// <para>供 AssignmentPlanner.Plan(PropertyInfo) Default 终端判定 +
+    /// DefaultStrategy 按 Kind 查特性时复用（家族惯例同 Mask/Format）。</para>
+    /// <para>动态类型直算不入缓存（ALC 卸载守卫）。</para>
+    /// </summary>
+    /// <param name="prop">属性信息</param>
+    /// <returns>特性实例；未标注返回 null</returns>
+    public static MapDefaultAttribute? GetMapDefaultAttribute(PropertyInfo prop)
+        => IsDynamicProperty(prop)
+            ? prop.GetCustomAttribute<MapDefaultAttribute>()
+            : s_mapDefaultAttrCache.GetOrAdd(prop, p => p.GetCustomAttribute<MapDefaultAttribute>());
+
+    /// <summary>
     /// 检测目标属性是否声明了映射对级豁免（OverrideIgnore=true 显式特性）——
     /// **旧重载**，等价于 <c>HasOverrideIgnore(prop, null)</c>（无源上下文，快照腿按并集查）。
     /// <para>仅供**提示/诊断**场景（MapTracer、MapValidator 统计等）——并集语义会让
@@ -251,7 +270,8 @@ internal static class PropertyIgnoreChecker
             || (GetConvertAttribute(prop)?.OverrideIgnore ?? false)
             || (GetMaskAttribute(prop)?.OverrideIgnore ?? false)
             || (GetConvertBackAttribute(prop)?.OverrideIgnore ?? false)
-            || (GetMapFormatAttribute(prop)?.OverrideIgnore ?? false); // 豁免门聚合点含 Format 族
+            || (GetMapFormatAttribute(prop)?.OverrideIgnore ?? false) // 豁免门聚合点含 Format 族
+            || (GetMapDefaultAttribute(prop)?.OverrideIgnore ?? false); // 豁免门聚合点含 Default 终端
     }
 
     /// <summary>
@@ -267,5 +287,6 @@ internal static class PropertyIgnoreChecker
         s_convertBackUsingAttrCache.Clear();
         s_mapPropertyAttrCache.Clear();
         s_mapFormatAttrCache.Clear(); // MapFormat 缓存清除（缓存族统一收敛配套）
+        s_mapDefaultAttrCache.Clear(); // MapDefault 缓存清除（缓存族统一收敛配套）
     }
 }

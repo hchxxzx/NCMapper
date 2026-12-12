@@ -165,6 +165,24 @@ internal static class ReversePlanner
                 continue;
             }
 
+            // Default 终端反向不消费（§4.1「正向专属」用户裁决）：
+            // 反向回填默认值会让「显式把实体字段清空为 null」变得不可能（与 Format 反向跳过同族理由：
+            // 默认值是正向展示关切，写回即编数据）。故反向**不生成该属性的写回**，只发 NCMAP054
+            // Warning 告知用户该声明在反向不生效——不静默。
+            // 两通道同码（§2 写死：NCMAP054 属 Fluent 侧用例承载，但语义对两通道一致——
+            // Default 的正向专属是终端语义而非通道语义；与 Format 的 F67/046 分通道编码不同，
+            // 这里刻意收为单码以避免双码重复登记）。
+            if (pm.HasDefault)
+            {
+                reverseDiagnostics.Add(new DiagnosticSnapshot
+                {
+                    DescriptorId = DiagnosticDescriptors.DefaultNotConsumedInReverseRule.Id,
+                    Args = new[] { pm.Target.Name },
+                    Location = pm.Target.Location,
+                });
+                continue;
+            }
+
             // 点路径/扁平化反向写回（SourcePath.Count > 1 → 目标链写回：
             // DTO 扁平属性 → 实体嵌套路径赋值，正向读链的镜像）。
             if (pm.SourcePath.Count > 1)

@@ -27,6 +27,12 @@ internal enum FluentDeclarationKind
 
     /// <summary>格式化（Format，1 lambda + 格式串；物化消费 pm.FormatString，与特性 [MapFormat] 同承载）</summary>
     Format,
+
+    /// <summary>
+    /// 默认值回退（Default，1 lambda + 常量 + 空串开关；物化消费 pm.DefaultValue/EmptyAsNull，
+    /// 与特性 [MapDefault] 同承载——双通道共用同一发射内核）
+    /// </summary>
+    Default,
 }
 
 /// <summary>
@@ -343,6 +349,24 @@ internal sealed class FluentPropertyDeclaration
     public string? FormatString { get; }
 
     /// <summary>
+    /// Default 回退常量（Default Kind only；物化期经 050/055 校验后置位 pm.DefaultValue）
+    /// <para>null 有两种含义：未声明（HasDefaultDeclared=false）或声明了 null 常量——
+    /// 由 <see cref="HasDefaultDeclared"/> 区分。</para>
+    /// </summary>
+    public object? DefaultValue { get; }
+
+    /// <summary>
+    /// 是否声明了 Default 槽（Default Kind 或跨段合并残留）
+    /// <para>与 <see cref="DefaultValue"/> 配对：仅本布尔为 true 时才表示「有 Default 声明」。</para>
+    /// </summary>
+    public bool HasDefaultDeclared { get; }
+
+    /// <summary>
+    /// 空串是否视为 null（Default Kind only；仅 string 目标可用——物化期 NCMAP055 校验）
+    /// </summary>
+    public bool EmptyAsNull { get; }
+
+    /// <summary>
     /// 变换槽-JSON 展开标志（声明分槽）：FromJson 写入置位；与
     /// Mask/Format 子槽正交共存于同一声明（FromJson×Mask/Format 为 F59 真冲突③④——写入前
     /// 检测点拦截，组合不可达；FromJson×MapTree 不在真冲突清单——标志与 MapTreeDeclared
@@ -366,7 +390,10 @@ internal sealed class FluentPropertyDeclaration
         bool overrideIgnore = false,
         string? formatString = null,
         bool fromJsonDeclared = false,
-        bool mapTreeDeclared = false)
+        bool mapTreeDeclared = false,
+        bool hasDefaultDeclared = false,
+        object? defaultValue = null,
+        bool emptyAsNull = false)
     {
         Kind = kind;
         SrcSegments = srcSegments;
@@ -377,6 +404,9 @@ internal sealed class FluentPropertyDeclaration
         FormatString = formatString;
         FromJsonDeclared = fromJsonDeclared;
         MapTreeDeclared = mapTreeDeclared;
+        HasDefaultDeclared = hasDefaultDeclared;
+        DefaultValue = defaultValue;
+        EmptyAsNull = emptyAsNull;
     }
 }
 

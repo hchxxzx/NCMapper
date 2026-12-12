@@ -433,6 +433,41 @@ internal static partial class MappingSnapshotBuilder
                                 cm.MaskType = decl.MaskType;
                             else if (decl.BlockKind == FluentDeclarationKind.FromJson)
                                 cm.IsFromJson = true;
+                            // 块内 Default 装配（Default 终端——块内声明；
+                            // 校验同 ApplyFluentDefaultSlot：NCMAP055 emptyAsNull 非 string 弃槽；
+                            // NCMAP053 源非可空 Info）。
+                            // Compose 场景的 Default 语义保证走「降级」而非投影翻译——见
+                            // RuntimeComposeMapping.HasDefault 注释：降级是唯一保证 Default 必生效的形态。
+                            else if (decl.BlockKind == FluentDeclarationKind.Default && decl.HasDefaultDeclared)
+                            {
+                                if (decl.EmptyAsNull && cm.TargetProperty.Type.SpecialType != SpecialType.System_String)
+                                {
+                                    info.Diagnostics.Add(new DiagnosticInfo
+                                    {
+                                        Descriptor = DiagnosticDescriptors.EmptyAsNullRequiresStringRule,
+                                        Args = new object[] { cm.TargetProperty.Name, cm.TargetProperty.Type.ToDisplayString() },
+                                        Location = decl.Location,
+                                    });
+                                }
+                                else
+                                {
+                                    cm.HasDefault = true;
+                                    cm.DefaultValue = decl.DefaultValue;
+                                    cm.EmptyAsNull = decl.EmptyAsNull;
+                                    var cmSrcType = cm.SourceProperty?.Type;
+                                    if (cmSrcType != null && cmSrcType.IsValueType
+                                        && !(cmSrcType is INamedTypeSymbol cmn
+                                             && cmn.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T))
+                                    {
+                                        info.Diagnostics.Add(new DiagnosticInfo
+                                        {
+                                            Descriptor = DiagnosticDescriptors.DefaultSourceNotNullableRule,
+                                            Args = new object[] { cm.TargetProperty.Name, cmSrcType.ToDisplayString() },
+                                            Location = decl.Location,
+                                        });
+                                    }
+                                }
+                            }
                             // 块内 Format 装配（F64/F65 校验后置位
                             // 镜像主链 BuildFormatMapping 判据；cm 源=块内子源属性，F65 判定基准）
                             else if (decl.BlockKind == FluentDeclarationKind.Format && decl.FormatString != null)
@@ -594,6 +629,16 @@ internal static partial class MappingSnapshotBuilder
                             var jsonPm = BuildFromJsonMapping(info, prop, fs.SourceType);
                             AttachForwardDeclaration(jsonPm, forwardDecl, fs);
                             AttachBackDeclaration(jsonPm, backDecl, fs);
+                            break;
+                        case FluentDeclarationKind.Default:
+                            // Default 终端（镜像特性侧 [MapDefault]——双通道填同一组 pm 字段）：
+                            // 源同名自动匹配 + NCMAP052（源不可达）/ NCMAP055（emptyAsNull 非 string）
+                            // / NCMAP053（源非可空 Info）校验，通过后置位 HasDefault/DefaultValue/EmptyAsNull。
+                            // overrideIgnore 豁免门（五终端之一——与 Mask/Format/Convert 同口径）。
+                            var defaultPm = BuildDefaultMapping(info, prop, declared, fs.SourceType);
+                            if (declared.OverrideIgnore && defaultPm != null) defaultPm.FluentOverrideIgnore = true;
+                            AttachForwardDeclaration(defaultPm, forwardDecl, fs);
+                            AttachBackDeclaration(defaultPm, backDecl, fs);
                             break;
                     }
                 }
@@ -1136,7 +1181,7 @@ internal static partial class MappingSnapshotBuilder
 
     /// <summary>
     /// 维度合并：多槽判定——声明占用 ≥2 个槽位（来源槽 SrcSegments +
-    /// 变换槽 MaskType/FormatString/FromJsonDeclared/MapTreeDeclared）即为新面组合形态，走组合构建；
+    /// 变换槽 MaskType/FormatString/FromJsonDeclared/MapTreeDeclared/HasDefaultDeclared）即为新面组合形态，走组合构建；
     /// 单占声明（旧面全部形态 + 新面单操作声明）走既有单分派（产物逐字节一致）。
     /// </summary>
     private static bool IsMultiSlotDeclaration(FluentPropertyDeclaration declared)
@@ -1144,7 +1189,8 @@ internal static partial class MappingSnapshotBuilder
          + (declared.MaskType != null ? 1 : 0)
          + (declared.FormatString != null ? 1 : 0)
          + (declared.FromJsonDeclared ? 1 : 0)
-         + (declared.MapTreeDeclared ? 1 : 0) > 1;
+         + (declared.MapTreeDeclared ? 1 : 0)
+         + (declared.HasDefaultDeclared ? 1 : 0) > 1;
 
     /// <summary>
     /// 组合构建（"来源 + 变换"合成一条完整取值链）
@@ -1257,7 +1303,96 @@ internal static partial class MappingSnapshotBuilder
         }
         // MapTree：无附加产物字段（Direct pm 即承载——递归经共享派生内核，BuildMapTreeMapping 同构）
 
+        // Default 槽叠用（可与其他变换槽共存——候选 B：变换在内、回退在外由发射内核承载）
+        if (declared.HasDefaultDeclared)
+        {
+            ApplyFluentDefaultSlot(info, prop, pm, declared);
+        }
+
         return pm;
+    }
+
+    /// <summary>
+    /// 单占 Default 映射——源侧按名自动匹配（镜像 <see cref="BuildFormatMapping"/> 形态）。
+    /// <para>Default 是「取值层兜底」，不改变来源解析口径：源同名自动匹配，无同名源即
+    /// NCMAP052（<b>源不可达</b>——Default 需要源值判空，无源则回退无从判定）。
+    /// 校验通过置位 pm 的 <c>HasDefault/DefaultValue/EmptyAsNull</c> 三字段
+    /// （与特性 [MapDefault] 填同一组字段——双通道共用发射内核的承载前提）。</para>
+    /// </summary>
+    private static PropertyMapping? BuildDefaultMapping(MappingInfo info, IPropertySymbol prop,
+        FluentPropertyDeclaration declared, INamedTypeSymbol sourceType)
+    {
+        if (!declared.HasDefaultDeclared) return null;
+
+        var sourceProp = MappingExtractor.FindProperty(sourceType, prop.Name);
+        if (sourceProp == null || sourceProp.GetMethod == null)
+        {
+            // NCMAP052：源不可达——Default 需要源值判空
+            info.Diagnostics.Add(new DiagnosticInfo
+            {
+                Descriptor = DiagnosticDescriptors.DefaultSourceUnreachableRule,
+                Args = new object[] { prop.Name, prop.Name, sourceType.ToDisplayString() },
+                Location = declared.Location,
+            });
+            return null;
+        }
+
+        info.AllTargetProperties.Add(prop);
+        var pm = new PropertyMapping
+        {
+            TargetProperty = prop,
+            SourceProperty = sourceProp,
+            SourcePath = new List<IPropertySymbol> { sourceProp },
+            IsFlattened = false,
+            PathOrigin = PathOrigin.Direct,
+            HasFluentExplicit = true,
+        };
+        info.PropertyMappings.Add(pm);
+        ApplyFluentDefaultSlot(info, prop, pm, declared);
+        return pm;
+    }
+
+    /// <summary>
+    /// Fluent Default 槽校验与置位（单占与组合两路共用内核——双通道等价的结构性前提）。
+    /// <para>校验顺序与特性侧 <c>MappingExtractor.TryApplyDefaultAttribute</c> 同口径：</para>
+    /// <list type="number">
+    /// <item>NCMAP055：<c>emptyAsNull</c> 但目标非 string → 弃 Default 槽（不置位）。</item>
+    /// <item>NCMAP053 Info：源非可空值类型 → Default 恒不触发（只提示，仍置位以保持双通道字段同值）。</item>
+    /// </list>
+    /// <para>归一校验在 Fluent 侧由泛型签名（<c>TProp</c>）在编译期完成，故无 NCMAP050 镜像。</para>
+    /// </summary>
+    private static void ApplyFluentDefaultSlot(MappingInfo info, IPropertySymbol prop,
+        PropertyMapping pm, FluentPropertyDeclaration declared)
+    {
+        // NCMAP055：emptyAsNull 仅 string 目标可用（与特性侧同码同判据）
+        if (declared.EmptyAsNull && prop.Type.SpecialType != SpecialType.System_String)
+        {
+            info.Diagnostics.Add(new DiagnosticInfo
+            {
+                Descriptor = DiagnosticDescriptors.EmptyAsNullRequiresStringRule,
+                Args = new object[] { prop.Name, prop.Type.ToDisplayString() },
+                Location = declared.Location,
+            });
+            return; // 弃 Default 槽
+        }
+
+        // NCMAP053 Info：源非可空值类型 → 死配置（只提示，仍置位保持双通道同值）
+        var srcType = pm.SourceProperty?.Type;
+        if (srcType != null && srcType.IsValueType
+            && !(srcType is INamedTypeSymbol n
+                 && n.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T))
+        {
+            info.Diagnostics.Add(new DiagnosticInfo
+            {
+                Descriptor = DiagnosticDescriptors.DefaultSourceNotNullableRule,
+                Args = new object[] { prop.Name, srcType.ToDisplayString() },
+                Location = declared.Location,
+            });
+        }
+
+        pm.HasDefault = true;
+        pm.DefaultValue = declared.DefaultValue;
+        pm.EmptyAsNull = declared.EmptyAsNull;
     }
 
     /// <summary>

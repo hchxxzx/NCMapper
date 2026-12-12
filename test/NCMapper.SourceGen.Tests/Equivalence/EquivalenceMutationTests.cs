@@ -195,6 +195,106 @@ public class EquivalenceMutationTests : EquivalenceFixtureBase
     }
 
     // ----------------------------------------------------------------
+    // Mutation 4: flip Default constant on one channel => L1 MUST be RED
+    // （A-27 登记字段的可检出性证明：若 DefaultValue 登记了但比较器空转，本变异会绿——假护栏）
+    // ----------------------------------------------------------------
+
+    [Fact]
+    [Trait("Mutation", "4-DefaultValueFieldDetected")]
+    public void Mutation4_FlipDefaultValue_L1MustBeRed()
+    {
+        const string attrSource = """
+            using NCMapper;
+            using NCMapper.Attributes;
+            namespace EqPairs.Mut4
+            {
+                public class Source { public int? Age { get; set; } }
+                [MapFrom(typeof(Source))]
+                public class TargetDto { [MapDefault(18)] public int Age { get; set; } }
+            }
+            """;
+
+        const string fluentFlipped = """
+            using NCMapper;
+            namespace EqPairs.Mut4
+            {
+                public class Source { public int? Age { get; set; } }
+                public class TargetDto { public int Age { get; set; } }
+                [MapperConfig]
+                public class Mut4Mapper
+                {
+                    public static void Configure(FluentMappingConfig cfg)
+                    {
+                        cfg.For<Source, TargetDto>().Member(t => t.Age).Default(99);
+                    }
+                }
+            }
+            """;
+
+        var attrSnapshot = ExtractAttrSnapshotForMutation(attrSource);
+        var fluentSnapshot = ExtractFluentSnapshotForMutation(fluentFlipped);
+
+        Assert.NotNull(attrSnapshot);
+        Assert.NotNull(fluentSnapshot);
+
+        var result = SnapshotEquivalenceComparer.Compare(attrSnapshot, fluentSnapshot);
+
+        Assert.False(result.AreEquivalent,
+            "Mutation 4 FAILED: 两通道 Default 常量不同（18 vs 99）应使 L1 红——"
+            + "若绿则 DefaultValue 字段登记了但比较器空转（假护栏）");
+        Assert.Contains(result.Differences, d => d.FieldPath.Contains("DefaultValue"));
+    }
+
+    /// <summary>
+    /// Mutation 5：<c>EmptyAsNull</c> 单侧置位 → L1 MUST be RED（开关位参与比较的证明）。
+    /// </summary>
+    [Fact]
+    [Trait("Mutation", "5-EmptyAsNullFieldDetected")]
+    public void Mutation5_FlipEmptyAsNull_L1MustBeRed()
+    {
+        const string attrSource = """
+            using NCMapper;
+            using NCMapper.Attributes;
+            namespace EqPairs.Mut5
+            {
+                public class Source { public string? Nick { get; set; } }
+                [MapFrom(typeof(Source))]
+                public class TargetDto { [MapDefault("anon")] public string Nick { get; set; } = ""; }
+            }
+            """;
+
+        const string fluentWithSwitch = """
+            using NCMapper;
+            namespace EqPairs.Mut5
+            {
+                public class Source { public string? Nick { get; set; } }
+                public class TargetDto { public string Nick { get; set; } = ""; }
+                [MapperConfig]
+                public class Mut5Mapper
+                {
+                    public static void Configure(FluentMappingConfig cfg)
+                    {
+                        cfg.For<Source, TargetDto>().Member(t => t.Nick).Default("anon", emptyAsNull: true);
+                    }
+                }
+            }
+            """;
+
+        var attrSnapshot = ExtractAttrSnapshotForMutation(attrSource);
+        var fluentSnapshot = ExtractFluentSnapshotForMutation(fluentWithSwitch);
+
+        Assert.NotNull(attrSnapshot);
+        Assert.NotNull(fluentSnapshot);
+
+        var result = SnapshotEquivalenceComparer.Compare(attrSnapshot, fluentSnapshot);
+
+        Assert.False(result.AreEquivalent,
+            "Mutation 5 FAILED: 单侧 emptyAsNull=true 应使 L1 红——"
+            + "若绿则 EmptyAsNull 字段登记了但比较器空转");
+        Assert.Contains(result.Differences, d => d.FieldPath.Contains("EmptyAsNull"));
+    }
+
+    // ----------------------------------------------------------------
     // Helpers (duplicated from FixtureBase for mutation-specific extraction)
     // ----------------------------------------------------------------
 

@@ -705,6 +705,7 @@ namespace NCMapper
         public NCMapper.MemberConfig<TSource, TTarget, TProp> ConvertBack<TEntityProp>(System.Func<TProp, TEntityProp> converter, bool overrideIgnore = false) { }
         public NCMapper.MemberConfig<TSource, TTarget, TProp> ConvertBack<TEntityProp>(System.Func<TTarget, TEntityProp> converter, bool overrideIgnore = false) { }
         public NCMapper.MemberConfig<TSource, TTarget, TProp> ConvertBack<TEntityProp>(System.Func<TTarget, TProp, TEntityProp> converter, bool overrideIgnore = false) { }
+        public NCMapper.MemberConfig<TSource, TTarget, TProp> Default(TProp defaultValue, bool emptyAsNull = false, bool overrideIgnore = false) { }
         public NCMapper.MemberConfig<TSource, TTarget, TProp> Format(string format, bool overrideIgnore = false) { }
         public NCMapper.MemberConfig<TSource, TTarget, TProp> FromJson() { }
         public NCMapper.MemberConfig<TSource, TTarget, TProp> MapTree() { }
@@ -724,6 +725,7 @@ namespace NCMapper
         public NCMapper.MemberConfig<TSource, TTarget, TProp> ConvertBack<TEntityProp>(System.Func<TProp, TEntityProp> converter, bool overrideIgnore = false) { }
         public NCMapper.MemberConfig<TSource, TTarget, TProp> ConvertBack<TEntityProp>(System.Func<TTarget, TEntityProp> converter, bool overrideIgnore = false) { }
         public NCMapper.MemberConfig<TSource, TTarget, TProp> ConvertBack<TEntityProp>(System.Func<TTarget, TProp, TEntityProp> converter, bool overrideIgnore = false) { }
+        public NCMapper.MemberConfig<TSource, TTarget, TProp> Default(TProp defaultValue, bool emptyAsNull = false, bool overrideIgnore = false) { }
         public NCMapper.MemberConfig<TSource, TTarget, TProp> Format(string format, bool overrideIgnore = false) { }
         public NCMapper.MemberConfig<TSource, TTarget, TProp> From<TSrcProp>(System.Linq.Expressions.Expression<System.Func<TSource, TSrcProp>> src, bool overrideIgnore = false) { }
         public NCMapper.MemberConfig<TSource, TTarget, TProp> FromJson() { }
@@ -903,6 +905,15 @@ namespace NCMapper.Attributes
         ToDto = 1,
         ToEntity = 2,
     }
+    [System.AttributeUsage(System.AttributeTargets.Property, AllowMultiple=false, Inherited=false)]
+    public class MapDefaultAttribute : System.Attribute, NCMapper.IProjectionPolicy
+    {
+        public MapDefaultAttribute(object defaultValue) { }
+        public object DefaultValue { get; }
+        public bool EmptyAsNull { get; set; }
+        public bool OverrideIgnore { get; set; }
+        public bool RequiresDowngrade { get; }
+    }
     [System.AttributeUsage(System.AttributeTargets.Assembly, AllowMultiple=false, Inherited=false)]
     public sealed class MapDefaultsAttribute : System.Attribute
     {
@@ -1019,8 +1030,11 @@ namespace NCMapper.Runtime
         public string? ConditionMethodRef { get; init; }
         public string? ConverterDeclaringType { get; init; }
         public string? ConverterMethodName { get; init; }
+        public object? DefaultValue { get; init; }
+        public bool EmptyAsNull { get; init; }
         public string? FormatString { get; init; }
         public bool HasConverter { get; init; }
+        public bool HasDefault { get; init; }
         public bool HasIndex { get; init; }
         public bool HasMask { get; init; }
         public bool IsFromJson { get; init; }
@@ -1063,8 +1077,11 @@ namespace NCMapper.Runtime
         public int ConditionShape { get; init; }
         public string? ConverterDeclaringType { get; init; }
         public string? ConverterMethodName { get; init; }
+        public object? DefaultValue { get; init; }
+        public bool EmptyAsNull { get; init; }
         public string? FormatString { get; init; }
         public bool HasConverter { get; init; }
+        public bool HasDefault { get; init; }
         public bool HasIndex { get; init; }
         public bool HasMask { get; init; }
         public bool IsFlattened { get; init; }

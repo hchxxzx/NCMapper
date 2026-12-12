@@ -204,6 +204,12 @@ internal static partial class CodeGenerator
             if (pm.ConditionMethodRef is { Length: > 0 })
                 return false;
 
+            // Default 终端不进简单赋值路径——早退回退标准路径（赋值层的 if/else 兜底形态
+            // 无法表为初始化器成员单表达式；标准路径 GenerateDefaultAssignment 是唯一发射点）。
+            // 字节不变门：HasDefault 仅 Default 声明置位，未声明 Default 的映射对本判定恒假。
+            if (pm.HasDefault)
+                return false;
+
             // 可访问性守卫 + 类型完全不相容跳过（与标准路径一致；简单/标准路径决策由
             // PlanSymbol 单点承载——见下方简单赋值判定；源侧判空已由 IsAccessiblePair 处理）
             var (accessible, _) = IsAccessiblePair(pm);

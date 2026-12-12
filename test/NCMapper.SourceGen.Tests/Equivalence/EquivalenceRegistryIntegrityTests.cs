@@ -126,11 +126,11 @@ public class EquivalenceRegistryIntegrityTests
     }
 
     // ----------------------------------------------------------------
-    // Registry entry count verification (25 total)
+    // Registry entry count verification (26 total)
     // ----------------------------------------------------------------
 
     [Fact]
-    public void Registry_Has25Entries_24A_1B_0C()
+    public void Registry_Has26Entries_25A_1B_0C()
     {
         // C-01 → A-09 迁移（ConvertBack 双通道等价化）
         // C-02 → A-10 / C-04 → A-11 / C-05 → A-12 迁移（第二批能力转类）
@@ -155,15 +155,23 @@ public class EquivalenceRegistryIntegrityTests
         //   Fluent 自动匹配直接/扁平化分支补源侧 [Convert] 兜底；方法名按新计数订正为 25/24A/1B/0C）
         // A-26 扩充（TB-20261211-03 卡2 D1 收敛——同 fixture 追加「双标注并存」「锚点解析失败」
         //   两锁定用例，不新增登记；计数断言 25/24A/1B/0C 维持现值）
-        Assert.Equal(25, EquivalenceRegistry.AllCapabilities.Count);
+        // A-27 新增（Default 终端双通道等价化，第十三批能力登记——
+        //   特性 [MapDefault] 与 Fluent .Default 填同一组快照字段 HasDefault/DefaultValue/EmptyAsNull，
+        //   共用同一发射内核 GenerateDefaultAssignment；方法名按新计数订正为 26/25A/1B/0C）
+        Assert.Equal(26, EquivalenceRegistry.AllCapabilities.Count);
 
         var aClass = EquivalenceRegistry.AllCapabilities.Where(c => c.Support == ChannelSupport.Both).ToList();
         var bClass = EquivalenceRegistry.AllCapabilities.Where(c => c.Support == ChannelSupport.FluentOnly).ToList();
         var cClass = EquivalenceRegistry.AllCapabilities.Where(c => c.Support == ChannelSupport.AttrOnly).ToList();
-
-        Assert.Equal(24, aClass.Count);
+        Assert.Equal(25, aClass.Count);
         Assert.Equal(1, bClass.Count);
         Assert.Equal(0, cClass.Count);
+
+        // A-27 归位断言：Default 终端双通道化 + fixture 绑定
+        var a27 = Assert.Single(EquivalenceRegistry.AllCapabilities, c => c.Id == "A-27");
+        Assert.Equal("DefaultTerminal", a27.Name);
+        Assert.Equal("EquivalenceTests.Default.cs", a27.FixtureFile);
+        Assert.Equal(ChannelSupport.Both, a27.Support);
 
         // A-26 归位断言：源侧 [Convert] 兜底能力双通道化 + fixture 绑定
         var a26 = Assert.Single(EquivalenceRegistry.AllCapabilities, c => c.Id == "A-26");

@@ -50,6 +50,9 @@ internal static class AssignmentStrategyResolver
         // 漏注册 → Resolve 返回 null → ExpressionBuilder strategy?.BuildExpression 产 null → 属性静默跳过赋值
         arr[(int)AssignmentKind.Format] = new FormatStrategy();
         arr[(int)AssignmentKind.FormatThenMask] = new FormatThenMaskStrategy();
+        // Default 终端槽位注册（**必须与枚举定义同位**——枚举值追加于末尾，
+        // 本行亦须为最后一条；漏注册 → Resolve 返回 null → 属性静默跳过赋值）
+        arr[(int)AssignmentKind.Default] = new DefaultStrategy();
         return arr;
     }
 

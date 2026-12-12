@@ -456,6 +456,60 @@
   <data name="NCMAP049_Description" xml:space="preserve">
     <value>When a constructor argument is a collection-to-collection pair whose element pair passes neither the enum-path gate nor the both-value-types gate, the source-generated mapping previously emitted a TypeConvertHelper.ConvertValue direct conversion that failed at mapping time without element/property context. This Error intercepts the pair at build time: the generated code instead throws MapConfigurationException with type context, aligned with the runtime channel's build-time failure. Fix: declare [Convert] for the element pair, or align the collection element types.</value>
   </data>
+  <data name="NCMAP050_Title" xml:space="preserve">
+    <value>[MapDefault] default value cannot be normalized to the target property type</value>
+  </data>
+  <data name="NCMAP050_Message" xml:space="preserve">
+    <value>Property '{0}': the [MapDefault({1})] constant ({2}) cannot be implicitly converted to the target property type '{3}'. The [MapDefault] parameter is object-typed, so the constant is boxed; it must be a constant-convertible value for the target type. Use a constant of the right type (e.g. [MapDefault(1.0)] for double, or a value with an implicit conversion), or switch to Fluent .Default(...) which is type-checked by the generic signature. The Default fallback is not applied for this property.</value>
+  </data>
+  <data name="NCMAP050_Description" xml:space="preserve">
+    <value>Attribute-channel type normalization is the only reachable failure mode on that channel: [MapDefault(1.5)] on a decimal property compiles (the boxed type is double) but has no implicit constant conversion to decimal. Fluent .Default(...) carries the target type in TProp, so the compiler rejects such misuse before generation — hence no Fluent-side counterpart code. This Error surfaces the attribute-side failure at compile time instead of silently skipping the fallback.</value>
+  </data>
+  <data name="NCMAP051_Title" xml:space="preserve">
+    <value>[MapDefault] is vetoed by [MapIgnore] on the same property</value>
+  </data>
+  <data name="NCMAP051_Message" xml:space="preserve">
+    <value>Property '{0}' is annotated with both [MapIgnore] and [MapDefault]. [MapIgnore] has the highest priority (equal to the MapWhen veto rule): the property is not assigned at all, so the Default fallback never executes. OverrideIgnore does not lift this veto — a property-level [MapIgnore] is an explicit ignore declaration. Remove one of the two attributes.</value>
+  </data>
+  <data name="NCMAP051_Description" xml:space="preserve">
+    <value>Default is only meaningful when the property is actually assigned. [MapIgnore] is a veto declaration with the highest priority, so [MapIgnore] + [MapDefault] resolves to "ignored" with the fallback dead. This is an Info-level advisory, not a blocker: the mapping compiles and the ignore semantics are unchanged; the diagnostic makes the non-effect visible instead of silently dropping the declaration.</value>
+  </data>
+  <data name="NCMAP052_Title" xml:space="preserve">
+    <value>[MapDefault] source property is unreachable</value>
+  </data>
+  <data name="NCMAP052_Message" xml:space="preserve">
+    <value>Property '{0}' declares a Default fallback, but the source property cannot be resolved (no readable member named '{1}' on source type '{2}'). The Default terminal needs a source value to test for null; without a reachable source the fallback cannot be emitted. Fix the .From(...) path or the [MapProperty] source field, or remove the Default declaration.</value>
+  </data>
+  <data name="NCMAP052_Description" xml:space="preserve">
+    <value>A Default declaration whose source is unreachable would silently never fire: nothing to compare against null means no fallback point. Previously this shape fell through to the generic "unmapped member" path with no indication that the fallback had been dropped. This Error names the failing source member and type so the declaration is fixed or removed.</value>
+  </data>
+  <data name="NCMAP053_Title" xml:space="preserve">
+    <value>[MapDefault] is dead configuration: the source property is not nullable</value>
+  </data>
+  <data name="NCMAP053_Message" xml:space="preserve">
+    <value>Property '{0}' declares a Default fallback, but the source property type '{1}' is a non-nullable value type — it always has a value, so the null test never succeeds and the fallback never fires. Either remove the Default declaration, or make the source nullable (e.g. '{1}?') if a missing value is genuinely possible.</value>
+  </data>
+  <data name="NCMAP053_Description" xml:space="preserve">
+    <value>Default only triggers on null. A non-nullable value type source can never be null, making the declaration a silent no-op. This Info-level diagnostic keeps the mapping working (the ordinary type-conversion path is used) while making the dead configuration visible, so users do not believe a fallback is in effect when it is not.</value>
+  </data>
+  <data name="NCMAP054_Title" xml:space="preserve">
+    <value>[MapDefault] is not consumed in reverse mapping</value>
+  </data>
+  <data name="NCMAP054_Message" xml:space="preserve">
+    <value>Property '{0}' declares a Default fallback, which applies to the forward direction (Entity→DTO) only. Reverse mapping (DTO→Entity) writes the value back by the ordinary type-conversion path and does not fill in the default constant. This is by design: filling a default on the way back would make it impossible to explicitly clear an entity field to null.</value>
+  </data>
+  <data name="NCMAP054_Description" xml:space="preserve">
+    <value>Reverse derivation flips every forward property mapping; a Default fallback has no reverse meaning (the default is a forward display concern, and writing it back would forge data). Without this warning the reverse behavior looks like a missing feature. Warning level, aligned with the [MapFormat] reverse-skip diagnostic family.</value>
+  </data>
+  <data name="NCMAP055_Title" xml:space="preserve">
+    <value>EmptyAsNull requires a string target property</value>
+  </data>
+  <data name="NCMAP055_Message" xml:space="preserve">
+    <value>Property '{0}' sets EmptyAsNull=true on a Default declaration, but the target property type '{1}' is not string. The empty-string fallback is only meaningful for string targets (there is no empty string for other types). Set EmptyAsNull=false, or align the target property type.</value>
+  </data>
+  <data name="NCMAP055_Description" xml:space="preserve">
+    <value>EmptyAsNull extends the null test to the empty string, which only exists for string-typed targets. On any other target type the flag would be a no-op with no observable effect, silently widening the declared intent. This Error rejects the misconfiguration at compile time instead of accepting a meaningless flag.</value>
+  </data>
   <data name="NCMAP030_Description" xml:space="preserve">
     <value>The explicit dot path mapping succeeds, but the generated side does not consume [Mask]/[Convert]: the target property is not masked/converted. This is a known limitation of the current version (consumption added in phase B); this diagnostic only guarantees observability and does not block mapping.</value>
   </data>

@@ -235,9 +235,11 @@ namespace NCMapper.Tests.Tests.Strategies
             // 槽位数随 AssignmentKind 扩展同步 12→14；漏注册即本断言红）
             Assert.IsType<FormatStrategy>(AssignmentStrategyResolver.Resolve(new AssignmentPlan(AssignmentKind.Format)));
             Assert.IsType<FormatThenMaskStrategy>(AssignmentStrategyResolver.Resolve(new AssignmentPlan(AssignmentKind.FormatThenMask)));
+            // Default 槽位（枚举扩值 + 策略注册同批——15；漏注册即本断言红）
+            Assert.IsType<DefaultStrategy>(AssignmentStrategyResolver.Resolve(new AssignmentPlan(AssignmentKind.Default)));
 
-            // 完整性：Kind 枚举值数 == 策略数组长度（14）——枚举扩展越界静默返回 null 的防护锚点
-            Assert.Equal(14, Enum.GetValues<AssignmentKind>().Length);
+            // 完整性：Kind 枚举值数 == 策略数组长度（15）——枚举扩展越界静默返回 null 的防护锚点
+            Assert.Equal(15, Enum.GetValues<AssignmentKind>().Length);
         }
 
         /// <summary>

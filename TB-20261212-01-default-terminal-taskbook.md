@@ -4,7 +4,7 @@
 |---|---|
 | **任务书编号** | TB-20261212-01 |
 | **创建日期** | 2026-12-12 |
-| **状态** | ✋ 待用户批准发卡（2026-12-12 21:30：按 v3 模板 §10.5/02A §0.2.6 重构——卡审首卡 = work 审计卡进 plan.tasks（团队第一道卡，audit-1 绑 glm 与编制者 qwen 错开），R0 方案卡 = requirements 栅栏锚；C1~C3 依赖 [卡审首卡, R0]；照已终签方案书 PD-20261212-01 拆分，路线 A；呈报等批准；未做项指针：§6） |
+| **状态** | 🔄 执行中（default-terminal-impl）（2026-12-12 22:40：卡审通过（audit-1 + workbuddy/glm-5.3-flash + 2026-12-12 22:3x，复审 r2，报告 TB-20261212-01-cardreview-r2.md）；首轮 t1 打回 11 项 → captain 修（191dc01）→ 复审 11/11 闭环、M-04 按实测常量 123/56/67 改判正确；质量卡 R0/C1~C5 已建放行，C1（dev-1）领跑；未做项指针：§6） |
 | **一句话目标** | 把 Default 终端（Fluent `.Default` + 特性 `[MapDefault]`、积极投影、空串显式选项、Ignore 否决）落成可验收实现，过卡审、全量回归与一路复审 |
 | **一句话结果** | （收官时填） |
 | **依据** | [方案书 PD-20261212-01（✅ 已通过，用户终签 2026-12-12）](PD-20261212-01-default-terminal-plan.md)；[三路评审汇总](PD-20261212-01-plan-summary.md)；[单路复核](PD-20261212-01-plan-recheck.md)；[Ignore 否决优先级审计](PD-20261212-01-ignore-priority-audit.md)；用户裁决全集见方案书表头「依据」行；中央库 #1299（本需求）、#1377（Ignore 组件化后续批次·挂账） |
@@ -100,7 +100,7 @@
   6. （异常）特性侧 `[MapDefault(1.5)]` 对 decimal 属性报归一失败 NCMAP050 → 跑 `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~MapDefaultAttributeTests" --minimum-expected-tests 8` → 退出码 0，`attribute_normalization_failure_reports` 通过；
   7. （异常）无锚 `[MapDefault]` 被 NCMAP019 编译期拦截 → 同命令 → `unanchored_mapdefault_blocked` 通过；
   8. （异常）同字段两次 `.Default()` 报 `NCMAP_F70` → 跑 `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~DefaultTerminalTests" --minimum-expected-tests 12` → `duplicate_default_reports_f70` 通过（F70 属 Fluent 侧、用例落 DefaultTerminalTests，非 MapDefaultAttributeTests）；
-  9. （异常）特性侧 `[MapIgnore]+[MapDefault]` 同标 → Default 不生效（属性不被赋值）且报 NCMAP051 Info → 同命令 → `mapignore_vetoes_mapdefault_info` 通过；
+  9. （异常）特性侧 `[MapIgnore]+[MapDefault]` 同标 → Default 不生效（属性不被赋值）且报 NCMAP051 Info → 跑 `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~MapDefaultAttributeTests" --minimum-expected-tests 8` → `mapignore_vetoes_mapdefault_info` 通过（特性侧诊断、用例落 MapDefaultAttributeTests，非 DefaultTerminalTests）；
   10. （正常）运行时反射路径 Default 生效 → 跑 `dotnet test test/NCMapper.Tests --filter "FullyQualifiedName~MapDefaultAttributeTests" --minimum-expected-tests 8` → 退出码 0，`runtime_reflection_path_assigns_default` 通过（断言赋值发生，非「没报错」）；
   11. （异常）反向映射不写回默认值且报 NCMAP054 → 同命令 → `reverse_does_not_write_back` 通过；
   12. （正常）双通道等价 A-27（基元/string/enum/null 四档 × 两形态）→ 跑 `dotnet test test/NCMapper.SourceGen.Tests --filter-trait "EqPair=A-27"` → 退出码 0；

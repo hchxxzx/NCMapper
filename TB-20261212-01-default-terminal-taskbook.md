@@ -46,7 +46,7 @@
 | 测试类 | 源生成器路径 `DefaultTerminalTests`（落 `test/NCMapper.SourceGen.Tests`）；特性路径 `MapDefaultAttributeTests`（`test/NCMapper.SourceGen.Tests` + `test/NCMapper.Tests` 各一份） |
 | 诊断码（数字族，落卡时按登记面现状复核编号） | NCMAP050 特性侧归一失败 / NCMAP051 MapIgnore 否决 Default（Info）/ NCMAP052 源不可达 / NCMAP053 源非可空死配置（Info）/ NCMAP054 反向不消费 / NCMAP055 emptyAsNull 非 string 目标 |
 | 诊断码（F 族） | F72+ 预占（F71 为最大）；同维度重复 `.Default()` **复用既有 `NCMAP_F70` 加分支**（不加新码） |
-| 投影翻译 | null-only：`CASE WHEN src IS NOT NULL THEN src ELSE c END`；emptyAsNull：`CASE WHEN src IS NOT NULL AND src <> '' THEN src ELSE c END`；源须可空/string 才发 Condition（`ProjectionBuilder.cs:199` 判据） |
+| 投影翻译 | null-only：`CASE WHEN src IS NOT NULL THEN src ELSE c END`；emptyAsNull：`CASE WHEN src IS NOT NULL AND src <> '' THEN src ELSE c END`；源须可空/string 才发 Condition（`ProjectionBuilder.cs:199` 判据——AutoMapper 外部仓库路径，转引自方案书 §2.5/R3 已核实，本仓不可复核） |
 | Compose | `RuntimeComposeMapping.HasDefault` 消费面 = Compose 循环降级判定（`DegradationDetectorBase.cs:173-181`）：Compose 场景带 Default 的属性走降级（二步映射、内存阶段生效）；主 AsDto 路径不降级 |
 
 ## 2.5 经验库自审对照（已并入卡面，供评审追溯）
@@ -99,16 +99,16 @@
   5. （异常）`emptyAsNull=true` 用于非 string 目标报 NCMAP055 → 同命令 → `empty_as_null_non_string_reports` 通过；
   6. （异常）特性侧 `[MapDefault(1.5)]` 对 decimal 属性报归一失败 NCMAP050 → 跑 `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~MapDefaultAttributeTests" --minimum-expected-tests 8` → 退出码 0，`attribute_normalization_failure_reports` 通过；
   7. （异常）无锚 `[MapDefault]` 被 NCMAP019 编译期拦截 → 同命令 → `unanchored_mapdefault_blocked` 通过；
-  8. （异常）同字段两次 `.Default()` 报 `NCMAP_F70` → 同命令 → `duplicate_default_reports_f70` 通过；
+  8. （异常）同字段两次 `.Default()` 报 `NCMAP_F70` → 跑 `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~DefaultTerminalTests" --minimum-expected-tests 12` → `duplicate_default_reports_f70` 通过（F70 属 Fluent 侧、用例落 DefaultTerminalTests，非 MapDefaultAttributeTests）；
   9. （异常）特性侧 `[MapIgnore]+[MapDefault]` 同标 → Default 不生效（属性不被赋值）且报 NCMAP051 Info → 同命令 → `mapignore_vetoes_mapdefault_info` 通过；
   10. （正常）运行时反射路径 Default 生效 → 跑 `dotnet test test/NCMapper.Tests --filter "FullyQualifiedName~MapDefaultAttributeTests" --minimum-expected-tests 8` → 退出码 0，`runtime_reflection_path_assigns_default` 通过（断言赋值发生，非「没报错」）；
   11. （异常）反向映射不写回默认值且报 NCMAP054 → 同命令 → `reverse_does_not_write_back` 通过；
   12. （正常）双通道等价 A-27（基元/string/enum/null 四档 × 两形态）→ 跑 `dotnet test test/NCMapper.SourceGen.Tests --filter-trait "EqPair=A-27"` → 退出码 0；
-  13. （正常）共用发射内核结构性断言：快照层两通道默认值/空串开关字段同值 + 变异验证（删发射函数一分支 → 两通道测试同时红）→ 跑 `SnapshotEquivalenceComparer` 断言用例 → passed；
+  13. （正常）共用发射内核结构性断言：快照层两通道默认值/空串开关字段同值 + 变异验证（删发射函数一分支 → 两通道测试同时红）→ 跑 `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~SnapshotEquivalenceComparerTests" --minimum-expected-tests 4` → `PropertyMappingSnapshot_CoverageProjectionUnionStripped_EqualsFullSet` 通过（比较器覆盖集 = 全集，C1 把 Default/EmptyAsNull 登记进快照与比较器比较段）；变异验证按本卡硬性要求 3 跑 `EquivalenceMutationTests`（删发射分支必红）；
   14. （正常）组合面四条（两通道各一条用例）：① Convert+Default 次序（候选 B：先变换、结果为 null 才回退）② Default+Mask（掩码作用于回退常量）③ Default+Format（同②）④ Default+MapWhen（条件假 → 属性不赋值；条件真且源 null → 落回退值）→ 跑 `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~DefaultTerminalTests" --minimum-expected-tests 12` → 退出码 0，`combination_order_convert_then_default`、`combination_mask_applies_to_fallback`、`combination_format_applies_to_fallback`、`combination_mapwhen_guard_inside` 通过；
   15. （正常）构造器实参路径 Default 生效（null 落回退值）+ init-only 目标回退值正确发射 + required+init-only 可达集含 Default → 同命令 → `ctor_arg_default_applies`、`init_only_fallback_emitted`、`required_init_only_reachable` 通过；
   16. （异常）深拷贝不消费 Default（克隆体 = 原件、null 保持 null）→ 同命令 → `deep_copy_does_not_consume_default` 通过；
-  17. （异常）源不可达（`From` 指向不存在的源字段）报 NCMAP052 → 同命令 → `source_unreachable_reports` 通过；
+  17. （异常）源不可达（`From` 指向不存在的源字段）报 NCMAP052 → 跑 `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~DefaultTerminalTests" --minimum-expected-tests 12` → `source_unreachable_reports` 通过（NCMAP052 属 Fluent 侧、用例落 DefaultTerminalTests，非 MapDefaultAttributeTests）；
   18. （负向·回退）decimal/Guid/DateTime 档等价门禁不声称逐点等价、登记允许差异栏 → 看 `dual-channel.md` 允许差异表含该档 → 文件存在且含指定内容。
 - **inScope**：`src/NCMapper.SourceGen/`、`src/NCMapper/`、`test/NCMapper.SourceGen.Tests/`、`test/NCMapper.Tests/`
 - **outOfScope**：`src/NCMapper.FreeSql/`、`src/NCMapper.EFCore/`、`docs/`、`samples/`、`locales/`（归 C2/C3）
@@ -118,7 +118,7 @@
   3. `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~MapDefaultAttributeTests" --minimum-expected-tests 8`；
   4. `dotnet test test/NCMapper.Tests --filter "FullyQualifiedName~MapDefaultAttributeTests" --minimum-expected-tests 8`；
   5. `dotnet test test/NCMapper.SourceGen.Tests --filter-trait "EqPair=A-27"`；
-  6. `pwsh scripts/verify-equivalence-gate.ps1 -BaseRef {基线}`（exit 0）。
+  6. `pwsh scripts/verify-equivalence-gate.ps1 -BaseRef origin/main`（exit 0；captain 2026-12-12 预跑实测 PASS，占位符已写实）。
 - **deliverables**：`src/NCMapper.SourceGen/FluentExtractor.cs`、`src/NCMapper.SourceGen/MappingExtractor.cs`、`src/NCMapper.SourceGen/attributenames.cs`、`src/NCMapper.SourceGen/CodeGenerator.Mapping.cs`、`src/NCMapper.SourceGen/MappingSnapshotBuilder.cs`、`src/NCMapper.SourceGen/ReversePlanner.cs`、`src/NCMapper.SourceGen/DiagnosticDescriptors.Fluent.cs`、`src/NCMapper/MapDefaultAttribute.cs`、`src/NCMapper/Strategies/DefaultStrategy.cs`、`src/NCMapper/Shared/assignmentplan.cs`、`src/NCMapper/Shared/assignmentplanner.cs`、`src/NCMapper/Strategies/AssignmentStrategyResolver.cs`、`src/NCMapper/Runtime/RuntimePropertyMapping.cs`、`test/NCMapper.SourceGen.Tests/DefaultTerminalTests.cs`、`test/NCMapper.SourceGen.Tests/MapDefaultAttributeTests.cs`、`test/NCMapper.Tests/MapDefaultAttributeTests.cs`、`test/NCMapper.SourceGen.Tests/Equivalence/EquivalenceTests.Default.cs`
 - **nonGoals**：不做投影翻译（C2）、不做门禁登记面/文档（C3）、不做表达式回退、不做空串默认回退、不做特性侧 decimal/Guid/DateTime、不做反向双向、深拷贝路径不消费 Default（仅断言不消费，不新增深拷贝逻辑）
 - **coverageOf**：方案书 AC-1、AC-2、AC-3、AC-4、AC-7、AC-8、AC-9、AC-10、AC-11
@@ -136,22 +136,24 @@
   3. **变异验证反证纪律**：acceptance 13 的「删发射函数一分支验红」属反证实验——优先用替身/隔离副本；必须临时改生产代码时先向 captain 报备、改完立即还原再跑下一条，破坏态不留工作区。
   4. **行尾 LF**：改文件保持 LF（仓库 blob 是 LF），避免 ENDOFLINE 格式红。
 
+### C2 投影积极路线（dev-2，implementation，依赖 C1）
+
 - **objective**：落地 Default 的投影可翻译性——FreeSql IIF 缺口探针（前置闸）+ 投影工厂 CASE WHEN 翻译（两形态）+ IProjectionPolicy 消费面 + Compose HasDefault 降级承接；达到「带 Default 的 DTO 主 AsDto 不降级、SQL 含 CASE WHEN、Compose 下 Default 仍生效」。
 - **acceptance**：
-  1. （前置闸）FreeSql 探针翻两形态（`CASE WHEN src IS NOT NULL THEN src ELSE 常量` 与 `... AND src <> '' ...`）→ 跑探针测试 → passed，产物入库（不留 `temp/`）；**探针任一形态失败 → 停批升级用户重裁路线，不得静默改保守**；
+  1. （前置闸）FreeSql 探针翻两形态（`CASE WHEN src IS NOT NULL THEN src ELSE 常量` 与 `... AND src <> '' ...`）→ 跑 `dotnet test test/NCMapper.IntegrationTests --filter "FullyQualifiedName~FreeSqlIifGapProbeTests" --minimum-expected-tests 2` → 退出码 0，探针测试文件入库 `test/NCMapper.IntegrationTests/FreeSqlIifGapProbeTests.cs`（不留 `temp/`）；**探针任一形态失败 → 停批升级用户重裁路线，不得静默改保守**；
   2. （正常）EF Core 带 Default 的 DTO `AsDto` 不降级 → 跑 `dotnet test test/NCMapper.IntegrationTests --filter "FullyQualifiedName~DefaultProjection" --minimum-expected-tests 6` → 退出码 0，`efcore_default_no_degradation` 通过（断言 `EfCoreDegradationDetector.NeedsDegradation(...) == false`）；
   3. （正常）FreeSql 同上 → 同命令 → `freesql_default_no_degradation` 通过（断言 `FreeSqlDegradationDetector.NeedsDegradation(...) == false`）；
   4. （正常）抓 SQL 含 CASE WHEN（null-only 与 emptyAsNull 各一条）→ 同命令 → `sql_contains_case_when_null_only` 与 `sql_contains_case_when_or_empty` 通过（`ToQueryString`/`ToSql`）；
   5. （异常·反向断言）对照组同字段 Convert 仍降级 → 同命令 → `control_convert_still_degrades` 通过（**明禁**「SQL 出现 CASE WHEN 即没降级」）；
   6. （正常）Compose 场景带 Default 的属性走降级（二步映射、内存阶段 Default 生效）→ 同命令 → `compose_default_degrades_but_applies` 通过；
   7. （负向）源非可空时 Default 恒不触发报 NCMAP053 Info → 同命令 → `non_nullable_source_dead_config_info` 通过。
-- **inScope**：`src/NCMapper.SourceGen/ProjectionExpressionFactory.cs`、`src/NCMapper.FreeSql/`、`src/NCMapper.EFCore/`、`src/NCMapper/IProjectionPolicy.cs`、`src/NCMapper/Internal/DegradationDetectorBase.cs`、`test/NCMapper.IntegrationTests/`
+- **inScope**：`src/NCMapper/Internal/ProjectionExpressionFactory.cs`、`src/NCMapper.FreeSql/`、`src/NCMapper.EFCore/`、`src/NCMapper/IProjectionPolicy.cs`、`src/NCMapper/Internal/DegradationDetectorBase.cs`、`test/NCMapper.IntegrationTests/`
 - **outOfScope**：`docs/`、`samples/`、`locales/`（归 C3）
 - **verify**：
   1. `dotnet build NCMapper.slnx`；
   2. `dotnet test test/NCMapper.IntegrationTests --filter "FullyQualifiedName~DefaultProjection" --minimum-expected-tests 6`；
-  3. FreeSql 探针测试（前置闸，产物入库）。
-- **deliverables**：`src/NCMapper.SourceGen/ProjectionExpressionFactory.cs`、`src/NCMapper.FreeSql/Internal/FreeSqlNullGuardStripVisitor.cs`（探针相关）、`src/NCMapper.EFCore/`（门面消费）、`test/NCMapper.IntegrationTests/DefaultProjectionTests.cs`、FreeSql 探针产物（入库 `test/NCMapper.IntegrationTests/` 下，**不留 `temp/`**）
+  3. `dotnet test test/NCMapper.IntegrationTests --filter "FullyQualifiedName~FreeSqlIifGapProbeTests" --minimum-expected-tests 2`（前置闸，产物入库 `FreeSqlIifGapProbeTests.cs`）。
+- **deliverables**：`src/NCMapper/Internal/ProjectionExpressionFactory.cs`、`src/NCMapper.FreeSql/Internal/FreeSqlNullGuardStripVisitor.cs`（探针相关）、`src/NCMapper.EFCore/`（门面消费）、`test/NCMapper.IntegrationTests/DefaultProjectionTests.cs`、`test/NCMapper.IntegrationTests/FreeSqlIifGapProbeTests.cs`（探针测试，入库，**不留 `temp/`**）
 - **nonGoals**：不做门禁登记面/文档（C3）、不改主 AsDto 之外的降级口径
 - **coverageOf**：方案书 AC-3（投影侧等价）、AC-5、AC-6
 - **回退验证**：
@@ -170,12 +172,12 @@
   1. （正常）公开 API 基线含 `.Default()` + `MapDefaultAttribute` → 跑 `dotnet test test/NCMapper.Tests --filter "FullyQualifiedName~PublicApiTests"` → 退出码 0；
   2. （正常）Check4 能力面登记（type 行 + 构造器/属性行，`RequiresDowngrade` 登记 NA 类）→ 跑 `CapabilitySurfaceIntegrityTests` → 退出码 0（无 UNREGISTERED/DRIFT）；
   3. （正常）Check5 能力标签分层：A-27 于 L3(`NCMapper.Tests`)+L4(`IntegrationTests`) 各 ≥1 `[Trait("Capability","A-27")]`，两列锚点各 ≥1 非空或 `N/A:<理由>` → 同测试 → 退出码 0；
-  4. （正常）Check6 签名台账 + Check7 诊断矩阵（每码正例 + 邻界反例锚点 + 计数 115/48/67 更新）→ 跑 `SignatureCoverageIntegrityTests` + `DiagnosticCoverageMatrixTests` → 退出码 0；
+  4. （正常）Check6 签名台账 + Check7 诊断矩阵（每码正例 + 邻界反例锚点 + 计数更新 117/50/67 → 123/56/67（新增 NCMAP050~055 六枚数字族码；现值以 DiagnosticCoverageMatrixTests.cs 常量 117/50/67 为准，非陈旧注释 115/48/67））→ 跑 `SignatureCoverageIntegrityTests` + `DiagnosticCoverageMatrixTests` → 退出码 0；
   5. （正常）数字族过三方对账 → 跑 `bash scripts/check-diagnostics-sync.sh` → exit 0；
   6. （正常）API 参考/架构图登记 → 跑 `bash scripts/check-api-coverage.sh` + `bash scripts/check-api-demo-coverage.sh` → 均 exit 0；
   7. （正常）双语文档章节路径一一对应（人工逐路径核对写进交付证据）+ locales-drift → 跑 `pwsh scripts/check-locales-drift.ps1` → exit 0；
   8. （异常·负向）无锚 `[MapDefault]` 拦截用例在 FluentNegativeCases 可复现 → 跑 `bash scripts/check-fluent-negative-cases.sh` → exit 0；
-  9. （正常）samples 场景门禁 + CHANGELOG `[Unreleased]` → 跑 samples 门禁脚本 → exit 0，CHANGELOG 含 Default 条目。
+  9. （正常）samples 场景门禁 + CHANGELOG `[Unreleased]` → 跑 `bash scripts/run-demo-all.sh`（Samples 全场景批量驱动，场景从 ScenarioRegistry.cs 动态提取，含本批新增 Default 场景）→ exit 0；CHANGELOG 含 Default 条目 → `bash -c "grep -q 'Default' CHANGELOG.md"` → exit 0。
 - **inScope**：`test/NCMapper.Tests/`、`test/NCMapper.SourceGen.Tests/Equivalence/`、`test/NCMapper.FluentNegativeCases/`、`docs/zh-CN/`、`docs/en-US/`、`docs/zh-CN/reference/`、`samples/`、`locales/`、`CHANGELOG.md`
 - **outOfScope**：`src/`（实现归 C1/C2，本卡只动登记面/文档/基线/测试锚点）
 - **verify**：
@@ -185,7 +187,9 @@
   4. `bash scripts/check-api-coverage.sh`；
   5. `bash scripts/check-api-demo-coverage.sh`；
   6. `pwsh scripts/check-locales-drift.ps1`；
-  7. `bash scripts/check-fluent-negative-cases.sh`。
+  7. `bash scripts/check-fluent-negative-cases.sh`；
+  8. `bash scripts/run-demo-all.sh`；
+  9. `bash -c "grep -q 'Default' CHANGELOG.md"`。
 - **deliverables**：`test/NCMapper.Tests/PublicApi.NCMapper.approved.txt`、`test/NCMapper.SourceGen.Tests/Equivalence/CapabilitySurfaceRegistry.cs`（Check4 type 行 + 属性行 + `FluentExitAnchors` 出口锚点登记）、`test/NCMapper.SourceGen.Tests/Equivalence/EquivalenceRegistry.cs`（A-27 登记）、`docs/zh-CN/diagnostics/rules.md`、`docs/en-US/diagnostics/rules.md`、`docs/zh-CN/reference/architecture-map.md`、`locales/zh-Hans/NCMapper.xml`、`samples/`（Default 场景）、`CHANGELOG.md`、双语文档章节（Default 终端 + 边界表 + 空串/FromJson/MapTree/深拷贝说明）
 - **nonGoals**：不改实现逻辑（C1/C2）、不动 V-1/V-2 构参违反（中央库 #1377 后续批次）
 - **coverageOf**：方案书 AC-10（登记面）、AC-12（门禁脚本）、AC-13（文档与 samples）
@@ -206,7 +210,15 @@
   2. 门禁脚本集合全绿 → 跑 `bash scripts/check-fluent-negative-cases.sh` + `dotnet build test/NCMapper.AotTests`（构建门，`IsTestProject=false` 不产生测试计数）+ symbol-refs / locales-drift / comment-noise 门禁 → 各 exit 0；
   3. （负向）AotTests 仅构建、无测试运行计数 → 跑 `dotnet build test/NCMapper.AotTests` 后看输出 → 无 `Passed!`/测试汇总行（仅构建成功），退出码 0。
 - **inScope**：`test/`、`scripts/`（只读复跑，零改动）
-- **verify**：同 acceptance 所列命令。
+- **verify**：
+  1. `dotnet test test/NCMapper.SourceGen.Tests`；
+  2. `dotnet test test/NCMapper.Tests`；
+  3. `dotnet test test/NCMapper.IntegrationTests`；
+  4. `bash scripts/check-fluent-negative-cases.sh`；
+  5. `dotnet build test/NCMapper.AotTests`；
+  6. `pwsh scripts/check-comment-symbol-refs.ps1`；
+  7. `pwsh scripts/check-locales-drift.ps1`；
+  8. `pwsh scripts/check-comment-process-noise.ps1`。
 - **deliverables**：[]（零改动验证卡）
 - **nonGoals**：不改任何代码
 - **coverageOf**：方案书 AC-12

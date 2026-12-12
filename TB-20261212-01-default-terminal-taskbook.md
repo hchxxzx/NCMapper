@@ -39,12 +39,26 @@
 | AssignmentKind | `Shared/assignmentplan.cs:13` 枚举**追加于末尾** `Default`（严禁插中间——14 槽全表错配） |
 | 运行时策略 | 新类 `Strategies/DefaultStrategy.cs`（仿 `ConvertStrategy`）；`AssignmentStrategyResolver` 槽位注册（按 `(int)Kind` 下标）；`AssignmentPlanner` 规则表同步 |
 | 发射内核 | 源生成器「null 判定 + 回退」单一发射函数（Fluent 与特性两通道物化产物共用）；`emptyAsNull=true` 发「null 或空串判定 + 回退」；发射点全部置于 `ShouldSkipForDirectionPair` 判定之后 |
-| 等价对 | A-27（A-26 为当前最大，A-14/A-15 退役不复用）；fixture `EquivalenceTests.Default.cs`，`[EqPair("A-27")]` + `[Trait("Capability","A-27")]`，登记 `EquivalenceRegistry`；`EquivalenceRegistryIntegrityTests.cs:158-166` 四计数 25/24/1/0 → 26/25/1/0 |
+| 等价对 | A-27（A-26 为当前最大，A-14/A-15 退役不复用；**落卡时动态复核登记面当前最大值，禁硬编码**）；fixture `EquivalenceTests.Default.cs`，`[EqPair("A-27")]` + `[Trait("Capability","A-27")]`，登记 `EquivalenceRegistry`；`EquivalenceRegistryIntegrityTests.cs:158-166` 四计数 25/24/1/0 → 26/25/1/0 |
 | 测试类 | 源生成器路径 `DefaultTerminalTests`（落 `test/NCMapper.SourceGen.Tests`）；特性路径 `MapDefaultAttributeTests`（`test/NCMapper.SourceGen.Tests` + `test/NCMapper.Tests` 各一份） |
 | 诊断码（数字族，落卡时按登记面现状复核编号） | NCMAP050 特性侧归一失败 / NCMAP051 MapIgnore 否决 Default（Info）/ NCMAP052 源不可达 / NCMAP053 源非可空死配置（Info）/ NCMAP054 反向不消费 / NCMAP055 emptyAsNull 非 string 目标 |
 | 诊断码（F 族） | F72+ 预占（F71 为最大）；同维度重复 `.Default()` **复用既有 `NCMAP_F70` 加分支**（不加新码） |
 | 投影翻译 | null-only：`CASE WHEN src IS NOT NULL THEN src ELSE c END`；emptyAsNull：`CASE WHEN src IS NOT NULL AND src <> '' THEN src ELSE c END`；源须可空/string 才发 Condition（`ProjectionBuilder.cs:199` 判据） |
 | Compose | `RuntimeComposeMapping.HasDefault` 消费面 = Compose 循环降级判定（`DegradationDetectorBase.cs:173-181`）：Compose 场景带 Default 的属性走降级（二步映射、内存阶段生效）；主 AsDto 路径不降级 |
+
+## 2.5 经验库自审对照（已并入卡面，供评审追溯）
+
+| 经验 | 并入位置 | 要求 |
+|---|---|---|
+| #1255/#1209 Fluent 测试加载坑 | C1 硬性要求 | 测试类用 `[ModuleInitializer]` 加载 Fluent 配置（早于 xUnit 调度）+ `typeof(X).Assembly` 触发程序集加载；入口标 `[MapperConfig]`；Configure 体内禁局部变量（NCMAP_F08）——否则配置静默失效 / --filter 绿但全量红 |
+| #1211 ProjectReference 前置 | C1 自查清单 | 落测试文件前确认目标工程对被测工程有 ProjectReference（全解决方案 build 是共享闸） |
+| #1055 编号动态续编 | §2 诊断码/等价对行 | NCMAP050+ 与 A-27 落卡时动态复核登记面当前最大值，禁硬编码 |
+| #962 反证实验隔离 | C1 回退验证/硬性要求 | 变异验证优先替身/隔离副本；必须改生产代码时先报备、改完立即还原，破坏态不留工作区 |
+| #973 行尾归一 | §4 硬性要求 | 改文件保持 LF（仓库 blob 是 LF），避免 ENDOFLINE 格式红 |
+| #1062 预跑基线 | §5 发卡时序 | 发卡前 captain 预跑 verify 命令基线一次（可断言性预检） |
+| #1221/#1222 qa 期并发假红 | §5 发卡时序 | C4 qa 收口闸期间 captain 不得并发跑 build/test |
+| #1226 verdict 绑定 lineage | C4/C5 + §5 | 依赖已直挂全部实现卡；交卷后核 reviewedArtifacts > 0，为 0 立即报 captain；收官先核 reviewedArtifacts 再核测试计数 |
+| #934 过滤词拼错零测试也绿 | （已覆盖） | 本仓 MTP 平台，`--minimum-expected-tests` 已让零匹配退出 9（复核实测），风险已覆盖，无需 TreatNoTestsAsError（VSTest 专属） |
 
 ## 3. 卡合同
 
@@ -90,8 +104,11 @@
   | 发射内核两通道各发一份 | acceptance 13（结构性断言红） |
 - **交付前自查清单**：① 测试文件存在且入 deliverables ② 每条 acceptance 指到用例名 ③ verify 实跑贴输出（含退出码）④ 回退验证 ≥2 条 ⑤ deliverables 逐条真实存在 ⑥ 「无异常路径」标注如有则列理由 ⑦ 依赖接口签名与 §2 写死一致。
 - **完成时回填**：`acceptanceResults`（与 acceptance 逐条同序同文）、`commandsRun`（与 verify 逐条同序同文，evidence 四段式）、`changedPaths`（全在 inScope）、`output`（含回退验证记录）。
-
-### C2 投影积极路线（dev-2，implementation，依赖 C1）
+- **本卡硬性要求（经验库并入）**：
+  1. **测试加载纪律**：`DefaultTerminalTests`/`MapDefaultAttributeTests` 的 Fluent 配置入口必须用 `[ModuleInitializer] internal static void Load()` 加载（早于 xUnit 任何调度），且用 `typeof(X).Assembly` 触发程序集加载（裸 `typeof` 不加载 Mappings 程序集 → 初始化器不跑 → Fluent 配置静默失效）；入口标 `[MapperConfig]`；Configure 方法体内禁局部变量声明（NCMAP_F08，须整条链式）。违反 → 「--filter 绿但全量红」或配置静默失效。
+  2. **ProjectReference 前置**：落测试文件前先确认 `test/NCMapper.SourceGen.Tests` 对 `NCMapper.SourceGen`、`test/NCMapper.Tests` 对 `NCMapper` 已有 ProjectReference；若无需先扩 inScope 加引用，别先落文件再发现编不过（全解决方案 build 是共享闸）。
+  3. **变异验证反证纪律**：acceptance 13 的「删发射函数一分支验红」属反证实验——优先用替身/隔离副本；必须临时改生产代码时先向 captain 报备、改完立即还原再跑下一条，破坏态不留工作区。
+  4. **行尾 LF**：改文件保持 LF（仓库 blob 是 LF），避免 ENDOFLINE 格式红。
 
 - **objective**：落地 Default 的投影可翻译性——FreeSql IIF 缺口探针（前置闸）+ 投影工厂 CASE WHEN 翻译（两形态）+ IProjectionPolicy 消费面 + Compose HasDefault 降级承接；达到「带 Default 的 DTO 主 AsDto 不降级、SQL 含 CASE WHEN、Compose 下 Default 仍生效」。
 - **acceptance**：
@@ -168,7 +185,7 @@
 - **nonGoals**：不改任何代码
 - **coverageOf**：方案书 AC-12
 - **回退验证**：qa 卡为只读验证，回退验证不适用（标注：本卡无异常路径——只读复跑，无代码改动；理由 = 验证卡不产生交付物）。
-- **交付前自查清单**：① verify 实跑贴输出（含退出码）② 基线失败项注明 ③ changedPaths 为空（合法）。
+- **交付前自查清单**：① verify 实跑贴输出（含退出码）② 基线失败项注明 ③ changedPaths 为空（合法）④ **交卷后核 reviewedArtifacts 计数 > 0（依赖已直挂 C1~C3 实现卡）；若为 0 立即报 captain**（verdict 绑定 lineage 机制）。
 - **完成时回填**：`acceptanceResults` + `commandsRun`（evidence 四段式）；`changedPaths: []`。
 
 ### C5 一路复审（review-1，review，依赖 C1,C2,C3,C4）
@@ -184,7 +201,7 @@
 - **deliverables**：评审结论（output）
 - **coverageOf**：方案书全部 AC（复审覆盖）
 - **回退验证**：评审卡只读，不适用。
-- **交付前自查清单**：评审人 ≠ 任何实现卡 owner；判完 pass 后不再改被审文件。
+- **交付前自查清单**：评审人 ≠ 任何实现卡 owner；判完 pass 后不再改被审文件；**交卷后核 reviewedArtifacts 计数 > 0（依赖已直挂 C1~C4）；若为 0 立即报 captain**。
 - **完成时回填**：`verdict`（pass/needs_revision）+ `findings`（needs_revision 必 ≥1）+ `output` 三段。
 
 ## 4. 硬性要求（全卡适用）
@@ -197,14 +214,20 @@
 6. 返工新建 repair 卡（sourceTaskId 指回 failed 卡），不复活旧卡。
 7. 每张卡末尾带交付前自查清单 + 完成时回填 + 回退验证表。
 8. 成员遇恒假判据/跑不通的 verify → 停并报 captain amend，不得伪造 passed。
+9. **行尾 LF**：改文件保持 LF（仓库 blob 是 LF，`git ls-files --eol` 可验），避免 ENDOFLINE 格式红；`git status` 对此显示为空，「git 干净」≠「format 会过」。
+10. **编号动态复核**：诊断码（NCMAP050+）与等价对（A-27）落卡时动态扫登记面当前最大值 +1 续编，禁硬编码历史常量。
 
 ## 5. 发卡时序
 
 1. 用户批准本任务书 → captain 建团队（成员：dev-1/dev-2/dev-3/qa-1/review-1 + 方案卡 owner）。
-2. 建 R0 方案卡（requirements，承接 PD-20261212-01，verdict=pass 收口；acceptance 含「任务书状态行已按节点更新」条）。
-3. 建 C1（依赖 R0）→ C2（依赖 C1）→ C3（依赖 C1,C2）→ C4（依赖 C1,C2,C3）→ C5（依赖 C1~C4）。
-4. 按批次串行派工；每批完成即换人。
-5. C4 全绿 + C5 pass → captain 收官（状态行翻 ✅+⏳，附时刻与提交号）→ 用户确认 → 归档。
+2. **发卡前 captain 预跑 verify 命令基线一次**（可断言性预检：确认命令存在、能跑、基线绿；红基线会让闸门失效）。
+3. 建 R0 方案卡（requirements，承接 PD-20261212-01，verdict=pass 收口；acceptance 含「任务书状态行已按节点更新」条）。
+4. 建 C1（依赖 R0）→ C2（依赖 C1）→ C3（依赖 C1,C2）→ C4（依赖 C1,C2,C3）→ C5（依赖 C1~C4）。
+5. 按批次串行派工；每批完成即换人。
+6. **C4 qa 收口闸期间 captain 不得并发跑 build/test**（并发会造成 testhost 假红）；等 qa-1 结果。
+7. C4 全绿 + C5 pass → captain 收官（**先核 reviewedArtifacts 计数 > 0、再核测试计数**，状态行翻 ✅+⏳，附时刻与提交号）→ 用户确认 → 归档。
+
+**卡号双口径注**：C1~C5/R0 是任务书引用口径；插件活合同卡号在建卡时从 t1 起顺次分配（与任务书号有偏移），发卡时在卡表下写死映射注，文档内一律用任务书号 + owner 括注辅助校验。
 
 ## 6. 遗留与挂账（非本任务书范围）
 

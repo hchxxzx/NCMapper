@@ -1,17 +1,20 @@
-// 锁定测试（REQ-20261211-05，B' 方向已落地）——NoAutoInclude（对级白名单）降级判定双通道统一。
+// 锁定测试（REQ-20261211-05 B' ＋ REQ-20261211-09 全 B）——NoAutoInclude（对级白名单）投影承载统一。
 //
 // 背景：原特性侧（Channel==MapFrom）白名单对强制降级（DegradationDetectorBase.cs:152 明细腿
 // + [MapNoAutoMatch].RequiresDowngrade 协议位腿），Fluent 侧不降级（白名单语义由提取期收窄承载）。
-// 用户裁决（2026-12-11）：须统一。POC 四用例实证方向后落地 B'——删 :152 明细腿、留协议位腿。
+// 用户裁决（2026-12-11）：须统一。B' 删 :152 明细腿、留协议位腿；全 B（REQ-20261211-09）
+// 给投影兜底腿加 NoAutoMatch 门（IsNoAutoMatch → 未声明属性不进 SELECT，占位绑定）＋
+// 移除协议位腿——反射形态白名单对也能走投影（门与移除同批：先删腿不加门 = 泄漏，P4 修复前曾实证洞）。
 // 本文件为落地后锁定测试。
 //
-// 四用例（EF Core + SQLite 内存库，ToQueryString 抓 SQL + 值断言）：
+// 六用例（EF Core + SQLite 内存库，ToQueryString 抓 SQL + 值断言）：
 //   P1 Fluent 通道 + 快照注册 → 不降级；投影 SQL 仅读声明列（白名单由提取期收窄承载）。
 //   P2 特性通道 + 快照注册 → B' 统一：不降级（明细腿已删）；AsDto 走投影、值正确。
 //   P3 特性通道 + 快照注册 → 投影 SQL 仅读声明列（直建投影，SQL 级列裁剪证据）。
-//   P4 特性通道 + 无快照（纯反射形态，三态③ miss）→ 协议位腿强制降级（反射形态唯一防线）；
-//      旁路降级门建投影 → 兜底腿无白名单门，未声明同名列（Id/Extra）进 SELECT 并回填
-//      ⇒ 实证协议位腿不可删（全 B 见 REQ-20261211-09：兜底腿门 + 协议位腿移除同批）。
+//   P4 特性通道 + 无快照（纯反射形态，三态③ miss）→ 全 B：不降级（协议位腿已移除）；
+//      直建投影 SQL 仅读声明列、未声明列不读出回填（兜底腿门——洞已闭合）。
+//   P5 特性通道 + 无快照 → AsDto 端到端（效果判据）：走投影、声明列映射、未声明列留默认。
+//   P6 嵌套白名单反射形态 → 嵌套兜底腿门（全 B 同形态，随批）：未声明同名列不进嵌套 SELECT。
 //
 // 统一规则（B'）：「明细可达 → 投影（白名单由提取期收窄承载）；明细不可达 → 降级」
 // ——判定不再区分通道；反射形态的降级来自特性承载自声明（IProjectionPolicy），与 Fluent 侧
@@ -65,6 +68,22 @@ public class NoAutoMatchUnifyPocTests : IDisposable
         public string? Extra { get; set; }
     }
 
+    // P6——嵌套白名单反射形态（根 DTO [MapFrom] 无白名单；嵌套 DTO [MapFrom]+[MapNoAutoMatch]，
+    // City 声明 / Zip 未声明同名；用例内 Clear 掉生成注册 → 嵌套对三态③ miss 走兜底腿）
+    public class NamNestRootEntity { public int Id { get; set; } public string Name { get; set; } = ""; public NamNestAddrEntity Address { get; set; } = new(); }
+    public class NamNestAddrEntity { public int Id { get; set; } public string City { get; set; } = ""; public string Zip { get; set; } = ""; }
+    [MapFrom(typeof(NamNestRootEntity))]
+    public class NamNestRootDto { public int Id { get; set; } public string Name { get; set; } = ""; public NamNestAddrDto? Address { get; set; } }
+    [MapFrom(typeof(NamNestAddrEntity))]
+    [MapNoAutoMatch]
+    public class NamNestAddrDto
+    {
+        [MapProperty(typeof(NamNestAddrEntity), nameof(NamNestAddrEntity.City))]
+        public string? City { get; set; }
+        /// <summary>未声明同名列——白名单下不得被嵌套投影读出（泄漏载体）。</summary>
+        public string? Zip { get; set; }
+    }
+
     private readonly NamDbContext _db;
 
     public NoAutoMatchUnifyPocTests()
@@ -76,6 +95,7 @@ public class NoAutoMatchUnifyPocTests : IDisposable
         _db.PFEntities.Add(new NamPFEntity { Id = 1, Name = "N1", Extra = "E1" });
         _db.PAEntities.Add(new NamPAEntity { Id = 1, Name = "N1", Extra = "E1" });
         _db.PBEntities.Add(new NamPBEntity { Id = 1, Name = "N1", Extra = "E1" });
+        _db.NamNestRoots.Add(new NamNestRootEntity { Id = 1, Name = "R1", Address = new NamNestAddrEntity { Id = 1, City = "C1", Zip = "Z1" } });
         _db.SaveChanges();
     }
 
@@ -92,6 +112,8 @@ public class NoAutoMatchUnifyPocTests : IDisposable
         public DbSet<NamPFEntity> PFEntities => Set<NamPFEntity>();
         public DbSet<NamPAEntity> PAEntities => Set<NamPAEntity>();
         public DbSet<NamPBEntity> PBEntities => Set<NamPBEntity>();
+        public DbSet<NamNestRootEntity> NamNestRoots => Set<NamNestRootEntity>();
+        public DbSet<NamNestAddrEntity> NamNestAddrs => Set<NamNestAddrEntity>();
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
             => optionsBuilder.UseSqlite(_connStr);
     }
@@ -219,34 +241,89 @@ public class NoAutoMatchUnifyPocTests : IDisposable
     }
 
     // ================================================================
-    // P4——特性通道 + 无快照（纯反射形态）：协议位腿现状降级；
-    // 反事实：若连协议位腿移除，兜底腿无白名单门 → 未声明列泄漏（洞）。
+    // P4——特性通道 + 无快照（纯反射形态）：全 B——协议位腿已移除（不降级）；
+    // 兜底腿门承载白名单（直建投影 SQL 仅读声明列，未声明列不读出回填——洞已闭合）。
     // ================================================================
 
     [Fact]
-    public void P4_MapFromChannel_NoSnapshot_ProtocolLegSoleDefense_FallbackLegLeaks()
+    public void P4_MapFromChannel_NoSnapshot_FallbackLegGate_ClosesLeak()
     {
         ClearRegistryState(); // 清掉生成注册（ModuleInitializer 产物）→ 三态③ miss 纯反射形态
         try
         {
-            // ① 现状：协议位腿强制降级（类级扫描臂——[MapNoAutoMatch].RequiresDowngrade）
+            // ① 全 B（REQ-20261211-09）：协议位腿已移除——反射形态白名单对不再强制降级
+            //（修复前：协议位腿强制降级，reason 含 "MapNoAutoMatchAttribute（需要降级）"）
             var needs = EfCoreDegradationDetector.NeedsDegradation(typeof(NamPBEntity), typeof(NamPBDto), out var reason);
-            Assert.True(needs, "纯反射形态白名单对现状强制降级（协议位腿——兜底腿有洞时的唯一防线）");
-            Assert.Contains("MapNoAutoMatchAttribute（需要降级）", reason, StringComparison.Ordinal);
+            Assert.False(needs, $"全 B：反射形态白名单对应不降级（兜底腿门承载白名单）——reason: {reason}");
 
-            // ② 反事实：若连协议位腿移除，AsDto 将走投影路径——直建投影（三态③ miss → 兜底腿：
-            //    特性扫描 + 自动匹配，无 NoAutoMatch 门）。验证洞：未声明同名列进 SELECT 并回填。
+            // ② 兜底腿门：直建投影（三态③ miss → 兜底腿：IsNoAutoMatch 命中 →
+            //    未声明同名列不进 SELECT，占位绑定——与快照腿 slot 差集重建同形态）
             var q = _db.PBEntities.AsNoTracking()
                 .Select(EfCoreProjectionBuilder.Build<NamPBEntity, NamPBDto>());
             var sql = q.ToQueryString();
-            Assert.True(sql.Contains("Extra"), $"洞证据：未声明列 Extra 被兜底腿自动匹配进 SELECT——SQL: {sql}");
-            Assert.True(sql.Contains("\"Id\""), $"洞证据：未声明列 Id 被兜底腿自动匹配进 SELECT——SQL: {sql}");
+            Assert.Contains("Name", sql);
+            Assert.False(sql.Contains("Extra"), $"兜底腿门防线：未声明列 Extra 不得进 SELECT——SQL: {sql}");
+            Assert.False(sql.Contains("\"Id\""), $"兜底腿门防线：未声明列 Id 不得进 SELECT——SQL: {sql}");
 
-            // ③ 洞的端到端形态：未声明列被读出回填（白名单语义丢失）
+            // ③ 值：声明列 Name 映射；未声明列留默认（洞闭合——修复前 Extra/Id 被读出回填，
+            //    泄漏形态实证见 REQ-20261211-09 登记簿 P4 修复前证据）
             var d = Assert.Single(q.ToList());
-            Assert.Equal("N1", d.Name);      // 声明列照常
-            Assert.Equal("E1", d.Extra);     // ← 泄漏：白名单下本应留 null
-            Assert.Equal(1, d.Id);           // ← 泄漏：白名单下本应留 0
+            Assert.Equal("N1", d.Name);
+            Assert.Equal(0, d.Id);
+            Assert.Null(d.Extra);
+        }
+        finally { ClearRegistryState(); }
+    }
+
+    // ================================================================
+    // P5——特性通道 + 无快照：AsDto 端到端（全 B 效果判据）——
+    // 走投影（不降级）、声明列映射、未声明列不被读出回填。
+    // ================================================================
+
+    [Fact]
+    public void P5_MapFromChannel_NoSnapshot_AsDtoProjection_EffectCriterion()
+    {
+        ClearRegistryState();
+        try
+        {
+            // 效果判据（REQ-20261211-09）：反射形态（无快照注册）[MapFrom]+[MapNoAutoMatch] 对
+            // 走 AsDto 投影——AsDto 终端内部判定不降级（协议位腿已移除）→ 投影路径
+            //（与 AsDtoExecutor project 腿同一构建入口；SQL 级列裁剪证据由 P4② 承载）。
+            var list = _db.PBEntities.AsDto().ToList<NamPBDto>();
+            var d = Assert.Single(list);
+            Assert.Equal("N1", d.Name);   // 声明列（[MapProperty]）照常映射
+            Assert.Equal(0, d.Id);        // 未声明列不被读出（留默认——白名单语义保持）
+            Assert.Null(d.Extra);         // 未声明列不被读出（留默认——白名单语义保持）
+        }
+        finally { ClearRegistryState(); }
+    }
+
+    // ================================================================
+    // P6——嵌套白名单反射形态：嵌套兜底腿门（全 B 同形态，随批）——
+    // 嵌套对三态③ miss → 兜底腿；IsNoAutoMatch 反射腿命中 → 未声明同名列（Zip）
+    // 不进嵌套 SELECT、不被读出回填（洞闭合——修复前 Zip 被自动匹配回填 "Z1"）。
+    // ================================================================
+
+    [Fact]
+    public void P6_NestedWhitelist_NoSnapshot_NestedFallbackLegGate_NoLeak()
+    {
+        ClearRegistryState(); // 清掉生成注册（ModuleInitializer 产物）→ 嵌套对三态③ miss 纯反射形态
+        try
+        {
+            // 直建投影：顶层 Address 属性 → ConvertProjectionType 嵌套判定
+            //（TryGetMappingMeta 反射回退 [MapFrom] 命中）→ BuildNestedProjection → 嵌套兜底腿门。
+            var q = _db.NamNestRoots.AsNoTracking()
+                .Select(EfCoreProjectionBuilder.Build<NamNestRootEntity, NamNestRootDto>());
+            var sql = q.ToQueryString();
+            Assert.Contains("City", sql);
+            Assert.False(sql.Contains("Zip"), $"嵌套兜底腿门防线：未声明列 Zip 不得进 SELECT——SQL: {sql}");
+
+            // 值：声明列 City 映射；未声明列 Zip 留默认（洞开时 Zip 被自动匹配回填 "Z1"）
+            var d = Assert.Single(q.ToList());
+            Assert.Equal("R1", d.Name);
+            Assert.NotNull(d.Address);
+            Assert.Equal("C1", d.Address.City);
+            Assert.Null(d.Address.Zip);
         }
         finally { ClearRegistryState(); }
     }

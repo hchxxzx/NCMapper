@@ -263,8 +263,8 @@ public class DegradationDetectorThreeStateSwitchTests
     {
         // B'（用户裁决 2026-12-11）：:152 明细腿（Channel==MapFrom && NoAutoInclude → "NoAutoMatch"）删除——
         // 白名单语义由提取期收窄承载，快照注册白名单对走投影（仅声明列入 SELECT，POC P1/P3 实测）。
-        // 反射形态（无快照）降级防线不变——协议位腿（类级扫描）仍强制降级
-        //（NoAutoMatchRuntimeTests.ProjectionDowngrade_ReasonNamesMapNoAutoMatchAttribute 锁定）。
+        // 反射形态（无快照）防线——全 B（REQ-20261211-09）：协议位腿强制降级已移除，
+        // 改由投影兜底腿门承载（NoAutoMatchUnifyPocTests P4/P5 锁定）。
         try
         {
             RuntimeSnapshotStore.Clear();

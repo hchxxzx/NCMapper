@@ -149,8 +149,9 @@ namespace NCMapper.Internal
             // 不入候选），投影快照腿 slot 差集重建保证仅声明列入 SELECT（POC P1/P3 实测：SELECT 仅声明列）。
             // 原 :152 明细腿（Channel==MapFrom && NoAutoInclude → "NoAutoMatch"）移除——对投影正确性属冗余防线。
             // 统一规则：「明细可达 → 投影（白名单由提取期收窄承载）；明细不可达 → 降级」，判定不再区分通道。
-            // 反射形态（无快照，三态③ miss）防线不变：[MapNoAutoMatch].RequiresDowngrade 协议位腿（类级扫描）
-            // 仍强制降级——POC P4 实证投影兜底腿无白名单门，移除协议位腿将泄漏未声明列。
+            // 反射形态（无快照，三态③ miss）防线——全 B：协议位腿强制降级已移除，
+            // 改由投影兜底腿门承载（IsNoAutoMatch → 未声明属性不进 SELECT，POC P4/P5 锁定）；
+            // 兜底腿门与协议位腿移除同批（先删协议位腿而不加门 = 白名单泄漏，P4 曾实证洞）。
             foreach (var p in meta.Properties)
             {
                 if (p.HasMask) return "Mask";
@@ -345,6 +346,12 @@ namespace NCMapper.Internal
             {
                 // 属性级映射配置族标注在无特性锚类型上不参与降级判定
                 if (IsAttributeFamilyWithoutAnchor(attr, targetType)) continue;
+                // 全 B：[MapNoAutoMatch] 不再经协议位强制降级——白名单语义由
+                // 投影兜底腿门承载（IsNoAutoMatch → 未声明属性不进 SELECT，
+                // ProjectionExpressionFactory.BuildProjectionBindings）＋提取期收窄（快照腿）；
+                // 反射形态白名单对走投影（NoAutoMatchUnifyPocTests P4/P5 锁定）。
+                // 协议位 RequiresDowngrade 保留（公共 API 面不变），本扫描臂不再消费。
+                if (attr is MapNoAutoMatchAttribute) continue;
                 if (attr is IProjectionPolicy policy && policy.RequiresDowngrade)
                 {
                     reason = $"类型 {targetType.Name} 标注了 {attr.GetType().Name}（需要降级）";

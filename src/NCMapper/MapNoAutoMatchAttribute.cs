@@ -12,14 +12,16 @@ namespace NCMapper.Attributes;
 /// <para><b>与 [MapNoAutoInclude]（属性级）辨析</b>：对级 = 该对禁用自动匹配（整对白名单）；
 /// 属性级 = 仅该字段跳过导航收集——粒度不同，双承载并行而非等价，两形态叠加取并集。</para>
 /// <para><b>反向派生</b>：反向映射仅翻转正向显式声明（与 Fluent 侧 S-3a 一致）。</para>
-/// <para><b>投影路径（v1.2 补——D3）</b>：实现 <see cref="IProjectionPolicy"/> 且
-/// <c>RequiresDowngrade = true</c>——白名单语义无法在 SQL 投影中完整表达（未声明列不得被读出），
-/// ORM 投影自动降级为二步内存映射（协议位沿 MapFormat/MapWhen/AfterMapping 全族先例）。</para>
+/// <para><b>投影路径（全 B）</b>：白名单语义由投影兜底腿门承载
+/// （<c>RuntimeSnapshotStore.IsNoAutoMatch</c> → 兜底腿未声明属性不进 SELECT，占位绑定）
+/// ＋提取期收窄（快照注册对）；反射形态白名单对走投影不再强制降级。
+/// 协议位 <see cref="IProjectionPolicy.RequiresDowngrade"/> 保留（公共 API 面不变），
+/// 降级扫描臂不再消费（原协议位腿强制降级已随全 B 移除——兜底腿门与移除同批）。</para>
 /// </summary>
 [AttributeUsage(AttributeTargets.Class, Inherited = true)]
 public class MapNoAutoMatchAttribute : Attribute, IProjectionPolicy
 {
     /// <inheritdoc/>
-    /// <remarks>恒 true：白名单对投影强制降级（未声明列泄漏防线）。</remarks>
+    /// <remarks>保留 true（公共 API 面）；全 B 后降级扫描臂不再消费本特性——白名单语义由投影兜底腿门承载。</remarks>
     public bool RequiresDowngrade => true;
 }

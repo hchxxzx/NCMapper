@@ -95,10 +95,12 @@ public class ProjectionDowngradeCarryIntegrityTests
     /// ① Classify 承载（ClassifyCategory != null）：RequiresDowngrade=true 的登记行必须登记分类分支名
     ///（<see cref="ProjectionDowngradeCarryRow.ClassifyCategory"/>），且按登记承载位构造的最小明细被
     /// <c>ClassifyUntranslatableDeclaration</c> 实际消费（返回登记分类名）；
-    /// ② 协议位承载（B'，ClassifyCategory == null 且 RequiresDowngrade=true，REQ-20261211-05）：降级经
-    /// IProjectionPolicy 类级扫描腿（MapNoAutoMatchAttribute——:152 明细腿已删），反射实例化验属性实际
-    /// RequiresDowngrade=true（类级扫描腿消费条件），防 RequiresDowngrade 翻转 → 静默不降级缺口
-    ///（端到端消费另由 NoAutoMatchRuntimeTests.ProjectionDowngrade_ReasonNamesMapNoAutoMatchAttribute 锁定）。
+    /// ② 协议位承载（B'，ClassifyCategory == null 且 RequiresDowngrade=true，REQ-20261211-05；
+    /// 全 B 后 REQ-20261211-09：MapNoAutoMatchAttribute 降级扫描臂不再消费——协议位保留 true
+    /// 〔公共 API 面不变〕，白名单语义改由投影兜底腿门承载），反射实例化验属性实际
+    /// RequiresDowngrade=true（协议位保留态），防 RequiresDowngrade 翻转 → 登记与机械面不一致缺口
+    ///（端到端消费由 NoAutoMatchRuntimeTests.ProjectionNotDegrades_FullB_GateCarriesDefense +
+    /// NoAutoMatchUnifyPocTests P4/P5 锁定）。
     /// 判据升级语义：门禁②③仅验"承载路径存在/可达"，本门禁验"可达且被消费"——分类分支被删/承载位漂移/
     /// 协议位翻转即红（先例判据升级为双核查）。
     /// </summary>
@@ -119,14 +121,15 @@ public class ProjectionDowngradeCarryIntegrityTests
             }
             else
             {
-                // ② 协议位承载（B'）：反射实例化验属性实际 RequiresDowngrade=true（类级扫描腿消费条件）
+                // ② 协议位承载（B'/全 B）：反射实例化验属性实际 RequiresDowngrade=true（协议位保留态——
+                // 全 B 后扫描臂不再消费，翻转即登记与机械面不一致）
                 var attrType = typeof(NCMapper.Mapper).Assembly.GetTypes()
                     .FirstOrDefault(t => t.Name == attrName && !t.IsAbstract);
                 Assert.True(attrType != null,
                     $"{attrName} 协议位承载行于 IProjectionPolicy 机械面未解析到具体类型——登记与机械面不一致");
                 var policy = Activator.CreateInstance(attrType!) as NCMapper.IProjectionPolicy;
                 Assert.True(policy != null && policy.RequiresDowngrade,
-                    $"{attrName} 登记 RequiresDowngrade=true 但属性实际 RequiresDowngrade 非 true——协议位腿（类级扫描）不消费，构成静默不降级缺口");
+                    $"{attrName} 登记 RequiresDowngrade=true 但属性实际 RequiresDowngrade 非 true——协议位保留态被翻转，登记与机械面不一致");
             }
         }
     }

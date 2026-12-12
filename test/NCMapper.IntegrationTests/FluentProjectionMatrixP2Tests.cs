@@ -58,7 +58,7 @@ public class FluentProjectionMatrixP2Tests : IDisposable
         public string Mask(string? value) => "MASKED";
     }
 
-    /// <summary>对级白名单专用视图（[MapNoAutoMatch] 协议位降级承载锚
+    /// <summary>对级白名单专用视图（[MapNoAutoMatch] 全 B 承载锚——兜底腿门消费，
     /// 独立类型对防 s_cache 串扰，P2ViewMask 先例同型）。类级标注，属性无标注。</summary>
     [MapFrom(typeof(P2Entity))]
     [MapNoAutoMatch]
@@ -337,20 +337,19 @@ public class FluentProjectionMatrixP2Tests : IDisposable
         finally { ClearRegistryState(); }
     }
 
-    /// <summary> [MapNoAutoMatch] 协议位强制降级承载
-    /// 白名单语义无法在 SQL 投影中表达（未声明列不得被读出），类级扫描臂（DegradationDetectorBase
-    /// EvaluateTopLayers IProjectionPolicy 臂）命中即降级；reason 精确文案断言同时反向锁定
-    /// "本特性不得加入 s_projectionIrrelevantAttrs 白名单"纪律（误入即放行列裁剪静默泄漏）。</summary>
+    /// <summary> [MapNoAutoMatch] 全 B 承载（REQ-20261211-09）：协议位腿强制降级已移除——
+    /// 白名单语义由投影兜底腿门承载（IsNoAutoMatch → 未声明属性不进 SELECT，占位绑定）。
+    /// 本用例锁定「不降级」；门的 SQL 级防线由 NoAutoMatchUnifyPocTests P4/P5 锁定。
+    /// 修复前形态：协议位腿强制降级 + reason 精确文案 "MapNoAutoMatchAttribute（需要降级）"。</summary>
     [Fact]
-    [Trait("Capability", "A-25")] // MapNoAutoMatch ORM 强制降级承载（协议位腿）
-    public void Untranslatable_MapNoAutoMatch_ForcesDegrade()
+    [Trait("Capability", "A-25")] // MapNoAutoMatch 白名单承载（全 B：兜底腿门）
+    public void Whitelist_MapNoAutoMatch_NotDegrades_GateCarriesDefense()
     {
         try
         {
             ClearRegistryState();
             var needs = EfCoreDegradationDetector.NeedsDegradation(typeof(P2Entity), typeof(P2ViewNoAutoMatch), out var reason);
-            Assert.True(needs, "[MapNoAutoMatch] 白名单对投影强制降级（未声明列不得被读出）");
-            Assert.Contains("MapNoAutoMatchAttribute（需要降级）", reason, StringComparison.Ordinal);
+            Assert.False(needs, $"全 B：白名单对不再经协议位腿强制降级（兜底腿门承载白名单）——reason: {reason}");
         }
         finally { ClearRegistryState(); }
     }

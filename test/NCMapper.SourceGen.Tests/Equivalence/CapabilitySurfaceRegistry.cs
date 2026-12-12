@@ -300,9 +300,9 @@ internal static class CapabilitySurfaceRegistry
         new("MapNoAutoMatchAttribute", null, "Class", CapabilitySurfaceClass.A, "A-25",
             "对级白名单开关双通道等价成立（A-25：Fluent For<S,T>().NoAutoMatch() ↔ 特性 [MapNoAutoMatch]，fixture EquivalenceTests.NoAutoMatch.cs——L1 快照字段级含 NoAutoInclude 参与比较 + L2 指定方法体文本级（单方法，非全产物）+ 运行时四象限/反向/写回段负例/NCMAP007 双零）",
             "test/NCMapper.Tests/Runtime/NoAutoMatchRuntimeTests.cs::WhitelistOn_PureReflection_Reverse_AutoMatchNotApplied",
-            "test/NCMapper.IntegrationTests/FluentProjectionMatrixP2Tests.cs::Untranslatable_MapNoAutoMatch_ForcesDegrade"),
+            "test/NCMapper.IntegrationTests/FluentProjectionMatrixP2Tests.cs::Whitelist_MapNoAutoMatch_NotDegrades_GateCarriesDefense"),
         new("MapNoAutoMatchAttribute", "RequiresDowngrade", "Boolean", CapabilitySurfaceClass.NA,
-            "IProjectionPolicy 协议位（恒 true——白名单语义无法在 SQL 投影中表达，未声明列不得被读出，投影恒降级为二步内存映射）",
+            "IProjectionPolicy 协议位（保留 true——公共 API 面不变；全 B REQ-20261211-09 后降级扫描臂不再消费，白名单语义由投影兜底腿门承载）",
             "投影降级判定协议位而非映射能力声明面"),
     };
 
@@ -435,11 +435,12 @@ internal static class CapabilitySurfaceRegistry
             // 对级承载 RuntimeMapperMetadata.NoAutoInclude（Fluent 对级 NoAutoMatch() 同字段，双侧同承载）。
             // B' 统一（用户裁决 2026-12-11，REQ-20261211-05）：删 :152 明细腿（Channel==MapFrom && NoAutoInclude
             // → "NoAutoMatch" 分类）——白名单语义由提取期收窄承载，快照注册白名单对走投影（仅声明列入 SELECT，
-            // POC P1/P3 实测）。降级收敛到协议位腿（IProjectionPolicy 类级扫描）：仅反射形态（无快照，三态③ miss）
-            // 强制降级——POC P4 实证投影兜底腿无白名单门，协议位腿是反射形态唯一防线（全 B 见 REQ-20261211-09）。
-            // 故本行 ClassifyCategory=null（无 Classify 分类分支）——门禁④走协议位承载分支（反射验 RequiresDowngrade=true）。
+            // POC P1/P3 实测）。全 B（REQ-20261211-09）：协议位腿强制降级移除——投影兜底腿门
+            //（IsNoAutoMatch → 未声明属性不进 SELECT）承载反射形态白名单（POC P4/P5 实测），
+            // 门与协议位腿移除同批。故本行 ClassifyCategory=null（无 Classify 分类分支）——
+            // 门禁④走协议位承载分支（反射验 RequiresDowngrade=true——协议位保留，扫描臂不再消费）。
             ["MapNoAutoMatchAttribute"] = new(true, null,
-                "对级白名单开关——B' 统一后快照注册对白名单由提取期收窄承载走投影；反射形态（无快照）由协议位腿（IProjectionPolicy 类级扫描）强制降级（对级 NoAutoInclude 承载，Fluent For<S,T>().NoAutoMatch() 同字段）",
+                "对级白名单开关——B' 统一后快照注册对白名单由提取期收窄承载走投影；全 B 后反射形态（无快照）由投影兜底腿门承载（未声明属性不进 SELECT），协议位腿强制降级已移除（对级 NoAutoInclude 承载，Fluent For<S,T>().NoAutoMatch() 同字段）",
                 PairCarryPath: "NoAutoInclude"),
         };
     }

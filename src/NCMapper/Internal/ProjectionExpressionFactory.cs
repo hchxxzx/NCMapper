@@ -337,6 +337,13 @@ namespace NCMapper.Internal
         {
             var bindings = new List<MemberBinding>();
 
+            // 白名单对兜底腿门（全 B——白名单投影承载统一）：IsNoAutoMatch 对级判定（注册表腿 ∨ 反射腿，
+            // RuntimeSnapshotStore 单点）——兜底腿遇白名单对时未声明目标属性不进 SELECT
+            //（占位绑定，与快照腿 slot 差集重建同形态）。门落地后协议位腿强制降级同批移除
+            //（DegradationDetectorBase 类级扫描臂跳过 [MapNoAutoMatch]）——门为反射形态白名单对唯一防线。
+            // 非白名单对恒 false——零行为变化（IsNoAutoMatch 探针缓存承载）。
+            var noAutoMatchGate = Runtime.RuntimeSnapshotStore.IsNoAutoMatch(sourceType, targetType);
+
             // 决策点 1：三态 + 键控按对化——既有 TryGetFluentDetailMeta(target)（target 任意源命中）
             // 升级为 TryGetMappingDetail(sourceType, targetType)（按对精确 + 三态判据，逐字对齐门面语义）。
             // 明细命中（三态①）→ detailPmByName/detailSlotNames（键控目标级→对级，双通道语义——
@@ -578,6 +585,18 @@ namespace NCMapper.Internal
                 if (PropertyMatcher.ShouldIgnore(targetProp, isToDto: true, PropertyIgnoreChecker.HasOverrideIgnore(targetProp, sourceType)))
                 {
                     AddIgnoredPlaceholderBinding(bindings, targetProp, targetType, strategy, "命中全局忽略清单");
+                    continue;
+                }
+
+                // 白名单对门（全 B）：IsNoAutoMatch 命中且目标属性无显式声明
+                //（[MapProperty]——HasExplicitDeclarationForPair 单点，与内存白名单门
+                // ExpressionBuilder H-1 门同判）→ 占位绑定：未声明同名列不进 SELECT
+                //（EFCore 跳过 / FreeSql 占位常量，与快照腿 slot 差集重建同形态）。
+                // 声明属性照常落下方既有解析链（特性扫描 [MapProperty] 消费）。
+                if (noAutoMatchGate
+                    && !ExpressionBuilder.HasExplicitDeclarationForPair(targetProp, sourceProps, sourceIsDefine: false, targetIsDefine: true, split: null))
+                {
+                    AddIgnoredPlaceholderBinding(bindings, targetProp, targetType, strategy, "白名单对兜底腿门——未声明属性不进 SELECT");
                     continue;
                 }
 
@@ -1426,6 +1445,11 @@ namespace NCMapper.Internal
 
             var nestedBindings = new List<MemberBinding>();
 
+            // 白名单对嵌套兜底腿门（全 B 同形态——嵌套腿白名单门，与顶层门同批落地）：与顶层门同判
+            //（IsNoAutoMatch 注册表腿 ∨ 反射腿，RuntimeSnapshotStore 单点）——嵌套兜底腿遇
+            // 白名单对时未声明目标属性不进嵌套 SELECT（占位绑定）。非白名单对恒 false——零行为变化。
+            var nestedNoAutoMatchGate = Runtime.RuntimeSnapshotStore.IsNoAutoMatch(srcType, tgtType);
+
             // 子步骤② 决策点 5（/； PoC 结论
             // 嵌套对按 (srcType, tgtType) 精确可达）：嵌套链快照优先双分支——与顶层/内核同构
             //（明细权威 + 不可达/miss 兜底）。003-P2-2 实证的"嵌套链全程不消费明细"随此收口
@@ -1620,6 +1644,17 @@ namespace NCMapper.Internal
                 // <paramref name="srcType"/>（与 ① 同判据）。多源共用嵌套 DTO 时旧并集口径会 fail-open。
                 if (IsMapIgnoreDefined(tgtProp)) continue;
                 if (PropertyMatcher.ShouldIgnore(tgtProp, isToDto: true, PropertyIgnoreChecker.HasOverrideIgnore(tgtProp, srcType))) continue;
+
+                // 白名单对门（全 B 嵌套腿同形态）：IsNoAutoMatch 命中且目标属性无显式声明
+                //（[MapProperty]——HasExplicitDeclarationForPair 单点，与顶层门/内存白名单门同判）
+                // → 占位绑定：未声明同名列不进嵌套 SELECT（EFCore 跳过 / FreeSql 占位常量）。
+                // 声明属性照常落下方既有解析链。
+                if (nestedNoAutoMatchGate
+                    && !ExpressionBuilder.HasExplicitDeclarationForPair(tgtProp, srcProps, sourceIsDefine: false, targetIsDefine: true, split: null))
+                {
+                    AddIgnoredPlaceholderBinding(nestedBindings, tgtProp, tgtType, strategy, "白名单对嵌套兜底腿门——未声明属性不进 SELECT");
+                    continue;
+                }
 
                 PropertyMatcher.TryGetMapPropertyInfo(tgtProp, srcType,
                     out var srcFieldName, out var fieldSourceType, out var isFromJson);

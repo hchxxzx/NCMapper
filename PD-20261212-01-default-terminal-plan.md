@@ -4,10 +4,10 @@
 |---|---|
 | **方案书编号** | PD-20261212-01 |
 | **创建日期** | 2026-12-12 |
-| **状态** | ✋ 待用户评审（2026-12-12 18:30：单路复核（t5）交卷，12 条发现 + 三道 API 覆盖门补核已全部落进终稿，呈用户终签；未做项指针：§6 未决问题） |
+| **状态** | ✋ 待用户评审（2026-12-12 18:45：单路复核（t5）12 条发现 + 三道 API 覆盖门补核已落终稿；用户追加裁决「Default×Ignore=MapIgnore 一票否决 + Info 提示」已并入；呈用户终签；未做项指针：§6 未决问题） |
 | **一句话目标** | 给 NCMapper 映射链加 `Default` 终端：源字段为 null 时目标字段落编译期常量；投影场景翻译为 CASE WHEN，不触发整个 DTO 降级 |
 | **一句话结果** | （通过时填） |
-| **依据** | [REQ-20261209-01 可行性分析 v3](REQ-20261209-01-default-terminal-feasibility.md)；[三路评审汇总与裁定](PD-20261212-01-plan-summary.md)；[单路复核报告](PD-20261212-01-plan-recheck.md)；私有库 #1299（挂账）；用户裁决 2026-12-09（立项 A-2=做 / 特性侧类型域 A-1 / 命名 A-4=`[MapDefault]`）、2026-12-12（投影路线 A-3=积极 / 反向 §4.1=正向专属 / 组合次序 §4.2=候选 B / 共存 A-5=定次序+文档约定 / 空串回退=B 显式命名参数 `emptyAsNull` / 组合面三维定稿 / ③A-1 重答=FromJson 叠加合法（先解析后回退）、MapTree 天然写不出（类型约束排除）/ P1-7=深拷贝不纳入 + 构造器实参纳入）；AC-1~AC-13 原形态用户已签字（2026-12-12），本稿按评审清单 + 复核发现修订判据形态后待终签 |
+| **依据** | [REQ-20261209-01 可行性分析 v3](REQ-20261209-01-default-terminal-feasibility.md)；[三路评审汇总与裁定](PD-20261212-01-plan-summary.md)；[单路复核报告](PD-20261212-01-plan-recheck.md)；私有库 #1299（挂账）；用户裁决 2026-12-09（立项 A-2=做 / 特性侧类型域 A-1 / 命名 A-4=`[MapDefault]`）、2026-12-12（投影路线 A-3=积极 / 反向 §4.1=正向专属 / 组合次序 §4.2=候选 B / 共存 A-5=定次序+文档约定 / 空串回退=B 显式命名参数 `emptyAsNull` / 组合面三维定稿 / ③A-1 重答=FromJson 叠加合法（先解析后回退）、MapTree 天然写不出（类型约束排除）/ P1-7=深拷贝不纳入 + 构造器实参纳入 / **Default×Ignore=MapIgnore 一票否决（最高优先级，Default 不执行）+ Info 级提示**）；AC-1~AC-13 原形态用户已签字（2026-12-12），本稿按评审清单 + 复核发现修订判据形态后待终签 |
 | **命名与模板** | 文件名 PD-YYYYMMDD-NN；模板 `01-方案书模板.md` 342 行 sha256 前 16 位 CCA02CFABCEBBBD3、`00-契约基线.md` 366 行 53FEA2C3E2CBE8A4（`~/.dsh/skills/write-plan-doc/refs/`） |
 
 ## 1. 目的
@@ -38,7 +38,7 @@
 5. **运行时引擎三件套**：`AssignmentKind` 枚举**追加于末尾**（`Shared/assignmentplan.cs:86` 既有约束：策略数组按 `(int)Kind` 下标注册，**插中间即 14 个既有槽位全表错配、不抛异常不报警**）+ `AssignmentStrategyResolver` 槽位注册（`:36-52`，漏注册 → 静默跳过赋值）+ `AssignmentPlanner` 规则表同步（`Shared/assignmentplanner.cs:12-31`）+ 新策略类（仿 `ConvertStrategy`）+ `RuntimePropertyMapping` 加 Default 承载字段（仿 `HasConverter`/`HasMask` 形态，`Runtime/RuntimePropertyMapping.cs:11-50`）。
 6. **投影积极路线**：投影工厂把 Default 翻译为 Condition/CASE WHEN——null-only 形态 `CASE WHEN src IS NOT NULL THEN src ELSE c END`；`emptyAsNull=true` 形态 `CASE WHEN src IS NOT NULL AND src <> '' THEN src ELSE c END`（参照 AutoMapper 投影边界：源须可空/string 才发 Condition，`ProjectionBuilder.cs:199` 判据）；主 `AsDto` 路径 `DegradationDetectorBase` **不加** Default 降级分类；编译期 `IProjectionPolicy.RequiresDowngrade=false`；**`RuntimeComposeMapping.HasDefault` 能力位消费面定死**：加进 Compose 循环降级判定（`DegradationDetectorBase.cs:173-181`，仿 `HasConverter`/`HasMask`/`IsFromJson` 等五类消费面先例），**Compose 场景下带 Default 的属性走降级**（二步映射，Default 在内存阶段生效、语义不丢）——理由：投影工厂 Compose 对内的 Default 翻译位未核实（复核盲区 #2），降级是唯一保证「Default 必生效、不静默忽略」的形态；主 AsDto 路径仍走积极路线（CASE WHEN 不降级）。
 7. **FreeSql IIF 缺口探针（前置卡）**：`FreeSqlNullGuardStripVisitor.cs:9-11` 判据②要求 `IfTrue` 为 null 常量，Default 的回退常量非 null → 不被剥除；动投影工厂前必须先做探针，**两种形态都要覆盖**（null-only 与 OR 空串）；**探针交付须由前置卡产出且产物入库（不得留 `temp/`）**，否则「失败时再问用户」时工厂已改完。
-8. **诊断码**：新编号（**F72+ / NCMAP050+ 预占**——NCMAP049 已被「集合构造实参构建期拦截」占用（`Models.cs:897`），F 族最大 F71、F72 空闲），**新码覆盖**：源不可达 / 与 Ignore 矛盾（特性侧，见 §4 点 4）/ 源非可空死配置（Info 级）/ 反向不消费 / **`emptyAsNull=true` 用于非 string 目标** / **特性侧归一失败**（见 §4 点 1）。**复用既有码**：同维度重复 `.Default()` 走既有 `NCMAP_F70`（`SameDimensionDuplicateRule`）加分支，**不加新码**（多开码撞 Check7 计数 + rules.md 双红）。**两族登记面分列**：**数字族** = 描述符 + Register + resx×2 + Designer + AnalyzerReleases.Unshipped + `docs/zh-CN/diagnostics/rules.md` 表格行 + `docs/en-US/diagnostics/rules.md` 表格行 + **两语索引句上界**（过 `scripts/check-diagnostics-sync.sh` 三方对账）；**F 族** = 原六处（`DiagnosticDescriptors.Fluent.cs:675` 原文自述 F 系不参与该脚本对账——抄 F 族六处不覆盖数字族）。
+8. **诊断码**：新编号（**F72+ / NCMAP050+ 预占**——NCMAP049 已被「集合构造实参构建期拦截」占用（`Models.cs:897`），F 族最大 F71、F72 空闲），**新码覆盖**：源不可达 / **MapIgnore 否决 Default（Info 级，特性侧 `[MapIgnore]+[MapDefault]` 同标，见 §4 点 4）** / 源非可空死配置（Info 级）/ 反向不消费 / **`emptyAsNull=true` 用于非 string 目标** / **特性侧归一失败**（见 §4 点 1）。**复用既有码**：同维度重复 `.Default()` 走既有 `NCMAP_F70`（`SameDimensionDuplicateRule`）加分支，**不加新码**（多开码撞 Check7 计数 + rules.md 双红）。**两族登记面分列**：**数字族** = 描述符 + Register + resx×2 + Designer + AnalyzerReleases.Unshipped + `docs/zh-CN/diagnostics/rules.md` 表格行 + `docs/en-US/diagnostics/rules.md` 表格行 + **两语索引句上界**（过 `scripts/check-diagnostics-sync.sh` 三方对账）；**F 族** = 原六处（`DiagnosticDescriptors.Fluent.cs:675` 原文自述 F 系不参与该脚本对账——抄 F 族六处不覆盖数字族）。
 9. **反向（正向专属，§4.1 裁决）**：`ReversePlanner` 不消费 Default（**四处**初始化器同步：`:265/:306/:360/:421`；`:119` 是注释行非初始化点），配一个反向诊断码（惯例 NCMAP046/033 有码）。
 10. **组合次序（候选 B，§4.2 裁决）**：同字段 `From + Convert + Default` → 来源取值 → Convert 变换 → Default 回退 → 赋值；与既有「Convert 优先于所有其他转换路径」铁律（`CodeGenerator.Mapping.cs:1639-1641`）及「先转换再脱敏」方向（`:1650`）一致；运行时 `assignmentplanner` 规则表同步同一序。
 11. **共存处置（A-5 裁决①）**：Convert+Default 共存不阻断、不加诊断；文档明示约定「Convert 输出可能为 null 时才值得叠 Default」。
@@ -93,8 +93,8 @@
 3. **投影翻译边界**：参照 AutoMapper 判据——源须 `MemberExpression` 且可空/string 才发 Condition；源非可空时 Default 恒不触发（配套 Info 级死配置诊断）。
 4. **组合面语义（六维，用户 2026-12-12 两轮裁定）**：
    - **Default × Mask/Format**：叠加合法，回退常量与源值同样再过 Mask/Format（维持「一套配置处处生效」）；
-   - **Default × Ignore**：真冲突报诊断。**Fluent 侧该组合由语法结构天然排除**（`Ignore()` 返回 `AfterIgnore`（`FluentMappingConfig.cs:281`）无 `Default()`；`MemberConfig` 全部公开方法（`:590-743`）无 `Ignore()`）——故 F59 第①组（Ignore×一切）对 Default **恒不进入**、无需新组；**可达形态是特性侧 `[MapIgnore] + [MapDefault]` 同标，须新开特性侧诊断码**（参照 NCMAP022 的「同标即矛盾、豁免不免除」口径，`Models.cs:737-738`）；`overrideIgnore=true` 不豁免该矛盾；
-   - **Default × MapWhen**：Default 在守卫**内**——条件假时整个属性不赋值（MapWhen 既有三行表行为不变，`advanced.md:27-33`），Default 不生效；守卫看到的是转换前的源字段值（`advanced.md:37` 口径）；
+   - **Default × Ignore**：**MapIgnore 一票否决（用户裁决 2026-12-12：Ignore 最高优先级，Default 不执行）**——与 MapWhen 否决同原则：Default 只在「属性确实要被赋值」的前提下才有意义。**Fluent 侧该组合由语法结构天然排除**（`Ignore()` 返回 `AfterIgnore`（`FluentMappingConfig.cs:281`）无 `Default()`；`MemberConfig` 全部公开方法（`:590-743`）无 `Ignore()`），无需处置；**可达形态是特性侧 `[MapIgnore] + [MapDefault]` 同标：Ignore 生效、Default 不消费，报 Info 级提示「MapDefault 已标注，但 MapIgnore 优先级更高，Default 不执行」**（不阻断编译）；`overrideIgnore=true` **不免除该否决**（先例 NCMAP022 口径：属性级 `[MapIgnore]` 为显式忽略，不参与 OverrideIgnore 豁免，`Models.cs:737-738`）；
+   - **Default × MapWhen**：Default 在守卫**内**——条件假时整个属性不赋值（MapWhen 既有三行表行为不变，`advanced.md:27-33`），Default 不生效（与 Default×Ignore 否决同原则）；守卫看到的是转换前的源字段值（`advanced.md:37` 口径）；
    - **Default × FromJson**：**叠加合法**（用户重答裁决）——「源 null → 落默认常量；源非 null → 解析 JSON」管线清晰，次序随候选 B 原则（先解析变换、结果为 null 再回退）；FromJson 恒降级是**组合的事实**、与 Default 的组合合法性无关（降级由声明组合决定，不由 Default 决定），文档明示即可。**类型域边界**：FromJson 要求对象侧为复杂引用类型（`basics.md:250`），而 Default 要编译期常量——复杂引用类型除 `null` 外没有 C# 字面量常量 → 该组合实际可用常量仅 `null`（恒等无意义）；「解析失败落默认对象」需走 `Convert`，不在本终端能力面内；
    - **Default × MapTree**：**天然写不出**（用户重答裁决）——Default 要求目标类型 TProp 的编译期常量，MapTree 的树节点类型（类/集合）不存在编译期常量，类型约束自动排除该组合；文档一句话说明，不定义冲突语义；
    - **F70 同维度重复判定**：走既有 `NCMAP_F70` 加分支——同字段两次 `.Default()` 报矛盾诊断（`:886-895` 现为 `kind switch` + `_ => false` 兜底，不加分支则静默 last-wins）。
@@ -119,6 +119,7 @@
 | FromJson/MapTree 互斥报诊断（汇总 ③A-1 选项 A） | 用户否决其依据：「FromJson 恒降级 → Default 价值兑现不了」是拿降级当依据，而降级由声明组合决定、与 Default 无关；改按语义重答（FromJson 叠加合法 / MapTree 天然写不出） |
 | 深拷贝纳入 Default | 破坏拷贝语义（克隆体 ≠ 原件）；用户裁不纳入 |
 | `HasDefault` 加位但不定消费面（留给落卡） | 复核 F-02：执行者最省路径 = 加字段、消费点不动 → 恒 false 死配置位，且 `RuntimeComposeMapping` 是 public sealed class，死字段进公开 API 基线永久维护；本稿已定死消费面（§3 第 6 条） |
+| Default×Ignore 按「矛盾 Error 阻断」（原复核修法，NCMAP022 口径） | 用户裁决：MapIgnore 最高优先级，Default 不执行——组合有明确解析（否决），Error 阻断过度；改「Ignore 生效 + Info 提示」（不阻断、不静默） |
 
 ### 主要风险与应对
 
@@ -136,7 +137,7 @@
 | 10 | Fluent 对里属性级 `[MapDefault]` 不生效（Fluent 通道下属性级 `[Convert]` 静默无效先例 REQ-20261207-10） | 继承同一行为：要么静默无效要么报错，写进诊断/文档，不得假装生效 |
 | 11 | **漏机械面登记 → 交付撞红在方案书未指路径**（§3 第 14 条十落点） | 十落点全部入范围清单与受影响文件清单；AC-3/AC-10/AC-12 各含对应门禁 passed 判据 |
 | 12 | 快照字段漏 `Equals`/`GetHashCode` → 增量缓存把默认值不同的快照判等 → 生成期陈旧复用（**静默正确性缺陷，测试红兜不住**） | §3 第 4 条六步 SOP 全列；AC-12 回归闸覆盖 |
-| 13 | Default × Ignore 矛盾与 `overrideIgnore` 豁免的衔接歧义 | §4 点 4 写死「豁免不免除矛盾」（先例 NCMAP022）；可达形态在特性侧、须新开码 |
+| 13 | MapIgnore 否决 Default 后用户无感知（标了 Default 却不生效） | §4 点 4 定死「Ignore 生效、Default 不消费 + Info 提示」；overrideIgnore 不免除否决（NCMAP022 口径） |
 | 14 | Default × MapWhen 层次次序未定 → 谓词观察值分叉 | §4 点 4 写死「Default 在守卫内、守卫看转换前源值」；AC-9 含用例 |
 | 15 | 职责蚕食（用户用 Default 硬套复杂场景） | 文档/诊断明示 Default 只吃 null→常量（+显式空串），复杂场景走 Convert（§3 不做清单） |
 | 16 | Compose 场景 Default 静默忽略（投影工厂 Compose 对内翻译位未核实） | §3 第 6 条定死「Compose 下带 Default 的属性走降级（二步映射、内存阶段生效）」——保证 Default 必生效 |
@@ -161,12 +162,12 @@
 - **AC-7 运行时引擎生效**：反射映射路径（`MapperBase`）Default 生效 → 跑运行时单测 → 断言属性被赋默认值（三件套全注册 + `RuntimePropertyMapping` 承载）；**负向**：断言「赋值发生」而非「没报错」（防静默跳过）。
 - **AC-8 反向正向专属**：反向映射不消费 Default → 跑反向单测 → 断言反向不写回默认值 + 报反向诊断码；**负向**：反向映射结果中目标默认值字段不被回填。
 - **AC-9 组合面四条（两通道各一条用例）**：① Convert+Default 次序（候选 B：先变换、变换结果为 null 才回退）；② Default+Mask（断掩码作用于回退常量）；③ Default+Format（同②）；④ Default+MapWhen（条件假 → 属性不赋值；条件真且源 null → 落回退值）。共存不阻断编译；文档明示「Convert 输出可能为 null 时才值得叠 Default」约定。
-- **AC-10 诊断族齐备**：源不可达 / 与 Ignore 矛盾（**特性侧 `[MapIgnore]+[MapDefault]` 同标**，NCMAP022 口径、豁免不免除）/ 源非可空死配置（Info）/ 反向不消费 / `emptyAsNull` 非 string 目标 / **特性侧归一失败**（Fluent 侧为编译器保证、无对应码），各有诊断码与用例 → 跑诊断用例 → 全 passed；**复用既有码**：同维度重复 `.Default()` 走 `NCMAP_F70` 加分支（不加新码）；**两族登记面分列齐改**（数字族含两语 rules.md 表格行 + 索引句上界，过 `check-diagnostics-sync.sh`；F 族六处）；**负向**：无锚 `[MapDefault]` 被 NCMAP019 编译期拦截（家族清单已改的验证）。
+- **AC-10 诊断族齐备**：源不可达 / **MapIgnore 否决 Default（Info，特性侧 `[MapIgnore]+[MapDefault]` 同标，提示文案「MapDefault 已标注，但 MapIgnore 优先级更高，Default 不执行」，overrideIgnore 不免除否决）** / 源非可空死配置（Info）/ 反向不消费 / `emptyAsNull` 非 string 目标 / **特性侧归一失败**（Fluent 侧为编译器保证、无对应码），各有诊断码与用例 → 跑诊断用例 → 全 passed；**复用既有码**：同维度重复 `.Default()` 走 `NCMAP_F70` 加分支（不加新码）；**两族登记面分列齐改**（数字族含两语 rules.md 表格行 + 索引句上界，过 `check-diagnostics-sync.sh`；F 族六处）；**负向**：无锚 `[MapDefault]` 被 NCMAP019 编译期拦截（家族清单已改的验证）。
 - **AC-11 构造器实参 / init-only / required / 深拷贝四条**：① 构造器实参路径 Default 生效（null 落回退值）；② init-only 目标回退值正确发射；③ required + init-only 可达集含 Default；④ 深拷贝不消费 Default（断言克隆体 = 原件、null 保持 null）→ 跑回归用例（4 TFM）→ 全 passed。
 - **AC-12 全量回归（两类集合，纳入形态写实）**：**测试执行集合**（`dotnet test`）：`SourceGen.Tests` + `Tests` + **`IntegrationTests`（必含，AC-5/6/11 载体）**（三工程四 TFM）；**门禁脚本集合**：`FluentNegativeCases` 走 `bash scripts/check-fluent-negative-cases.sh`（该工程编译必失败——非法写法本体，刻意不入 slnx，**不可入 `dotnet test`**）；`AotTests` 走构建门（`dotnet build` + IL 警告基线 + `AotReflectionGuard` 脚本，`IsTestProject=false` 无测试计数，`ci.yml:90` 口径）→ 相对基线无新增失败（基线失败项及登记编号在卡面注明，相对口径）+ symbol-refs / locales-drift / comment-noise 门禁 → 全 passed。
 - **AC-13 文档与 samples（两条并列、不得互相顶替）**：① `docs/zh-CN/**` 与 `docs/en-US/**` 新增章节路径一一对应——**由评审人逐路径核对并写进交付证据（明写这是人工判定，本仓无机器门禁覆盖 docs 章节）**；② `pwsh scripts/check-locales-drift.ps1` exit 0——**管的是 `locales/**` 的 API 注释 key 差集，与 docs 章节无关**。另 samples 场景门禁 + `docs/zh-CN/reference/architecture-map.md` 清单登记（§3 第 14 条 API 参考落点）+ CHANGELOG `[Unreleased]`。
 
-**用户确认**：AC-1~AC-13 原形态已获用户签字（2026-12-12）；本稿按三路评审汇总清单 + 单路复核发现（F-01~F-12 + 三道 API 覆盖门补核）修订判据形态，**修订后终稿待用户终签**。
+**用户确认**：AC-1~AC-13 原形态已获用户签字（2026-12-12）；本稿按三路评审汇总清单 + 单路复核发现（F-01~F-12 + 三道 API 覆盖门补核）修订判据形态，并并入用户追加裁决「Default×Ignore=MapIgnore 一票否决 + Info 提示」（2026-12-12），**修订后终稿待用户终签**。
 
 ## 6. 未决问题
 

@@ -4,9 +4,9 @@
 |---|---|
 | **方案书编号** | PD-20261212-01 |
 | **创建日期** | 2026-12-12 |
-| **状态** | ✋ 待用户评审（2026-12-12 19:00：Ignore 否决优先级审计（t6）的 [MapDefault] 5 条遵守清单已抄进 §4 点 7；V-1/V-2 违反修复 + U 系列已登记中央库 #1377 挂账（Default 批次后另开小批次）；呈用户终签；未做项指针：§6） |
+| **状态** | ✅ 已通过（2026-12-12 19:05：用户终签通过，确认范围 AC-1~AC-13 + 全文；进任务书阶段） |
 | **一句话目标** | 给 NCMapper 映射链加 `Default` 终端：源字段为 null 时目标字段落编译期常量；投影场景翻译为 CASE WHEN，不触发整个 DTO 降级 |
-| **一句话结果** | （通过时填） |
+| **一句话结果** | 定了：双通道 Default 终端 + 积极投影不降级 + emptyAsNull 显式空串选项 + 正向专属 + 候选 B 次序 + Ignore 否决 Info 提示；未决：诊断码编号（落卡定）、探针失败回退（触发时裁） |
 | **依据** | [REQ-20261209-01 可行性分析 v3](REQ-20261209-01-default-terminal-feasibility.md)；[三路评审汇总与裁定](PD-20261212-01-plan-summary.md)；[单路复核报告](PD-20261212-01-plan-recheck.md)；[Ignore 否决优先级审计](PD-20261212-01-ignore-priority-audit.md)（t6）；私有库 #1299（挂账）、#1377（挂账，Ignore 组件化后续批次）；用户裁决 2026-12-09（立项 A-2=做 / 特性侧类型域 A-1 / 命名 A-4=`[MapDefault]`）、2026-12-12（投影路线 A-3=积极 / 反向 §4.1=正向专属 / 组合次序 §4.2=候选 B / 共存 A-5=定次序+文档约定 / 空串回退=B 显式命名参数 `emptyAsNull` / 组合面三维定稿 / ③A-1 重答=FromJson 叠加合法（先解析后回退）、MapTree 天然写不出（类型约束排除）/ P1-7=深拷贝不纳入 + 构造器实参纳入 / Default×Ignore=MapIgnore 一票否决（最高优先级，Default 不执行）+ Info 级提示 / 审计四项处置=V-1/V-2 挂账另批 + U-1/U-2 统一族诊断 + U-3/U-4 建全局原则章 + 遵守清单抄进本稿）；AC-1~AC-13 原形态用户已签字（2026-12-12），本稿按评审清单 + 复核发现修订判据形态后待终签 |
 | **命名与模板** | 文件名 PD-YYYYMMDD-NN；模板 `01-方案书模板.md` 342 行 sha256 前 16 位 CCA02CFABCEBBBD3、`00-契约基线.md` 366 行 53FEA2C3E2CBE8A4（`~/.dsh/skills/write-plan-doc/refs/`） |
 
@@ -168,7 +168,7 @@
 - **AC-12 全量回归（两类集合，纳入形态写实）**：**测试执行集合**（`dotnet test`）：`SourceGen.Tests` + `Tests` + **`IntegrationTests`（必含，AC-5/6/11 载体）**（三工程四 TFM）；**门禁脚本集合**：`FluentNegativeCases` 走 `bash scripts/check-fluent-negative-cases.sh`（该工程编译必失败——非法写法本体，刻意不入 slnx，**不可入 `dotnet test`**）；`AotTests` 走构建门（`dotnet build` + IL 警告基线 + `AotReflectionGuard` 脚本，`IsTestProject=false` 无测试计数，`ci.yml:90` 口径）→ 相对基线无新增失败（基线失败项及登记编号在卡面注明，相对口径）+ symbol-refs / locales-drift / comment-noise 门禁 → 全 passed。
 - **AC-13 文档与 samples（两条并列、不得互相顶替）**：① `docs/zh-CN/**` 与 `docs/en-US/**` 新增章节路径一一对应——**由评审人逐路径核对并写进交付证据（明写这是人工判定，本仓无机器门禁覆盖 docs 章节）**；② `pwsh scripts/check-locales-drift.ps1` exit 0——**管的是 `locales/**` 的 API 注释 key 差集，与 docs 章节无关**。另 samples 场景门禁 + `docs/zh-CN/reference/architecture-map.md` 清单登记（§3 第 14 条 API 参考落点）+ CHANGELOG `[Unreleased]`。
 
-**用户确认**：AC-1~AC-13 原形态已获用户签字（2026-12-12）；本稿按三路评审汇总清单 + 单路复核发现（F-01~F-12 + 三道 API 覆盖门补核）修订判据形态，并并入用户追加裁决「Default×Ignore=MapIgnore 一票否决 + Info 提示」（2026-12-12），**修订后终稿待用户终签**。
+**用户确认**：2026-12-12 终签通过，确认范围：AC-1~AC-13 + 全文（含 §4 点 7 审计遵守清单、§6 后续批次指针；原形态签字 2026-12-12，修订后终稿同日终签）。
 
 ## 6. 未决问题
 

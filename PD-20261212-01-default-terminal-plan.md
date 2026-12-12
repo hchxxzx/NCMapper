@@ -4,10 +4,10 @@
 |---|---|
 | **方案书编号** | PD-20261212-01 |
 | **创建日期** | 2026-12-12 |
-| **状态** | ✋ 待用户评审（2026-12-12 18:45：单路复核（t5）12 条发现 + 三道 API 覆盖门补核已落终稿；用户追加裁决「Default×Ignore=MapIgnore 一票否决 + Info 提示」已并入；呈用户终签；未做项指针：§6 未决问题） |
+| **状态** | ✋ 待用户评审（2026-12-12 19:00：Ignore 否决优先级审计（t6）的 [MapDefault] 5 条遵守清单已抄进 §4 点 7；V-1/V-2 违反修复 + U 系列已登记中央库 #1377 挂账（Default 批次后另开小批次）；呈用户终签；未做项指针：§6） |
 | **一句话目标** | 给 NCMapper 映射链加 `Default` 终端：源字段为 null 时目标字段落编译期常量；投影场景翻译为 CASE WHEN，不触发整个 DTO 降级 |
 | **一句话结果** | （通过时填） |
-| **依据** | [REQ-20261209-01 可行性分析 v3](REQ-20261209-01-default-terminal-feasibility.md)；[三路评审汇总与裁定](PD-20261212-01-plan-summary.md)；[单路复核报告](PD-20261212-01-plan-recheck.md)；私有库 #1299（挂账）；用户裁决 2026-12-09（立项 A-2=做 / 特性侧类型域 A-1 / 命名 A-4=`[MapDefault]`）、2026-12-12（投影路线 A-3=积极 / 反向 §4.1=正向专属 / 组合次序 §4.2=候选 B / 共存 A-5=定次序+文档约定 / 空串回退=B 显式命名参数 `emptyAsNull` / 组合面三维定稿 / ③A-1 重答=FromJson 叠加合法（先解析后回退）、MapTree 天然写不出（类型约束排除）/ P1-7=深拷贝不纳入 + 构造器实参纳入 / **Default×Ignore=MapIgnore 一票否决（最高优先级，Default 不执行）+ Info 级提示**）；AC-1~AC-13 原形态用户已签字（2026-12-12），本稿按评审清单 + 复核发现修订判据形态后待终签 |
+| **依据** | [REQ-20261209-01 可行性分析 v3](REQ-20261209-01-default-terminal-feasibility.md)；[三路评审汇总与裁定](PD-20261212-01-plan-summary.md)；[单路复核报告](PD-20261212-01-plan-recheck.md)；[Ignore 否决优先级审计](PD-20261212-01-ignore-priority-audit.md)（t6）；私有库 #1299（挂账）、#1377（挂账，Ignore 组件化后续批次）；用户裁决 2026-12-09（立项 A-2=做 / 特性侧类型域 A-1 / 命名 A-4=`[MapDefault]`）、2026-12-12（投影路线 A-3=积极 / 反向 §4.1=正向专属 / 组合次序 §4.2=候选 B / 共存 A-5=定次序+文档约定 / 空串回退=B 显式命名参数 `emptyAsNull` / 组合面三维定稿 / ③A-1 重答=FromJson 叠加合法（先解析后回退）、MapTree 天然写不出（类型约束排除）/ P1-7=深拷贝不纳入 + 构造器实参纳入 / Default×Ignore=MapIgnore 一票否决（最高优先级，Default 不执行）+ Info 级提示 / 审计四项处置=V-1/V-2 挂账另批 + U-1/U-2 统一族诊断 + U-3/U-4 建全局原则章 + 遵守清单抄进本稿）；AC-1~AC-13 原形态用户已签字（2026-12-12），本稿按评审清单 + 复核发现修订判据形态后待终签 |
 | **命名与模板** | 文件名 PD-YYYYMMDD-NN；模板 `01-方案书模板.md` 342 行 sha256 前 16 位 CCA02CFABCEBBBD3、`00-契约基线.md` 366 行 53FEA2C3E2CBE8A4（`~/.dsh/skills/write-plan-doc/refs/`） |
 
 ## 1. 目的
@@ -100,6 +100,7 @@
    - **F70 同维度重复判定**：走既有 `NCMAP_F70` 加分支——同字段两次 `.Default()` 报矛盾诊断（`:886-895` 现为 `kind switch` + `_ => false` 兜底，不加分支则静默 last-wins）。
 5. **空串回退（用户 2026-12-12 裁决，形态 B）**：默认 null-only；`emptyAsNull=true` 仅 string 目标可用（Fluent 命名参数 / 特性命名属性 `EmptyAsNull`，均为编译期常量，双通道等价）；非 string 目标误用报诊断；投影翻译 `CASE WHEN src IS NOT NULL AND src <> '' THEN src ELSE c END`（探针须覆盖）；「空」只认 `""`，不扩展到纯空格/字面 `"null"`。
 6. **构造器实参 / 深拷贝（P1-7，用户 2026-12-12 裁决）**：**构造器实参路径纳入**——目标经构造器创建（`new T(参数)`）时，构造参数源为 null 落 Default 回退值（与属性赋值同语义）；**深拷贝路径不纳入**——`Mapper.DeepCopy<T>()` 拷贝原样、克隆体 = 原件，Default 不消费，文档明示。
+7. **Ignore 否决优先级遵守（审计清单，用户裁决 2026-12-12 组件化）**：`MapIgnore`/`.Ignore()` 是最高优先级否决声明（与 MapWhen 否决同原则），`[MapDefault]` 五条显式遵守——① **采集位置在 MapIgnore 双向 continue 之后**（`MappingExtractor.cs:168`），pm 不建则 Default 自然不生效（复用方向性 Ignore 的 pm 附着形态，采集点不重复实现 Ignore 判定）；② 特性侧 `[MapIgnore]+[MapDefault]` 同标 → Ignore 否决 + Info 提示（§4 点 4 已裁），消息形态对齐 NCMAP021/F23；③ **Default 发射点（语句流/构造器/深拷贝/投影工厂）全部置于 `ShouldSkipForDirectionPair` 判定之后**，禁止在发射内核内独立实现 Ignore 判定；④ 进 NCMAP019 家族清单 + `CapabilitySurfaceRegistry` 登记行（§3 第 14 条）；⑤ 负向验收：同标 → Default 不生效且有信号（AC-10）；`.Ignore()`+`.Default()` 同段 → 编译期结构禁止（AfterIgnore 面天然覆盖，`FluentMappingConfig.cs:274-281`）。**两层豁免结构写进文档**：Default × 全局忽略清单可被 `overrideIgnore` 豁免、Default × 属性级 `[MapIgnore]` 恒否决（`PropertyIgnoreChecker.cs:66-70` 判定序）。
 
 ### 备选方向及否决理由
 
@@ -162,7 +163,7 @@
 - **AC-7 运行时引擎生效**：反射映射路径（`MapperBase`）Default 生效 → 跑运行时单测 → 断言属性被赋默认值（三件套全注册 + `RuntimePropertyMapping` 承载）；**负向**：断言「赋值发生」而非「没报错」（防静默跳过）。
 - **AC-8 反向正向专属**：反向映射不消费 Default → 跑反向单测 → 断言反向不写回默认值 + 报反向诊断码；**负向**：反向映射结果中目标默认值字段不被回填。
 - **AC-9 组合面四条（两通道各一条用例）**：① Convert+Default 次序（候选 B：先变换、变换结果为 null 才回退）；② Default+Mask（断掩码作用于回退常量）；③ Default+Format（同②）；④ Default+MapWhen（条件假 → 属性不赋值；条件真且源 null → 落回退值）。共存不阻断编译；文档明示「Convert 输出可能为 null 时才值得叠 Default」约定。
-- **AC-10 诊断族齐备**：源不可达 / **MapIgnore 否决 Default（Info，特性侧 `[MapIgnore]+[MapDefault]` 同标，提示文案「MapDefault 已标注，但 MapIgnore 优先级更高，Default 不执行」，overrideIgnore 不免除否决）** / 源非可空死配置（Info）/ 反向不消费 / `emptyAsNull` 非 string 目标 / **特性侧归一失败**（Fluent 侧为编译器保证、无对应码），各有诊断码与用例 → 跑诊断用例 → 全 passed；**复用既有码**：同维度重复 `.Default()` 走 `NCMAP_F70` 加分支（不加新码）；**两族登记面分列齐改**（数字族含两语 rules.md 表格行 + 索引句上界，过 `check-diagnostics-sync.sh`；F 族六处）；**负向**：无锚 `[MapDefault]` 被 NCMAP019 编译期拦截（家族清单已改的验证）。
+- **AC-10 诊断族齐备**：源不可达 / **MapIgnore 否决 Default（Info，特性侧 `[MapIgnore]+[MapDefault]` 同标，提示文案「MapDefault 已标注，但 MapIgnore 优先级更高，Default 不执行」，overrideIgnore 不免除否决；断言行为与信号两面——Default 不生效（属性不被赋值）且 Info 码触发）** / 源非可空死配置（Info）/ 反向不消费 / `emptyAsNull` 非 string 目标 / **特性侧归一失败**（Fluent 侧为编译器保证、无对应码），各有诊断码与用例 → 跑诊断用例 → 全 passed；**复用既有码**：同维度重复 `.Default()` 走 `NCMAP_F70` 加分支（不加新码）；**两族登记面分列齐改**（数字族含两语 rules.md 表格行 + 索引句上界，过 `check-diagnostics-sync.sh`；F 族六处）；**负向**：无锚 `[MapDefault]` 被 NCMAP019 编译期拦截（家族清单已改的验证）。
 - **AC-11 构造器实参 / init-only / required / 深拷贝四条**：① 构造器实参路径 Default 生效（null 落回退值）；② init-only 目标回退值正确发射；③ required + init-only 可达集含 Default；④ 深拷贝不消费 Default（断言克隆体 = 原件、null 保持 null）→ 跑回归用例（4 TFM）→ 全 passed。
 - **AC-12 全量回归（两类集合，纳入形态写实）**：**测试执行集合**（`dotnet test`）：`SourceGen.Tests` + `Tests` + **`IntegrationTests`（必含，AC-5/6/11 载体）**（三工程四 TFM）；**门禁脚本集合**：`FluentNegativeCases` 走 `bash scripts/check-fluent-negative-cases.sh`（该工程编译必失败——非法写法本体，刻意不入 slnx，**不可入 `dotnet test`**）；`AotTests` 走构建门（`dotnet build` + IL 警告基线 + `AotReflectionGuard` 脚本，`IsTestProject=false` 无测试计数，`ci.yml:90` 口径）→ 相对基线无新增失败（基线失败项及登记编号在卡面注明，相对口径）+ symbol-refs / locales-drift / comment-noise 门禁 → 全 passed。
 - **AC-13 文档与 samples（两条并列、不得互相顶替）**：① `docs/zh-CN/**` 与 `docs/en-US/**` 新增章节路径一一对应——**由评审人逐路径核对并写进交付证据（明写这是人工判定，本仓无机器门禁覆盖 docs 章节）**；② `pwsh scripts/check-locales-drift.ps1` exit 0——**管的是 `locales/**` 的 API 注释 key 差集，与 docs 章节无关**。另 samples 场景门禁 + `docs/zh-CN/reference/architecture-map.md` 清单登记（§3 第 14 条 API 参考落点）+ CHANGELOG `[Unreleased]`。
@@ -175,6 +176,8 @@
 - [ ] FreeSql 探针失败时的回退处置（回保守路线须用户重裁，不得静默）——影响 AC-6——决定人：用户。
 
 （原未决 3「`--filter` 无匹配退出行为」已关闭：复核实测 MTP runner 层零匹配退出码 8、低于下限退出码 9，皆非 0，「零命中仍绿」风险不存在。）
+
+（**指针，非本方案书未决项**：Ignore 否决优先级组件化后续批次——V-1/V-2 构参路径违反修复 + U-1/U-2 统一族诊断 + U-3/U-4 全局原则章——已登记中央库 #1377（挂账），Default 批次收口后另开小批次开卡，见 [审计报告](PD-20261212-01-ignore-priority-audit.md)。）
 
 ---
 

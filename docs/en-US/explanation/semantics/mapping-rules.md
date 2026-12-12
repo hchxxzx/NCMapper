@@ -70,14 +70,14 @@ Under whitelist mode, undeclared properties are **silently unmapped**: they belo
 
 Whitelist annotations (`[MapNoAutoMatch]`, declared with `AttributeUsage(..., Inherited = true)`) and Fluent pair-level `.NoAutoMatch()` behave differently under inheritance scenarios:
 
-| Pattern | Scenario | Status (as of 2026-10-23) |
+| Pattern | Scenario | Status (as of 2026-12-12) |
 |---------|----------|----------------------------|
 | Pattern A′ | Derived DTO **explicitly declares** `[MapFrom]` for pairing + base class carries whitelist annotation | **Converged**: Snapshot path reads along the base class chain; whitelist takes effect |
-| Pattern B | Derived DTO has **zero declarations** (pure inheritance, no `[MapFrom]` on derived type itself) | **Projection downgrade path closed**: `DegradationDetectorBase` performs three attribute scans, all with `inherit: true` (`:343` class-level / `:366` property-level / `:496` nested property-level); base-class whitelist is visible to derived types, triggering projection downgrade |
+| Pattern B | Derived DTO has **zero declarations** (pure inheritance, no `[MapFrom]` on derived type itself) | **Full B: no downgrade** — the projection scan arm skips `[MapNoAutoMatch]` (`REQ-20261211-09`); the whitelist is carried by the projection fallback-leg gate (`RuntimeSnapshotStore.IsNoAutoMatch` reflection leg is `inherit: true`, base-class annotation visible; gate hit → undeclared properties stay out of the SELECT) |
 
-Pattern B’s closure is guarded by a pinned test case: `NoAutoMatchRuntimeTests.Inherited_Leg4_ProjectionScan_DerivedDto_Q6_Measured` has transitioned from “gap exists” to **verified fix assertion** (`Assert.True(needs)` + assertion that downgrade reason contains `MapNoAutoMatchAttribute`).
+Pattern B is locked by a pinned test case: `NoAutoMatchRuntimeTests.Inherited_Leg4_ProjectionScan_DerivedDto_Q6_Measured` asserts the derived whitelist DTO does not downgrade (`Assert.False(needs)`) and that gate inheritance awareness hits the base-class annotation (`Assert.True(IsNoAutoMatch)`), with a control group (base-class direct annotation likewise no downgrade) guarding against a wholesale-disabled scan arm yielding a constant False.
 
-> **Scope Limitation**: The table above addresses **only the projection downgrade path**. Pure reflection path inheritance (`Inherited_Leg3_PureReflection_DerivedDtoInheritsWhitelist`, using `IsDefined(inherit: true)`) and property/nested-property level scanning have independent pinned tests; this page does not elaborate further. Per-path verification details reside in the `NoAutoMatchRuntimeTests` test suite.
+> **Scope Limitation**: The table above addresses **only the projection path's whitelist carrying**. Pure reflection path inheritance (`Inherited_Leg3_PureReflection_DerivedDtoInheritsWhitelist`, using `IsDefined(inherit: true)`) and property/nested-property level scanning have independent pinned tests; this page does not elaborate further. Per-path verification details reside in the `NoAutoMatchRuntimeTests` test suite.
 
 ### Other Known Behaviors Related to Whitelist Mode
 

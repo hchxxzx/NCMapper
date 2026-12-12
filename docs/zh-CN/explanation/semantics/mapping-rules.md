@@ -67,14 +67,14 @@ wiki-id: explanation/semantics/mapping-rules
 
 白名单标注（`[MapNoAutoMatch]`，`AttributeUsage(..., Inherited = true)`）与 Fluent 对级 `.NoAutoMatch()` 在派生类型场景下分两种形态，状态不同：
 
-| 形态 | 场景 | 状态（2026-10-23 实读） |
+| 形态 | 场景 | 状态（2026-12-12 实读） |
 |---|---|---|
 | 形态 A′ | 派生 DTO **自身声明** `[MapFrom]` 成对 + 基类带白名单标注 | **已收敛**：快照路径沿基类链读取，白名单生效 |
-| 形态 B | 派生 DTO **零声明**（纯继承基类，自身无 `[MapFrom]`） | **投影降级路径已闭合**：`DegradationDetectorBase` 三处特性扫描均带 `inherit: true`（`:343` 类级 / `:366` 属性级 / `:496` 嵌套属性级），基类白名单对派生类型可见，投影降级随之触发 |
+| 形态 B | 派生 DTO **零声明**（纯继承基类，自身无 `[MapFrom]`） | **全 B：不降级**——投影扫描臂跳过 `[MapNoAutoMatch]`（`REQ-20261211-09`）；白名单由投影兜底腿门承载（`RuntimeSnapshotStore.IsNoAutoMatch` 反射腿 `inherit: true` 感知基类标注，门命中 → 未声明属性不进 SELECT） |
 
-形态 B 的闭合有定桩用例守护：`NoAutoMatchRuntimeTests.Inherited_Leg4_ProjectionScan_DerivedDto_Q6_Measured` 已由"定桩缺口存在"翻转为**修复验证断言**（`Assert.True(needs)` + 断言降级 reason 含 `MapNoAutoMatchAttribute`）。
+形态 B 由定桩用例锁定：`NoAutoMatchRuntimeTests.Inherited_Leg4_ProjectionScan_DerivedDto_Q6_Measured` 断言派生白名单 DTO 不降级（`Assert.False(needs)`）且门继承感知命中基类标注（`Assert.True(IsNoAutoMatch)`），另设对照组（基类直接标注同样不降级）防扫描臂整体失效致恒 False。
 
-> **范围限定**：上表只陈述**投影降级路径**。纯反射路径的继承（`Inherited_Leg3_PureReflection_DerivedDtoInheritsWhitelist`，经 `IsDefined(inherit: true)`）与属性级/嵌套级扫描各有独立定桩，本页不展开；逐路径读数见 `NoAutoMatchRuntimeTests` 用例清单。
+> **范围限定**：上表只陈述**投影路径的白名单承载**。纯反射路径的继承（`Inherited_Leg3_PureReflection_DerivedDtoInheritsWhitelist`，经 `IsDefined(inherit: true)`）与属性级/嵌套级扫描各有独立定桩，本页不展开；逐路径读数见 `NoAutoMatchRuntimeTests` 用例清单。
 
 ### 白名单相关的其他已知行为
 

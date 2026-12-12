@@ -9,8 +9,9 @@ claim into apparent evidence. The first such case (a comment citing a *_HasFourE
 existed) is what motivated this script.
 
 Scope complementarity: scripts/check-doc-anchors.py validates `File:NNN` style anchors under src/ only.
-This script validates symbol names written in comments under the equivalence/registry family, which is
-where the cross-reference discipline lives.
+This script validates symbol names written in comments under the default 'test;src' scope (repo-wide test
+tree plus src/ — REQ-20261211-02 widened it so the gate also catches phantom references in src comments),
+which is where the cross-reference discipline lives.
 
 Detection heuristic (deliberately narrow, to keep the false-positive rate near zero):
   * comment text is taken from // and /// lines only;

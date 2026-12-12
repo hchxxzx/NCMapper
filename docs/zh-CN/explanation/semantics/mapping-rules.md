@@ -44,7 +44,7 @@ wiki-id: explanation/semantics/mapping-rules
 | 照常 | 映射本身（方法生成/注册/调用不变）、显式 `[MapProperty]` / `.Member(d => d.X)` 声明及其叠加变换、全局忽略 fail-closed |
 | 显式声明边界 | 同属性标注 `[MapProperty]`（特性通道 ctor 为 `(Type fromSource, string fromField)`，FromField 须显式给出；Fluent 侧 `.Member(d => d.X)` 点名即声明、缺省同名默认）；带变换特性（`[Convert]`/`[Mask]`/`[MapFormat]`/`[MapWhen]`）但无 `[MapProperty]` → `NCMAP047`（Error，两条出路：补声明或移除变换特性） |
 | 反向派生 | 仅翻转正向显式声明（自动匹配属性不再参与反向，含写回段扁平化不写回） |
-| ORM 投影 | 白名单对强制降级为二步内存映射（`IProjectionPolicy` 协议位——未声明列不得被读出，列裁剪失效） |
+| ORM 投影 | 白名单对不再强制降级（统一规则：明细可达 → 投影；明细不可达 → 降级）——快照注册对走投影（白名单由提取期收窄承载，仅声明列进 SELECT），反射形态对走投影兜底腿门（未声明列不进 SELECT、占位绑定）；协议位 `RequiresDowngrade` 保留（公共 API 面不变），降级扫描臂不再消费（`REQ-20261211-09` / 全 B） |
 | 运行时反射路径 | 门在反射映射全通道一体执行——属性赋值（Block 路径）、MemberInit 快路径、构造器按名匹配（record / 带参构造目标）三通道同一判定；"未声明同名不配对"在任一通道均成立，白名单对的 record 目标未声明参数一律取 `default` |
 
 ### 白名单的已知限制与可观测性

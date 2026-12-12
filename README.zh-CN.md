@@ -62,7 +62,7 @@ var dto = Mapper.Map<UserEntity, UserDto>(user);   // 编译期已生成映射�
 | JSON 展开 | 双引擎 | `[MapProperty(IsFromJson = true)]` / 链式 `.FromJson()`（Member 段内）：JSON 文本列 ↔ 强类型对象 |
 | 属性级格式化 | 双引擎 | `[MapFormat("格式串")]` / 链式 `.Format(dest, format)`：源类型实现 `IFormattable`（DateTime / 数值 / 枚举等）时按格式串输出到目标 `string`，格式串编译期内嵌 |
 | 跨表字段来源 | 编译时 | `[MapProperty(FromSource = typeof(Sub))]` / 链式 `.From<Sub>(…)`：把副源类型的字段合成进同一 DTO，与主源字段并列 |
-| 自动匹配开关（白名单） | 双引擎 | 特性侧 `[MapNoAutoMatch]`（类级）↔ 链式 `.NoAutoMatch()`（对级）：该类型对关闭自动匹配 / 自动扁平化，仅映射显式声明；未声明列不得被读出，故 ORM 投影自动降级为二步内存映射。**注意与属性级 `[MapNoAutoInclude]` 区分**——后者只让单个属性跳过导航收集，粒度不同、可叠加 |
+| 自动匹配开关（白名单） | 双引擎 | 特性侧 `[MapNoAutoMatch]`（类级）↔ 链式 `.NoAutoMatch()`（对级）：该类型对关闭自动匹配 / 自动扁平化，仅映射显式声明；未声明列不得被读出——ORM 投影不再强制降级，白名单语义由提取期收窄（快照注册对）/ 投影兜底腿门（反射形态对）承载，未声明列不进 SELECT。**注意与属性级 `[MapNoAutoInclude]` 区分**——后者只让单个属性跳过导航收集，粒度不同、可叠加 |
 | 多源合成 Compose | 双引擎 | `Compose()` 从多个源对象合成聚合 DTO；`ComposeList()` 批量合成 |
 | 深拷贝 DeepCopy | 双引擎 | 三层策略：源生成器（~179 ns，最快）→ `Fast`（默认，三值分类条件分发）→ `ExpressionTree`（循环引用检测 + DAG 共享保持）；POCO / record / 16 种集合 |
 | 数据脱敏 Mask | 双引擎 | `[Mask]` / 链式 `.Mask`，9 种内置实现 + 自定义 `IMask`，与转换正交组合 |

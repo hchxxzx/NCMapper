@@ -102,7 +102,7 @@ internal sealed class FreeSqlNullGuardStripVisitor : ExpressionVisitor
         // 自底向上：先处理子节点（嵌套多层时内层先剥），再判当前节点
         var visited = (ConditionalExpression)base.VisitConditional(node);
 
-        // 正向形态（内核产物 :1031）：IIF(test, null, memberInit)
+        // 正向形态（内核产物：ProjectionExpressionFactory.BuildNestedProjection 的 null 传播 IIF 注入点）：IIF(test, null, memberInit)
         if (visited.IfTrue is ConstantExpression ifTrue
             && ifTrue.Value is null
             && ifTrue.Type == visited.Type

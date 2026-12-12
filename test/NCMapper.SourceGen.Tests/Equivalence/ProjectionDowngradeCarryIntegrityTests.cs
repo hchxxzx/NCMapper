@@ -123,8 +123,11 @@ public class ProjectionDowngradeCarryIntegrityTests
             {
                 // ② 协议位承载（B'/全 B）：反射实例化验属性实际 RequiresDowngrade=true（协议位保留态——
                 // 全 B 后扫描臂不再消费，翻转即登记与机械面不一致）
+                //（F4：加接口过滤——与门禁①机械面枚举 EnumerateProjectionPolicyImplementations 一致化，
+                // 防同名非 IProjectionPolicy 类型抢占解析）
                 var attrType = typeof(NCMapper.Mapper).Assembly.GetTypes()
-                    .FirstOrDefault(t => t.Name == attrName && !t.IsAbstract);
+                    .FirstOrDefault(t => t.Name == attrName && !t.IsAbstract
+                        && typeof(NCMapper.IProjectionPolicy).IsAssignableFrom(t));
                 Assert.True(attrType != null,
                     $"{attrName} 协议位承载行于 IProjectionPolicy 机械面未解析到具体类型——登记与机械面不一致");
                 var policy = Activator.CreateInstance(attrType!) as NCMapper.IProjectionPolicy;
@@ -218,6 +221,13 @@ public class ProjectionDowngradeCarryIntegrityTests
     private sealed class ProbeEntity { public int Id { get; set; } public string Raw { get; set; } = ""; }
     private sealed class ProbeDto { public int Id { get; set; } public string Ext { get; set; } = ""; }
 
+    /// <summary>模拟协议位翻转（F1 变异注入）：RequiresDowngrade=false 的 IProjectionPolicy 实现——
+    /// 不入机械面登记，仅供 SelfProof 镜像执行门禁④协议位分支第二段判据。</summary>
+    private sealed class FlippedRequiresDowngradePolicy : NCMapper.IProjectionPolicy
+    {
+        public bool RequiresDowngrade => false;
+    }
+
     // ----------------------------------------------------------------
     // Self-proof（内存变异——RunCheck 同一数据路径）
     // ----------------------------------------------------------------
@@ -253,13 +263,36 @@ public class ProjectionDowngradeCarryIntegrityTests
     public void SelfProof_PolicyScanCarry_UnresolvableAttr_Detected()
     {
         // B'（REQ-20261211-05）后 ClassifyCategory=null 是协议位承载合法态（MapNoAutoMatch），原「缺分类即红」
-        // 判据失效——门禁④协议位分支改验「属性可解析 ∧ 实际 RequiresDowngrade=true」。本变异验前者：
-        // 注入指向机械面不存在属性名的协议位承载行，门禁④反射解析必失败（镜像同一判据）。
+        // 判据失效——门禁④协议位分支改验「属性可解析 ∧ 实际 RequiresDowngrade=true」。
+        // 本 SelfProof 恢复镜像执行形态（F1）：复刻门禁④协议位分支两段判据，两段各跑一次变异，
+        // 验两段判据均有检出力（原形态只断言变异前置、未镜像执行判据）。
+        var iface = typeof(NCMapper.IProjectionPolicy);
+
+        // 变异 A（承载行指向不存在属性名）→ 第一段判据（反射解析）必红：
+        // 与 RequiresDowngradeTrue_ClassifyActuallyConsumes ②分支同一解析逻辑（含 F4 接口过滤）。
         var fakeAttrName = "FakePolicyScanAttr";
         var attrType = typeof(NCMapper.Mapper).Assembly.GetTypes()
-            .FirstOrDefault(t => t.Name == fakeAttrName && !t.IsAbstract);
+            .FirstOrDefault(t => t.Name == fakeAttrName && !t.IsAbstract && iface.IsAssignableFrom(t));
         Assert.True(attrType == null, "变异前置：注入属性名应不可于 IProjectionPolicy 机械面解析");
-        // 门禁④协议位分支 Assert.True(attrType != null) 对此行必红（镜像判据命中）
+        // 镜像执行：门禁④第一段判据 Assert.True(attrType != null) 对此行必失败（红）——检出力成立。
+        Assert.False(attrType != null, "变异 A 应被门禁④第一段判据检出（属性解析必红）");
+
+        // 变异 B（协议位翻转 false）→ 第二段判据（实际 RequiresDowngrade）必红：
+        // 前置：真实协议位行 MapNoAutoMatchAttribute 实际 RequiresDowngrade=true（门禁现态绿）。
+        var row = CapabilitySurfaceRegistry.ProjectionDowngradeCarry["MapNoAutoMatchAttribute"];
+        Assert.True(row.RequiresDowngrade && row.ClassifyCategory == null,
+            "变异前置：MapNoAutoMatchAttribute 应为协议位承载行（RequiresDowngrade=true ∧ ClassifyCategory=null）");
+        var realPolicy = Activator.CreateInstance(
+            typeof(NCMapper.Mapper).Assembly.GetTypes()
+                .First(t => t.Name == "MapNoAutoMatchAttribute" && !t.IsAbstract && iface.IsAssignableFrom(t)))
+            as NCMapper.IProjectionPolicy;
+        Assert.True(realPolicy != null && realPolicy.RequiresDowngrade,
+            "变异前置：真实属性 RequiresDowngrade 应为 true（否则镜像比对无效）");
+        // 镜像执行：注入 RequiresDowngrade=false 的策略实例（模拟协议位保留态被翻转）——
+        // 门禁④第二段判据 Assert.True(policy != null && policy.RequiresDowngrade) 对此必失败（红）——检出力成立。
+        var flipped = new FlippedRequiresDowngradePolicy();
+        Assert.False(flipped != null && flipped.RequiresDowngrade,
+            "变异 B 应被门禁④第二段判据检出（协议位翻转必红）");
     }
 
     [Fact]

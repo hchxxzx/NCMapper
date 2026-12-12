@@ -7,7 +7,7 @@
 // 移除协议位腿——反射形态白名单对也能走投影（门与移除同批：先删腿不加门 = 泄漏，P4 修复前曾实证洞）。
 // 本文件为落地后锁定测试。
 //
-// 六用例（EF Core + SQLite 内存库，ToQueryString 抓 SQL + 值断言）：
+// 七用例（EF Core + SQLite 内存库，ToQueryString 抓 SQL + 值断言；P7 另抓 FreeSql 实执行语句）：
 //   P1 Fluent 通道 + 快照注册 → 不降级；投影 SQL 仅读声明列（白名单由提取期收窄承载）。
 //   P2 特性通道 + 快照注册 → B' 统一：不降级（明细腿已删）；AsDto 走投影、值正确。
 //   P3 特性通道 + 快照注册 → 投影 SQL 仅读声明列（直建投影，SQL 级列裁剪证据）。
@@ -15,6 +15,9 @@
 //      直建投影 SQL 仅读声明列、未声明列不读出回填（兜底腿门——洞已闭合）。
 //   P5 特性通道 + 无快照 → AsDto 端到端（效果判据）：走投影、声明列映射、未声明列留默认。
 //   P6 嵌套白名单反射形态 → 嵌套兜底腿门（全 B 同形态，随批）：未声明同名列不进嵌套 SELECT。
+//   P7 FreeSql 通道 + 快照注册（F3 收口）：FreeSql 共享 ProjectionExpressionFactory
+//      （同 slot 差集重建入口），投影 SQL 仅读声明列、未声明列不读出回填
+//      （占位常量顶替该列——FreeSql 根层隐式补列规则不再把该列查回来）。
 //
 // 统一规则（B'）：「明细可达 → 投影（白名单由提取期收窄承载）；明细不可达 → 降级」
 // ——判定不再区分通道；反射形态的降级来自特性承载自声明（IProjectionPolicy），与 Fluent 侧
@@ -23,10 +26,12 @@
 // 隔离范式：对齐 FluentProjectionMatrixP2Tests——[Collection("PipelineGlobalState")] +
 // ClearRegistryState 四清（快照 + Mapper.ClearCache〔含投影缓存链〕+ 两检测器）；
 // 每用例自足注册/自足清理，不依赖执行顺序。夹具用独立类型对防投影缓存 s_cache 串扰（经验 #145）。
+using FreeSql;
 using Microsoft.EntityFrameworkCore;
 using NCMapper;
 using NCMapper.Attributes;
 using NCMapper.EFCore;
+using NCMapper.FreeSql;
 using NCMapper.Runtime;
 using Xunit;
 
@@ -86,6 +91,11 @@ public class NoAutoMatchUnifyPocTests : IDisposable
 
     private readonly NamDbContext _db;
 
+    // P7（F3）——FreeSql 实例 + 语句捕获（SQLite 临时文件库；Aop.CommandAfter 抓实执行语句）
+    private readonly IFreeSql _fsql;
+    private readonly string _freeSqlDbPath;
+    private readonly List<string> _freeSqlSqls = new();
+
     public NoAutoMatchUnifyPocTests()
     {
         Mapper.ClearCache();
@@ -97,11 +107,26 @@ public class NoAutoMatchUnifyPocTests : IDisposable
         _db.PBEntities.Add(new NamPBEntity { Id = 1, Name = "N1", Extra = "E1" });
         _db.NamNestRoots.Add(new NamNestRootEntity { Id = 1, Name = "R1", Address = new NamNestAddrEntity { Id = 1, City = "C1", Zip = "Z1" } });
         _db.SaveChanges();
+
+        // P7（F3）——FreeSql 侧：SQLite 临时文件库 + 种子同一行（AsDto 投影对其执行）
+        _freeSqlDbPath = Path.Combine(Path.GetTempPath(), $"ncmapper_namunify_{Guid.NewGuid():N}.db");
+        _fsql = new FreeSqlBuilder()
+            .UseConnectionString(DataType.Sqlite, $"DataSource={_freeSqlDbPath}")
+            .UseAutoSyncStructure(true)
+            .Build();
+        _fsql.Aop.CommandAfter += (_, e) =>
+        {
+            lock (_freeSqlSqls) _freeSqlSqls.Add(e.Command.CommandText);
+        };
+        _fsql.Insert(new NamPAEntity { Id = 1, Name = "N1", Extra = "E1" }).ExecuteAffrows();
+        lock (_freeSqlSqls) _freeSqlSqls.Clear(); // 播种语句不计入断言
     }
 
     public void Dispose()
     {
         _db.Dispose();
+        _fsql.Dispose();
+        try { if (File.Exists(_freeSqlDbPath)) File.Delete(_freeSqlDbPath); } catch { }
         try { ClearRegistryState(); } catch { }
     }
 
@@ -116,6 +141,12 @@ public class NoAutoMatchUnifyPocTests : IDisposable
         public DbSet<NamNestAddrEntity> NamNestAddrs => Set<NamNestAddrEntity>();
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
             => optionsBuilder.UseSqlite(_connStr);
+    }
+
+    /// <summary>取 FreeSql 侧已执行语句的快照（P7/F3）。</summary>
+    private List<string> FreeSqlSqls()
+    {
+        lock (_freeSqlSqls) return new List<string>(_freeSqlSqls);
     }
 
     // ================================================================
@@ -137,7 +168,10 @@ public class NoAutoMatchUnifyPocTests : IDisposable
         => new() { Target = Slot(target), SourceName = source };
 
     /// <summary>收窄明细注册：仅 target 声明（映射自同名源字段），NoAutoInclude=true——
-    /// 模拟提取期白名单收窄后的生成产物形态（未声明列不入 Properties/AllTargetSlots）。</summary>
+    /// 模拟提取期白名单收窄后的生成产物形态（未声明列不入 Properties/AllTargetSlots）。
+    /// 生成产物形态与提取期候选面的一致性由 EquivalenceTests.NoAutoMatch.cs 的
+    /// A25_CandidateFace_AttrEqualsFluent_ExcludesUndeclared 锁定
+    /// （本程序集未启用源生成器——测试本地非公开类型与生成器冲突，F6 已登记不补真实产物用例的理由）。</summary>
     private static RuntimeMapperMetadata NarrowedMeta(Type src, Type tgt, RuntimeMappingChannel channel)
         => new()
         {
@@ -324,6 +358,47 @@ public class NoAutoMatchUnifyPocTests : IDisposable
             Assert.NotNull(d.Address);
             Assert.Equal("C1", d.Address.City);
             Assert.Null(d.Address.Zip);
+        }
+        finally { ClearRegistryState(); }
+    }
+
+    // ================================================================
+    // P7——FreeSql 通道 + 快照注册（F3 收口）：FreeSql 共享
+    // ProjectionExpressionFactory（同 slot 差集重建入口）——投影 SQL 仅读
+    // 声明列、未声明列不读出回填。FreeSql 根层隐式补列规则（目标 DTO 有该
+    // 属性 + 与源列同名 + 表达式未赋值 → 自动加进 SELECT）由 slot 差集重建的
+    // 占位常量绑定顶替——列名从 SQL 消失（对照 EfCoreSqlShapeTests 口径）。
+    // ================================================================
+
+    [Fact]
+    public void P7_FreeSqlChannel_Registered_ProjectionReadsOnlyDeclared()
+    {
+        ClearRegistryState();
+        try
+        {
+            RuntimeSnapshotStore.Register(NarrowedMeta(typeof(NamPAEntity), typeof(NamPADto), RuntimeMappingChannel.MapFrom));
+            FreeSqlDegradationDetector.ClearCache();
+
+            // ① 不降级（快照注册白名单对——「明细可达 → 投影」判据双端同一）。
+            var needs = FreeSqlDegradationDetector.NeedsDegradation(typeof(NamPAEntity), typeof(NamPADto), out var reason);
+            Assert.False(needs, $"FreeSql：快照注册白名单对应不降级——reason: {reason}");
+
+            // ② AsDto 端到端：值——声明列 Name 映射；未声明列不被读出回填（留默认）。
+            lock (_freeSqlSqls) _freeSqlSqls.Clear();
+            var list = _fsql.Select<NamPAEntity>().AsDto().ToList<NamPADto>();
+            var d = Assert.Single(list);
+            Assert.Equal("N1", d.Name);
+            Assert.Equal(0, d.Id);
+            Assert.Null(d.Extra);
+
+            // ③ SQL 级证据：实执行语句仅读声明列（未声明列被占位常量顶替——列名不进 SELECT）。
+            var sqls = FreeSqlSqls();
+            Assert.NotEmpty(sqls);
+            foreach (var sql in sqls)
+            {
+                Assert.Contains("Name", sql);
+                Assert.False(sql.Contains("Extra"), $"FreeSql 白名单对投影不得读出未声明列——SQL: {sql}");
+            }
         }
         finally { ClearRegistryState(); }
     }

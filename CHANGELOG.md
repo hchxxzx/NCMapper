@@ -17,6 +17,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **[行为变更] 特性通道 [Convert] 采集单点收敛（O1 敞口对齐内核窄门）**：X1-1b 内联采集块（宽门 `ConverterDeclaringType==null`）归并至共享内核 `TryCollectPropertyConverter`，特性通道与 Fluent 内核单点同口径；直接分支补 `sourceSideProp` 实参、扁平化两调用点改走内核，O1 敞口对齐内核窄门「锚点无 [Convert] 才读源侧」。等价语义不变（A-26 等价对 DirectMatch/FlattenLeaf/DualAnnotation/AnchorResolveFailure 锁定，Equivalence 792/792 绿）。
 
+- **[行为变更] 白名单对（`[MapNoAutoMatch]`）ORM 投影不再强制降级——走投影 + 兜底腿白名单门**（`REQ-20261211-09` / `REQ-20261212-01`）：旧行为 = 白名单对在 EF Core / FreeSql 投影路径一律强制降级为「先投影实体、再内存映射」（协议位腿类级扫描），列裁剪优化失效。新行为 = 统一规则「明细可达 → 投影（白名单由收窄承载）；明细不可达 → 降级」，快照注册对与反射形态对（`[MapFrom]` 特性锚、无快照注册）均走 SQL 投影；投影兜底腿（顶层与嵌套）新增 NoAutoMatch 门——命中白名单且目标属性无显式声明（`[MapProperty]`）时，未声明同名列不进 SELECT（占位常量绑定，与快照腿 slot 差集重建同形态），未声明列不被读出回填，白名单语义由门承载。协议位 `RequiresDowngrade` 公共 API 面不变（仍为 `true`），类级扫描臂不再消费。**存量影响**：白名单对的 SQL 列集变化（仅声明列被 SELECT）、查询性能正向；映射结果正确性不变（未声明列仍不回填）。
+
+### 缺陷修复
+
+- **值类型元素集合 → 类包装目标映射构建期崩溃**（`REQ-20261210-01`）：`List<int>` → `List<包装类>` 族映射在运行时路径构建列表/数组映射委托时抛 `ArgumentException`——循环体 null 元素检查对非可空值类型源发射 `Constant(null, typeof(TSource))`，表达式构建期即非法。现非可空值类型源（元素不可能为 null）直接发射映射体、不再带 null 检查分支；引用类型与 `Nullable<T>` 源行为不变（null 元素保留占位、索引一致）。元素语义 = 既有按名匹配（值类型源无属性可配 → 目标属性落默认值；包装语义需显式声明）。锁定用例：`RuntimeCollectionDefectsTests` 用例 10c 翻转为成功断言。
+
 ## [1.0.0-preview4] - 2026-12-08
 
 ### 新增

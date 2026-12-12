@@ -2,7 +2,8 @@
 // 载体：属性级集合映射（实体 List<X> → DTO 集合目标），运行时侧 DTO 不标 [MapFrom]
 // （Mapper.Map 走运行时表达式树路径），生成侧对照 DTO 标 [MapFrom]（走源生成器路径）。
 // 用例矩阵对应，1/2/3/4/5/6/7/8/9/10/10a/10b/10c/11；
-// 用例 10b/10c 为等价断言（固化修复后现状行为基线，防短路门禁误杀合法注册对）。
+// 用例 10b 为等价断言（固化修复后现状行为基线，防短路门禁误杀合法注册对）；
+// 用例 10c 为成功断言（REQ-20261210-01 修复后值类型源×class 目标合法注册对映射成功）。
 using NCMapper.Attributes;
 using NCMapper.Tests.Models;
 using Xunit;
@@ -167,7 +168,7 @@ namespace NCMapper.Tests.Tests
     }
 
     /// <summary>
-    /// 值类型源×class 目标容器 — List&lt;IntWrapDto&gt;（用例 10c：等价断言，合法注册对）
+    /// 值类型源×class 目标容器 — List&lt;IntWrapDto&gt;（用例 10c：成功断言，合法注册对）
     /// </summary>
     public class RtIntWrapListDto
     {
@@ -543,23 +544,27 @@ namespace NCMapper.Tests.Tests
 
         /// <summary>
         /// 用例 10c：值类型源×class 目标 List&lt;int&gt; → List&lt;IntWrapDto&gt;（MapperBase&lt;int, IntWrapDto&gt; bootstrap 注册）——
-        /// 等价断言：与档1 现状行为一致（单约束下合法注册对，不得被 targetArg 值类型短路门禁误杀，评审 002-B4-new）。
-        /// 首跑固化基线（D-2 修正）：走档1 Resolve → MapperBase&lt;int, IntWrapDto&gt;.MapList 构建期抛
-        /// ArgumentException（MapperBase.cs:996 Constant(null, typeof(TSource)) 对值类型 TSource 非法——
-        /// MapperBase 既有缺陷，超本任务范围，登记遗留）；异常类型区分误杀场景（若误入混合对分支则抛
-        /// MapConfigurationException 混合对消息，类型不同）。
+        /// 合法注册对映射成功（REQ-20261210-01 修复：BuildCollectionLoopBody 对非可空值类型 TSource
+        /// 不再发射恒假的 null 元素检查——Constant(null, typeof(TSource)) 构建期非法；值类型元素不可能为 null，
+        /// 直发映射体）。元素语义 = 既有按名匹配：int 无属性 → IntWrapDto.V 落默认值（包装语义需显式声明，另案）。
+        /// 异常类型区分保留：修复前该对构建期抛 ArgumentException（误杀场景则抛 MapConfigurationException 混合对消息）。
         /// </summary>
         [Fact]
-        public void L01_Case10c_ValueTypeSourceToClassTarget_LegitimatePair_EquivalentBehavior()
+        public void L01_Case10c_ValueTypeSourceToClassTarget_LegitimatePair_MapsSuccessfully()
         {
             var src = new RtIntListSource { Items = [1, 2, 3] };
 
-            // 基线固化（首跑实证）：合法注册对 Resolve 命中（未被短路门禁误杀），
-            // 随后在 MapperBase 值类型 TSource MapList 构建处失败（既有缺陷，与 L-01 无关）
-            var ex = Assert.Throws<System.ArgumentException>(
-                () => Mapper.Map<RtIntListSource, RtIntWrapListDto>(src));
+            var dto = Mapper.Map<RtIntListSource, RtIntWrapListDto>(src);
 
-            Assert.False(string.IsNullOrEmpty(ex.Message));
+            Assert.NotNull(dto);
+            Assert.NotNull(dto!.Items);
+            Assert.Equal(3, dto.Items.Count);
+            foreach (var item in dto.Items)
+            {
+                Assert.NotNull(item);
+            }
+            // 按名匹配语义锁定：int 源无属性可配 → V 落 default（0）
+            Assert.Equal(0L, dto.Items[0].V);
         }
 
         // ===================== 用例 11：生成侧对照（双引擎 SAME）=====================

@@ -1194,23 +1194,35 @@ internal partial class MapperBase<TSource, TTarget> where TTarget : class
             ? Call(resultVar, "Add", null, Constant(null, typeof(TTarget)))
             : Assign(ArrayAccess(resultVar, iVar), Constant(null, typeof(TTarget)));
 
+        // 元素映射体——null 检查分支仅当 TSource 可能为 null（引用类型或 Nullable<T>）时发射：
+        // 非可空值类型 TSource 元素不可能为 null，且 Constant(null, typeof(TSource)) 在表达式
+        // 构建期即非法（ArgumentException）——REQ-20261210-01。此时直接发射映射体（索引一致性天然保持）。
+        Expression mapOrStoreNull =
+            typeof(TSource).IsValueType && Nullable.GetUnderlyingType(typeof(TSource)) == null
+                ? Block(
+                    Assign(tgtVar, newExpr),
+                    Block(mapBodyExpressions),
+                    storeResult
+                )
+                : IfThenElse(
+                    // if (item != null) { tgt = new TTarget(); 赋值; result.Add(tgt) / result[i] = tgt; }
+                    // else { result.Add(null) / result[i] = null; }  — 保留 null 保持索引一致性
+                    NotEqual(itemVar, Constant(null, typeof(TSource))),
+                    Block(
+                        Assign(tgtVar, newExpr),
+                        Block(mapBodyExpressions),
+                        storeResult
+                    ),
+                    storeNull
+                );
+
         return Loop(
             IfThenElse(
                 LessThan(iVar, countVar),
                 Block(
                     // item = src[i]
                     Assign(itemVar, itemAccess),
-                    // if (item != null) { tgt = new TTarget(); 赋值; result.Add(tgt) / result[i] = tgt; }
-                    // else { result.Add(null) / result[i] = null; }  — 保留 null 保持索引一致性
-                    IfThenElse(
-                        NotEqual(itemVar, Constant(null, typeof(TSource))),
-                        Block(
-                            Assign(tgtVar, newExpr),
-                            Block(mapBodyExpressions),
-                            storeResult
-                        ),
-                        storeNull
-                    ),
+                    mapOrStoreNull,
                     // i++
                     PostIncrementAssign(iVar)
                 ),

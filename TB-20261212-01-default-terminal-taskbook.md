@@ -4,28 +4,30 @@
 |---|---|
 | **任务书编号** | TB-20261212-01 |
 | **创建日期** | 2026-12-12 |
-| **状态** | ✋ 待用户批准发卡（2026-12-12 19:40：按模板新增 §0.2.5「团队第一道卡必须是卡审」重构——C0 卡审提为团队第一道卡（requirements 双职：方案承接 + 卡审），C1~C3 依赖 C0；照已终签方案书 PD-20261212-01 拆分，路线 A；呈报等批准；未做项指针：§6） |
+| **状态** | ✋ 待用户批准发卡（2026-12-12 21:30：按 v3 模板 §10.5/02A §0.2.6 重构——卡审首卡 = work 审计卡进 plan.tasks（团队第一道卡，audit-1 绑 glm 与编制者 qwen 错开），R0 方案卡 = requirements 栅栏锚；C1~C3 依赖 [卡审首卡, R0]；照已终签方案书 PD-20261212-01 拆分，路线 A；呈报等批准；未做项指针：§6） |
 | **一句话目标** | 把 Default 终端（Fluent `.Default` + 特性 `[MapDefault]`、积极投影、空串显式选项、Ignore 否决）落成可验收实现，过卡审、全量回归与一路复审 |
 | **一句话结果** | （收官时填） |
 | **依据** | [方案书 PD-20261212-01（✅ 已通过，用户终签 2026-12-12）](PD-20261212-01-default-terminal-plan.md)；[三路评审汇总](PD-20261212-01-plan-summary.md)；[单路复核](PD-20261212-01-plan-recheck.md)；[Ignore 否决优先级审计](PD-20261212-01-ignore-priority-audit.md)；用户裁决全集见方案书表头「依据」行；中央库 #1299（本需求）、#1377（Ignore 组件化后续批次·挂账） |
-| **命名与模板** | 文件名 TB-YYYYMMDD-NN；模板 `02-任务书模板.md` 697 行 sha256 前 16 位 88529B01BEF3A7CE、`00-契约基线.md` 366 行 53FEA2C3E2CBE8A4、`04-评审清单模板.md` 468 行 84498C01E1D8246A（`~/.dsh/skills/write-taskbook/refs/`） |
+| **命名与模板** | 文件名 TB-YYYYMMDD-NN；模板 v3 三册：`02-任务书模板.md` 629 行 sha256 前 16 位 CC863626D1F4DE42、`02A-流程纪律.md` 342 行 A0D179FF76E9767A、`02B-界面开发模式.md` 148 行 B1EB2757FEB9E7FF；判据 `00-契约基线.md` 366 行 53FEA2C3E2CBE8A4、`04-评审清单模板.md` 542 行 29B1E4CB7477A417（`~/.dsh/skills/write-taskbook/refs/`） |
 
-**路线判定**：本任务书走**路线 A**（有方案/详细设计且已过三路评审）——任务书阶段不再三路评审，全部实现卡完成后由 1 路 review 复审（§8）。**但按模板 §0.2.5（用户裁决 2026-12-12），团队第一道卡必须是卡审**——本任务书设 C0 卡审为第一道卡（实现前审合同质量），与「任务书不再三路评审」不冲突（卡审是合同闸、非设计复审）。
+**路线判定**：本任务书走**路线 A**（有方案/详细设计且已过三路评审）——任务书阶段不再三路评审，全部实现卡完成后由 1 路 review 复审（§8）。**按 v3 模板 §10.5 + 02A §0.2.6（用户裁决 2026-12-12），团队第一道卡必须是卡审**——本任务书设**卡审首卡**（`work` 审计卡、写进 `plan.tasks`、批准前就位）为团队第一道卡，全部实现卡依赖挂它；与「任务书不再三路评审」不冲突（卡审是实现前合同闸、非设计复审）。路线 A 适用卡审（含纯后端），仅路线 B 不做卡审。
 
 ## 1. 批次结构
 
 | 批次 | 卡 | owner | kind | 依赖 | 范围摘要 |
 |---|---|---|---|---|---|
-| 0 | **C0 卡审（团队第一道卡）** | review-1 | requirements | —（根卡，无依赖） | 双职：① 承接已终签方案书 PD-20261212-01（依赖栅栏锚点，verdict=pass 收口）② 独立评审人（glm，与编制者 deepseek 错开模型）按评审清单审任务书 + C1~C5 全部卡合同；**卡审有 blocker → verdict=needs_revision + findings，修订任务书后才放 C1** |
-| 1 | C1 核心双通道实现 | dev-1 | implementation | C0 | 双通道提取 + 共用发射内核 + 快照六步 + 运行时三件套 + 反向正向专属 + 诊断（两族） |
+| 0 | **卡审首卡（团队第一道卡）** | audit-1 | work | —（根卡，无依赖） | 四项核查（卡底完备/判据可验/编号对得上/结构合规），审任务书 + C1~C5 全部卡合同；报告落盘；**不通过 → captain 修任务书 → 同一审计成员复审（新建卡不复活）** |
+| 0 | **R0 方案卡（栅栏锚）** | audit-1 | requirements | 卡审首卡 | 承接已终签方案书 PD-20261212-01（依赖栅栏锚点，verdict=pass 收口；acceptance 含「任务书状态行已按节点更新」条） |
+| 1 | C1 核心双通道实现 | dev-1 | implementation | 卡审首卡,R0 | 双通道提取 + 共用发射内核 + 快照六步 + 运行时三件套 + 反向正向专属 + 诊断（两族） |
 | 2 | C2 投影积极路线 | dev-2 | implementation | C1 | FreeSql 探针（前置闸）+ 投影工厂 CASE WHEN + IProjectionPolicy 消费面 + Compose HasDefault |
 | 3 | C3 门禁同步与文档 | dev-3 | implementation | C1,C2 | 公开 API 基线 + Check4/5/6/7 登记 + 两族 rules.md + locales + architecture-map + samples + CHANGELOG |
 | 4 | C4 全量回归验证 | qa-1 | verification | C1,C2,C3 | 相对基线无新增失败 + 门禁脚本复跑（收口闸） |
 | 5 | C5 一路复审 | review-1 | review | C1,C2,C3,C4 | 评审范围 = 全部实现卡产物 + 跨批次接口一致性 |
 
-- **C0 = 团队第一道卡**（模板 §0.2.5，用户裁决 2026-12-12）：`kind=requirements`，一张卡担两职——**方案承接**（满足 implementation 依赖栅栏，acceptance 含「任务书状态行已按节点更新」条）+ **卡审**（独立评审任务书与全部卡合同）。C0 是根卡（无依赖），字面意义上的第一道卡；**C1~C3 依赖挂 C0——卡审 needs_revision（有 blocker）则 C1 不开工，先修订任务书**。不再单设 R0 方案卡（避免「R0 在前还是 C0 在前」的歧义）。
-- **串行理由**：C0→C1→C2→C3 有真实数据依赖（卡审闸 → 快照字段 → 最终 API 面）；且各卡 `inScope` 均触及 `test/` 与 `src/`，并行会触发范围相交拒绝。
-- **人员轮换**：dev-1/2/3 各做一批即换人；qa-1 ≠ 任何实现卡 owner；review-1 做 C0（卡审）与 C5（末复审）——两道闸隔整个实现期、锚定风险低，且 review-1 ≠ 实现 owner。
+- **卡审首卡 = 团队第一道卡**（v3 模板 §10.5 + 02A §0.2.6，用户裁决 2026-12-12）：`kind=work` 审计卡、写进 `plan.tasks`（批准前就位）、团队 DAG 第一张卡；**全部实现卡依赖含它**（「没审过就没有实现卡放行」的唯一机器承载）。**audit-1 显式绑 glm 模型（`workbuddy/glm-5.3-flash`），与编制者 captain（qwen）错开**——同模型换会话不算换视角。work 卡无 verdict：completed=通过（output 写四项 PASS）、failed=不通过（output 列 blocker/high/medium/low 清单）。
+- **R0 = 依赖栅栏锚**：插件硬约束「实现卡依赖闭包须含 requirements 卡」（非界面模式不豁免，`quality-gates.ts:467-482`）；卡审首卡是 work 卡满足不了栅栏，故另设 R0（requirements）承接方案书。R0 依赖卡审首卡（卡审通过才正式承接方案）。
+- **串行理由**：卡审首卡→R0→C1→C2→C3 有真实数据依赖（卡审闸 → 方案承接 → 快照字段 → 最终 API 面）；且各卡 `inScope` 均触及 `test/` 与 `src/`，并行会触发范围相交拒绝。
+- **人员轮换**：dev-1/2/3 各做一批即换人；qa-1 ≠ 任何实现卡 owner；audit-1 做卡审首卡 + R0（实现前双锚）、review-1 做 C5（末复审）——audit-1 ≠ 编制者、review-1 ≠ 实现 owner。
 
 ## 2. 接口写死清单（实现者不得自设计，照此落地）
 
@@ -63,22 +65,28 @@
 
 ## 3. 卡合同
 
-### C0 卡审（review-1，requirements，团队第一道卡）
+### 卡审首卡（audit-1，work，团队第一道卡，写进 plan.tasks）
 
-- **objective**：双职——① 承接已终签方案书 PD-20261212-01（implementation 依赖栅栏的 requirements 锚点）；② **卡审**：以独立评审人（glm 模型，与任务书编制者 deepseek 错开）按评审清单审任务书 TB-20261212-01 与 C1~C5 全部卡合同，产出卡审报告。
-- **acceptance**（verdict 语义：pass=无阻断；needs_revision=有阻断、必带 findings）：
+> v3 模板 §10.5：卡审首卡是 `work` 审计卡、走 `plan.tasks`（批准前就位），**不写 acceptance/inScope/verify**（plan.tasks 不接受这些字段，work 卡完成时也不查）。下列「核查内容」写进卡 `description`，不是合同字段。
+
+- **核查内容（写进 description，四项逐条判法见 04-评审清单模板 §10）**：
+  1. **卡底完备**：C1~C5 的 deliverables 含测试文件 / acceptance 点名用例且正常异常分列 / verify 指向具体测试文件 / verify 基线是绿的；
+  2. **判据可验**：每条 acceptance 的成功判据能指到权威侧核对点（答不出「用什么判/看到什么算通过」记 blocker）；
+  3. **编号对得上**：诊断码 NCMAP050~055、AC-1~13、接口写死清单（§2）与方案书 PD-20261212-01 逐项对得上；
+  4. **结构合规**：卡构成齐备（实现×3 + 验证×1 + 复审×1 + 栅栏锚 R0）、qa-1 ≠ 实现 owner、audit-1 ≠ 编制者；2N+6 公式不适用（本任务书纯后端、非界面开发模式）。
+- **通过 → 放行**：audit 卡 `status=completed`，output 写四项逐条 PASS 结论 → 实现卡（依赖它）自动 ready。
+- **不通过 → 打回**：audit 卡 `status=failed`，output 列 blocker/high/medium/low 分级问题清单 → captain 修任务书 → **同一审计成员（audit-1）建复审卡**（新建不复活，凭首轮清单逐条核对 + 四项重核）→ 通过再放行。
+- **报告落盘**（不论通过与否）：另写报告文件（仓库根 `TB-20261212-01-cardreview.md`，与既有评审报告同口径），output 给出路径；报告文件不得属于被审范围。
+- **模型独立**：audit-1 绑 `workbuddy/glm-5.3-flash`，≠ 编制者 captain（qwen）；复审不换人（同一审计成员凭清单闭环）。
+
+### R0 方案卡（audit-1，requirements，栅栏锚，批准后建）
+
+- **objective**：承接已终签方案书 PD-20261212-01，作为 implementation 依赖栅栏的 requirements 锚点（实现卡依赖闭包须含 requirements 卡）。
+- **acceptance**（verdict=pass 收口）：
   1. 任务书头部状态行已按 §0.1 节点义务更新、与当前终态一致；
-  2. C1~C5 每条 acceptance 的可判性四问（用什么判/看到什么算通过/能怎么糊弄/谁抓糊弄）逐条过 → 每条给证据（文件:行号），答不出第 1/2 问的记 blocker；
-  3. inScope（尾斜杠/工作区相对/无默认排除路径/并行相交/deliverables ⊆ inScope）+ verify（命令存在/可跑/基线绿/无 MTP 不支持参数）+ coverageOf（追溯方案书 AC、AC-1~13 无漏）+ 接口写死完整性（§2）+ 卡自足性（自查清单/回填/回退验证）——逐项给证据；
-  4. （负向）发现项按两问过滤（04 §4.1.2）：记账类不进 findings、只写报告「已知瑕疵」段；blocker/high 进 findings 并附 requiredFix。
-- **inScope**：[]（评审只读；仅写报告文件）
-- **verify**：[]（requirements 卡不要求 verify）
-- **deliverables**：["TB-20261212-01-cardreview.md"]
-- **nonGoals**：不修改任务书/方案书/代码（只写报告）；不做实现后的末复审（那是 C5）
-- **coverageOf**：方案书全部 AC（卡审核所有卡合同）
-- **回退验证**：评审卡只读，不适用（标注：本卡无异常路径——只读评审，理由 = 评审卡不产代码交付物）。
-- **交付前自查清单**：评审人 ≠ 任何实现卡 owner；verdict 与 findings 一致；pass 也至少 1 条 finding/观察。
-- **完成时回填**：`verdict`（pass/needs_revision）+ `findings`（needs_revision 必 ≥1）+ `output` 三段（逐条结论 + 命令证据 + 盲区）。
+  2. 方案书 PD-20261212-01 终签状态可核（用户终签记录在案），本批 C1~C5 的 coverageOf 均追溯至方案书 AC-1~13。
+- **依赖**：卡审首卡（卡审通过才正式承接方案）。
+- **verdict**：pass（方案已终签，本卡走收口登记）。
 
 ### C1 核心双通道实现（dev-1，implementation）
 
@@ -237,15 +245,15 @@
 
 ## 5. 发卡时序
 
-1. 用户批准本任务书 → captain 建团队（成员：dev-1/dev-2/dev-3/qa-1/review-1）。
+1. **建团队（staged，批准前）**：captain 用 `agent_teams_create({approval:"required"})` 建团队——成员 dev-1/dev-2/dev-3/qa-1/review-1/audit-1 + **卡审首卡（work，audit-1）写进 `plan.tasks`**。staged 期间只建 work 卡，质量卡批准后建（v3 §0.2.8）。
 2. **发卡前 captain 预跑 verify 命令基线一次**（可断言性预检：确认命令存在、能跑、基线绿；红基线会让闸门失效）。
-3. 建 **C0 卡审卡**（requirements，承接 PD-20261212-01 + 卡审；acceptance 含「任务书状态行已按节点更新」条）——**C0 是团队第一道卡**（模板 §0.2.5，用户裁决 2026-12-12）。
-4. 建 C1（依赖 C0）→ C2（依赖 C1）→ C3（依赖 C1,C2）→ C4（依赖 C1,C2,C3）→ C5（依赖 C1~C4）。
-5. 按批次串行派工；每批完成即换人。**C0 卡审 needs_revision（有 blocker）→ 先修订任务书、重跑 C0，pass 后才放 C1**。
+3. 用户批准 → **卡审先跑**（卡审首卡，audit-1/glm）：通过 → 实现卡自动 ready；不通过 → captain 修任务书 → **audit-1 复审（新建卡不复活）** → 通过再放行。
+4. 批准后 `create_task` 建质量卡：R0（requirements，承接 PD-20261212-01，依赖卡审首卡）→ C1（依赖卡审首卡,R0）→ C2（依赖 C1）→ C3（依赖 C1,C2）→ C4（依赖 C1,C2,C3）→ C5（依赖 C1~C4）。
+5. 按批次串行派工；每批完成即换人。
 6. **C4 qa 收口闸期间 captain 不得并发跑 build/test**（并发会造成 testhost 假红）；等 qa-1 结果。
 7. C4 全绿 + C5 pass → captain 收官（**先核 reviewedArtifacts 计数 > 0、再核测试计数**，状态行翻 ✅+⏳，附时刻与提交号）→ 用户确认 → 归档。
 
-**卡号双口径注**：C0~C5 是任务书引用口径；插件活合同卡号在建卡时从 t1 起顺次分配（与任务书号有偏移），发卡时在卡表下写死映射注，文档内一律用任务书号 + owner 括注辅助校验。
+**卡号双口径注**：卡审首卡/R0/C1~C5 是任务书引用口径；插件活合同卡号在建卡时从 t1 起顺次分配（与任务书号有偏移），发卡时在卡表下写死映射注，文档内一律用任务书号 + owner 括注辅助校验。
 
 ## 6. 遗留与挂账（非本任务书范围）
 

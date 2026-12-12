@@ -178,6 +178,13 @@ namespace NCMapper.Internal
                 if (cm.IsFromJson) return "FromJson";
                 if (!string.IsNullOrEmpty(cm.FormatString)) return "Format";
                 if (!string.IsNullOrEmpty(cm.ConditionMethodRef)) return "MapWhen";
+                // 块内 Default 分类（C2）：跨表块内声明的 Default 走降级承接。
+                // 理由：Compose 块的取值来自**副源**，其「null → 常量」回退需要跨源判空，
+                // 单表投影表达式无法表达该形态；一旦漏判，块内 Default 会在投影路径静默失效
+                // （声明了却不生效，正是本卡要消除的失败形态）。降级后二步映射在内存阶段
+                // 逐源求值，回退语义不丢。主 AsDto（pm 级）的 Default 不在此列——见
+                // ProjectionExpressionFactory.ApplyDefaultFallback 的正路线 CASE WHEN。
+                if (cm.HasDefault) return "Default";
             }
             return null;
         }

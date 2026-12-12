@@ -361,9 +361,8 @@ internal static partial class ExpressionBuilder
         // 必须前置的两处误杀：
         //   ① List<string>→List<enum>：targetArg 值类型 × sourceArg 引用类型 → 原落档2c 混合对抛出
         //      （MapConfigurationException，标量对并非"无映射语义"）；
-        //   ② List<enum>→List<string>：targetArg 引用类型 → 原落档1 对象映射委托，而
-        //      MapperBase<enum,string> 循环体 Constant(null, typeof(TSource))（MapperBase.cs:1136）
-        //      对值类型 TSource 非法 → 运行时 ArgumentException。
+        //   ② List<enum>→List<string>：targetArg 引用类型 → 落档1 对象映射委托，而 string 无
+        //      公共构造函数，档1 无法承载。
         // 语义归属：enum↔string 无属性映射递归可言，逐元素 TypeConvertHelper.ConvertValue
         // （enum→string = ToString :156-157；string→enum = Enum.Parse(ignoreCase:true) :198-199）
         // 即正解，故复用值类型元素管线（转换语义与源生成器侧 1318 路径一致）。

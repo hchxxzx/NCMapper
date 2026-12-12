@@ -108,8 +108,7 @@
   14. （正常）组合面四条（两通道各一条用例）：① Convert+Default 次序（候选 B：先变换、结果为 null 才回退）② Default+Mask（掩码作用于回退常量）③ Default+Format（同②）④ Default+MapWhen（条件假 → 属性不赋值；条件真且源 null → 落回退值）→ 跑 `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~DefaultTerminalTests" --minimum-expected-tests 12` → 退出码 0，`combination_order_convert_then_default`、`combination_mask_applies_to_fallback`、`combination_format_applies_to_fallback`、`combination_mapwhen_guard_inside` 通过；
   15. （正常）构造器实参路径 Default 生效（null 落回退值）+ init-only 目标回退值正确发射 + required+init-only 可达集含 Default → 同命令 → `ctor_arg_default_applies`、`init_only_fallback_emitted`、`required_init_only_reachable` 通过；
   16. （异常）深拷贝不消费 Default（克隆体 = 原件、null 保持 null）→ 同命令 → `deep_copy_does_not_consume_default` 通过；
-  17. （异常）源不可达（`From` 指向不存在的源字段）报 NCMAP052 → 跑 `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~DefaultTerminalTests" --minimum-expected-tests 12` → `source_unreachable_reports` 通过（NCMAP052 属 Fluent 侧、用例落 DefaultTerminalTests，非 MapDefaultAttributeTests）；
-  18. （负向·回退）decimal/Guid/DateTime 档等价门禁不声称逐点等价、登记允许差异栏 → 看 `dual-channel.md` 允许差异表含该档 → 文件存在且含指定内容。
+  17. （异常）源不可达（`From` 指向不存在的源字段）报 NCMAP052 → 跑 `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~DefaultTerminalTests" --minimum-expected-tests 12` → `source_unreachable_reports` 通过（NCMAP052 属 Fluent 侧、用例落 DefaultTerminalTests，非 MapDefaultAttributeTests）。
 - **inScope**：`src/NCMapper.SourceGen/`、`src/NCMapper/`、`test/NCMapper.SourceGen.Tests/`、`test/NCMapper.Tests/`
 - **outOfScope**：`src/NCMapper.FreeSql/`、`src/NCMapper.EFCore/`、`docs/`、`samples/`、`locales/`（归 C2/C3）
 - **verify**：
@@ -177,7 +176,8 @@
   6. （正常）API 参考/架构图登记 → 跑 `bash scripts/check-api-coverage.sh` + `bash scripts/check-api-demo-coverage.sh` → 均 exit 0；
   7. （正常）双语文档章节路径一一对应（人工逐路径核对写进交付证据）+ locales-drift → 跑 `pwsh scripts/check-locales-drift.ps1` → exit 0；
   8. （异常·负向）无锚 `[MapDefault]` 拦截用例在 FluentNegativeCases 可复现 → 跑 `bash scripts/check-fluent-negative-cases.sh` → exit 0；
-  9. （正常）samples 场景门禁 + CHANGELOG `[Unreleased]` → 跑 `bash scripts/run-demo-all.sh`（Samples 全场景批量驱动，场景从 ScenarioRegistry.cs 动态提取，含本批新增 Default 场景）→ exit 0；CHANGELOG 含 Default 条目 → `bash -c "grep -q 'Default' CHANGELOG.md"` → exit 0。
+  9. （正常）samples 场景门禁 + CHANGELOG `[Unreleased]` → 跑 `bash scripts/run-demo-all.sh`（Samples 全场景批量驱动，场景从 ScenarioRegistry.cs 动态提取，含本批新增 Default 场景）→ exit 0；CHANGELOG 含 Default 条目 → `bash -c "grep -q 'Default' CHANGELOG.md"` → exit 0；
+  10. （负向·回退）`docs/zh-CN/explanation/dual-channel.md` 与 `docs/en-US/explanation/dual-channel.md` 允许差异表含 decimal/Guid/DateTime 档（按「Fluent 独有 / Attribute 侧保留」能力差异面先例格式增补表格行，措辞照方案书 AC-3 负向条）→ 两文件存在且含指定内容（人工逐路径核对写进交付证据）。
 - **inScope**：`test/NCMapper.Tests/`、`test/NCMapper.SourceGen.Tests/Equivalence/`、`test/NCMapper.FluentNegativeCases/`、`docs/zh-CN/`、`docs/en-US/`、`docs/zh-CN/reference/`、`samples/`、`locales/`、`CHANGELOG.md`
 - **outOfScope**：`src/`（实现归 C1/C2，本卡只动登记面/文档/基线/测试锚点）
 - **verify**：

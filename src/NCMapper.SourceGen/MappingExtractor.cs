@@ -1808,7 +1808,7 @@ namespace NCMapper.SourceGen;
             // （接入面 b）：MapFormat 纳入家族清单；
             // （D2 承接）：MapNoAutoMatch 纳入（现 12 项，含 MapFrom）
             // （Default 终端）：MapDefault 纳入（现 13 项，含 MapFrom）——漏改 = 无锚
-            // [MapDefault] 不被编译期拦截、标注静默无效（重演 REQ-20261207-10 缺陷族）
+            // [MapDefault] 不被编译期拦截、标注静默无效
             return fqn == AttributeNames.MapFrom
                 || fqn == AttributeNames.MapProperty
                 || fqn == AttributeNames.MapIgnore

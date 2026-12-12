@@ -49,7 +49,7 @@ internal static class EquivalenceRegistry
     internal static readonly IReadOnlyList<EquivalenceCapability> AllCapabilities = new EquivalenceCapability[]
     {
         // ---- A class: dual-channel equivalent pairs (fixture required; A-14/A-15 retired)
-        //      条目计数由 EquivalenceRegistryIntegrityTests.Registry_Has25Entries_24A_1B_0C 钉死 ----
+        //      条目计数由 EquivalenceRegistryIntegrityTests.Registry_Has26Entries_25A_1B_0C 钉死 ----
         new("A-01", "Map",              "EquivalenceTests.Map.cs",              ChannelSupport.Both),
         new("A-02", "Ignore",           "EquivalenceTests.Ignore.cs",            ChannelSupport.Both),
         new("A-03", "Mask",             "EquivalenceTests.Mask.cs",              ChannelSupport.Both),

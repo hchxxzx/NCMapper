@@ -1104,7 +1104,7 @@ internal static partial class FluentExtractor
 
     /// <summary>
     /// 新形态变换槽默认值写入——<c>.Default(defaultValue[, emptyAsNull[, overrideIgnore]])</c>。
-    /// <para><b>实参位约定</b>（§2 写死签名）：<c>args[0]</c>=回退常量、<c>args[1]</c>=<c>emptyAsNull</c>、
+    /// <para><b>实参位约定</b>：<c>args[0]</c>=回退常量、<c>args[1]</c>=<c>emptyAsNull</c>、
     /// <c>args[2]</c>=<c>overrideIgnore</c>。实参须为编译期常量——非常量/不可求值形态
     /// 由 <see cref="ParseDefaultValueArgument"/> 报 F58（既有实参不可静态求值族，不新增码）。</para>
     /// <para><b>空串开关校验</b>：<c>emptyAsNull=true</c> 且目标非 string → NCMAP055

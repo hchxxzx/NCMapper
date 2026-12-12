@@ -975,7 +975,7 @@ internal enum ConditionShape
 
         /// <summary>
         /// NCMAP054: 反向映射不消费 Default — Warning 级诊断
-        /// <para>正向专属（§4.1 裁决）：反向回填默认值会让「显式清空实体字段为 null」
+        /// <para>正向专属：反向回填默认值会让「显式清空实体字段为 null」
         /// 变得不可能。与 [MapFormat] 反向跳过诊断族（NCMAP046/F67）同口径。</para>
         /// </summary>
         public static readonly DiagnosticDescriptor DefaultNotConsumedInReverseRule = new(

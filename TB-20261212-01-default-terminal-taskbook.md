@@ -98,7 +98,7 @@
   4. （异常）`emptyAsNull=true`（string 目标）空串回退到常量 → 同命令 → `empty_as_null_string_falls_back` 通过；
   5. （异常）`emptyAsNull=true` 用于非 string 目标报 NCMAP055 → 同命令 → `empty_as_null_non_string_reports` 通过；
   6. （异常）特性侧 `[MapDefault(1.5)]` 对 decimal 属性报归一失败 NCMAP050 → 跑 `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~MapDefaultAttributeTests" --minimum-expected-tests 8` → 退出码 0，`attribute_normalization_failure_reports` 通过；
-  7. （异常）无锚 `[MapDefault]` 被 NCMAP019 编译期拦截 → 同命令 → `unanchored_mapdefault_blocked` 通过；
+  7. （异常）无锚 `[MapDefault]` 时生成器发 NCMAP019（生成器直跑可验）→ 同命令 → `unanchored_mapdefault_blocked` 通过；已知状况：NCMAP019 被仓库级压制（`.globalconfig` `severity=none`、`is_global=true` 不可被下游覆盖），真实工程编译期不 surface——锚闸行为（无锚→不执行）是设计，与全部无锚映射特性一致；
   8. （异常）同字段两次 `.Default()` 报 `NCMAP_F70` → 跑 `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~DefaultTerminalTests" --minimum-expected-tests 12` → `duplicate_default_reports_f70` 通过（F70 属 Fluent 侧、用例落 DefaultTerminalTests，非 MapDefaultAttributeTests）；
   9. （异常）特性侧 `[MapIgnore]+[MapDefault]` 同标 → Default 不生效（属性不被赋值）且报 NCMAP051 Info → 跑 `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~MapDefaultAttributeTests" --minimum-expected-tests 8` → `mapignore_vetoes_mapdefault_info` 通过（特性侧诊断、用例落 MapDefaultAttributeTests，非 DefaultTerminalTests）；
   10. （正常）运行时反射路径 Default 生效 → 跑 `dotnet test test/NCMapper.Tests --filter "FullyQualifiedName~MapDefaultAttributeTests" --minimum-expected-tests 8` → 退出码 0，`runtime_reflection_path_assigns_default` 通过（断言赋值发生，非「没报错」）；
@@ -164,7 +164,7 @@
 - **交付前自查清单**：同 C1 七条。
 - **完成时回填**：同 C1 四项。
 
-### C3 门禁同步与文档（dev-3，implementation，依赖 C1,C2）
+### C3 门禁同步与文档（dev-4，implementation，依赖 C1,C2）
 
 - **objective**：同步仓库全部机械门禁登记面与双语文档——公开 API 基线、Check4/5/6/7、两族 rules.md、locales、architecture-map、samples、CHANGELOG；达到「全部守门测试绿、文档双语齐、samples 门禁过」。
 - **acceptance**：
@@ -175,11 +175,11 @@
   5. （正常）数字族过三方对账 → 跑 `bash scripts/check-diagnostics-sync.sh` → exit 0；
   6. （正常）API 参考/架构图登记 → 跑 `bash scripts/check-api-coverage.sh` + `bash scripts/check-api-demo-coverage.sh` → 均 exit 0；
   7. （正常）双语文档章节路径一一对应（人工逐路径核对写进交付证据）+ locales-drift → 跑 `pwsh scripts/check-locales-drift.ps1` → exit 0；
-  8. （异常·负向）无锚 `[MapDefault]` 拦截用例在 FluentNegativeCases 可复现 → 跑 `bash scripts/check-fluent-negative-cases.sh` → exit 0；
+  8. （异常·负向）跑 `bash scripts/check-fluent-negative-cases.sh` → exit 0（既有反例用例全过；本机 PATH 假红时用净 HOME 规避）；无锚 `[MapDefault]` 拦截用例**不在** FluentNegativeCases 内——NCMAP019 被仓库级压制（`.globalconfig` `severity=none`、`is_global=true` 不可被下游覆盖），在该工程复现机制上不可达；已知状况：锚闸行为（无锚→不执行）是设计，生成器确发 NCMAP019（生成器直跑可验），仓库级压制使其编译期不 surface（全部无锚映射特性一致）；
   9. （正常）samples 场景门禁 + CHANGELOG `[Unreleased]` → 跑 `bash scripts/run-demo-all.sh`（Samples 全场景批量驱动，场景从 ScenarioRegistry.cs 动态提取，含本批新增 Default 场景）→ exit 0；CHANGELOG 含 Default 条目 → `bash -c "grep -q 'Default' CHANGELOG.md"` → exit 0；
   10. （负向·回退）`docs/zh-CN/explanation/dual-channel.md` 与 `docs/en-US/explanation/dual-channel.md` 允许差异表含 decimal/Guid/DateTime 档（按「Fluent 独有 / Attribute 侧保留」能力差异面先例格式增补表格行，措辞照方案书 AC-3 负向条）→ 两文件存在且含指定内容（人工逐路径核对写进交付证据）。
-- **inScope**：`test/NCMapper.Tests/`、`test/NCMapper.SourceGen.Tests/Equivalence/`、`test/NCMapper.FluentNegativeCases/`、`docs/zh-CN/`、`docs/en-US/`、`docs/zh-CN/reference/`、`samples/`、`locales/`、`CHANGELOG.md`
-- **outOfScope**：`src/`（实现归 C1/C2，本卡只动登记面/文档/基线/测试锚点）
+- **inScope**：`test/NCMapper.Tests/`、`test/NCMapper.SourceGen.Tests/Equivalence/`、`test/NCMapper.FluentNegativeCases/`、`docs/zh-CN/`、`docs/en-US/`、`docs/zh-CN/reference/`、`samples/`、`locales/`、`CHANGELOG.md`、`src/NCMapper.SourceGen/AnalyzerReleases.Unshipped.md`
+- **outOfScope**：`src/NCMapper/`、`src/NCMapper.FreeSql/`、`src/NCMapper.EFCore/`（实现归 C1/C2；本卡只动登记面/文档/基线/测试锚点 + AnalyzerReleases 单文件补登）
 - **verify**：
   1. `dotnet test test/NCMapper.Tests --filter "FullyQualifiedName~PublicApiTests"`；
   2. `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~CapabilitySurfaceIntegrityTests"`；
@@ -271,6 +271,15 @@
 
 - **中央库 #1377（挂账）**：Ignore 否决优先级组件化后续批次——V-1（MapCtorParam 构参绑定不查 Ignore）/ V-2（record 深拷贝构参不查 MapIgnore）违反修复 + U-1/U-2 统一族诊断 + U-3/U-4 全局原则章（`docs/zh-CN/explanation/ignore-priority.md`）。**触发条件：Default 批次（本任务书）收口后另开小批次开卡。**
 - **方案书 §6 未决 2 项**：诊断码具体编号（C1/C3 落卡时按登记面现状复核）、FreeSql 探针失败回退处置（触发时用户重裁）。
+
+## 7. 修订记录
+
+| 日期 | 修订 | 理由 |
+|---|---|---|
+| 2026-12-13 | C1 acceptance 7 订正：原「无锚 `[MapDefault]` 被 NCMAP019 编译期拦截」→「无锚 `[MapDefault]` 时生成器发 NCMAP019（生成器直跑可验）；NCMAP019 被仓库级压制（`.globalconfig` `severity=none`），真实工程编译期不 surface——锚闸行为（无锚→不执行）是设计」 | C3 实测 NCMAP019 被全局压制（`is_global=true` 不可被下游覆盖、四条启用路径实测全无效），C1 acceptance 7 原属 overclaim（取证用生成器直跑绕开压制层、假绿）；用户裁决选项 (b)：记为已知状况，不改功能代码、不建仓库级单码开关 |
+| 2026-12-13 | C3 acceptance 8 订正：原「无锚 `[MapDefault]` 拦截用例在 FluentNegativeCases 可复现」→「`check-fluent-negative-cases.sh` exit 0（既有用例全过）；无锚 `[MapDefault]` 拦截用例不在 FluentNegativeCases 内（NCMAP019 仓库级压制、复现机制上不可达）」 | 同上（用户裁决 b） |
+| 2026-12-13 | C3 inScope 加 `src/NCMapper.SourceGen/AnalyzerReleases.Unshipped.md`（单文件）；outOfScope 由 `src/` blanket 改 `src/NCMapper/`、`src/NCMapper.FreeSql/`、`src/NCMapper.EFCore/`；acceptance 5 注明补登六行 | `check-diagnostics-sync.sh` 三源含 AnalyzerReleases.Unshipped.md，原 outOfScope `src/` 致 acceptance 5 在 inScope 内不可能完成（合同缺陷）；用户裁决扩 inScope（补登六行已实测 → 门禁 exit 0） |
+| 2026-12-13 | t6（C3）重试（attempt 2）+ 合同 amend，未新建 repair 卡 | C3 失败属合同/机制缺陷（8/10 acceptance 绿、磁盘 17 文件工作正确），非实现错误；dev-4 在其在途工作之上续做 |
 
 ---
 

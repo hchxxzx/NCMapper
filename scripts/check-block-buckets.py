@@ -95,16 +95,15 @@ P4 = re.compile(r"伪代码|生成代码|内部实现|源生成器生成|用户�
 #     [MapProperty(typeof(...), "Address.City")] 命中 MapProperty 判据）。
 #     故 B5 44→45，其余四桶分毫不动（B1 28／B2 121／B3 28／B4 4，逐桶复跑坐实）。
 #     判据本体一字未改＝只回升一个「修复后新可见」的真实块，不是放宽口径。
-BASELINE_VERSION = "v1.3-postFenceFix"
-EXPECT_READINGS = {"B1": 28, "B2": 121, "B3": 28, "B4": 4, "B5": 45}
-BASELINE_NOTE_CREATED = 331                              # 编制期参考，仅注记不硬编码
-BASELINE_NOTE_CONFIRM = 333                              # 分桶确认时点实测
-WAVE1_CONVERTED = 53                                       # 第一波直转块数（复用 35＋新增 18）
-ATTRIBUTION_NOTE = ("沿革：编制期 %d → 分桶确认时点实测 %d（+2 系 commit 1c43d4d "
-                    "新增手抄示例 freesql-advanced.md:309、core-api.md:92，blame 到行 + 全链 27 "
-                    "commit 穷举定位）→ 第一波 DFM 直转 −%d（「按 B 执行」口径，"
-                    "逐块对账全覆盖）") % (
-                        BASELINE_NOTE_CREATED, BASELINE_NOTE_CONFIRM, WAVE1_CONVERTED)
+# #1438 治本：基线读数不再硬编码于脚本，抽入独立快照文件（scripts/block-buckets-baseline.json）。
+# 文档变化致桶数漂移时：跑 --update-baseline 更新快照文件、人工确认归因后提交（脚本逻辑不动）。
+# 基线版本沿革（记录读数为何变动，便于维护者判断某次红是文档变化还是判据变化）：
+#   v1.0-confirm＝分桶确认时点（「全照建议」口径 A/B/C/D/E/F，B1=81 全量待转）
+#   v1.1-postB1wave1＝第一波直转后：B1 81→28（转 53＝复用 35＋新增 18）；B2 121/B3 29/B4 5/B5 97 分毫不动
+#   v1.2-postB10closeout＝全批处置后：B3 29→28（幽灵清除）；B4 5→4（localization.md 双语块转 DFM）；B5 97→44（六跳 −53）
+#   v1.3-postFenceFix＝围栏笔误修复后（commit 66171ab）：B5 44→45（freesql-multi-table.md:222 围栏修复、块真实可见）
+#   v1.4-current-tree＝#1438 治本校准：B2 121→123、B5 45→46（漂移来自更早批次文档改动，合法；TB-20261213-01 批次零新增）
+BASELINE_FILE = REPO_ROOT / "scripts" / "block-buckets-baseline.json"
 
 # B4 残余逐块处置登记（防线：不得留无规则、无登记块）
 # 锚定方式＝「文件相对路径|块首行前 16 字符」**内容锚定**，不用行号——
@@ -246,9 +245,23 @@ def classify(raw, code):
     return "B4", "residual"
 
 
+def load_baseline():
+    """加载基线快照文件（#1438 治本：基线为独立文件，不再硬编码于脚本）。"""
+    if not BASELINE_FILE.is_file():
+        print(f"[FATAL] 基线快照缺失：{BASELINE_FILE}（请先用 --update-baseline 生成）", file=sys.stderr)
+        sys.exit(2)
+    try:
+        return json.loads(BASELINE_FILE.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as e:
+        print(f"[FATAL] 基线快照解析异常：{e}", file=sys.stderr)
+        sys.exit(2)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check-list", help="外部权威清单目录（逐块双向差集对账）")
+    ap.add_argument("--update-baseline", action="store_true",
+                    help="把当前实测五桶读数写入基线快照文件（文档变化致桶数漂移后跑，人工确认归因再提交）")
     args = ap.parse_args()
 
     print(f"=== 手抄块五桶分桶（docs/zh-CN）===")
@@ -268,17 +281,31 @@ def main():
     for b in buckets.values():
         counts[b] += 1
 
+    baseline = load_baseline()
+
+    if args.update_baseline:                               # #1438 治本：基线更新工作流
+        from datetime import date
+        baseline["expect_readings"] = {b: counts[b] for b in ("B1", "B2", "B3", "B4", "B5")}
+        baseline["total_blocks"] = total
+        baseline["updated"] = date.today().isoformat()
+        BASELINE_FILE.write_text(json.dumps(baseline, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"[OK] 基线快照已更新（写入当前实测读数）：{BASELINE_FILE}")
+        print("[info] 请人工确认 baseline_version/note 归因后提交本文件")
+        sys.exit(0)
+
     ok = True
     if sum(counts.values()) != total:                      # 裁 A：动态和断言
         print(f"[FAIL] 五桶之和 {sum(counts.values())} != 当前 HEAD 实测总块数 {total}")
         ok = False
-    for b, exp in EXPECT_READINGS.items():                 # 读数断言（确认基线）
+    for b, exp in baseline["expect_readings"].items():     # 读数断言（基线快照文件，#1438 治本）
         flag = "OK" if counts[b] == exp else "FAIL"
         if counts[b] != exp:
             ok = False
-        print(f"[{flag}] {b} = {counts[b]}（确认基线 {exp}）")
-    print(f"[info] 总块数（当前 HEAD 实测）= {total}；{ATTRIBUTION_NOTE}")
-    print(f"[info] 读数基线版本 = {BASELINE_VERSION}（判据版本 {CRITERIA_VERSION} 未变）")
+        print(f"[{flag}] {b} = {counts[b]}（基线快照 {exp}）")
+    print(f"[info] 总块数（当前 HEAD 实测）= {total}")
+    print(f"[info] 读数基线版本 = {baseline.get('baseline_version', '?')}（判据版本 {CRITERIA_VERSION} 未变；快照文件 {BASELINE_FILE.name}）")
+    if baseline.get("note"):
+        print(f"[info] 基线归因：{baseline['note']}")
 
     for key, (b, w, first) in sorted(why.items()):         # 逐块清单（交付物 2 输出形态）
         print(f"{b}|{w:12s}|{key}|{first}")

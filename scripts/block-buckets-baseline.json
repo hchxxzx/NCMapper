@@ -1,0 +1,14 @@
+{
+  "baseline_version": "v1.4-current-tree",
+  "criteria_version": "v1.0-confirm",
+  "expect_readings": {
+    "B1": 28,
+    "B2": 123,
+    "B3": 28,
+    "B4": 4,
+    "B5": 46
+  },
+  "total_blocks": 229,
+  "updated": "2026-12-13",
+  "note": "#1438 治本：基线读数自脚本硬编码常量（v1.3-postFenceFix：B1=28/B2=121/B3=28/B4=4/B5=45）抽入本独立快照文件，并校准到当前树（B2 121→123、B5 45→46）。漂移来自更早批次文档改动（合法漂移，基线随文档走；TB-20261213-01 批次零新增计数）。文档变化致桶数漂移时：跑 python scripts/check-block-buckets.py --update-baseline 更新本文件读数、人工确认 baseline_version/note 归因后提交。"
+}

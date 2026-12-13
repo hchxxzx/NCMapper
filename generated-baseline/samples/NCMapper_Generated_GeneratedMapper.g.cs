@@ -632,6 +632,588 @@ namespace NCMapper.Generated
         }
 
         /// <summary>
+        /// 源生成器核心映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfUserAttrDto（无 Action，热路径）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Samples.Fluent.DfUserAttrDto? Map_DfUserEntity_To_DfUserAttrDto(NCMapper.Samples.Fluent.DfUserEntity src)
+        {
+            if (src is null) return null;
+            var dst = new NCMapper.Samples.Fluent.DfUserAttrDto();
+            var __default_src_Age = src.Age;
+            if (__default_src_Age == null)
+            {
+                dst.Age = 18;
+            }
+            else
+            {
+                dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+            }
+            var __default_src_Nick = src.Nick;
+            if (__default_src_Nick == null)
+            {
+                dst.Nick = "匿名";
+            }
+            else
+            {
+                dst.Nick = __default_src_Nick;
+            }
+            var __default_src_Level = src.Level;
+            if (__default_src_Level == null)
+            {
+                dst.Level = (NCMapper.Samples.Fluent.DfLevel)(1);
+            }
+            else
+            {
+                dst.Level = NCMapper.TypeConvertHelper.ConvertValue<NCMapper.Samples.Fluent.DfLevel?, NCMapper.Samples.Fluent.DfLevel>(__default_src_Level)!;
+            }
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfUserAttrDto（带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Samples.Fluent.DfUserAttrDto? Map_DfUserEntity_To_DfUserAttrDto_WithAction(NCMapper.Samples.Fluent.DfUserEntity src, System.Action<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfUserAttrDto>? action)
+        {
+            var dst = Map_DfUserEntity_To_DfUserAttrDto(src);
+            if (dst != null) action?.Invoke(src, dst);
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器更新映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfUserAttrDto（更新已有目标对象，带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void Map_DfUserEntity_To_DfUserAttrDto_Update(NCMapper.Samples.Fluent.DfUserEntity src, NCMapper.Samples.Fluent.DfUserAttrDto dst, System.Action<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfUserAttrDto>? action)
+        {
+            if (src is null || dst is null) return;
+            var __default_src_Age = src.Age;
+            if (__default_src_Age == null)
+            {
+                dst.Age = 18;
+            }
+            else
+            {
+                dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+            }
+            var __default_src_Nick = src.Nick;
+            if (__default_src_Nick == null)
+            {
+                dst.Nick = "匿名";
+            }
+            else
+            {
+                dst.Nick = __default_src_Nick;
+            }
+            var __default_src_Level = src.Level;
+            if (__default_src_Level == null)
+            {
+                dst.Level = (NCMapper.Samples.Fluent.DfLevel)(1);
+            }
+            else
+            {
+                dst.Level = NCMapper.TypeConvertHelper.ConvertValue<NCMapper.Samples.Fluent.DfLevel?, NCMapper.Samples.Fluent.DfLevel>(__default_src_Level)!;
+            }
+            action?.Invoke(src, dst);
+        }
+
+        /// <summary>
+        /// 源生成器列表映射：NCMapper.Samples.Fluent.DfUserEntity → List&lt;NCMapper.Samples.Fluent.DfUserAttrDto&gt;（内联赋值循环 + 预分配容量）
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static System.Collections.Generic.List<NCMapper.Samples.Fluent.DfUserAttrDto> MapList_DfUserEntity_To_DfUserAttrDto(System.Collections.Generic.IEnumerable<NCMapper.Samples.Fluent.DfUserEntity> sources)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (sources is NCMapper.Samples.Fluent.DfUserEntity[] arr)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Samples.Fluent.DfUserAttrDto>(arr.Length);
+                for (int i = 0; i < arr.Length; i++)
+                {
+                    var src = arr[i];
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Samples.Fluent.DfUserAttrDto();
+                    var __default_src_Age = src.Age;
+                    if (__default_src_Age == null)
+                    {
+                        dst.Age = 18;
+                    }
+                    else
+                    {
+                        dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+                    }
+                    var __default_src_Nick = src.Nick;
+                    if (__default_src_Nick == null)
+                    {
+                        dst.Nick = "匿名";
+                    }
+                    else
+                    {
+                        dst.Nick = __default_src_Nick;
+                    }
+                    var __default_src_Level = src.Level;
+                    if (__default_src_Level == null)
+                    {
+                        dst.Level = (NCMapper.Samples.Fluent.DfLevel)(1);
+                    }
+                    else
+                    {
+                        dst.Level = NCMapper.TypeConvertHelper.ConvertValue<NCMapper.Samples.Fluent.DfLevel?, NCMapper.Samples.Fluent.DfLevel>(__default_src_Level)!;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+            if (sources is System.Collections.Generic.ICollection<NCMapper.Samples.Fluent.DfUserEntity> coll)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Samples.Fluent.DfUserAttrDto>(coll.Count);
+                foreach (var src in coll)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Samples.Fluent.DfUserAttrDto();
+                    var __default_src_Age = src.Age;
+                    if (__default_src_Age == null)
+                    {
+                        dst.Age = 18;
+                    }
+                    else
+                    {
+                        dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+                    }
+                    var __default_src_Nick = src.Nick;
+                    if (__default_src_Nick == null)
+                    {
+                        dst.Nick = "匿名";
+                    }
+                    else
+                    {
+                        dst.Nick = __default_src_Nick;
+                    }
+                    var __default_src_Level = src.Level;
+                    if (__default_src_Level == null)
+                    {
+                        dst.Level = (NCMapper.Samples.Fluent.DfLevel)(1);
+                    }
+                    else
+                    {
+                        dst.Level = NCMapper.TypeConvertHelper.ConvertValue<NCMapper.Samples.Fluent.DfLevel?, NCMapper.Samples.Fluent.DfLevel>(__default_src_Level)!;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Samples.Fluent.DfUserAttrDto>();
+                foreach (var src in sources)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Samples.Fluent.DfUserAttrDto();
+                    var __default_src_Age = src.Age;
+                    if (__default_src_Age == null)
+                    {
+                        dst.Age = 18;
+                    }
+                    else
+                    {
+                        dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+                    }
+                    var __default_src_Nick = src.Nick;
+                    if (__default_src_Nick == null)
+                    {
+                        dst.Nick = "匿名";
+                    }
+                    else
+                    {
+                        dst.Nick = __default_src_Nick;
+                    }
+                    var __default_src_Level = src.Level;
+                    if (__default_src_Level == null)
+                    {
+                        dst.Level = (NCMapper.Samples.Fluent.DfLevel)(1);
+                    }
+                    else
+                    {
+                        dst.Level = NCMapper.TypeConvertHelper.ConvertValue<NCMapper.Samples.Fluent.DfLevel?, NCMapper.Samples.Fluent.DfLevel>(__default_src_Level)!;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+        }
+
+        /// <summary>
+        /// 源生成器列表映射（带 Action 回调）：NCMapper.Samples.Fluent.DfUserEntity → List&lt;NCMapper.Samples.Fluent.DfUserAttrDto&gt;
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <param name="action">每个元素映射后的回调</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        public static System.Collections.Generic.List<NCMapper.Samples.Fluent.DfUserAttrDto> MapList_DfUserEntity_To_DfUserAttrDto(System.Collections.Generic.IEnumerable<NCMapper.Samples.Fluent.DfUserEntity> sources, System.Action<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfUserAttrDto>? action)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (action is null) return MapList_DfUserEntity_To_DfUserAttrDto(sources);
+            var list = new System.Collections.Generic.List<NCMapper.Samples.Fluent.DfUserAttrDto>();
+            foreach (var src in sources)
+            {
+                if (src is null)
+                {
+                    list.Add(null!);
+                    continue;
+                }
+                var dst = new NCMapper.Samples.Fluent.DfUserAttrDto();
+                var __default_src_Age = src.Age;
+                if (__default_src_Age == null)
+                {
+                    dst.Age = 18;
+                }
+                else
+                {
+                    dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+                }
+                var __default_src_Nick = src.Nick;
+                if (__default_src_Nick == null)
+                {
+                    dst.Nick = "匿名";
+                }
+                else
+                {
+                    dst.Nick = __default_src_Nick;
+                }
+                var __default_src_Level = src.Level;
+                if (__default_src_Level == null)
+                {
+                    dst.Level = (NCMapper.Samples.Fluent.DfLevel)(1);
+                }
+                else
+                {
+                    dst.Level = NCMapper.TypeConvertHelper.ConvertValue<NCMapper.Samples.Fluent.DfLevel?, NCMapper.Samples.Fluent.DfLevel>(__default_src_Level)!;
+                }
+                action(src, dst);
+                list.Add(dst);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// 源生成器批量就地映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfUserAttrDto[]（内联赋值循环，仅覆盖映射字段；复用场景顶层零分配）
+        /// </summary>
+        /// <param name="sources">源集合</param>
+        /// <param name="destination">预分配目标数组（调用方负责初始化每个元素；null 槽位 no-op 跳过，C5）</param>
+        /// <param name="action">每个元素映射后的回调，可为 null</param>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void MapListInto_DfUserEntity_To_DfUserAttrDto(System.Collections.Generic.IList<NCMapper.Samples.Fluent.DfUserEntity> sources, NCMapper.Samples.Fluent.DfUserAttrDto[] destination, System.Action<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfUserAttrDto>? action)
+        {
+            if (sources is null || destination is null) return;
+            if (sources is NCMapper.Samples.Fluent.DfUserEntity[] srcArr)
+            {
+                for (int i = 0; i < srcArr.Length; i++)
+                {
+                    var src = srcArr[i];
+                    if (src is null) continue;
+                    var dst = destination[i];
+                    if (dst is null) continue;
+                    var __default_src_Age = src.Age;
+                    if (__default_src_Age == null)
+                    {
+                        dst.Age = 18;
+                    }
+                    else
+                    {
+                        dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+                    }
+                    var __default_src_Nick = src.Nick;
+                    if (__default_src_Nick == null)
+                    {
+                        dst.Nick = "匿名";
+                    }
+                    else
+                    {
+                        dst.Nick = __default_src_Nick;
+                    }
+                    var __default_src_Level = src.Level;
+                    if (__default_src_Level == null)
+                    {
+                        dst.Level = (NCMapper.Samples.Fluent.DfLevel)(1);
+                    }
+                    else
+                    {
+                        dst.Level = NCMapper.TypeConvertHelper.ConvertValue<NCMapper.Samples.Fluent.DfLevel?, NCMapper.Samples.Fluent.DfLevel>(__default_src_Level)!;
+                    }
+                    action?.Invoke(src, dst);
+                }
+                return;
+            }
+            for (int i = 0; i < sources.Count; i++)
+            {
+                var src = sources[i];
+                if (src is null) continue;
+                var dst = destination[i];
+                if (dst is null) continue;
+                var __default_src_Age = src.Age;
+                if (__default_src_Age == null)
+                {
+                    dst.Age = 18;
+                }
+                else
+                {
+                    dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+                }
+                var __default_src_Nick = src.Nick;
+                if (__default_src_Nick == null)
+                {
+                    dst.Nick = "匿名";
+                }
+                else
+                {
+                    dst.Nick = __default_src_Nick;
+                }
+                var __default_src_Level = src.Level;
+                if (__default_src_Level == null)
+                {
+                    dst.Level = (NCMapper.Samples.Fluent.DfLevel)(1);
+                }
+                else
+                {
+                    dst.Level = NCMapper.TypeConvertHelper.ConvertValue<NCMapper.Samples.Fluent.DfLevel?, NCMapper.Samples.Fluent.DfLevel>(__default_src_Level)!;
+                }
+                action?.Invoke(src, dst);
+            }
+        }
+
+        /// <summary>
+        /// 源生成器核心映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfVetoDto（无 Action，热路径）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Samples.Fluent.DfVetoDto? Map_DfUserEntity_To_DfVetoDto(NCMapper.Samples.Fluent.DfUserEntity src)
+        {
+            if (src is null) return null;
+            var dst = new NCMapper.Samples.Fluent.DfVetoDto();
+            var __default_src_Nick = src.Nick;
+            if (__default_src_Nick == null)
+            {
+                dst.Nick = "匿名";
+            }
+            else
+            {
+                dst.Nick = __default_src_Nick;
+            }
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfVetoDto（带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Samples.Fluent.DfVetoDto? Map_DfUserEntity_To_DfVetoDto_WithAction(NCMapper.Samples.Fluent.DfUserEntity src, System.Action<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfVetoDto>? action)
+        {
+            var dst = Map_DfUserEntity_To_DfVetoDto(src);
+            if (dst != null) action?.Invoke(src, dst);
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器更新映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfVetoDto（更新已有目标对象，带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void Map_DfUserEntity_To_DfVetoDto_Update(NCMapper.Samples.Fluent.DfUserEntity src, NCMapper.Samples.Fluent.DfVetoDto dst, System.Action<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfVetoDto>? action)
+        {
+            if (src is null || dst is null) return;
+            var __default_src_Nick = src.Nick;
+            if (__default_src_Nick == null)
+            {
+                dst.Nick = "匿名";
+            }
+            else
+            {
+                dst.Nick = __default_src_Nick;
+            }
+            action?.Invoke(src, dst);
+        }
+
+        /// <summary>
+        /// 源生成器列表映射：NCMapper.Samples.Fluent.DfUserEntity → List&lt;NCMapper.Samples.Fluent.DfVetoDto&gt;（内联赋值循环 + 预分配容量）
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static System.Collections.Generic.List<NCMapper.Samples.Fluent.DfVetoDto> MapList_DfUserEntity_To_DfVetoDto(System.Collections.Generic.IEnumerable<NCMapper.Samples.Fluent.DfUserEntity> sources)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (sources is NCMapper.Samples.Fluent.DfUserEntity[] arr)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Samples.Fluent.DfVetoDto>(arr.Length);
+                for (int i = 0; i < arr.Length; i++)
+                {
+                    var src = arr[i];
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Samples.Fluent.DfVetoDto();
+                    var __default_src_Nick = src.Nick;
+                    if (__default_src_Nick == null)
+                    {
+                        dst.Nick = "匿名";
+                    }
+                    else
+                    {
+                        dst.Nick = __default_src_Nick;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+            if (sources is System.Collections.Generic.ICollection<NCMapper.Samples.Fluent.DfUserEntity> coll)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Samples.Fluent.DfVetoDto>(coll.Count);
+                foreach (var src in coll)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Samples.Fluent.DfVetoDto();
+                    var __default_src_Nick = src.Nick;
+                    if (__default_src_Nick == null)
+                    {
+                        dst.Nick = "匿名";
+                    }
+                    else
+                    {
+                        dst.Nick = __default_src_Nick;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Samples.Fluent.DfVetoDto>();
+                foreach (var src in sources)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Samples.Fluent.DfVetoDto();
+                    var __default_src_Nick = src.Nick;
+                    if (__default_src_Nick == null)
+                    {
+                        dst.Nick = "匿名";
+                    }
+                    else
+                    {
+                        dst.Nick = __default_src_Nick;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+        }
+
+        /// <summary>
+        /// 源生成器列表映射（带 Action 回调）：NCMapper.Samples.Fluent.DfUserEntity → List&lt;NCMapper.Samples.Fluent.DfVetoDto&gt;
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <param name="action">每个元素映射后的回调</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        public static System.Collections.Generic.List<NCMapper.Samples.Fluent.DfVetoDto> MapList_DfUserEntity_To_DfVetoDto(System.Collections.Generic.IEnumerable<NCMapper.Samples.Fluent.DfUserEntity> sources, System.Action<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfVetoDto>? action)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (action is null) return MapList_DfUserEntity_To_DfVetoDto(sources);
+            var list = new System.Collections.Generic.List<NCMapper.Samples.Fluent.DfVetoDto>();
+            foreach (var src in sources)
+            {
+                if (src is null)
+                {
+                    list.Add(null!);
+                    continue;
+                }
+                var dst = new NCMapper.Samples.Fluent.DfVetoDto();
+                var __default_src_Nick = src.Nick;
+                if (__default_src_Nick == null)
+                {
+                    dst.Nick = "匿名";
+                }
+                else
+                {
+                    dst.Nick = __default_src_Nick;
+                }
+                action(src, dst);
+                list.Add(dst);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// 源生成器批量就地映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfVetoDto[]（内联赋值循环，仅覆盖映射字段；复用场景顶层零分配）
+        /// </summary>
+        /// <param name="sources">源集合</param>
+        /// <param name="destination">预分配目标数组（调用方负责初始化每个元素；null 槽位 no-op 跳过，C5）</param>
+        /// <param name="action">每个元素映射后的回调，可为 null</param>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void MapListInto_DfUserEntity_To_DfVetoDto(System.Collections.Generic.IList<NCMapper.Samples.Fluent.DfUserEntity> sources, NCMapper.Samples.Fluent.DfVetoDto[] destination, System.Action<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfVetoDto>? action)
+        {
+            if (sources is null || destination is null) return;
+            if (sources is NCMapper.Samples.Fluent.DfUserEntity[] srcArr)
+            {
+                for (int i = 0; i < srcArr.Length; i++)
+                {
+                    var src = srcArr[i];
+                    if (src is null) continue;
+                    var dst = destination[i];
+                    if (dst is null) continue;
+                    var __default_src_Nick = src.Nick;
+                    if (__default_src_Nick == null)
+                    {
+                        dst.Nick = "匿名";
+                    }
+                    else
+                    {
+                        dst.Nick = __default_src_Nick;
+                    }
+                    action?.Invoke(src, dst);
+                }
+                return;
+            }
+            for (int i = 0; i < sources.Count; i++)
+            {
+                var src = sources[i];
+                if (src is null) continue;
+                var dst = destination[i];
+                if (dst is null) continue;
+                var __default_src_Nick = src.Nick;
+                if (__default_src_Nick == null)
+                {
+                    dst.Nick = "匿名";
+                }
+                else
+                {
+                    dst.Nick = __default_src_Nick;
+                }
+                action?.Invoke(src, dst);
+            }
+        }
+
+        /// <summary>
         /// 源生成器核心映射：NCMapper.Samples.Fluent.HookOrderEntity → NCMapper.Samples.Fluent.AttrHookDto（无 Action，热路径）
         /// </summary>
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
@@ -19306,6 +19888,588 @@ namespace NCMapper.Generated
         }
 
         /// <summary>
+        /// 源生成器核心映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfUserDto（无 Action，热路径）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Samples.Fluent.DfUserDto? Map_DfUserEntity_To_DfUserDto(NCMapper.Samples.Fluent.DfUserEntity src)
+        {
+            if (src is null) return null;
+            var dst = new NCMapper.Samples.Fluent.DfUserDto();
+            var __default_src_Age = src.Age;
+            if (__default_src_Age == null)
+            {
+                dst.Age = 18;
+            }
+            else
+            {
+                dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+            }
+            var __default_src_Nick = src.Nick;
+            if (__default_src_Nick == null)
+            {
+                dst.Nick = "匿名";
+            }
+            else
+            {
+                dst.Nick = __default_src_Nick;
+            }
+            var __default_src_Level = src.Level;
+            if (__default_src_Level == null)
+            {
+                dst.Level = (NCMapper.Samples.Fluent.DfLevel)(1);
+            }
+            else
+            {
+                dst.Level = NCMapper.TypeConvertHelper.ConvertValue<NCMapper.Samples.Fluent.DfLevel?, NCMapper.Samples.Fluent.DfLevel>(__default_src_Level)!;
+            }
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfUserDto（带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Samples.Fluent.DfUserDto? Map_DfUserEntity_To_DfUserDto_WithAction(NCMapper.Samples.Fluent.DfUserEntity src, System.Action<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfUserDto>? action)
+        {
+            var dst = Map_DfUserEntity_To_DfUserDto(src);
+            if (dst != null) action?.Invoke(src, dst);
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器更新映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfUserDto（更新已有目标对象，带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void Map_DfUserEntity_To_DfUserDto_Update(NCMapper.Samples.Fluent.DfUserEntity src, NCMapper.Samples.Fluent.DfUserDto dst, System.Action<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfUserDto>? action)
+        {
+            if (src is null || dst is null) return;
+            var __default_src_Age = src.Age;
+            if (__default_src_Age == null)
+            {
+                dst.Age = 18;
+            }
+            else
+            {
+                dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+            }
+            var __default_src_Nick = src.Nick;
+            if (__default_src_Nick == null)
+            {
+                dst.Nick = "匿名";
+            }
+            else
+            {
+                dst.Nick = __default_src_Nick;
+            }
+            var __default_src_Level = src.Level;
+            if (__default_src_Level == null)
+            {
+                dst.Level = (NCMapper.Samples.Fluent.DfLevel)(1);
+            }
+            else
+            {
+                dst.Level = NCMapper.TypeConvertHelper.ConvertValue<NCMapper.Samples.Fluent.DfLevel?, NCMapper.Samples.Fluent.DfLevel>(__default_src_Level)!;
+            }
+            action?.Invoke(src, dst);
+        }
+
+        /// <summary>
+        /// 源生成器列表映射：NCMapper.Samples.Fluent.DfUserEntity → List&lt;NCMapper.Samples.Fluent.DfUserDto&gt;（内联赋值循环 + 预分配容量）
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static System.Collections.Generic.List<NCMapper.Samples.Fluent.DfUserDto> MapList_DfUserEntity_To_DfUserDto(System.Collections.Generic.IEnumerable<NCMapper.Samples.Fluent.DfUserEntity> sources)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (sources is NCMapper.Samples.Fluent.DfUserEntity[] arr)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Samples.Fluent.DfUserDto>(arr.Length);
+                for (int i = 0; i < arr.Length; i++)
+                {
+                    var src = arr[i];
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Samples.Fluent.DfUserDto();
+                    var __default_src_Age = src.Age;
+                    if (__default_src_Age == null)
+                    {
+                        dst.Age = 18;
+                    }
+                    else
+                    {
+                        dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+                    }
+                    var __default_src_Nick = src.Nick;
+                    if (__default_src_Nick == null)
+                    {
+                        dst.Nick = "匿名";
+                    }
+                    else
+                    {
+                        dst.Nick = __default_src_Nick;
+                    }
+                    var __default_src_Level = src.Level;
+                    if (__default_src_Level == null)
+                    {
+                        dst.Level = (NCMapper.Samples.Fluent.DfLevel)(1);
+                    }
+                    else
+                    {
+                        dst.Level = NCMapper.TypeConvertHelper.ConvertValue<NCMapper.Samples.Fluent.DfLevel?, NCMapper.Samples.Fluent.DfLevel>(__default_src_Level)!;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+            if (sources is System.Collections.Generic.ICollection<NCMapper.Samples.Fluent.DfUserEntity> coll)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Samples.Fluent.DfUserDto>(coll.Count);
+                foreach (var src in coll)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Samples.Fluent.DfUserDto();
+                    var __default_src_Age = src.Age;
+                    if (__default_src_Age == null)
+                    {
+                        dst.Age = 18;
+                    }
+                    else
+                    {
+                        dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+                    }
+                    var __default_src_Nick = src.Nick;
+                    if (__default_src_Nick == null)
+                    {
+                        dst.Nick = "匿名";
+                    }
+                    else
+                    {
+                        dst.Nick = __default_src_Nick;
+                    }
+                    var __default_src_Level = src.Level;
+                    if (__default_src_Level == null)
+                    {
+                        dst.Level = (NCMapper.Samples.Fluent.DfLevel)(1);
+                    }
+                    else
+                    {
+                        dst.Level = NCMapper.TypeConvertHelper.ConvertValue<NCMapper.Samples.Fluent.DfLevel?, NCMapper.Samples.Fluent.DfLevel>(__default_src_Level)!;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Samples.Fluent.DfUserDto>();
+                foreach (var src in sources)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Samples.Fluent.DfUserDto();
+                    var __default_src_Age = src.Age;
+                    if (__default_src_Age == null)
+                    {
+                        dst.Age = 18;
+                    }
+                    else
+                    {
+                        dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+                    }
+                    var __default_src_Nick = src.Nick;
+                    if (__default_src_Nick == null)
+                    {
+                        dst.Nick = "匿名";
+                    }
+                    else
+                    {
+                        dst.Nick = __default_src_Nick;
+                    }
+                    var __default_src_Level = src.Level;
+                    if (__default_src_Level == null)
+                    {
+                        dst.Level = (NCMapper.Samples.Fluent.DfLevel)(1);
+                    }
+                    else
+                    {
+                        dst.Level = NCMapper.TypeConvertHelper.ConvertValue<NCMapper.Samples.Fluent.DfLevel?, NCMapper.Samples.Fluent.DfLevel>(__default_src_Level)!;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+        }
+
+        /// <summary>
+        /// 源生成器列表映射（带 Action 回调）：NCMapper.Samples.Fluent.DfUserEntity → List&lt;NCMapper.Samples.Fluent.DfUserDto&gt;
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <param name="action">每个元素映射后的回调</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        public static System.Collections.Generic.List<NCMapper.Samples.Fluent.DfUserDto> MapList_DfUserEntity_To_DfUserDto(System.Collections.Generic.IEnumerable<NCMapper.Samples.Fluent.DfUserEntity> sources, System.Action<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfUserDto>? action)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (action is null) return MapList_DfUserEntity_To_DfUserDto(sources);
+            var list = new System.Collections.Generic.List<NCMapper.Samples.Fluent.DfUserDto>();
+            foreach (var src in sources)
+            {
+                if (src is null)
+                {
+                    list.Add(null!);
+                    continue;
+                }
+                var dst = new NCMapper.Samples.Fluent.DfUserDto();
+                var __default_src_Age = src.Age;
+                if (__default_src_Age == null)
+                {
+                    dst.Age = 18;
+                }
+                else
+                {
+                    dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+                }
+                var __default_src_Nick = src.Nick;
+                if (__default_src_Nick == null)
+                {
+                    dst.Nick = "匿名";
+                }
+                else
+                {
+                    dst.Nick = __default_src_Nick;
+                }
+                var __default_src_Level = src.Level;
+                if (__default_src_Level == null)
+                {
+                    dst.Level = (NCMapper.Samples.Fluent.DfLevel)(1);
+                }
+                else
+                {
+                    dst.Level = NCMapper.TypeConvertHelper.ConvertValue<NCMapper.Samples.Fluent.DfLevel?, NCMapper.Samples.Fluent.DfLevel>(__default_src_Level)!;
+                }
+                action(src, dst);
+                list.Add(dst);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// 源生成器批量就地映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfUserDto[]（内联赋值循环，仅覆盖映射字段；复用场景顶层零分配）
+        /// </summary>
+        /// <param name="sources">源集合</param>
+        /// <param name="destination">预分配目标数组（调用方负责初始化每个元素；null 槽位 no-op 跳过，C5）</param>
+        /// <param name="action">每个元素映射后的回调，可为 null</param>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void MapListInto_DfUserEntity_To_DfUserDto(System.Collections.Generic.IList<NCMapper.Samples.Fluent.DfUserEntity> sources, NCMapper.Samples.Fluent.DfUserDto[] destination, System.Action<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfUserDto>? action)
+        {
+            if (sources is null || destination is null) return;
+            if (sources is NCMapper.Samples.Fluent.DfUserEntity[] srcArr)
+            {
+                for (int i = 0; i < srcArr.Length; i++)
+                {
+                    var src = srcArr[i];
+                    if (src is null) continue;
+                    var dst = destination[i];
+                    if (dst is null) continue;
+                    var __default_src_Age = src.Age;
+                    if (__default_src_Age == null)
+                    {
+                        dst.Age = 18;
+                    }
+                    else
+                    {
+                        dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+                    }
+                    var __default_src_Nick = src.Nick;
+                    if (__default_src_Nick == null)
+                    {
+                        dst.Nick = "匿名";
+                    }
+                    else
+                    {
+                        dst.Nick = __default_src_Nick;
+                    }
+                    var __default_src_Level = src.Level;
+                    if (__default_src_Level == null)
+                    {
+                        dst.Level = (NCMapper.Samples.Fluent.DfLevel)(1);
+                    }
+                    else
+                    {
+                        dst.Level = NCMapper.TypeConvertHelper.ConvertValue<NCMapper.Samples.Fluent.DfLevel?, NCMapper.Samples.Fluent.DfLevel>(__default_src_Level)!;
+                    }
+                    action?.Invoke(src, dst);
+                }
+                return;
+            }
+            for (int i = 0; i < sources.Count; i++)
+            {
+                var src = sources[i];
+                if (src is null) continue;
+                var dst = destination[i];
+                if (dst is null) continue;
+                var __default_src_Age = src.Age;
+                if (__default_src_Age == null)
+                {
+                    dst.Age = 18;
+                }
+                else
+                {
+                    dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+                }
+                var __default_src_Nick = src.Nick;
+                if (__default_src_Nick == null)
+                {
+                    dst.Nick = "匿名";
+                }
+                else
+                {
+                    dst.Nick = __default_src_Nick;
+                }
+                var __default_src_Level = src.Level;
+                if (__default_src_Level == null)
+                {
+                    dst.Level = (NCMapper.Samples.Fluent.DfLevel)(1);
+                }
+                else
+                {
+                    dst.Level = NCMapper.TypeConvertHelper.ConvertValue<NCMapper.Samples.Fluent.DfLevel?, NCMapper.Samples.Fluent.DfLevel>(__default_src_Level)!;
+                }
+                action?.Invoke(src, dst);
+            }
+        }
+
+        /// <summary>
+        /// 源生成器核心映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfEmptyAsNullDto（无 Action，热路径）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Samples.Fluent.DfEmptyAsNullDto? Map_DfUserEntity_To_DfEmptyAsNullDto(NCMapper.Samples.Fluent.DfUserEntity src)
+        {
+            if (src is null) return null;
+            var dst = new NCMapper.Samples.Fluent.DfEmptyAsNullDto();
+            var __default_src_Nick = src.Nick;
+            if (__default_src_Nick == null || __default_src_Nick == "")
+            {
+                dst.Nick = "匿名";
+            }
+            else
+            {
+                dst.Nick = __default_src_Nick;
+            }
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfEmptyAsNullDto（带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Samples.Fluent.DfEmptyAsNullDto? Map_DfUserEntity_To_DfEmptyAsNullDto_WithAction(NCMapper.Samples.Fluent.DfUserEntity src, System.Action<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfEmptyAsNullDto>? action)
+        {
+            var dst = Map_DfUserEntity_To_DfEmptyAsNullDto(src);
+            if (dst != null) action?.Invoke(src, dst);
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器更新映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfEmptyAsNullDto（更新已有目标对象，带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void Map_DfUserEntity_To_DfEmptyAsNullDto_Update(NCMapper.Samples.Fluent.DfUserEntity src, NCMapper.Samples.Fluent.DfEmptyAsNullDto dst, System.Action<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfEmptyAsNullDto>? action)
+        {
+            if (src is null || dst is null) return;
+            var __default_src_Nick = src.Nick;
+            if (__default_src_Nick == null || __default_src_Nick == "")
+            {
+                dst.Nick = "匿名";
+            }
+            else
+            {
+                dst.Nick = __default_src_Nick;
+            }
+            action?.Invoke(src, dst);
+        }
+
+        /// <summary>
+        /// 源生成器列表映射：NCMapper.Samples.Fluent.DfUserEntity → List&lt;NCMapper.Samples.Fluent.DfEmptyAsNullDto&gt;（内联赋值循环 + 预分配容量）
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static System.Collections.Generic.List<NCMapper.Samples.Fluent.DfEmptyAsNullDto> MapList_DfUserEntity_To_DfEmptyAsNullDto(System.Collections.Generic.IEnumerable<NCMapper.Samples.Fluent.DfUserEntity> sources)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (sources is NCMapper.Samples.Fluent.DfUserEntity[] arr)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Samples.Fluent.DfEmptyAsNullDto>(arr.Length);
+                for (int i = 0; i < arr.Length; i++)
+                {
+                    var src = arr[i];
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Samples.Fluent.DfEmptyAsNullDto();
+                    var __default_src_Nick = src.Nick;
+                    if (__default_src_Nick == null || __default_src_Nick == "")
+                    {
+                        dst.Nick = "匿名";
+                    }
+                    else
+                    {
+                        dst.Nick = __default_src_Nick;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+            if (sources is System.Collections.Generic.ICollection<NCMapper.Samples.Fluent.DfUserEntity> coll)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Samples.Fluent.DfEmptyAsNullDto>(coll.Count);
+                foreach (var src in coll)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Samples.Fluent.DfEmptyAsNullDto();
+                    var __default_src_Nick = src.Nick;
+                    if (__default_src_Nick == null || __default_src_Nick == "")
+                    {
+                        dst.Nick = "匿名";
+                    }
+                    else
+                    {
+                        dst.Nick = __default_src_Nick;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Samples.Fluent.DfEmptyAsNullDto>();
+                foreach (var src in sources)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Samples.Fluent.DfEmptyAsNullDto();
+                    var __default_src_Nick = src.Nick;
+                    if (__default_src_Nick == null || __default_src_Nick == "")
+                    {
+                        dst.Nick = "匿名";
+                    }
+                    else
+                    {
+                        dst.Nick = __default_src_Nick;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+        }
+
+        /// <summary>
+        /// 源生成器列表映射（带 Action 回调）：NCMapper.Samples.Fluent.DfUserEntity → List&lt;NCMapper.Samples.Fluent.DfEmptyAsNullDto&gt;
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <param name="action">每个元素映射后的回调</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        public static System.Collections.Generic.List<NCMapper.Samples.Fluent.DfEmptyAsNullDto> MapList_DfUserEntity_To_DfEmptyAsNullDto(System.Collections.Generic.IEnumerable<NCMapper.Samples.Fluent.DfUserEntity> sources, System.Action<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfEmptyAsNullDto>? action)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (action is null) return MapList_DfUserEntity_To_DfEmptyAsNullDto(sources);
+            var list = new System.Collections.Generic.List<NCMapper.Samples.Fluent.DfEmptyAsNullDto>();
+            foreach (var src in sources)
+            {
+                if (src is null)
+                {
+                    list.Add(null!);
+                    continue;
+                }
+                var dst = new NCMapper.Samples.Fluent.DfEmptyAsNullDto();
+                var __default_src_Nick = src.Nick;
+                if (__default_src_Nick == null || __default_src_Nick == "")
+                {
+                    dst.Nick = "匿名";
+                }
+                else
+                {
+                    dst.Nick = __default_src_Nick;
+                }
+                action(src, dst);
+                list.Add(dst);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// 源生成器批量就地映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfEmptyAsNullDto[]（内联赋值循环，仅覆盖映射字段；复用场景顶层零分配）
+        /// </summary>
+        /// <param name="sources">源集合</param>
+        /// <param name="destination">预分配目标数组（调用方负责初始化每个元素；null 槽位 no-op 跳过，C5）</param>
+        /// <param name="action">每个元素映射后的回调，可为 null</param>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void MapListInto_DfUserEntity_To_DfEmptyAsNullDto(System.Collections.Generic.IList<NCMapper.Samples.Fluent.DfUserEntity> sources, NCMapper.Samples.Fluent.DfEmptyAsNullDto[] destination, System.Action<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfEmptyAsNullDto>? action)
+        {
+            if (sources is null || destination is null) return;
+            if (sources is NCMapper.Samples.Fluent.DfUserEntity[] srcArr)
+            {
+                for (int i = 0; i < srcArr.Length; i++)
+                {
+                    var src = srcArr[i];
+                    if (src is null) continue;
+                    var dst = destination[i];
+                    if (dst is null) continue;
+                    var __default_src_Nick = src.Nick;
+                    if (__default_src_Nick == null || __default_src_Nick == "")
+                    {
+                        dst.Nick = "匿名";
+                    }
+                    else
+                    {
+                        dst.Nick = __default_src_Nick;
+                    }
+                    action?.Invoke(src, dst);
+                }
+                return;
+            }
+            for (int i = 0; i < sources.Count; i++)
+            {
+                var src = sources[i];
+                if (src is null) continue;
+                var dst = destination[i];
+                if (dst is null) continue;
+                var __default_src_Nick = src.Nick;
+                if (__default_src_Nick == null || __default_src_Nick == "")
+                {
+                    dst.Nick = "匿名";
+                }
+                else
+                {
+                    dst.Nick = __default_src_Nick;
+                }
+                action?.Invoke(src, dst);
+            }
+        }
+
+        /// <summary>
         /// 源生成器核心映射：NCMapper.Samples.Fluent.Order → NCMapper.Samples.Fluent.OrderDto（无 Action，热路径）
         /// </summary>
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
@@ -28109,6 +29273,46 @@ namespace NCMapper.Generated
         }
 
         /// <summary>
+        /// 源生成器深拷贝：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfUserEntity（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Samples.Fluent.DfUserEntity DeepCopy_DfUserEntity(NCMapper.Samples.Fluent.DfUserEntity src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Samples.Fluent.DfUserEntity();
+            dst.Age = src.Age;
+            dst.Nick = src.Nick;
+            dst.Level = src.Level;
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器深拷贝：NCMapper.Samples.Fluent.DfUserAttrDto → NCMapper.Samples.Fluent.DfUserAttrDto（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Samples.Fluent.DfUserAttrDto DeepCopy_DfUserAttrDto(NCMapper.Samples.Fluent.DfUserAttrDto src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Samples.Fluent.DfUserAttrDto();
+            dst.Age = src.Age;
+            dst.Nick = src.Nick;
+            dst.Level = src.Level;
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器深拷贝：NCMapper.Samples.Fluent.DfVetoDto → NCMapper.Samples.Fluent.DfVetoDto（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Samples.Fluent.DfVetoDto DeepCopy_DfVetoDto(NCMapper.Samples.Fluent.DfVetoDto src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Samples.Fluent.DfVetoDto();
+            dst.Nick = src.Nick;
+            return dst;
+        }
+
+        /// <summary>
         /// 源生成器深拷贝：NCMapper.Samples.Fluent.HookOrderEntity → NCMapper.Samples.Fluent.HookOrderEntity（编译时生成，~100ns）
         /// </summary>
         public static NCMapper.Samples.Fluent.HookOrderEntity DeepCopy_HookOrderEntity(NCMapper.Samples.Fluent.HookOrderEntity src, NCMapper.DeepCopyContext ctx)
@@ -29563,6 +30767,32 @@ namespace NCMapper.Generated
         }
 
         /// <summary>
+        /// 源生成器深拷贝：NCMapper.Samples.Fluent.DfUserDto → NCMapper.Samples.Fluent.DfUserDto（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Samples.Fluent.DfUserDto DeepCopy_DfUserDto(NCMapper.Samples.Fluent.DfUserDto src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Samples.Fluent.DfUserDto();
+            dst.Age = src.Age;
+            dst.Nick = src.Nick;
+            dst.Level = src.Level;
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器深拷贝：NCMapper.Samples.Fluent.DfEmptyAsNullDto → NCMapper.Samples.Fluent.DfEmptyAsNullDto（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Samples.Fluent.DfEmptyAsNullDto DeepCopy_DfEmptyAsNullDto(NCMapper.Samples.Fluent.DfEmptyAsNullDto src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Samples.Fluent.DfEmptyAsNullDto();
+            dst.Nick = src.Nick;
+            return dst;
+        }
+
+        /// <summary>
         /// 源生成器深拷贝：NCMapper.Samples.Fluent.Order → NCMapper.Samples.Fluent.Order（编译时生成，~100ns）
         /// </summary>
         public static NCMapper.Samples.Fluent.Order DeepCopy_Order(NCMapper.Samples.Fluent.Order src, NCMapper.DeepCopyContext ctx)
@@ -30252,6 +31482,28 @@ namespace NCMapper.Generated
             });
             results.Add(new NCMapper.MapValidationResult
             {
+                SourceType = typeof(NCMapper.Samples.Fluent.DfUserEntity),
+                TargetType = typeof(NCMapper.Samples.Fluent.DfUserAttrDto),
+                Level = NCMapper.MapValidationLevel.OK,
+                MappedCount = 3,
+                TotalCount = 3,
+                UnmappedProperties = new System.Collections.Generic.List<string>(),
+                TypeMismatchProperties = new System.Collections.Generic.List<string>(),
+                Message = ""
+            });
+            results.Add(new NCMapper.MapValidationResult
+            {
+                SourceType = typeof(NCMapper.Samples.Fluent.DfUserEntity),
+                TargetType = typeof(NCMapper.Samples.Fluent.DfVetoDto),
+                Level = NCMapper.MapValidationLevel.OK,
+                MappedCount = 1,
+                TotalCount = 1,
+                UnmappedProperties = new System.Collections.Generic.List<string>(),
+                TypeMismatchProperties = new System.Collections.Generic.List<string>(),
+                Message = ""
+            });
+            results.Add(new NCMapper.MapValidationResult
+            {
                 SourceType = typeof(NCMapper.Samples.Fluent.HookOrderEntity),
                 TargetType = typeof(NCMapper.Samples.Fluent.AttrHookDto),
                 Level = NCMapper.MapValidationLevel.OK,
@@ -30829,6 +32081,28 @@ namespace NCMapper.Generated
                 Level = NCMapper.MapValidationLevel.OK,
                 MappedCount = 4,
                 TotalCount = 4,
+                UnmappedProperties = new System.Collections.Generic.List<string>(),
+                TypeMismatchProperties = new System.Collections.Generic.List<string>(),
+                Message = ""
+            });
+            results.Add(new NCMapper.MapValidationResult
+            {
+                SourceType = typeof(NCMapper.Samples.Fluent.DfUserEntity),
+                TargetType = typeof(NCMapper.Samples.Fluent.DfUserDto),
+                Level = NCMapper.MapValidationLevel.OK,
+                MappedCount = 3,
+                TotalCount = 3,
+                UnmappedProperties = new System.Collections.Generic.List<string>(),
+                TypeMismatchProperties = new System.Collections.Generic.List<string>(),
+                Message = ""
+            });
+            results.Add(new NCMapper.MapValidationResult
+            {
+                SourceType = typeof(NCMapper.Samples.Fluent.DfUserEntity),
+                TargetType = typeof(NCMapper.Samples.Fluent.DfEmptyAsNullDto),
+                Level = NCMapper.MapValidationLevel.OK,
+                MappedCount = 1,
+                TotalCount = 1,
                 UnmappedProperties = new System.Collections.Generic.List<string>(),
                 TypeMismatchProperties = new System.Collections.Generic.List<string>(),
                 Message = ""
@@ -31494,6 +32768,170 @@ namespace NCMapper.Generated
                 return;
             }
             GeneratedMapper.Map_CtCustomerDto_To_CtCustomerEntity_Update(src, dst, action);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfUserAttrDto（Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Samples.Fluent.DfUserAttrDto? MapToDfUserAttrDto(this NCMapper.Samples.Fluent.DfUserEntity src)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_DfUserEntity_To_DfUserAttrDto(src);
+            var __dst = GeneratedMapper.Map_DfUserEntity_To_DfUserAttrDto(src);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfUserAttrDto（带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Samples.Fluent.DfUserAttrDto? MapToDfUserAttrDto(this NCMapper.Samples.Fluent.DfUserEntity src, System.Action<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfUserAttrDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_DfUserEntity_To_DfUserAttrDto_WithAction(src, action);
+            var __dst = GeneratedMapper.Map_DfUserEntity_To_DfUserAttrDto_WithAction(src, action);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 列表映射：IEnumerable&lt;DfUserEntity&gt; → List&lt;DfUserAttrDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Samples.Fluent.DfUserAttrDto>? MapToDfUserAttrDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Samples.Fluent.DfUserEntity> sources)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfUserAttrDto>(sources);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_DfUserEntity_To_DfUserAttrDto(sources);
+        }
+
+        /// <summary>
+        /// 列表映射（带 Action 回调）：IEnumerable&lt;DfUserEntity&gt; → List&lt;DfUserAttrDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Samples.Fluent.DfUserAttrDto>? MapToDfUserAttrDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Samples.Fluent.DfUserEntity> sources, System.Action<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfUserAttrDto> action)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList with action (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfUserAttrDto>(sources, action);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_DfUserEntity_To_DfUserAttrDto(sources, action);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfUserAttrDto（更新已有目标对象，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToDfUserAttrDto(this NCMapper.Samples.Fluent.DfUserEntity src, NCMapper.Samples.Fluent.DfUserAttrDto dst)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_DfUserEntity_To_DfUserAttrDto_Update(src, dst, null);
+                return;
+            }
+            GeneratedMapper.Map_DfUserEntity_To_DfUserAttrDto_Update(src, dst, null);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfUserAttrDto（更新已有目标对象，带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToDfUserAttrDto(this NCMapper.Samples.Fluent.DfUserEntity src, NCMapper.Samples.Fluent.DfUserAttrDto dst, System.Action<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfUserAttrDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_DfUserEntity_To_DfUserAttrDto_Update(src, dst, action);
+                return;
+            }
+            GeneratedMapper.Map_DfUserEntity_To_DfUserAttrDto_Update(src, dst, action);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfVetoDto（Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Samples.Fluent.DfVetoDto? MapToDfVetoDto(this NCMapper.Samples.Fluent.DfUserEntity src)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_DfUserEntity_To_DfVetoDto(src);
+            var __dst = GeneratedMapper.Map_DfUserEntity_To_DfVetoDto(src);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfVetoDto（带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Samples.Fluent.DfVetoDto? MapToDfVetoDto(this NCMapper.Samples.Fluent.DfUserEntity src, System.Action<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfVetoDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_DfUserEntity_To_DfVetoDto_WithAction(src, action);
+            var __dst = GeneratedMapper.Map_DfUserEntity_To_DfVetoDto_WithAction(src, action);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 列表映射：IEnumerable&lt;DfUserEntity&gt; → List&lt;DfVetoDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Samples.Fluent.DfVetoDto>? MapToDfVetoDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Samples.Fluent.DfUserEntity> sources)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfVetoDto>(sources);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_DfUserEntity_To_DfVetoDto(sources);
+        }
+
+        /// <summary>
+        /// 列表映射（带 Action 回调）：IEnumerable&lt;DfUserEntity&gt; → List&lt;DfVetoDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Samples.Fluent.DfVetoDto>? MapToDfVetoDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Samples.Fluent.DfUserEntity> sources, System.Action<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfVetoDto> action)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList with action (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfVetoDto>(sources, action);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_DfUserEntity_To_DfVetoDto(sources, action);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfVetoDto（更新已有目标对象，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToDfVetoDto(this NCMapper.Samples.Fluent.DfUserEntity src, NCMapper.Samples.Fluent.DfVetoDto dst)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_DfUserEntity_To_DfVetoDto_Update(src, dst, null);
+                return;
+            }
+            GeneratedMapper.Map_DfUserEntity_To_DfVetoDto_Update(src, dst, null);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfVetoDto（更新已有目标对象，带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToDfVetoDto(this NCMapper.Samples.Fluent.DfUserEntity src, NCMapper.Samples.Fluent.DfVetoDto dst, System.Action<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfVetoDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_DfUserEntity_To_DfVetoDto_Update(src, dst, action);
+                return;
+            }
+            GeneratedMapper.Map_DfUserEntity_To_DfVetoDto_Update(src, dst, action);
             NCMapper.MapPipeline.RunPostMap(src, dst);
         }
 
@@ -40104,6 +41542,170 @@ namespace NCMapper.Generated
         }
 
         /// <summary>
+        /// 直接映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfUserDto（Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Samples.Fluent.DfUserDto? MapToDfUserDto(this NCMapper.Samples.Fluent.DfUserEntity src)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_DfUserEntity_To_DfUserDto(src);
+            var __dst = GeneratedMapper.Map_DfUserEntity_To_DfUserDto(src);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfUserDto（带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Samples.Fluent.DfUserDto? MapToDfUserDto(this NCMapper.Samples.Fluent.DfUserEntity src, System.Action<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfUserDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_DfUserEntity_To_DfUserDto_WithAction(src, action);
+            var __dst = GeneratedMapper.Map_DfUserEntity_To_DfUserDto_WithAction(src, action);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 列表映射：IEnumerable&lt;DfUserEntity&gt; → List&lt;DfUserDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Samples.Fluent.DfUserDto>? MapToDfUserDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Samples.Fluent.DfUserEntity> sources)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfUserDto>(sources);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_DfUserEntity_To_DfUserDto(sources);
+        }
+
+        /// <summary>
+        /// 列表映射（带 Action 回调）：IEnumerable&lt;DfUserEntity&gt; → List&lt;DfUserDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Samples.Fluent.DfUserDto>? MapToDfUserDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Samples.Fluent.DfUserEntity> sources, System.Action<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfUserDto> action)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList with action (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfUserDto>(sources, action);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_DfUserEntity_To_DfUserDto(sources, action);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfUserDto（更新已有目标对象，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToDfUserDto(this NCMapper.Samples.Fluent.DfUserEntity src, NCMapper.Samples.Fluent.DfUserDto dst)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_DfUserEntity_To_DfUserDto_Update(src, dst, null);
+                return;
+            }
+            GeneratedMapper.Map_DfUserEntity_To_DfUserDto_Update(src, dst, null);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfUserDto（更新已有目标对象，带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToDfUserDto(this NCMapper.Samples.Fluent.DfUserEntity src, NCMapper.Samples.Fluent.DfUserDto dst, System.Action<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfUserDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_DfUserEntity_To_DfUserDto_Update(src, dst, action);
+                return;
+            }
+            GeneratedMapper.Map_DfUserEntity_To_DfUserDto_Update(src, dst, action);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfEmptyAsNullDto（Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Samples.Fluent.DfEmptyAsNullDto? MapToDfEmptyAsNullDto(this NCMapper.Samples.Fluent.DfUserEntity src)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_DfUserEntity_To_DfEmptyAsNullDto(src);
+            var __dst = GeneratedMapper.Map_DfUserEntity_To_DfEmptyAsNullDto(src);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfEmptyAsNullDto（带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Samples.Fluent.DfEmptyAsNullDto? MapToDfEmptyAsNullDto(this NCMapper.Samples.Fluent.DfUserEntity src, System.Action<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfEmptyAsNullDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_DfUserEntity_To_DfEmptyAsNullDto_WithAction(src, action);
+            var __dst = GeneratedMapper.Map_DfUserEntity_To_DfEmptyAsNullDto_WithAction(src, action);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 列表映射：IEnumerable&lt;DfUserEntity&gt; → List&lt;DfEmptyAsNullDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Samples.Fluent.DfEmptyAsNullDto>? MapToDfEmptyAsNullDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Samples.Fluent.DfUserEntity> sources)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfEmptyAsNullDto>(sources);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_DfUserEntity_To_DfEmptyAsNullDto(sources);
+        }
+
+        /// <summary>
+        /// 列表映射（带 Action 回调）：IEnumerable&lt;DfUserEntity&gt; → List&lt;DfEmptyAsNullDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Samples.Fluent.DfEmptyAsNullDto>? MapToDfEmptyAsNullDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Samples.Fluent.DfUserEntity> sources, System.Action<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfEmptyAsNullDto> action)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList with action (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfEmptyAsNullDto>(sources, action);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_DfUserEntity_To_DfEmptyAsNullDto(sources, action);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfEmptyAsNullDto（更新已有目标对象，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToDfEmptyAsNullDto(this NCMapper.Samples.Fluent.DfUserEntity src, NCMapper.Samples.Fluent.DfEmptyAsNullDto dst)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_DfUserEntity_To_DfEmptyAsNullDto_Update(src, dst, null);
+                return;
+            }
+            GeneratedMapper.Map_DfUserEntity_To_DfEmptyAsNullDto_Update(src, dst, null);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Samples.Fluent.DfUserEntity → NCMapper.Samples.Fluent.DfEmptyAsNullDto（更新已有目标对象，带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToDfEmptyAsNullDto(this NCMapper.Samples.Fluent.DfUserEntity src, NCMapper.Samples.Fluent.DfEmptyAsNullDto dst, System.Action<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfEmptyAsNullDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_DfUserEntity_To_DfEmptyAsNullDto_Update(src, dst, action);
+                return;
+            }
+            GeneratedMapper.Map_DfUserEntity_To_DfEmptyAsNullDto_Update(src, dst, action);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
         /// 直接映射：NCMapper.Samples.Fluent.Order → NCMapper.Samples.Fluent.OrderDto（Pipeline 启用时自动触发 PostMap）
         /// </summary>
         public static NCMapper.Samples.Fluent.OrderDto? MapToOrderDto(this NCMapper.Samples.Fluent.Order src)
@@ -44424,6 +46026,16 @@ namespace NCMapper.Generated
             NCMapper.Mapper.RegisterGenerated<NCMapper.Samples.Fluent.CtCustomerDto, NCMapper.Samples.Fluent.CtCustomerEntity>(GeneratedMapper.Map_CtCustomerDto_To_CtCustomerEntity_WithAction);
             NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Samples.Fluent.CtCustomerDto, NCMapper.Samples.Fluent.CtCustomerEntity>(GeneratedMapper.Map_CtCustomerDto_To_CtCustomerEntity_Update);
             NCMapper.Mapper.RegisterGeneratedList<NCMapper.Samples.Fluent.CtCustomerDto, NCMapper.Samples.Fluent.CtCustomerEntity>(GeneratedMapper.MapList_CtCustomerDto_To_CtCustomerEntity);
+            NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfUserAttrDto>(GeneratedMapper.Map_DfUserEntity_To_DfUserAttrDto);
+            NCMapper.Mapper.RegisterGenerated<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfUserAttrDto>(GeneratedMapper.Map_DfUserEntity_To_DfUserAttrDto_WithAction);
+            NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfUserAttrDto>(GeneratedMapper.Map_DfUserEntity_To_DfUserAttrDto_Update);
+            NCMapper.Mapper.RegisterGeneratedList<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfUserAttrDto>(GeneratedMapper.MapList_DfUserEntity_To_DfUserAttrDto);
+            NCMapper.Mapper.RegisterGeneratedListInto<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfUserAttrDto>(GeneratedMapper.MapListInto_DfUserEntity_To_DfUserAttrDto);
+            NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfVetoDto>(GeneratedMapper.Map_DfUserEntity_To_DfVetoDto);
+            NCMapper.Mapper.RegisterGenerated<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfVetoDto>(GeneratedMapper.Map_DfUserEntity_To_DfVetoDto_WithAction);
+            NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfVetoDto>(GeneratedMapper.Map_DfUserEntity_To_DfVetoDto_Update);
+            NCMapper.Mapper.RegisterGeneratedList<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfVetoDto>(GeneratedMapper.MapList_DfUserEntity_To_DfVetoDto);
+            NCMapper.Mapper.RegisterGeneratedListInto<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfVetoDto>(GeneratedMapper.MapListInto_DfUserEntity_To_DfVetoDto);
             NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Samples.Fluent.HookOrderEntity, NCMapper.Samples.Fluent.AttrHookDto>(GeneratedMapper.Map_HookOrderEntity_To_AttrHookDto);
             NCMapper.Mapper.RegisterGenerated<NCMapper.Samples.Fluent.HookOrderEntity, NCMapper.Samples.Fluent.AttrHookDto>(GeneratedMapper.Map_HookOrderEntity_To_AttrHookDto_WithAction);
             NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Samples.Fluent.HookOrderEntity, NCMapper.Samples.Fluent.AttrHookDto>(GeneratedMapper.Map_HookOrderEntity_To_AttrHookDto_Update);
@@ -44902,6 +46514,16 @@ namespace NCMapper.Generated
             NCMapper.Mapper.RegisterGenerated<NCMapper.Samples.Fluent.CvSideDto, NCMapper.Samples.Fluent.CvSideEntity>(GeneratedMapper.Map_CvSideDto_To_CvSideEntity_WithAction);
             NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Samples.Fluent.CvSideDto, NCMapper.Samples.Fluent.CvSideEntity>(GeneratedMapper.Map_CvSideDto_To_CvSideEntity_Update);
             NCMapper.Mapper.RegisterGeneratedList<NCMapper.Samples.Fluent.CvSideDto, NCMapper.Samples.Fluent.CvSideEntity>(GeneratedMapper.MapList_CvSideDto_To_CvSideEntity);
+            NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfUserDto>(GeneratedMapper.Map_DfUserEntity_To_DfUserDto);
+            NCMapper.Mapper.RegisterGenerated<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfUserDto>(GeneratedMapper.Map_DfUserEntity_To_DfUserDto_WithAction);
+            NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfUserDto>(GeneratedMapper.Map_DfUserEntity_To_DfUserDto_Update);
+            NCMapper.Mapper.RegisterGeneratedList<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfUserDto>(GeneratedMapper.MapList_DfUserEntity_To_DfUserDto);
+            NCMapper.Mapper.RegisterGeneratedListInto<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfUserDto>(GeneratedMapper.MapListInto_DfUserEntity_To_DfUserDto);
+            NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfEmptyAsNullDto>(GeneratedMapper.Map_DfUserEntity_To_DfEmptyAsNullDto);
+            NCMapper.Mapper.RegisterGenerated<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfEmptyAsNullDto>(GeneratedMapper.Map_DfUserEntity_To_DfEmptyAsNullDto_WithAction);
+            NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfEmptyAsNullDto>(GeneratedMapper.Map_DfUserEntity_To_DfEmptyAsNullDto_Update);
+            NCMapper.Mapper.RegisterGeneratedList<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfEmptyAsNullDto>(GeneratedMapper.MapList_DfUserEntity_To_DfEmptyAsNullDto);
+            NCMapper.Mapper.RegisterGeneratedListInto<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfEmptyAsNullDto>(GeneratedMapper.MapListInto_DfUserEntity_To_DfEmptyAsNullDto);
             NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Samples.Fluent.Order, NCMapper.Samples.Fluent.OrderDto>(GeneratedMapper.Map_Order_To_OrderDto);
             NCMapper.Mapper.RegisterGenerated<NCMapper.Samples.Fluent.Order, NCMapper.Samples.Fluent.OrderDto>(GeneratedMapper.Map_Order_To_OrderDto_WithAction);
             NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Samples.Fluent.Order, NCMapper.Samples.Fluent.OrderDto>(GeneratedMapper.Map_Order_To_OrderDto_Update);
@@ -45142,6 +46764,9 @@ namespace NCMapper.Generated
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Samples.Fluent.CtOrderDto>(GeneratedMapper.DeepCopy_CtOrderDto, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Samples.Fluent.CtCustomerEntity>(GeneratedMapper.DeepCopy_CtCustomerEntity, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Samples.Fluent.CtCustomerDto>(GeneratedMapper.DeepCopy_CtCustomerDto, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Samples.Fluent.DfUserEntity>(GeneratedMapper.DeepCopy_DfUserEntity, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Samples.Fluent.DfUserAttrDto>(GeneratedMapper.DeepCopy_DfUserAttrDto, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Samples.Fluent.DfVetoDto>(GeneratedMapper.DeepCopy_DfVetoDto, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Samples.Fluent.HookOrderEntity>(GeneratedMapper.DeepCopy_HookOrderEntity, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Samples.Fluent.AttrHookDto>(GeneratedMapper.DeepCopy_AttrHookDto, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Samples.Fluent.MwItemEntity>(GeneratedMapper.DeepCopy_MwItemEntity, acyclic: true);
@@ -45233,6 +46858,8 @@ namespace NCMapper.Generated
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Samples.Fluent.CvDirectionDto>(GeneratedMapper.DeepCopy_CvDirectionDto, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Samples.Fluent.CvSideEntity>(GeneratedMapper.DeepCopy_CvSideEntity, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Samples.Fluent.CvSideDto>(GeneratedMapper.DeepCopy_CvSideDto, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Samples.Fluent.DfUserDto>(GeneratedMapper.DeepCopy_DfUserDto, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Samples.Fluent.DfEmptyAsNullDto>(GeneratedMapper.DeepCopy_DfEmptyAsNullDto, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Samples.Fluent.Order>(GeneratedMapper.DeepCopy_Order, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Samples.Fluent.OrderDto>(GeneratedMapper.DeepCopy_OrderDto, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Samples.Fluent.ChainOrderEntity>(GeneratedMapper.DeepCopy_ChainOrderEntity, acyclic: true);

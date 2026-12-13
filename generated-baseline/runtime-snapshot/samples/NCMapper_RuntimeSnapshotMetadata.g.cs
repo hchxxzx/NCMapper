@@ -4609,8 +4609,611 @@ namespace NCMapper.Runtime
             };
             global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.CvSideEntity, NCMapper.Samples.Fluent.CvSideDto>.Metadata = __meta19;
             global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta19);
-            // pair 20: NCMapper.Samples.Fluent.FsOrderEntity -> NCMapper.Samples.Fluent.FsOrderDto (Fluent channel)
+            // pair 20: NCMapper.Samples.Fluent.DfUserEntity -> NCMapper.Samples.Fluent.DfEmptyAsNullDto (Fluent channel)
             var __meta20 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            {
+                SourceType = typeof(NCMapper.Samples.Fluent.DfUserEntity),
+                TargetType = typeof(NCMapper.Samples.Fluent.DfEmptyAsNullDto),
+                SourceTypeFqn = "NCMapper.Samples.Fluent.DfUserEntity",
+                TargetTypeFqn = "NCMapper.Samples.Fluent.DfEmptyAsNullDto",
+                Channel = global::NCMapper.Runtime.RuntimeMappingChannel.Fluent,
+                NoAutoInclude = false,
+                IsFluentForward = true,
+                AfterMappingMethodRef = null,
+                Properties = new global::NCMapper.Runtime.RuntimePropertyMapping[]
+                {
+                    new global::NCMapper.Runtime.RuntimePropertyMapping
+                    {
+                        Target =
+                            new global::NCMapper.Runtime.RuntimeTargetPropertySlot
+                            {
+                                Name = "Nick",
+                                TypeName = "string",
+                                TypeRef = typeof(string),
+                                HasMapFromAttribute = false,
+                                MapFromAttribute = null,
+                                HasMapIgnore = false,
+                                MapIgnoreDirection = 0,
+                                HasOverrideIgnore = false,
+                                HasMapProperty = false,
+                                FromField = null,
+                                FromSourceTypeName = null,
+                                HasMask = false,
+                                MaskTypeName = null,
+                                HasConverter = false,
+                                ConverterDeclaringType = null,
+                                ConverterMethodName = null,
+                                HasConvertBack = false,
+                                ConverterBackDeclaringType = null,
+                                ConverterBackMethodName = null,
+                                IsFromJson = false,
+                            },
+                        SourceName = "Nick",
+                        SourcePathNames = new string[] { "Nick" },
+                        SourcePropertyTypeName = "string?",
+                        SourcePropertyTypeRef = typeof(string),
+                        HasIndex = false,
+                        IsFlattened = false,
+                        IsReverseWriteBack = false,
+                        HasConverter = false,
+                        ConverterDeclaringType = null,
+                        ConverterMethodName = null,
+                        HasMask = false,
+                        MaskTypeName = null,
+                        IsFromJson = false,
+                        HasDefault = true,
+                        DefaultValue = "匿名",
+                        EmptyAsNull = true,
+                    },
+                },
+                AllTargetSlots = new global::NCMapper.Runtime.RuntimeTargetPropertySlot[]
+                {
+                    new global::NCMapper.Runtime.RuntimeTargetPropertySlot
+                    {
+                        Name = "Nick",
+                        TypeName = "string",
+                        TypeRef = typeof(string),
+                        HasMapFromAttribute = false,
+                        MapFromAttribute = null,
+                        HasMapIgnore = false,
+                        MapIgnoreDirection = 0,
+                        HasOverrideIgnore = false,
+                        HasMapProperty = false,
+                        FromField = null,
+                        FromSourceTypeName = null,
+                        HasMask = false,
+                        MaskTypeName = null,
+                        HasConverter = false,
+                        ConverterDeclaringType = null,
+                        ConverterMethodName = null,
+                        HasConvertBack = false,
+                        ConverterBackDeclaringType = null,
+                        ConverterBackMethodName = null,
+                        IsFromJson = false,
+                    },
+                },
+            };
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfEmptyAsNullDto>.Metadata = __meta20;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta20);
+            // pair 21: NCMapper.Samples.Fluent.DfUserEntity -> NCMapper.Samples.Fluent.DfUserAttrDto (MapFrom channel)
+            var __mfAttr21 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Fluent.DfUserEntity));
+            var __meta21 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            {
+                SourceType = typeof(NCMapper.Samples.Fluent.DfUserEntity),
+                TargetType = typeof(NCMapper.Samples.Fluent.DfUserAttrDto),
+                SourceTypeFqn = "NCMapper.Samples.Fluent.DfUserEntity",
+                TargetTypeFqn = "NCMapper.Samples.Fluent.DfUserAttrDto",
+                Channel = global::NCMapper.Runtime.RuntimeMappingChannel.MapFrom,
+                NoAutoInclude = false,
+                IsFluentForward = false,
+                AfterMappingMethodRef = null,
+                Properties = new global::NCMapper.Runtime.RuntimePropertyMapping[]
+                {
+                    new global::NCMapper.Runtime.RuntimePropertyMapping
+                    {
+                        Target =
+                            new global::NCMapper.Runtime.RuntimeTargetPropertySlot
+                            {
+                                Name = "Age",
+                                TypeName = "int",
+                                TypeRef = typeof(int),
+                                HasMapFromAttribute = true,
+                                MapFromAttribute = __mfAttr21,
+                                HasMapIgnore = false,
+                                MapIgnoreDirection = 0,
+                                HasOverrideIgnore = false,
+                                HasMapProperty = false,
+                                FromField = null,
+                                FromSourceTypeName = null,
+                                HasMask = false,
+                                MaskTypeName = null,
+                                HasConverter = false,
+                                ConverterDeclaringType = null,
+                                ConverterMethodName = null,
+                                HasConvertBack = false,
+                                ConverterBackDeclaringType = null,
+                                ConverterBackMethodName = null,
+                                IsFromJson = false,
+                            },
+                        SourceName = "Age",
+                        SourcePathNames = new string[] { "Age" },
+                        SourcePropertyTypeName = "int?",
+                        SourcePropertyTypeRef = typeof(int?),
+                        HasIndex = false,
+                        IsFlattened = false,
+                        IsReverseWriteBack = false,
+                        HasConverter = false,
+                        ConverterDeclaringType = null,
+                        ConverterMethodName = null,
+                        HasMask = false,
+                        MaskTypeName = null,
+                        IsFromJson = false,
+                        HasDefault = true,
+                        DefaultValue = 18,
+                    },
+                    new global::NCMapper.Runtime.RuntimePropertyMapping
+                    {
+                        Target =
+                            new global::NCMapper.Runtime.RuntimeTargetPropertySlot
+                            {
+                                Name = "Nick",
+                                TypeName = "string",
+                                TypeRef = typeof(string),
+                                HasMapFromAttribute = true,
+                                MapFromAttribute = __mfAttr21,
+                                HasMapIgnore = false,
+                                MapIgnoreDirection = 0,
+                                HasOverrideIgnore = false,
+                                HasMapProperty = false,
+                                FromField = null,
+                                FromSourceTypeName = null,
+                                HasMask = false,
+                                MaskTypeName = null,
+                                HasConverter = false,
+                                ConverterDeclaringType = null,
+                                ConverterMethodName = null,
+                                HasConvertBack = false,
+                                ConverterBackDeclaringType = null,
+                                ConverterBackMethodName = null,
+                                IsFromJson = false,
+                            },
+                        SourceName = "Nick",
+                        SourcePathNames = new string[] { "Nick" },
+                        SourcePropertyTypeName = "string?",
+                        SourcePropertyTypeRef = typeof(string),
+                        HasIndex = false,
+                        IsFlattened = false,
+                        IsReverseWriteBack = false,
+                        HasConverter = false,
+                        ConverterDeclaringType = null,
+                        ConverterMethodName = null,
+                        HasMask = false,
+                        MaskTypeName = null,
+                        IsFromJson = false,
+                        HasDefault = true,
+                        DefaultValue = "匿名",
+                    },
+                    new global::NCMapper.Runtime.RuntimePropertyMapping
+                    {
+                        Target =
+                            new global::NCMapper.Runtime.RuntimeTargetPropertySlot
+                            {
+                                Name = "Level",
+                                TypeName = "NCMapper.Samples.Fluent.DfLevel",
+                                TypeRef = typeof(NCMapper.Samples.Fluent.DfLevel),
+                                HasMapFromAttribute = true,
+                                MapFromAttribute = __mfAttr21,
+                                HasMapIgnore = false,
+                                MapIgnoreDirection = 0,
+                                HasOverrideIgnore = false,
+                                HasMapProperty = false,
+                                FromField = null,
+                                FromSourceTypeName = null,
+                                HasMask = false,
+                                MaskTypeName = null,
+                                HasConverter = false,
+                                ConverterDeclaringType = null,
+                                ConverterMethodName = null,
+                                HasConvertBack = false,
+                                ConverterBackDeclaringType = null,
+                                ConverterBackMethodName = null,
+                                IsFromJson = false,
+                            },
+                        SourceName = "Level",
+                        SourcePathNames = new string[] { "Level" },
+                        SourcePropertyTypeName = "NCMapper.Samples.Fluent.DfLevel?",
+                        SourcePropertyTypeRef = typeof(NCMapper.Samples.Fluent.DfLevel?),
+                        HasIndex = false,
+                        IsFlattened = false,
+                        IsReverseWriteBack = false,
+                        HasConverter = false,
+                        ConverterDeclaringType = null,
+                        ConverterMethodName = null,
+                        HasMask = false,
+                        MaskTypeName = null,
+                        IsFromJson = false,
+                        HasDefault = true,
+                        DefaultValue = (NCMapper.Samples.Fluent.DfLevel)(1),
+                    },
+                },
+                AllTargetSlots = new global::NCMapper.Runtime.RuntimeTargetPropertySlot[]
+                {
+                    new global::NCMapper.Runtime.RuntimeTargetPropertySlot
+                    {
+                        Name = "Age",
+                        TypeName = "int",
+                        TypeRef = typeof(int),
+                        HasMapFromAttribute = true,
+                        MapFromAttribute = __mfAttr21,
+                        HasMapIgnore = false,
+                        MapIgnoreDirection = 0,
+                        HasOverrideIgnore = false,
+                        HasMapProperty = false,
+                        FromField = null,
+                        FromSourceTypeName = null,
+                        HasMask = false,
+                        MaskTypeName = null,
+                        HasConverter = false,
+                        ConverterDeclaringType = null,
+                        ConverterMethodName = null,
+                        HasConvertBack = false,
+                        ConverterBackDeclaringType = null,
+                        ConverterBackMethodName = null,
+                        IsFromJson = false,
+                    },
+                    new global::NCMapper.Runtime.RuntimeTargetPropertySlot
+                    {
+                        Name = "Nick",
+                        TypeName = "string",
+                        TypeRef = typeof(string),
+                        HasMapFromAttribute = true,
+                        MapFromAttribute = __mfAttr21,
+                        HasMapIgnore = false,
+                        MapIgnoreDirection = 0,
+                        HasOverrideIgnore = false,
+                        HasMapProperty = false,
+                        FromField = null,
+                        FromSourceTypeName = null,
+                        HasMask = false,
+                        MaskTypeName = null,
+                        HasConverter = false,
+                        ConverterDeclaringType = null,
+                        ConverterMethodName = null,
+                        HasConvertBack = false,
+                        ConverterBackDeclaringType = null,
+                        ConverterBackMethodName = null,
+                        IsFromJson = false,
+                    },
+                    new global::NCMapper.Runtime.RuntimeTargetPropertySlot
+                    {
+                        Name = "Level",
+                        TypeName = "NCMapper.Samples.Fluent.DfLevel",
+                        TypeRef = typeof(NCMapper.Samples.Fluent.DfLevel),
+                        HasMapFromAttribute = true,
+                        MapFromAttribute = __mfAttr21,
+                        HasMapIgnore = false,
+                        MapIgnoreDirection = 0,
+                        HasOverrideIgnore = false,
+                        HasMapProperty = false,
+                        FromField = null,
+                        FromSourceTypeName = null,
+                        HasMask = false,
+                        MaskTypeName = null,
+                        HasConverter = false,
+                        ConverterDeclaringType = null,
+                        ConverterMethodName = null,
+                        HasConvertBack = false,
+                        ConverterBackDeclaringType = null,
+                        ConverterBackMethodName = null,
+                        IsFromJson = false,
+                    },
+                },
+            };
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfUserAttrDto>.Metadata = __meta21;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta21);
+            // pair 22: NCMapper.Samples.Fluent.DfUserEntity -> NCMapper.Samples.Fluent.DfUserDto (Fluent channel)
+            var __meta22 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            {
+                SourceType = typeof(NCMapper.Samples.Fluent.DfUserEntity),
+                TargetType = typeof(NCMapper.Samples.Fluent.DfUserDto),
+                SourceTypeFqn = "NCMapper.Samples.Fluent.DfUserEntity",
+                TargetTypeFqn = "NCMapper.Samples.Fluent.DfUserDto",
+                Channel = global::NCMapper.Runtime.RuntimeMappingChannel.Fluent,
+                NoAutoInclude = false,
+                IsFluentForward = true,
+                AfterMappingMethodRef = null,
+                Properties = new global::NCMapper.Runtime.RuntimePropertyMapping[]
+                {
+                    new global::NCMapper.Runtime.RuntimePropertyMapping
+                    {
+                        Target =
+                            new global::NCMapper.Runtime.RuntimeTargetPropertySlot
+                            {
+                                Name = "Age",
+                                TypeName = "int",
+                                TypeRef = typeof(int),
+                                HasMapFromAttribute = false,
+                                MapFromAttribute = null,
+                                HasMapIgnore = false,
+                                MapIgnoreDirection = 0,
+                                HasOverrideIgnore = false,
+                                HasMapProperty = false,
+                                FromField = null,
+                                FromSourceTypeName = null,
+                                HasMask = false,
+                                MaskTypeName = null,
+                                HasConverter = false,
+                                ConverterDeclaringType = null,
+                                ConverterMethodName = null,
+                                HasConvertBack = false,
+                                ConverterBackDeclaringType = null,
+                                ConverterBackMethodName = null,
+                                IsFromJson = false,
+                            },
+                        SourceName = "Age",
+                        SourcePathNames = new string[] { "Age" },
+                        SourcePropertyTypeName = "int?",
+                        SourcePropertyTypeRef = typeof(int?),
+                        HasIndex = false,
+                        IsFlattened = false,
+                        IsReverseWriteBack = false,
+                        HasConverter = false,
+                        ConverterDeclaringType = null,
+                        ConverterMethodName = null,
+                        HasMask = false,
+                        MaskTypeName = null,
+                        IsFromJson = false,
+                        HasDefault = true,
+                        DefaultValue = 18,
+                    },
+                    new global::NCMapper.Runtime.RuntimePropertyMapping
+                    {
+                        Target =
+                            new global::NCMapper.Runtime.RuntimeTargetPropertySlot
+                            {
+                                Name = "Nick",
+                                TypeName = "string",
+                                TypeRef = typeof(string),
+                                HasMapFromAttribute = false,
+                                MapFromAttribute = null,
+                                HasMapIgnore = false,
+                                MapIgnoreDirection = 0,
+                                HasOverrideIgnore = false,
+                                HasMapProperty = false,
+                                FromField = null,
+                                FromSourceTypeName = null,
+                                HasMask = false,
+                                MaskTypeName = null,
+                                HasConverter = false,
+                                ConverterDeclaringType = null,
+                                ConverterMethodName = null,
+                                HasConvertBack = false,
+                                ConverterBackDeclaringType = null,
+                                ConverterBackMethodName = null,
+                                IsFromJson = false,
+                            },
+                        SourceName = "Nick",
+                        SourcePathNames = new string[] { "Nick" },
+                        SourcePropertyTypeName = "string?",
+                        SourcePropertyTypeRef = typeof(string),
+                        HasIndex = false,
+                        IsFlattened = false,
+                        IsReverseWriteBack = false,
+                        HasConverter = false,
+                        ConverterDeclaringType = null,
+                        ConverterMethodName = null,
+                        HasMask = false,
+                        MaskTypeName = null,
+                        IsFromJson = false,
+                        HasDefault = true,
+                        DefaultValue = "匿名",
+                    },
+                    new global::NCMapper.Runtime.RuntimePropertyMapping
+                    {
+                        Target =
+                            new global::NCMapper.Runtime.RuntimeTargetPropertySlot
+                            {
+                                Name = "Level",
+                                TypeName = "NCMapper.Samples.Fluent.DfLevel",
+                                TypeRef = typeof(NCMapper.Samples.Fluent.DfLevel),
+                                HasMapFromAttribute = false,
+                                MapFromAttribute = null,
+                                HasMapIgnore = false,
+                                MapIgnoreDirection = 0,
+                                HasOverrideIgnore = false,
+                                HasMapProperty = false,
+                                FromField = null,
+                                FromSourceTypeName = null,
+                                HasMask = false,
+                                MaskTypeName = null,
+                                HasConverter = false,
+                                ConverterDeclaringType = null,
+                                ConverterMethodName = null,
+                                HasConvertBack = false,
+                                ConverterBackDeclaringType = null,
+                                ConverterBackMethodName = null,
+                                IsFromJson = false,
+                            },
+                        SourceName = "Level",
+                        SourcePathNames = new string[] { "Level" },
+                        SourcePropertyTypeName = "NCMapper.Samples.Fluent.DfLevel?",
+                        SourcePropertyTypeRef = typeof(NCMapper.Samples.Fluent.DfLevel?),
+                        HasIndex = false,
+                        IsFlattened = false,
+                        IsReverseWriteBack = false,
+                        HasConverter = false,
+                        ConverterDeclaringType = null,
+                        ConverterMethodName = null,
+                        HasMask = false,
+                        MaskTypeName = null,
+                        IsFromJson = false,
+                        HasDefault = true,
+                        DefaultValue = (NCMapper.Samples.Fluent.DfLevel)(1),
+                    },
+                },
+                AllTargetSlots = new global::NCMapper.Runtime.RuntimeTargetPropertySlot[]
+                {
+                    new global::NCMapper.Runtime.RuntimeTargetPropertySlot
+                    {
+                        Name = "Age",
+                        TypeName = "int",
+                        TypeRef = typeof(int),
+                        HasMapFromAttribute = false,
+                        MapFromAttribute = null,
+                        HasMapIgnore = false,
+                        MapIgnoreDirection = 0,
+                        HasOverrideIgnore = false,
+                        HasMapProperty = false,
+                        FromField = null,
+                        FromSourceTypeName = null,
+                        HasMask = false,
+                        MaskTypeName = null,
+                        HasConverter = false,
+                        ConverterDeclaringType = null,
+                        ConverterMethodName = null,
+                        HasConvertBack = false,
+                        ConverterBackDeclaringType = null,
+                        ConverterBackMethodName = null,
+                        IsFromJson = false,
+                    },
+                    new global::NCMapper.Runtime.RuntimeTargetPropertySlot
+                    {
+                        Name = "Nick",
+                        TypeName = "string",
+                        TypeRef = typeof(string),
+                        HasMapFromAttribute = false,
+                        MapFromAttribute = null,
+                        HasMapIgnore = false,
+                        MapIgnoreDirection = 0,
+                        HasOverrideIgnore = false,
+                        HasMapProperty = false,
+                        FromField = null,
+                        FromSourceTypeName = null,
+                        HasMask = false,
+                        MaskTypeName = null,
+                        HasConverter = false,
+                        ConverterDeclaringType = null,
+                        ConverterMethodName = null,
+                        HasConvertBack = false,
+                        ConverterBackDeclaringType = null,
+                        ConverterBackMethodName = null,
+                        IsFromJson = false,
+                    },
+                    new global::NCMapper.Runtime.RuntimeTargetPropertySlot
+                    {
+                        Name = "Level",
+                        TypeName = "NCMapper.Samples.Fluent.DfLevel",
+                        TypeRef = typeof(NCMapper.Samples.Fluent.DfLevel),
+                        HasMapFromAttribute = false,
+                        MapFromAttribute = null,
+                        HasMapIgnore = false,
+                        MapIgnoreDirection = 0,
+                        HasOverrideIgnore = false,
+                        HasMapProperty = false,
+                        FromField = null,
+                        FromSourceTypeName = null,
+                        HasMask = false,
+                        MaskTypeName = null,
+                        HasConverter = false,
+                        ConverterDeclaringType = null,
+                        ConverterMethodName = null,
+                        HasConvertBack = false,
+                        ConverterBackDeclaringType = null,
+                        ConverterBackMethodName = null,
+                        IsFromJson = false,
+                    },
+                },
+            };
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfUserDto>.Metadata = __meta22;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta22);
+            // pair 23: NCMapper.Samples.Fluent.DfUserEntity -> NCMapper.Samples.Fluent.DfVetoDto (MapFrom channel)
+            var __mfAttr23 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Fluent.DfUserEntity));
+            var __meta23 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            {
+                SourceType = typeof(NCMapper.Samples.Fluent.DfUserEntity),
+                TargetType = typeof(NCMapper.Samples.Fluent.DfVetoDto),
+                SourceTypeFqn = "NCMapper.Samples.Fluent.DfUserEntity",
+                TargetTypeFqn = "NCMapper.Samples.Fluent.DfVetoDto",
+                Channel = global::NCMapper.Runtime.RuntimeMappingChannel.MapFrom,
+                NoAutoInclude = false,
+                IsFluentForward = false,
+                AfterMappingMethodRef = null,
+                Properties = new global::NCMapper.Runtime.RuntimePropertyMapping[]
+                {
+                    new global::NCMapper.Runtime.RuntimePropertyMapping
+                    {
+                        Target =
+                            new global::NCMapper.Runtime.RuntimeTargetPropertySlot
+                            {
+                                Name = "Nick",
+                                TypeName = "string",
+                                TypeRef = typeof(string),
+                                HasMapFromAttribute = true,
+                                MapFromAttribute = __mfAttr23,
+                                HasMapIgnore = false,
+                                MapIgnoreDirection = 0,
+                                HasOverrideIgnore = false,
+                                HasMapProperty = false,
+                                FromField = null,
+                                FromSourceTypeName = null,
+                                HasMask = false,
+                                MaskTypeName = null,
+                                HasConverter = false,
+                                ConverterDeclaringType = null,
+                                ConverterMethodName = null,
+                                HasConvertBack = false,
+                                ConverterBackDeclaringType = null,
+                                ConverterBackMethodName = null,
+                                IsFromJson = false,
+                            },
+                        SourceName = "Nick",
+                        SourcePathNames = new string[] { "Nick" },
+                        SourcePropertyTypeName = "string?",
+                        SourcePropertyTypeRef = typeof(string),
+                        HasIndex = false,
+                        IsFlattened = false,
+                        IsReverseWriteBack = false,
+                        HasConverter = false,
+                        ConverterDeclaringType = null,
+                        ConverterMethodName = null,
+                        HasMask = false,
+                        MaskTypeName = null,
+                        IsFromJson = false,
+                        HasDefault = true,
+                        DefaultValue = "匿名",
+                    },
+                },
+                AllTargetSlots = new global::NCMapper.Runtime.RuntimeTargetPropertySlot[]
+                {
+                    new global::NCMapper.Runtime.RuntimeTargetPropertySlot
+                    {
+                        Name = "Nick",
+                        TypeName = "string",
+                        TypeRef = typeof(string),
+                        HasMapFromAttribute = true,
+                        MapFromAttribute = __mfAttr23,
+                        HasMapIgnore = false,
+                        MapIgnoreDirection = 0,
+                        HasOverrideIgnore = false,
+                        HasMapProperty = false,
+                        FromField = null,
+                        FromSourceTypeName = null,
+                        HasMask = false,
+                        MaskTypeName = null,
+                        HasConverter = false,
+                        ConverterDeclaringType = null,
+                        ConverterMethodName = null,
+                        HasConvertBack = false,
+                        ConverterBackDeclaringType = null,
+                        ConverterBackMethodName = null,
+                        IsFromJson = false,
+                    },
+                },
+            };
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.DfUserEntity, NCMapper.Samples.Fluent.DfVetoDto>.Metadata = __meta23;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta23);
+            // pair 24: NCMapper.Samples.Fluent.FsOrderEntity -> NCMapper.Samples.Fluent.FsOrderDto (Fluent channel)
+            var __meta24 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.FsOrderEntity),
                 TargetType = typeof(NCMapper.Samples.Fluent.FsOrderDto),
@@ -4945,10 +5548,10 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.FsOrderEntity, NCMapper.Samples.Fluent.FsOrderDto>.Metadata = __meta20;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta20);
-            // pair 21: NCMapper.Samples.Fluent.HookNoteSource -> NCMapper.Samples.Fluent.AttrHookDto (Fluent channel)
-            var __meta21 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.FsOrderEntity, NCMapper.Samples.Fluent.FsOrderDto>.Metadata = __meta24;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta24);
+            // pair 25: NCMapper.Samples.Fluent.HookNoteSource -> NCMapper.Samples.Fluent.AttrHookDto (Fluent channel)
+            var __meta25 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.HookNoteSource),
                 TargetType = typeof(NCMapper.Samples.Fluent.AttrHookDto),
@@ -5120,11 +5723,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.HookNoteSource, NCMapper.Samples.Fluent.AttrHookDto>.Metadata = __meta21;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta21);
-            // pair 22: NCMapper.Samples.Fluent.HookOrderEntity -> NCMapper.Samples.Fluent.AttrHookDto (MapFrom channel)
-            var __mfAttr22 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Fluent.HookOrderEntity));
-            var __meta22 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.HookNoteSource, NCMapper.Samples.Fluent.AttrHookDto>.Metadata = __meta25;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta25);
+            // pair 26: NCMapper.Samples.Fluent.HookOrderEntity -> NCMapper.Samples.Fluent.AttrHookDto (MapFrom channel)
+            var __mfAttr26 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Fluent.HookOrderEntity));
+            var __meta26 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.HookOrderEntity),
                 TargetType = typeof(NCMapper.Samples.Fluent.AttrHookDto),
@@ -5146,7 +5749,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr22,
+                                MapFromAttribute = __mfAttr26,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -5186,7 +5789,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr22,
+                                MapFromAttribute = __mfAttr26,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -5226,7 +5829,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr22,
+                                MapFromAttribute = __mfAttr26,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -5266,7 +5869,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr22,
+                        MapFromAttribute = __mfAttr26,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -5289,7 +5892,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr22,
+                        MapFromAttribute = __mfAttr26,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -5312,7 +5915,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr22,
+                        MapFromAttribute = __mfAttr26,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -5335,7 +5938,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr22,
+                        MapFromAttribute = __mfAttr26,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -5358,7 +5961,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr22,
+                        MapFromAttribute = __mfAttr26,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -5377,10 +5980,10 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.HookOrderEntity, NCMapper.Samples.Fluent.AttrHookDto>.Metadata = __meta22;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta22);
-            // pair 23: NCMapper.Samples.Fluent.HookOrderEntity -> NCMapper.Samples.Fluent.HookOrderDto (Fluent channel)
-            var __meta23 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.HookOrderEntity, NCMapper.Samples.Fluent.AttrHookDto>.Metadata = __meta26;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta26);
+            // pair 27: NCMapper.Samples.Fluent.HookOrderEntity -> NCMapper.Samples.Fluent.HookOrderDto (Fluent channel)
+            var __meta27 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.HookOrderEntity),
                 TargetType = typeof(NCMapper.Samples.Fluent.HookOrderDto),
@@ -5633,10 +6236,10 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.HookOrderEntity, NCMapper.Samples.Fluent.HookOrderDto>.Metadata = __meta23;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta23);
-            // pair 24: NCMapper.Samples.Fluent.IdxEntity -> NCMapper.Samples.Fluent.IdxDto (Fluent channel)
-            var __meta24 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.HookOrderEntity, NCMapper.Samples.Fluent.HookOrderDto>.Metadata = __meta27;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta27);
+            // pair 28: NCMapper.Samples.Fluent.IdxEntity -> NCMapper.Samples.Fluent.IdxDto (Fluent channel)
+            var __meta28 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.IdxEntity),
                 TargetType = typeof(NCMapper.Samples.Fluent.IdxDto),
@@ -5780,10 +6383,10 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.IdxEntity, NCMapper.Samples.Fluent.IdxDto>.Metadata = __meta24;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta24);
-            // pair 25: NCMapper.Samples.Fluent.InlineScoreEntity -> NCMapper.Samples.Fluent.InlineScoreDto (Fluent channel)
-            var __meta25 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.IdxEntity, NCMapper.Samples.Fluent.IdxDto>.Metadata = __meta28;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta28);
+            // pair 29: NCMapper.Samples.Fluent.InlineScoreEntity -> NCMapper.Samples.Fluent.InlineScoreDto (Fluent channel)
+            var __meta29 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.InlineScoreEntity),
                 TargetType = typeof(NCMapper.Samples.Fluent.InlineScoreDto),
@@ -5928,10 +6531,10 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.InlineScoreEntity, NCMapper.Samples.Fluent.InlineScoreDto>.Metadata = __meta25;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta25);
-            // pair 26: NCMapper.Samples.Fluent.InlineScoreEntity -> NCMapper.Samples.Fluent.InlineThresholdDto (Fluent channel)
-            var __meta26 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.InlineScoreEntity, NCMapper.Samples.Fluent.InlineScoreDto>.Metadata = __meta29;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta29);
+            // pair 30: NCMapper.Samples.Fluent.InlineScoreEntity -> NCMapper.Samples.Fluent.InlineThresholdDto (Fluent channel)
+            var __meta30 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.InlineScoreEntity),
                 TargetType = typeof(NCMapper.Samples.Fluent.InlineThresholdDto),
@@ -6076,11 +6679,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.InlineScoreEntity, NCMapper.Samples.Fluent.InlineThresholdDto>.Metadata = __meta26;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta26);
-            // pair 27: NCMapper.Samples.Fluent.MwItemEntity -> NCMapper.Samples.Fluent.MwAttrItemDto (MapFrom channel)
-            var __mfAttr27 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Fluent.MwItemEntity));
-            var __meta27 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.InlineScoreEntity, NCMapper.Samples.Fluent.InlineThresholdDto>.Metadata = __meta30;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta30);
+            // pair 31: NCMapper.Samples.Fluent.MwItemEntity -> NCMapper.Samples.Fluent.MwAttrItemDto (MapFrom channel)
+            var __mfAttr31 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Fluent.MwItemEntity));
+            var __meta31 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.MwItemEntity),
                 TargetType = typeof(NCMapper.Samples.Fluent.MwAttrItemDto),
@@ -6101,7 +6704,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr27,
+                                MapFromAttribute = __mfAttr31,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -6141,7 +6744,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr27,
+                                MapFromAttribute = __mfAttr31,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -6183,7 +6786,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr27,
+                                MapFromAttribute = __mfAttr31,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -6223,7 +6826,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr27,
+                        MapFromAttribute = __mfAttr31,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -6246,7 +6849,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr27,
+                        MapFromAttribute = __mfAttr31,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -6269,7 +6872,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr27,
+                        MapFromAttribute = __mfAttr31,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -6288,10 +6891,10 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.MwItemEntity, NCMapper.Samples.Fluent.MwAttrItemDto>.Metadata = __meta27;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta27);
-            // pair 28: NCMapper.Samples.Fluent.MwItemEntity -> NCMapper.Samples.Fluent.MwItemDto (Fluent channel)
-            var __meta28 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.MwItemEntity, NCMapper.Samples.Fluent.MwAttrItemDto>.Metadata = __meta31;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta31);
+            // pair 32: NCMapper.Samples.Fluent.MwItemEntity -> NCMapper.Samples.Fluent.MwItemDto (Fluent channel)
+            var __meta32 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.MwItemEntity),
                 TargetType = typeof(NCMapper.Samples.Fluent.MwItemDto),
@@ -6631,10 +7234,10 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.MwItemEntity, NCMapper.Samples.Fluent.MwItemDto>.Metadata = __meta28;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta28);
-            // pair 29: NCMapper.Samples.Fluent.Order -> NCMapper.Samples.Fluent.OrderDto (Fluent channel)
-            var __meta29 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.MwItemEntity, NCMapper.Samples.Fluent.MwItemDto>.Metadata = __meta32;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta32);
+            // pair 33: NCMapper.Samples.Fluent.Order -> NCMapper.Samples.Fluent.OrderDto (Fluent channel)
+            var __meta33 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.Order),
                 TargetType = typeof(NCMapper.Samples.Fluent.OrderDto),
@@ -6778,10 +7381,10 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.Order, NCMapper.Samples.Fluent.OrderDto>.Metadata = __meta29;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta29);
-            // pair 30: NCMapper.Samples.Fluent.RcOrderEntity -> NCMapper.Samples.Fluent.RcOrderDto (Fluent channel)
-            var __meta30 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.Order, NCMapper.Samples.Fluent.OrderDto>.Metadata = __meta33;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta33);
+            // pair 34: NCMapper.Samples.Fluent.RcOrderEntity -> NCMapper.Samples.Fluent.RcOrderDto (Fluent channel)
+            var __meta34 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.RcOrderEntity),
                 TargetType = typeof(NCMapper.Samples.Fluent.RcOrderDto),
@@ -7295,10 +7898,10 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.RcOrderEntity, NCMapper.Samples.Fluent.RcOrderDto>.Metadata = __meta30;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta30);
-            // pair 31: NCMapper.Samples.Fluent.ReportEntity -> NCMapper.Samples.Fluent.ReportDto (Fluent channel)
-            var __meta31 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.RcOrderEntity, NCMapper.Samples.Fluent.RcOrderDto>.Metadata = __meta34;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta34);
+            // pair 35: NCMapper.Samples.Fluent.ReportEntity -> NCMapper.Samples.Fluent.ReportDto (Fluent channel)
+            var __meta35 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.ReportEntity),
                 TargetType = typeof(NCMapper.Samples.Fluent.ReportDto),
@@ -7401,10 +8004,10 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.ReportEntity, NCMapper.Samples.Fluent.ReportDto>.Metadata = __meta31;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta31);
-            // pair 32: NCMapper.Samples.Fluent.ScAnimalEntity -> NCMapper.Samples.Fluent.ScAnimalDto (Fluent channel)
-            var __meta32 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.ReportEntity, NCMapper.Samples.Fluent.ReportDto>.Metadata = __meta35;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta35);
+            // pair 36: NCMapper.Samples.Fluent.ScAnimalEntity -> NCMapper.Samples.Fluent.ScAnimalDto (Fluent channel)
+            var __meta36 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.ScAnimalEntity),
                 TargetType = typeof(NCMapper.Samples.Fluent.ScAnimalDto),
@@ -7548,11 +8151,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.ScAnimalEntity, NCMapper.Samples.Fluent.ScAnimalDto>.Metadata = __meta32;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta32);
-            // pair 33: NCMapper.Samples.Fluent.ScAnimalEntity -> NCMapper.Samples.Fluent.ScAttrAnimalDto (MapFrom channel)
-            var __mfAttr33 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Fluent.ScAnimalEntity));
-            var __meta33 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.ScAnimalEntity, NCMapper.Samples.Fluent.ScAnimalDto>.Metadata = __meta36;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta36);
+            // pair 37: NCMapper.Samples.Fluent.ScAnimalEntity -> NCMapper.Samples.Fluent.ScAttrAnimalDto (MapFrom channel)
+            var __mfAttr37 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Fluent.ScAnimalEntity));
+            var __meta37 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.ScAnimalEntity),
                 TargetType = typeof(NCMapper.Samples.Fluent.ScAttrAnimalDto),
@@ -7574,7 +8177,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr33,
+                                MapFromAttribute = __mfAttr37,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -7614,7 +8217,7 @@ namespace NCMapper.Runtime
                                 TypeName = "double",
                                 TypeRef = typeof(double),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr33,
+                                MapFromAttribute = __mfAttr37,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -7654,7 +8257,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr33,
+                        MapFromAttribute = __mfAttr37,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -7677,7 +8280,7 @@ namespace NCMapper.Runtime
                         TypeName = "double",
                         TypeRef = typeof(double),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr33,
+                        MapFromAttribute = __mfAttr37,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -7696,10 +8299,10 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.ScAnimalEntity, NCMapper.Samples.Fluent.ScAttrAnimalDto>.Metadata = __meta33;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta33);
-            // pair 34: NCMapper.Samples.Fluent.ScCatEntity -> NCMapper.Samples.Fluent.ScAttrCatDto (Fluent channel)
-            var __meta34 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.ScAnimalEntity, NCMapper.Samples.Fluent.ScAttrAnimalDto>.Metadata = __meta37;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta37);
+            // pair 38: NCMapper.Samples.Fluent.ScCatEntity -> NCMapper.Samples.Fluent.ScAttrCatDto (Fluent channel)
+            var __meta38 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.ScCatEntity),
                 TargetType = typeof(NCMapper.Samples.Fluent.ScAttrCatDto),
@@ -7905,10 +8508,10 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.ScCatEntity, NCMapper.Samples.Fluent.ScAttrCatDto>.Metadata = __meta34;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta34);
-            // pair 35: NCMapper.Samples.Fluent.ScCatEntity -> NCMapper.Samples.Fluent.ScCatDto (Fluent channel)
-            var __meta35 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.ScCatEntity, NCMapper.Samples.Fluent.ScAttrCatDto>.Metadata = __meta38;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta38);
+            // pair 39: NCMapper.Samples.Fluent.ScCatEntity -> NCMapper.Samples.Fluent.ScCatDto (Fluent channel)
+            var __meta39 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.ScCatEntity),
                 TargetType = typeof(NCMapper.Samples.Fluent.ScCatDto),
@@ -8114,10 +8717,10 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.ScCatEntity, NCMapper.Samples.Fluent.ScCatDto>.Metadata = __meta35;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta35);
-            // pair 36: NCMapper.Samples.Fluent.ScDogEntity -> NCMapper.Samples.Fluent.ScAttrDogDto (Fluent channel)
-            var __meta36 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.ScCatEntity, NCMapper.Samples.Fluent.ScCatDto>.Metadata = __meta39;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta39);
+            // pair 40: NCMapper.Samples.Fluent.ScDogEntity -> NCMapper.Samples.Fluent.ScAttrDogDto (Fluent channel)
+            var __meta40 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.ScDogEntity),
                 TargetType = typeof(NCMapper.Samples.Fluent.ScAttrDogDto),
@@ -8323,10 +8926,10 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.ScDogEntity, NCMapper.Samples.Fluent.ScAttrDogDto>.Metadata = __meta36;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta36);
-            // pair 37: NCMapper.Samples.Fluent.ScDogEntity -> NCMapper.Samples.Fluent.ScDogDto (Fluent channel)
-            var __meta37 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.ScDogEntity, NCMapper.Samples.Fluent.ScAttrDogDto>.Metadata = __meta40;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta40);
+            // pair 41: NCMapper.Samples.Fluent.ScDogEntity -> NCMapper.Samples.Fluent.ScDogDto (Fluent channel)
+            var __meta41 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.ScDogEntity),
                 TargetType = typeof(NCMapper.Samples.Fluent.ScDogDto),
@@ -8532,10 +9135,10 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.ScDogEntity, NCMapper.Samples.Fluent.ScDogDto>.Metadata = __meta37;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta37);
-            // pair 38: NCMapper.Samples.Fluent.TreeNodeEntity -> NCMapper.Samples.Fluent.TreeNodeDto (Fluent channel)
-            var __meta38 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.ScDogEntity, NCMapper.Samples.Fluent.ScDogDto>.Metadata = __meta41;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta41);
+            // pair 42: NCMapper.Samples.Fluent.TreeNodeEntity -> NCMapper.Samples.Fluent.TreeNodeDto (Fluent channel)
+            var __meta42 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.TreeNodeEntity),
                 TargetType = typeof(NCMapper.Samples.Fluent.TreeNodeDto),
@@ -8765,11 +9368,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.TreeNodeEntity, NCMapper.Samples.Fluent.TreeNodeDto>.Metadata = __meta38;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta38);
-            // pair 39: NCMapper.Samples.Infrastructure.GlobalConfigScenarios.F7Entity -> NCMapper.Samples.Infrastructure.GlobalConfigScenarios.F7Dto (MapFrom channel)
-            var __mfAttr39 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Infrastructure.GlobalConfigScenarios.F7Entity));
-            var __meta39 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Fluent.TreeNodeEntity, NCMapper.Samples.Fluent.TreeNodeDto>.Metadata = __meta42;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta42);
+            // pair 43: NCMapper.Samples.Infrastructure.GlobalConfigScenarios.F7Entity -> NCMapper.Samples.Infrastructure.GlobalConfigScenarios.F7Dto (MapFrom channel)
+            var __mfAttr43 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Infrastructure.GlobalConfigScenarios.F7Entity));
+            var __meta43 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Infrastructure.GlobalConfigScenarios.F7Entity),
                 TargetType = typeof(NCMapper.Samples.Infrastructure.GlobalConfigScenarios.F7Dto),
@@ -8790,7 +9393,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr39,
+                                MapFromAttribute = __mfAttr43,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -8830,7 +9433,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr39,
+                                MapFromAttribute = __mfAttr43,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -8870,7 +9473,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr39,
+                        MapFromAttribute = __mfAttr43,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -8893,7 +9496,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr39,
+                        MapFromAttribute = __mfAttr43,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -8912,10 +9515,10 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Infrastructure.GlobalConfigScenarios.F7Entity, NCMapper.Samples.Infrastructure.GlobalConfigScenarios.F7Dto>.Metadata = __meta39;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta39);
-            // pair 40: NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserEntity -> NCMapper.Samples.Infrastructure.GlobalCfgFluentDto (Fluent channel)
-            var __meta40 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Infrastructure.GlobalConfigScenarios.F7Entity, NCMapper.Samples.Infrastructure.GlobalConfigScenarios.F7Dto>.Metadata = __meta43;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta43);
+            // pair 44: NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserEntity -> NCMapper.Samples.Infrastructure.GlobalCfgFluentDto (Fluent channel)
+            var __meta44 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserEntity),
                 TargetType = typeof(NCMapper.Samples.Infrastructure.GlobalCfgFluentDto),
@@ -9121,11 +9724,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserEntity, NCMapper.Samples.Infrastructure.GlobalCfgFluentDto>.Metadata = __meta40;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta40);
-            // pair 41: NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserEntity -> NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserDtoExplicit (MapFrom channel)
-            var __mfAttr41 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserEntity));
-            var __meta41 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserEntity, NCMapper.Samples.Infrastructure.GlobalCfgFluentDto>.Metadata = __meta44;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta44);
+            // pair 45: NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserEntity -> NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserDtoExplicit (MapFrom channel)
+            var __mfAttr45 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserEntity));
+            var __meta45 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserEntity),
                 TargetType = typeof(NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserDtoExplicit),
@@ -9146,7 +9749,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr41,
+                                MapFromAttribute = __mfAttr45,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -9186,7 +9789,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr41,
+                                MapFromAttribute = __mfAttr45,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -9226,7 +9829,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr41,
+                                MapFromAttribute = __mfAttr45,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -9266,7 +9869,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr41,
+                        MapFromAttribute = __mfAttr45,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -9289,7 +9892,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr41,
+                        MapFromAttribute = __mfAttr45,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -9312,7 +9915,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr41,
+                        MapFromAttribute = __mfAttr45,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -9331,11 +9934,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserEntity, NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserDtoExplicit>.Metadata = __meta41;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta41);
-            // pair 42: NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserEntity -> NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserDtoGlobal (MapFrom channel)
-            var __mfAttr42 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserEntity));
-            var __meta42 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserEntity, NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserDtoExplicit>.Metadata = __meta45;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta45);
+            // pair 46: NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserEntity -> NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserDtoGlobal (MapFrom channel)
+            var __mfAttr46 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserEntity));
+            var __meta46 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserEntity),
                 TargetType = typeof(NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserDtoGlobal),
@@ -9356,7 +9959,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr42,
+                                MapFromAttribute = __mfAttr46,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -9396,7 +9999,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr42,
+                                MapFromAttribute = __mfAttr46,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -9436,7 +10039,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr42,
+                                MapFromAttribute = __mfAttr46,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -9476,7 +10079,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr42,
+                        MapFromAttribute = __mfAttr46,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -9499,7 +10102,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr42,
+                        MapFromAttribute = __mfAttr46,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -9522,7 +10125,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr42,
+                        MapFromAttribute = __mfAttr46,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -9545,7 +10148,7 @@ namespace NCMapper.Runtime
                         TypeName = "byte[]",
                         TypeRef = typeof(byte[]),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr42,
+                        MapFromAttribute = __mfAttr46,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -9564,11 +10167,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserEntity, NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserDtoGlobal>.Metadata = __meta42;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta42);
-            // pair 43: NCMapper.Samples.Infrastructure.MaskUserEntity -> NCMapper.Samples.Infrastructure.MaskedUserDto (MapFrom channel)
-            var __mfAttr43 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Infrastructure.MaskUserEntity));
-            var __meta43 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserEntity, NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserDtoGlobal>.Metadata = __meta46;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta46);
+            // pair 47: NCMapper.Samples.Infrastructure.MaskUserEntity -> NCMapper.Samples.Infrastructure.MaskedUserDto (MapFrom channel)
+            var __mfAttr47 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Infrastructure.MaskUserEntity));
+            var __meta47 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Infrastructure.MaskUserEntity),
                 TargetType = typeof(NCMapper.Samples.Infrastructure.MaskedUserDto),
@@ -9589,7 +10192,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr43,
+                                MapFromAttribute = __mfAttr47,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -9629,7 +10232,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr43,
+                                MapFromAttribute = __mfAttr47,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -9669,7 +10272,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr43,
+                                MapFromAttribute = __mfAttr47,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -9709,7 +10312,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr43,
+                                MapFromAttribute = __mfAttr47,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -9749,7 +10352,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr43,
+                        MapFromAttribute = __mfAttr47,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -9772,7 +10375,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr43,
+                        MapFromAttribute = __mfAttr47,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -9795,7 +10398,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr43,
+                        MapFromAttribute = __mfAttr47,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -9818,7 +10421,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr43,
+                        MapFromAttribute = __mfAttr47,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -9837,11 +10440,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Infrastructure.MaskUserEntity, NCMapper.Samples.Infrastructure.MaskedUserDto>.Metadata = __meta43;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta43);
-            // pair 44: NCMapper.Samples.Infrastructure.TraceOrderEntity -> NCMapper.Samples.Infrastructure.TraceOrderDto (MapFrom channel)
-            var __mfAttr44 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Infrastructure.TraceOrderEntity));
-            var __meta44 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Infrastructure.MaskUserEntity, NCMapper.Samples.Infrastructure.MaskedUserDto>.Metadata = __meta47;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta47);
+            // pair 48: NCMapper.Samples.Infrastructure.TraceOrderEntity -> NCMapper.Samples.Infrastructure.TraceOrderDto (MapFrom channel)
+            var __mfAttr48 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Infrastructure.TraceOrderEntity));
+            var __meta48 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Infrastructure.TraceOrderEntity),
                 TargetType = typeof(NCMapper.Samples.Infrastructure.TraceOrderDto),
@@ -9862,7 +10465,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr44,
+                                MapFromAttribute = __mfAttr48,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -9902,7 +10505,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr44,
+                                MapFromAttribute = __mfAttr48,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -9942,7 +10545,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr44,
+                                MapFromAttribute = __mfAttr48,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -9982,7 +10585,7 @@ namespace NCMapper.Runtime
                                 TypeName = "NCMapper.Samples.Infrastructure.TraceCustomerDto",
                                 TypeRef = typeof(NCMapper.Samples.Infrastructure.TraceCustomerDto),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr44,
+                                MapFromAttribute = __mfAttr48,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -10022,7 +10625,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr44,
+                        MapFromAttribute = __mfAttr48,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -10045,7 +10648,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr44,
+                        MapFromAttribute = __mfAttr48,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -10068,7 +10671,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr44,
+                        MapFromAttribute = __mfAttr48,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -10091,7 +10694,7 @@ namespace NCMapper.Runtime
                         TypeName = "NCMapper.Samples.Infrastructure.TraceCustomerDto",
                         TypeRef = typeof(NCMapper.Samples.Infrastructure.TraceCustomerDto),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr44,
+                        MapFromAttribute = __mfAttr48,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -10110,10 +10713,10 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Infrastructure.TraceOrderEntity, NCMapper.Samples.Infrastructure.TraceOrderDto>.Metadata = __meta44;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta44);
-            // pair 45: NCMapper.Samples.MapFormat.MfOrder -> NCMapper.Samples.MapFormat.MfFluentDto (Fluent channel)
-            var __meta45 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Infrastructure.TraceOrderEntity, NCMapper.Samples.Infrastructure.TraceOrderDto>.Metadata = __meta48;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta48);
+            // pair 49: NCMapper.Samples.MapFormat.MfOrder -> NCMapper.Samples.MapFormat.MfFluentDto (Fluent channel)
+            var __meta49 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.MapFormat.MfOrder),
                 TargetType = typeof(NCMapper.Samples.MapFormat.MfFluentDto),
@@ -10322,11 +10925,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.MapFormat.MfOrder, NCMapper.Samples.MapFormat.MfFluentDto>.Metadata = __meta45;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta45);
-            // pair 46: NCMapper.Samples.MapFormat.MfOrder -> NCMapper.Samples.MapFormat.MfOrderDto (MapFrom channel)
-            var __mfAttr46 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.MapFormat.MfOrder));
-            var __meta46 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.MapFormat.MfOrder, NCMapper.Samples.MapFormat.MfFluentDto>.Metadata = __meta49;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta49);
+            // pair 50: NCMapper.Samples.MapFormat.MfOrder -> NCMapper.Samples.MapFormat.MfOrderDto (MapFrom channel)
+            var __mfAttr50 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.MapFormat.MfOrder));
+            var __meta50 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.MapFormat.MfOrder),
                 TargetType = typeof(NCMapper.Samples.MapFormat.MfOrderDto),
@@ -10347,7 +10950,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr46,
+                                MapFromAttribute = __mfAttr50,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -10388,7 +10991,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr46,
+                                MapFromAttribute = __mfAttr50,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -10429,7 +11032,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr46,
+                                MapFromAttribute = __mfAttr50,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -10470,7 +11073,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr46,
+                                MapFromAttribute = __mfAttr50,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -10511,7 +11114,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string?",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr46,
+                                MapFromAttribute = __mfAttr50,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -10552,7 +11155,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr46,
+                                MapFromAttribute = __mfAttr50,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -10593,7 +11196,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr46,
+                        MapFromAttribute = __mfAttr50,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -10616,7 +11219,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr46,
+                        MapFromAttribute = __mfAttr50,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -10639,7 +11242,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr46,
+                        MapFromAttribute = __mfAttr50,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -10662,7 +11265,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr46,
+                        MapFromAttribute = __mfAttr50,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -10685,7 +11288,7 @@ namespace NCMapper.Runtime
                         TypeName = "string?",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr46,
+                        MapFromAttribute = __mfAttr50,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -10708,7 +11311,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr46,
+                        MapFromAttribute = __mfAttr50,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -10727,11 +11330,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.MapFormat.MfOrder, NCMapper.Samples.MapFormat.MfOrderDto>.Metadata = __meta46;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta46);
-            // pair 47: NCMapper.Samples.Models.Entities.CustomerEntity -> NCMapper.Samples.Infrastructure.CustomerMaskedDto (MapFrom channel)
-            var __mfAttr47 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.CustomerEntity));
-            var __meta47 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.MapFormat.MfOrder, NCMapper.Samples.MapFormat.MfOrderDto>.Metadata = __meta50;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta50);
+            // pair 51: NCMapper.Samples.Models.Entities.CustomerEntity -> NCMapper.Samples.Infrastructure.CustomerMaskedDto (MapFrom channel)
+            var __mfAttr51 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.CustomerEntity));
+            var __meta51 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Models.Entities.CustomerEntity),
                 TargetType = typeof(NCMapper.Samples.Infrastructure.CustomerMaskedDto),
@@ -10752,7 +11355,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr47,
+                                MapFromAttribute = __mfAttr51,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -10792,7 +11395,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr47,
+                                MapFromAttribute = __mfAttr51,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -10832,7 +11435,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr47,
+                                MapFromAttribute = __mfAttr51,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -10872,7 +11475,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr47,
+                                MapFromAttribute = __mfAttr51,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -10912,7 +11515,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr47,
+                        MapFromAttribute = __mfAttr51,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -10935,7 +11538,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr47,
+                        MapFromAttribute = __mfAttr51,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -10958,7 +11561,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr47,
+                        MapFromAttribute = __mfAttr51,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -10981,7 +11584,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr47,
+                        MapFromAttribute = __mfAttr51,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -11000,11 +11603,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.CustomerEntity, NCMapper.Samples.Infrastructure.CustomerMaskedDto>.Metadata = __meta47;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta47);
-            // pair 48: NCMapper.Samples.Models.Entities.CustomerEntity -> NCMapper.Samples.Models.Dtos.CustomerDto (MapFrom channel)
-            var __mfAttr48 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.CustomerEntity));
-            var __meta48 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.CustomerEntity, NCMapper.Samples.Infrastructure.CustomerMaskedDto>.Metadata = __meta51;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta51);
+            // pair 52: NCMapper.Samples.Models.Entities.CustomerEntity -> NCMapper.Samples.Models.Dtos.CustomerDto (MapFrom channel)
+            var __mfAttr52 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.CustomerEntity));
+            var __meta52 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Models.Entities.CustomerEntity),
                 TargetType = typeof(NCMapper.Samples.Models.Dtos.CustomerDto),
@@ -11025,7 +11628,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr48,
+                                MapFromAttribute = __mfAttr52,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -11065,7 +11668,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr48,
+                                MapFromAttribute = __mfAttr52,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -11105,7 +11708,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr48,
+                                MapFromAttribute = __mfAttr52,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -11145,7 +11748,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr48,
+                                MapFromAttribute = __mfAttr52,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -11185,7 +11788,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr48,
+                        MapFromAttribute = __mfAttr52,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -11208,7 +11811,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr48,
+                        MapFromAttribute = __mfAttr52,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -11231,7 +11834,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr48,
+                        MapFromAttribute = __mfAttr52,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -11254,7 +11857,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr48,
+                        MapFromAttribute = __mfAttr52,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -11273,11 +11876,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.CustomerEntity, NCMapper.Samples.Models.Dtos.CustomerDto>.Metadata = __meta48;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta48);
-            // pair 49: NCMapper.Samples.Models.Entities.DemoOrder -> NCMapper.Samples.Models.Dtos.DemoOrderDto (MapFrom channel)
-            var __mfAttr49 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.DemoOrder));
-            var __meta49 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.CustomerEntity, NCMapper.Samples.Models.Dtos.CustomerDto>.Metadata = __meta52;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta52);
+            // pair 53: NCMapper.Samples.Models.Entities.DemoOrder -> NCMapper.Samples.Models.Dtos.DemoOrderDto (MapFrom channel)
+            var __mfAttr53 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.DemoOrder));
+            var __meta53 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Models.Entities.DemoOrder),
                 TargetType = typeof(NCMapper.Samples.Models.Dtos.DemoOrderDto),
@@ -11298,7 +11901,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr49,
+                                MapFromAttribute = __mfAttr53,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -11338,7 +11941,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr49,
+                                MapFromAttribute = __mfAttr53,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -11378,7 +11981,7 @@ namespace NCMapper.Runtime
                                 TypeName = "System.DateTime",
                                 TypeRef = typeof(System.DateTime),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr49,
+                                MapFromAttribute = __mfAttr53,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -11418,7 +12021,7 @@ namespace NCMapper.Runtime
                                 TypeName = "NCMapper.Samples.Models.Dtos.DemoOrderDetailDto?",
                                 TypeRef = typeof(NCMapper.Samples.Models.Dtos.DemoOrderDetailDto),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr49,
+                                MapFromAttribute = __mfAttr53,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -11458,7 +12061,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr49,
+                        MapFromAttribute = __mfAttr53,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -11481,7 +12084,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr49,
+                        MapFromAttribute = __mfAttr53,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -11504,7 +12107,7 @@ namespace NCMapper.Runtime
                         TypeName = "System.DateTime",
                         TypeRef = typeof(System.DateTime),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr49,
+                        MapFromAttribute = __mfAttr53,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -11527,7 +12130,7 @@ namespace NCMapper.Runtime
                         TypeName = "NCMapper.Samples.Models.Dtos.DemoOrderDetailDto?",
                         TypeRef = typeof(NCMapper.Samples.Models.Dtos.DemoOrderDetailDto),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr49,
+                        MapFromAttribute = __mfAttr53,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -11546,11 +12149,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.DemoOrder, NCMapper.Samples.Models.Dtos.DemoOrderDto>.Metadata = __meta49;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta49);
-            // pair 50: NCMapper.Samples.Models.Entities.DemoOrder -> NCMapper.Samples.Models.Dtos.DemoOrderMaskDto (MapFrom channel)
-            var __mfAttr50 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.DemoOrder));
-            var __meta50 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.DemoOrder, NCMapper.Samples.Models.Dtos.DemoOrderDto>.Metadata = __meta53;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta53);
+            // pair 54: NCMapper.Samples.Models.Entities.DemoOrder -> NCMapper.Samples.Models.Dtos.DemoOrderMaskDto (MapFrom channel)
+            var __mfAttr54 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.DemoOrder));
+            var __meta54 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Models.Entities.DemoOrder),
                 TargetType = typeof(NCMapper.Samples.Models.Dtos.DemoOrderMaskDto),
@@ -11571,7 +12174,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr50,
+                                MapFromAttribute = __mfAttr54,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -11611,7 +12214,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr50,
+                                MapFromAttribute = __mfAttr54,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -11651,7 +12254,7 @@ namespace NCMapper.Runtime
                                 TypeName = "System.DateTime",
                                 TypeRef = typeof(System.DateTime),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr50,
+                                MapFromAttribute = __mfAttr54,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -11691,7 +12294,7 @@ namespace NCMapper.Runtime
                                 TypeName = "NCMapper.Samples.Models.Dtos.DemoOrderDetailMaskDto?",
                                 TypeRef = typeof(NCMapper.Samples.Models.Dtos.DemoOrderDetailMaskDto),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr50,
+                                MapFromAttribute = __mfAttr54,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -11731,7 +12334,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr50,
+                        MapFromAttribute = __mfAttr54,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -11754,7 +12357,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr50,
+                        MapFromAttribute = __mfAttr54,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -11777,7 +12380,7 @@ namespace NCMapper.Runtime
                         TypeName = "System.DateTime",
                         TypeRef = typeof(System.DateTime),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr50,
+                        MapFromAttribute = __mfAttr54,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -11800,7 +12403,7 @@ namespace NCMapper.Runtime
                         TypeName = "NCMapper.Samples.Models.Dtos.DemoOrderDetailMaskDto?",
                         TypeRef = typeof(NCMapper.Samples.Models.Dtos.DemoOrderDetailMaskDto),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr50,
+                        MapFromAttribute = __mfAttr54,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -11819,11 +12422,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.DemoOrder, NCMapper.Samples.Models.Dtos.DemoOrderMaskDto>.Metadata = __meta50;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta50);
-            // pair 51: NCMapper.Samples.Models.Entities.DemoOrder -> NCMapper.Samples.Models.Dtos.DemoOrderNullableDto (MapFrom channel)
-            var __mfAttr51 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.DemoOrder));
-            var __meta51 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.DemoOrder, NCMapper.Samples.Models.Dtos.DemoOrderMaskDto>.Metadata = __meta54;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta54);
+            // pair 55: NCMapper.Samples.Models.Entities.DemoOrder -> NCMapper.Samples.Models.Dtos.DemoOrderNullableDto (MapFrom channel)
+            var __mfAttr55 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.DemoOrder));
+            var __meta55 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Models.Entities.DemoOrder),
                 TargetType = typeof(NCMapper.Samples.Models.Dtos.DemoOrderNullableDto),
@@ -11844,7 +12447,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr51,
+                                MapFromAttribute = __mfAttr55,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -11884,7 +12487,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr51,
+                                MapFromAttribute = __mfAttr55,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -11924,7 +12527,7 @@ namespace NCMapper.Runtime
                                 TypeName = "NCMapper.Samples.Models.Dtos.DemoOrderDetailNullableDto?",
                                 TypeRef = typeof(NCMapper.Samples.Models.Dtos.DemoOrderDetailNullableDto),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr51,
+                                MapFromAttribute = __mfAttr55,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -11964,7 +12567,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr51,
+                        MapFromAttribute = __mfAttr55,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -11987,7 +12590,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr51,
+                        MapFromAttribute = __mfAttr55,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -12010,7 +12613,7 @@ namespace NCMapper.Runtime
                         TypeName = "NCMapper.Samples.Models.Dtos.DemoOrderDetailNullableDto?",
                         TypeRef = typeof(NCMapper.Samples.Models.Dtos.DemoOrderDetailNullableDto),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr51,
+                        MapFromAttribute = __mfAttr55,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -12029,11 +12632,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.DemoOrder, NCMapper.Samples.Models.Dtos.DemoOrderNullableDto>.Metadata = __meta51;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta51);
-            // pair 52: NCMapper.Samples.Models.Entities.DemoOrder -> NCMapper.Samples.Orm.DemoOrderFlatNoIncludeDto (MapFrom channel)
-            var __mfAttr52 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.DemoOrder));
-            var __meta52 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.DemoOrder, NCMapper.Samples.Models.Dtos.DemoOrderNullableDto>.Metadata = __meta55;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta55);
+            // pair 56: NCMapper.Samples.Models.Entities.DemoOrder -> NCMapper.Samples.Orm.DemoOrderFlatNoIncludeDto (MapFrom channel)
+            var __mfAttr56 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.DemoOrder));
+            var __meta56 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Models.Entities.DemoOrder),
                 TargetType = typeof(NCMapper.Samples.Orm.DemoOrderFlatNoIncludeDto),
@@ -12054,7 +12657,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr52,
+                                MapFromAttribute = __mfAttr56,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -12094,7 +12697,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr52,
+                                MapFromAttribute = __mfAttr56,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -12134,7 +12737,7 @@ namespace NCMapper.Runtime
                                 TypeName = "NCMapper.Samples.Models.Dtos.DemoOrderDetailDto?",
                                 TypeRef = typeof(NCMapper.Samples.Models.Dtos.DemoOrderDetailDto),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr52,
+                                MapFromAttribute = __mfAttr56,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -12175,7 +12778,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr52,
+                        MapFromAttribute = __mfAttr56,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -12198,7 +12801,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr52,
+                        MapFromAttribute = __mfAttr56,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -12221,7 +12824,7 @@ namespace NCMapper.Runtime
                         TypeName = "NCMapper.Samples.Models.Dtos.DemoOrderDetailDto?",
                         TypeRef = typeof(NCMapper.Samples.Models.Dtos.DemoOrderDetailDto),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr52,
+                        MapFromAttribute = __mfAttr56,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -12240,11 +12843,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.DemoOrder, NCMapper.Samples.Orm.DemoOrderFlatNoIncludeDto>.Metadata = __meta52;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta52);
-            // pair 53: NCMapper.Samples.Models.Entities.DemoOrderDetail -> NCMapper.Samples.Models.Dtos.DemoOrderDetailDto (MapFrom channel)
-            var __mfAttr53 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.DemoOrderDetail));
-            var __meta53 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.DemoOrder, NCMapper.Samples.Orm.DemoOrderFlatNoIncludeDto>.Metadata = __meta56;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta56);
+            // pair 57: NCMapper.Samples.Models.Entities.DemoOrderDetail -> NCMapper.Samples.Models.Dtos.DemoOrderDetailDto (MapFrom channel)
+            var __mfAttr57 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.DemoOrderDetail));
+            var __meta57 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Models.Entities.DemoOrderDetail),
                 TargetType = typeof(NCMapper.Samples.Models.Dtos.DemoOrderDetailDto),
@@ -12265,7 +12868,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr53,
+                                MapFromAttribute = __mfAttr57,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -12305,7 +12908,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr53,
+                                MapFromAttribute = __mfAttr57,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -12345,7 +12948,7 @@ namespace NCMapper.Runtime
                                 TypeName = "decimal",
                                 TypeRef = typeof(decimal),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr53,
+                                MapFromAttribute = __mfAttr57,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -12385,7 +12988,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string?",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr53,
+                                MapFromAttribute = __mfAttr57,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -12484,7 +13087,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr53,
+                        MapFromAttribute = __mfAttr57,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -12507,7 +13110,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr53,
+                        MapFromAttribute = __mfAttr57,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -12530,7 +13133,7 @@ namespace NCMapper.Runtime
                         TypeName = "decimal",
                         TypeRef = typeof(decimal),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr53,
+                        MapFromAttribute = __mfAttr57,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -12553,7 +13156,7 @@ namespace NCMapper.Runtime
                         TypeName = "string?",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr53,
+                        MapFromAttribute = __mfAttr57,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -12576,7 +13179,7 @@ namespace NCMapper.Runtime
                         TypeName = "string?",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr53,
+                        MapFromAttribute = __mfAttr57,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -12599,7 +13202,7 @@ namespace NCMapper.Runtime
                         TypeName = "string?",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr53,
+                        MapFromAttribute = __mfAttr57,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -12622,7 +13225,7 @@ namespace NCMapper.Runtime
                         TypeName = "string?",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr53,
+                        MapFromAttribute = __mfAttr57,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -12645,7 +13248,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr53,
+                        MapFromAttribute = __mfAttr57,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -12664,11 +13267,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.DemoOrderDetail, NCMapper.Samples.Models.Dtos.DemoOrderDetailDto>.Metadata = __meta53;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta53);
-            // pair 54: NCMapper.Samples.Models.Entities.DemoOrderDetail -> NCMapper.Samples.Models.Dtos.DemoOrderDetailMaskDto (MapFrom channel)
-            var __mfAttr54 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.DemoOrderDetail));
-            var __meta54 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.DemoOrderDetail, NCMapper.Samples.Models.Dtos.DemoOrderDetailDto>.Metadata = __meta57;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta57);
+            // pair 58: NCMapper.Samples.Models.Entities.DemoOrderDetail -> NCMapper.Samples.Models.Dtos.DemoOrderDetailMaskDto (MapFrom channel)
+            var __mfAttr58 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.DemoOrderDetail));
+            var __meta58 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Models.Entities.DemoOrderDetail),
                 TargetType = typeof(NCMapper.Samples.Models.Dtos.DemoOrderDetailMaskDto),
@@ -12689,7 +13292,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr54,
+                                MapFromAttribute = __mfAttr58,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -12729,7 +13332,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr54,
+                                MapFromAttribute = __mfAttr58,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -12769,7 +13372,7 @@ namespace NCMapper.Runtime
                                 TypeName = "decimal",
                                 TypeRef = typeof(decimal),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr54,
+                                MapFromAttribute = __mfAttr58,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -12809,7 +13412,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string?",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr54,
+                                MapFromAttribute = __mfAttr58,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -12908,7 +13511,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr54,
+                        MapFromAttribute = __mfAttr58,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -12931,7 +13534,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr54,
+                        MapFromAttribute = __mfAttr58,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -12954,7 +13557,7 @@ namespace NCMapper.Runtime
                         TypeName = "decimal",
                         TypeRef = typeof(decimal),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr54,
+                        MapFromAttribute = __mfAttr58,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -12977,7 +13580,7 @@ namespace NCMapper.Runtime
                         TypeName = "string?",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr54,
+                        MapFromAttribute = __mfAttr58,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -13000,7 +13603,7 @@ namespace NCMapper.Runtime
                         TypeName = "string?",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr54,
+                        MapFromAttribute = __mfAttr58,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -13023,7 +13626,7 @@ namespace NCMapper.Runtime
                         TypeName = "string?",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr54,
+                        MapFromAttribute = __mfAttr58,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -13046,7 +13649,7 @@ namespace NCMapper.Runtime
                         TypeName = "string?",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr54,
+                        MapFromAttribute = __mfAttr58,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -13069,7 +13672,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr54,
+                        MapFromAttribute = __mfAttr58,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -13088,11 +13691,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.DemoOrderDetail, NCMapper.Samples.Models.Dtos.DemoOrderDetailMaskDto>.Metadata = __meta54;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta54);
-            // pair 55: NCMapper.Samples.Models.Entities.DemoOrderDetail -> NCMapper.Samples.Models.Dtos.DemoOrderDetailNullableDto (MapFrom channel)
-            var __mfAttr55 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.DemoOrderDetail));
-            var __meta55 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.DemoOrderDetail, NCMapper.Samples.Models.Dtos.DemoOrderDetailMaskDto>.Metadata = __meta58;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta58);
+            // pair 59: NCMapper.Samples.Models.Entities.DemoOrderDetail -> NCMapper.Samples.Models.Dtos.DemoOrderDetailNullableDto (MapFrom channel)
+            var __mfAttr59 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.DemoOrderDetail));
+            var __meta59 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Models.Entities.DemoOrderDetail),
                 TargetType = typeof(NCMapper.Samples.Models.Dtos.DemoOrderDetailNullableDto),
@@ -13113,7 +13716,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr55,
+                                MapFromAttribute = __mfAttr59,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -13153,7 +13756,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string?",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr55,
+                                MapFromAttribute = __mfAttr59,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -13210,7 +13813,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr55,
+                        MapFromAttribute = __mfAttr59,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -13233,7 +13836,7 @@ namespace NCMapper.Runtime
                         TypeName = "string?",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr55,
+                        MapFromAttribute = __mfAttr59,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -13256,7 +13859,7 @@ namespace NCMapper.Runtime
                         TypeName = "int?",
                         TypeRef = typeof(int?),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr55,
+                        MapFromAttribute = __mfAttr59,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -13275,11 +13878,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.DemoOrderDetail, NCMapper.Samples.Models.Dtos.DemoOrderDetailNullableDto>.Metadata = __meta55;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta55);
-            // pair 56: NCMapper.Samples.Models.Entities.ImCategory -> NCMapper.Samples.Models.Dtos.ImCategoryDto (MapFrom channel)
-            var __mfAttr56 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.ImCategory));
-            var __meta56 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.DemoOrderDetail, NCMapper.Samples.Models.Dtos.DemoOrderDetailNullableDto>.Metadata = __meta59;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta59);
+            // pair 60: NCMapper.Samples.Models.Entities.ImCategory -> NCMapper.Samples.Models.Dtos.ImCategoryDto (MapFrom channel)
+            var __mfAttr60 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.ImCategory));
+            var __meta60 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Models.Entities.ImCategory),
                 TargetType = typeof(NCMapper.Samples.Models.Dtos.ImCategoryDto),
@@ -13300,7 +13903,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr56,
+                                MapFromAttribute = __mfAttr60,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -13340,7 +13943,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr56,
+                                MapFromAttribute = __mfAttr60,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -13380,7 +13983,7 @@ namespace NCMapper.Runtime
                                 TypeName = "System.Collections.Generic.List<NCMapper.Samples.Models.Dtos.ImItemDto>",
                                 TypeRef = typeof(System.Collections.Generic.List<NCMapper.Samples.Models.Dtos.ImItemDto>),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr56,
+                                MapFromAttribute = __mfAttr60,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -13420,7 +14023,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr56,
+                        MapFromAttribute = __mfAttr60,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -13443,7 +14046,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr56,
+                        MapFromAttribute = __mfAttr60,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -13466,7 +14069,7 @@ namespace NCMapper.Runtime
                         TypeName = "System.Collections.Generic.List<NCMapper.Samples.Models.Dtos.ImItemDto>",
                         TypeRef = typeof(System.Collections.Generic.List<NCMapper.Samples.Models.Dtos.ImItemDto>),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr56,
+                        MapFromAttribute = __mfAttr60,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -13485,11 +14088,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.ImCategory, NCMapper.Samples.Models.Dtos.ImCategoryDto>.Metadata = __meta56;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta56);
-            // pair 57: NCMapper.Samples.Models.Entities.ImItem -> NCMapper.Samples.Models.Dtos.ImItemDto (MapFrom channel)
-            var __mfAttr57 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.ImItem));
-            var __meta57 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.ImCategory, NCMapper.Samples.Models.Dtos.ImCategoryDto>.Metadata = __meta60;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta60);
+            // pair 61: NCMapper.Samples.Models.Entities.ImItem -> NCMapper.Samples.Models.Dtos.ImItemDto (MapFrom channel)
+            var __mfAttr61 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.ImItem));
+            var __meta61 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Models.Entities.ImItem),
                 TargetType = typeof(NCMapper.Samples.Models.Dtos.ImItemDto),
@@ -13510,7 +14113,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr57,
+                                MapFromAttribute = __mfAttr61,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -13550,7 +14153,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr57,
+                                MapFromAttribute = __mfAttr61,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -13590,7 +14193,7 @@ namespace NCMapper.Runtime
                                 TypeName = "decimal",
                                 TypeRef = typeof(decimal),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr57,
+                                MapFromAttribute = __mfAttr61,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -13630,7 +14233,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr57,
+                        MapFromAttribute = __mfAttr61,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -13653,7 +14256,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr57,
+                        MapFromAttribute = __mfAttr61,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -13676,7 +14279,7 @@ namespace NCMapper.Runtime
                         TypeName = "decimal",
                         TypeRef = typeof(decimal),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr57,
+                        MapFromAttribute = __mfAttr61,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -13695,11 +14298,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.ImItem, NCMapper.Samples.Models.Dtos.ImItemDto>.Metadata = __meta57;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta57);
-            // pair 58: NCMapper.Samples.Models.Entities.OrderEntity -> NCMapper.Samples.Compose.F8ReportDto (MapFrom channel)
-            var __mfAttr58 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.OrderEntity));
-            var __meta58 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.ImItem, NCMapper.Samples.Models.Dtos.ImItemDto>.Metadata = __meta61;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta61);
+            // pair 62: NCMapper.Samples.Models.Entities.OrderEntity -> NCMapper.Samples.Compose.F8ReportDto (MapFrom channel)
+            var __mfAttr62 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.OrderEntity));
+            var __meta62 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Models.Entities.OrderEntity),
                 TargetType = typeof(NCMapper.Samples.Compose.F8ReportDto),
@@ -13720,7 +14323,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr58,
+                                MapFromAttribute = __mfAttr62,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -13777,7 +14380,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr58,
+                        MapFromAttribute = __mfAttr62,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -13800,7 +14403,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr58,
+                        MapFromAttribute = __mfAttr62,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -13819,11 +14422,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.OrderEntity, NCMapper.Samples.Compose.F8ReportDto>.Metadata = __meta58;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta58);
-            // pair 59: NCMapper.Samples.Models.Entities.OrderEntity -> NCMapper.Samples.Models.Dtos.OrderDetailDto (MapFrom channel)
-            var __mfAttr59 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.OrderEntity));
-            var __meta59 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.OrderEntity, NCMapper.Samples.Compose.F8ReportDto>.Metadata = __meta62;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta62);
+            // pair 63: NCMapper.Samples.Models.Entities.OrderEntity -> NCMapper.Samples.Models.Dtos.OrderDetailDto (MapFrom channel)
+            var __mfAttr63 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.OrderEntity));
+            var __meta63 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Models.Entities.OrderEntity),
                 TargetType = typeof(NCMapper.Samples.Models.Dtos.OrderDetailDto),
@@ -13844,7 +14447,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr59,
+                                MapFromAttribute = __mfAttr63,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -13884,7 +14487,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr59,
+                                MapFromAttribute = __mfAttr63,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -13924,7 +14527,7 @@ namespace NCMapper.Runtime
                                 TypeName = "decimal",
                                 TypeRef = typeof(decimal),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr59,
+                                MapFromAttribute = __mfAttr63,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -13964,7 +14567,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr59,
+                                MapFromAttribute = __mfAttr63,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -14049,7 +14652,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr59,
+                        MapFromAttribute = __mfAttr63,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -14072,7 +14675,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr59,
+                        MapFromAttribute = __mfAttr63,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -14095,7 +14698,7 @@ namespace NCMapper.Runtime
                         TypeName = "decimal",
                         TypeRef = typeof(decimal),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr59,
+                        MapFromAttribute = __mfAttr63,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -14118,7 +14721,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr59,
+                        MapFromAttribute = __mfAttr63,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -14141,7 +14744,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr59,
+                        MapFromAttribute = __mfAttr63,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -14164,7 +14767,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr59,
+                        MapFromAttribute = __mfAttr63,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -14187,7 +14790,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr59,
+                        MapFromAttribute = __mfAttr63,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -14206,11 +14809,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.OrderEntity, NCMapper.Samples.Models.Dtos.OrderDetailDto>.Metadata = __meta59;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta59);
-            // pair 60: NCMapper.Samples.Models.Entities.OrderEntity -> NCMapper.Samples.Models.Dtos.ReportDto (MapFrom channel)
-            var __mfAttr60 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.OrderEntity));
-            var __meta60 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.OrderEntity, NCMapper.Samples.Models.Dtos.OrderDetailDto>.Metadata = __meta63;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta63);
+            // pair 64: NCMapper.Samples.Models.Entities.OrderEntity -> NCMapper.Samples.Models.Dtos.ReportDto (MapFrom channel)
+            var __mfAttr64 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.OrderEntity));
+            var __meta64 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Models.Entities.OrderEntity),
                 TargetType = typeof(NCMapper.Samples.Models.Dtos.ReportDto),
@@ -14231,7 +14834,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr60,
+                                MapFromAttribute = __mfAttr64,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -14271,7 +14874,7 @@ namespace NCMapper.Runtime
                                 TypeName = "decimal",
                                 TypeRef = typeof(decimal),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr60,
+                                MapFromAttribute = __mfAttr64,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -14370,7 +14973,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr60,
+                        MapFromAttribute = __mfAttr64,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -14393,7 +14996,7 @@ namespace NCMapper.Runtime
                         TypeName = "decimal",
                         TypeRef = typeof(decimal),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr60,
+                        MapFromAttribute = __mfAttr64,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -14416,7 +15019,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr60,
+                        MapFromAttribute = __mfAttr64,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -14439,7 +15042,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr60,
+                        MapFromAttribute = __mfAttr64,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -14462,7 +15065,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr60,
+                        MapFromAttribute = __mfAttr64,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -14485,7 +15088,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr60,
+                        MapFromAttribute = __mfAttr64,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -14504,11 +15107,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.OrderEntity, NCMapper.Samples.Models.Dtos.ReportDto>.Metadata = __meta60;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta60);
-            // pair 61: NCMapper.Samples.Models.Entities.ProductEntity -> NCMapper.Samples.Models.Dtos.ProductDto (MapFrom channel)
-            var __mfAttr61 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.ProductEntity));
-            var __meta61 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.OrderEntity, NCMapper.Samples.Models.Dtos.ReportDto>.Metadata = __meta64;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta64);
+            // pair 65: NCMapper.Samples.Models.Entities.ProductEntity -> NCMapper.Samples.Models.Dtos.ProductDto (MapFrom channel)
+            var __mfAttr65 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.ProductEntity));
+            var __meta65 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Models.Entities.ProductEntity),
                 TargetType = typeof(NCMapper.Samples.Models.Dtos.ProductDto),
@@ -14529,7 +15132,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr61,
+                                MapFromAttribute = __mfAttr65,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -14569,7 +15172,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr61,
+                                MapFromAttribute = __mfAttr65,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -14609,7 +15212,7 @@ namespace NCMapper.Runtime
                                 TypeName = "double",
                                 TypeRef = typeof(double),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr61,
+                                MapFromAttribute = __mfAttr65,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -14649,7 +15252,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr61,
+                                MapFromAttribute = __mfAttr65,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -14689,7 +15292,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr61,
+                                MapFromAttribute = __mfAttr65,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -14729,7 +15332,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr61,
+                        MapFromAttribute = __mfAttr65,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -14752,7 +15355,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr61,
+                        MapFromAttribute = __mfAttr65,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -14775,7 +15378,7 @@ namespace NCMapper.Runtime
                         TypeName = "double",
                         TypeRef = typeof(double),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr61,
+                        MapFromAttribute = __mfAttr65,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -14798,7 +15401,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr61,
+                        MapFromAttribute = __mfAttr65,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -14821,7 +15424,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr61,
+                        MapFromAttribute = __mfAttr65,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -14840,11 +15443,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.ProductEntity, NCMapper.Samples.Models.Dtos.ProductDto>.Metadata = __meta61;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta61);
-            // pair 62: NCMapper.Samples.Models.Entities.UserEntity -> NCMapper.Samples.Declarative.UserDotPathDto (MapFrom channel)
-            var __mfAttr62 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.UserEntity));
-            var __meta62 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.ProductEntity, NCMapper.Samples.Models.Dtos.ProductDto>.Metadata = __meta65;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta65);
+            // pair 66: NCMapper.Samples.Models.Entities.UserEntity -> NCMapper.Samples.Declarative.UserDotPathDto (MapFrom channel)
+            var __mfAttr66 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.UserEntity));
+            var __meta66 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Models.Entities.UserEntity),
                 TargetType = typeof(NCMapper.Samples.Declarative.UserDotPathDto),
@@ -14865,7 +15468,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string?",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr62,
+                                MapFromAttribute = __mfAttr66,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -14905,7 +15508,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string?",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr62,
+                                MapFromAttribute = __mfAttr66,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -14945,7 +15548,7 @@ namespace NCMapper.Runtime
                         TypeName = "string?",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr62,
+                        MapFromAttribute = __mfAttr66,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -14968,7 +15571,7 @@ namespace NCMapper.Runtime
                         TypeName = "string?",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr62,
+                        MapFromAttribute = __mfAttr66,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -14987,11 +15590,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.UserEntity, NCMapper.Samples.Declarative.UserDotPathDto>.Metadata = __meta62;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta62);
-            // pair 63: NCMapper.Samples.Models.Entities.UserEntity -> NCMapper.Samples.Infrastructure.BadDto (MapFrom channel)
-            var __mfAttr63 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.UserEntity));
-            var __meta63 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.UserEntity, NCMapper.Samples.Declarative.UserDotPathDto>.Metadata = __meta66;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta66);
+            // pair 67: NCMapper.Samples.Models.Entities.UserEntity -> NCMapper.Samples.Infrastructure.BadDto (MapFrom channel)
+            var __mfAttr67 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.UserEntity));
+            var __meta67 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Models.Entities.UserEntity),
                 TargetType = typeof(NCMapper.Samples.Infrastructure.BadDto),
@@ -15012,7 +15615,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr63,
+                                MapFromAttribute = __mfAttr67,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -15052,7 +15655,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr63,
+                        MapFromAttribute = __mfAttr67,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -15071,11 +15674,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.UserEntity, NCMapper.Samples.Infrastructure.BadDto>.Metadata = __meta63;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta63);
-            // pair 64: NCMapper.Samples.Models.Entities.UserEntity -> NCMapper.Samples.Models.Dtos.UserDetailDto (MapFrom channel)
-            var __mfAttr64 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.UserEntity));
-            var __meta64 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.UserEntity, NCMapper.Samples.Infrastructure.BadDto>.Metadata = __meta67;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta67);
+            // pair 68: NCMapper.Samples.Models.Entities.UserEntity -> NCMapper.Samples.Models.Dtos.UserDetailDto (MapFrom channel)
+            var __mfAttr68 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.UserEntity));
+            var __meta68 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Models.Entities.UserEntity),
                 TargetType = typeof(NCMapper.Samples.Models.Dtos.UserDetailDto),
@@ -15096,7 +15699,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr64,
+                                MapFromAttribute = __mfAttr68,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -15136,7 +15739,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr64,
+                                MapFromAttribute = __mfAttr68,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -15176,7 +15779,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr64,
+                                MapFromAttribute = __mfAttr68,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -15216,7 +15819,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr64,
+                                MapFromAttribute = __mfAttr68,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -15256,7 +15859,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr64,
+                                MapFromAttribute = __mfAttr68,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -15296,7 +15899,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr64,
+                                MapFromAttribute = __mfAttr68,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -15336,7 +15939,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr64,
+                                MapFromAttribute = __mfAttr68,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -15376,7 +15979,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr64,
+                                MapFromAttribute = __mfAttr68,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -15416,7 +16019,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr64,
+                                MapFromAttribute = __mfAttr68,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -15456,7 +16059,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr64,
+                        MapFromAttribute = __mfAttr68,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -15479,7 +16082,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr64,
+                        MapFromAttribute = __mfAttr68,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -15502,7 +16105,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr64,
+                        MapFromAttribute = __mfAttr68,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -15525,7 +16128,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr64,
+                        MapFromAttribute = __mfAttr68,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -15548,7 +16151,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr64,
+                        MapFromAttribute = __mfAttr68,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -15571,7 +16174,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr64,
+                        MapFromAttribute = __mfAttr68,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -15594,7 +16197,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr64,
+                        MapFromAttribute = __mfAttr68,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -15617,7 +16220,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr64,
+                        MapFromAttribute = __mfAttr68,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -15640,7 +16243,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr64,
+                        MapFromAttribute = __mfAttr68,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -15659,11 +16262,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.UserEntity, NCMapper.Samples.Models.Dtos.UserDetailDto>.Metadata = __meta64;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta64);
-            // pair 65: NCMapper.Samples.Models.Entities.UserEntity -> NCMapper.Samples.Models.Dtos.UserDto (MapFrom channel)
-            var __mfAttr65 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.UserEntity));
-            var __meta65 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.UserEntity, NCMapper.Samples.Models.Dtos.UserDetailDto>.Metadata = __meta68;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta68);
+            // pair 69: NCMapper.Samples.Models.Entities.UserEntity -> NCMapper.Samples.Models.Dtos.UserDto (MapFrom channel)
+            var __mfAttr69 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Models.Entities.UserEntity));
+            var __meta69 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Models.Entities.UserEntity),
                 TargetType = typeof(NCMapper.Samples.Models.Dtos.UserDto),
@@ -15684,7 +16287,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr65,
+                                MapFromAttribute = __mfAttr69,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -15724,7 +16327,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr65,
+                                MapFromAttribute = __mfAttr69,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -15764,7 +16367,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr65,
+                                MapFromAttribute = __mfAttr69,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -15804,7 +16407,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr65,
+                                MapFromAttribute = __mfAttr69,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -15844,7 +16447,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr65,
+                        MapFromAttribute = __mfAttr69,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -15867,7 +16470,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr65,
+                        MapFromAttribute = __mfAttr69,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -15890,7 +16493,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr65,
+                        MapFromAttribute = __mfAttr69,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -15913,7 +16516,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr65,
+                        MapFromAttribute = __mfAttr69,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -15932,11 +16535,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.UserEntity, NCMapper.Samples.Models.Dtos.UserDto>.Metadata = __meta65;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta65);
-            // pair 66: NCMapper.Samples.Orm.Blog -> NCMapper.Samples.Orm.BlogDto (MapFrom channel)
-            var __mfAttr66 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Orm.Blog));
-            var __meta66 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Models.Entities.UserEntity, NCMapper.Samples.Models.Dtos.UserDto>.Metadata = __meta69;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta69);
+            // pair 70: NCMapper.Samples.Orm.Blog -> NCMapper.Samples.Orm.BlogDto (MapFrom channel)
+            var __mfAttr70 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Orm.Blog));
+            var __meta70 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Orm.Blog),
                 TargetType = typeof(NCMapper.Samples.Orm.BlogDto),
@@ -15957,7 +16560,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr66,
+                                MapFromAttribute = __mfAttr70,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -15997,7 +16600,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr66,
+                                MapFromAttribute = __mfAttr70,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -16037,7 +16640,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string?",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr66,
+                                MapFromAttribute = __mfAttr70,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -16078,7 +16681,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr66,
+                        MapFromAttribute = __mfAttr70,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -16101,7 +16704,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr66,
+                        MapFromAttribute = __mfAttr70,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -16124,7 +16727,7 @@ namespace NCMapper.Runtime
                         TypeName = "string?",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr66,
+                        MapFromAttribute = __mfAttr70,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -16143,11 +16746,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Orm.Blog, NCMapper.Samples.Orm.BlogDto>.Metadata = __meta66;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta66);
-            // pair 67: NCMapper.Samples.Orm.CatalogEntity -> NCMapper.Samples.Orm.CatalogDto (MapFrom channel)
-            var __mfAttr67 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Orm.CatalogEntity));
-            var __meta67 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Orm.Blog, NCMapper.Samples.Orm.BlogDto>.Metadata = __meta70;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta70);
+            // pair 71: NCMapper.Samples.Orm.CatalogEntity -> NCMapper.Samples.Orm.CatalogDto (MapFrom channel)
+            var __mfAttr71 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Orm.CatalogEntity));
+            var __meta71 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Orm.CatalogEntity),
                 TargetType = typeof(NCMapper.Samples.Orm.CatalogDto),
@@ -16168,7 +16771,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr67,
+                                MapFromAttribute = __mfAttr71,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -16208,7 +16811,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr67,
+                                MapFromAttribute = __mfAttr71,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -16248,7 +16851,7 @@ namespace NCMapper.Runtime
                                 TypeName = "System.Collections.Generic.List<NCMapper.Samples.Orm.CatalogProductDto>",
                                 TypeRef = typeof(System.Collections.Generic.List<NCMapper.Samples.Orm.CatalogProductDto>),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr67,
+                                MapFromAttribute = __mfAttr71,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -16288,7 +16891,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr67,
+                        MapFromAttribute = __mfAttr71,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -16311,7 +16914,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr67,
+                        MapFromAttribute = __mfAttr71,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -16334,7 +16937,7 @@ namespace NCMapper.Runtime
                         TypeName = "System.Collections.Generic.List<NCMapper.Samples.Orm.CatalogProductDto>",
                         TypeRef = typeof(System.Collections.Generic.List<NCMapper.Samples.Orm.CatalogProductDto>),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr67,
+                        MapFromAttribute = __mfAttr71,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -16353,10 +16956,10 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Orm.CatalogEntity, NCMapper.Samples.Orm.CatalogDto>.Metadata = __meta67;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta67);
-            // pair 68: NCMapper.Samples.Orm.CatalogEntity -> NCMapper.Samples.Orm.CatalogFluentDto (Fluent channel)
-            var __meta68 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Orm.CatalogEntity, NCMapper.Samples.Orm.CatalogDto>.Metadata = __meta71;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta71);
+            // pair 72: NCMapper.Samples.Orm.CatalogEntity -> NCMapper.Samples.Orm.CatalogFluentDto (Fluent channel)
+            var __meta72 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Orm.CatalogEntity),
                 TargetType = typeof(NCMapper.Samples.Orm.CatalogFluentDto),
@@ -16499,11 +17102,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Orm.CatalogEntity, NCMapper.Samples.Orm.CatalogFluentDto>.Metadata = __meta68;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta68);
-            // pair 69: NCMapper.Samples.Orm.CatalogProductEntity -> NCMapper.Samples.Orm.CatalogProductDto (MapFrom channel)
-            var __mfAttr69 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Orm.CatalogProductEntity));
-            var __meta69 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Orm.CatalogEntity, NCMapper.Samples.Orm.CatalogFluentDto>.Metadata = __meta72;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta72);
+            // pair 73: NCMapper.Samples.Orm.CatalogProductEntity -> NCMapper.Samples.Orm.CatalogProductDto (MapFrom channel)
+            var __mfAttr73 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Orm.CatalogProductEntity));
+            var __meta73 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Orm.CatalogProductEntity),
                 TargetType = typeof(NCMapper.Samples.Orm.CatalogProductDto),
@@ -16524,7 +17127,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr69,
+                                MapFromAttribute = __mfAttr73,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -16564,7 +17167,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr69,
+                                MapFromAttribute = __mfAttr73,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -16604,7 +17207,7 @@ namespace NCMapper.Runtime
                                 TypeName = "decimal",
                                 TypeRef = typeof(decimal),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr69,
+                                MapFromAttribute = __mfAttr73,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -16644,7 +17247,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr69,
+                        MapFromAttribute = __mfAttr73,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -16667,7 +17270,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr69,
+                        MapFromAttribute = __mfAttr73,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -16690,7 +17293,7 @@ namespace NCMapper.Runtime
                         TypeName = "decimal",
                         TypeRef = typeof(decimal),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr69,
+                        MapFromAttribute = __mfAttr73,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -16709,11 +17312,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Orm.CatalogProductEntity, NCMapper.Samples.Orm.CatalogProductDto>.Metadata = __meta69;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta69);
-            // pair 70: NCMapper.Samples.Orm.CatalogProductEntity -> NCMapper.Samples.Orm.ProductCatalogDto (MapFrom channel)
-            var __mfAttr70 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Orm.CatalogProductEntity));
-            var __meta70 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Orm.CatalogProductEntity, NCMapper.Samples.Orm.CatalogProductDto>.Metadata = __meta73;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta73);
+            // pair 74: NCMapper.Samples.Orm.CatalogProductEntity -> NCMapper.Samples.Orm.ProductCatalogDto (MapFrom channel)
+            var __mfAttr74 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Orm.CatalogProductEntity));
+            var __meta74 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Orm.CatalogProductEntity),
                 TargetType = typeof(NCMapper.Samples.Orm.ProductCatalogDto),
@@ -16734,7 +17337,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr70,
+                                MapFromAttribute = __mfAttr74,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -16774,7 +17377,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr70,
+                                MapFromAttribute = __mfAttr74,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -16814,7 +17417,7 @@ namespace NCMapper.Runtime
                                 TypeName = "decimal",
                                 TypeRef = typeof(decimal),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr70,
+                                MapFromAttribute = __mfAttr74,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -16871,7 +17474,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr70,
+                        MapFromAttribute = __mfAttr74,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -16894,7 +17497,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr70,
+                        MapFromAttribute = __mfAttr74,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -16917,7 +17520,7 @@ namespace NCMapper.Runtime
                         TypeName = "decimal",
                         TypeRef = typeof(decimal),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr70,
+                        MapFromAttribute = __mfAttr74,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -16940,7 +17543,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr70,
+                        MapFromAttribute = __mfAttr74,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -16959,11 +17562,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Orm.CatalogProductEntity, NCMapper.Samples.Orm.ProductCatalogDto>.Metadata = __meta70;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta70);
-            // pair 71: NCMapper.Samples.Orm.CategoryEntity -> NCMapper.Samples.Orm.CategoryDto (MapFrom channel)
-            var __mfAttr71 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Orm.CategoryEntity));
-            var __meta71 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Orm.CatalogProductEntity, NCMapper.Samples.Orm.ProductCatalogDto>.Metadata = __meta74;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta74);
+            // pair 75: NCMapper.Samples.Orm.CategoryEntity -> NCMapper.Samples.Orm.CategoryDto (MapFrom channel)
+            var __mfAttr75 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Orm.CategoryEntity));
+            var __meta75 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Orm.CategoryEntity),
                 TargetType = typeof(NCMapper.Samples.Orm.CategoryDto),
@@ -16984,7 +17587,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr71,
+                                MapFromAttribute = __mfAttr75,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -17024,7 +17627,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int?",
                                 TypeRef = typeof(int?),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr71,
+                                MapFromAttribute = __mfAttr75,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -17064,7 +17667,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr71,
+                                MapFromAttribute = __mfAttr75,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -17104,7 +17707,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr71,
+                        MapFromAttribute = __mfAttr75,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -17127,7 +17730,7 @@ namespace NCMapper.Runtime
                         TypeName = "int?",
                         TypeRef = typeof(int?),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr71,
+                        MapFromAttribute = __mfAttr75,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -17150,7 +17753,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr71,
+                        MapFromAttribute = __mfAttr75,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -17173,7 +17776,7 @@ namespace NCMapper.Runtime
                         TypeName = "System.Collections.Generic.List<NCMapper.Samples.Orm.CategoryDto>",
                         TypeRef = typeof(System.Collections.Generic.List<NCMapper.Samples.Orm.CategoryDto>),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr71,
+                        MapFromAttribute = __mfAttr75,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -17192,10 +17795,10 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Orm.CategoryEntity, NCMapper.Samples.Orm.CategoryDto>.Metadata = __meta71;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta71);
-            // pair 72: NCMapper.Samples.Orm.FxMaskEntity -> NCMapper.Samples.Orm.FxMaskDto (Fluent channel)
-            var __meta72 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Orm.CategoryEntity, NCMapper.Samples.Orm.CategoryDto>.Metadata = __meta75;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta75);
+            // pair 76: NCMapper.Samples.Orm.FxMaskEntity -> NCMapper.Samples.Orm.FxMaskDto (Fluent channel)
+            var __meta76 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Orm.FxMaskEntity),
                 TargetType = typeof(NCMapper.Samples.Orm.FxMaskDto),
@@ -17401,10 +18004,10 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Orm.FxMaskEntity, NCMapper.Samples.Orm.FxMaskDto>.Metadata = __meta72;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta72);
-            // pair 73: NCMapper.Samples.Orm.FxTreeEntity -> NCMapper.Samples.Orm.FxTreeDto (Fluent channel)
-            var __meta73 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Orm.FxMaskEntity, NCMapper.Samples.Orm.FxMaskDto>.Metadata = __meta76;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta76);
+            // pair 77: NCMapper.Samples.Orm.FxTreeEntity -> NCMapper.Samples.Orm.FxTreeDto (Fluent channel)
+            var __meta77 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Orm.FxTreeEntity),
                 TargetType = typeof(NCMapper.Samples.Orm.FxTreeDto),
@@ -17611,10 +18214,10 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Orm.FxTreeEntity, NCMapper.Samples.Orm.FxTreeDto>.Metadata = __meta73;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta73);
-            // pair 74: NCMapper.Samples.Orm.FxWikiEntity -> NCMapper.Samples.Orm.FxWikiDto (Fluent channel)
-            var __meta74 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Orm.FxTreeEntity, NCMapper.Samples.Orm.FxTreeDto>.Metadata = __meta77;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta77);
+            // pair 78: NCMapper.Samples.Orm.FxWikiEntity -> NCMapper.Samples.Orm.FxWikiDto (Fluent channel)
+            var __meta78 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Orm.FxWikiEntity),
                 TargetType = typeof(NCMapper.Samples.Orm.FxWikiDto),
@@ -17757,11 +18360,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Orm.FxWikiEntity, NCMapper.Samples.Orm.FxWikiDto>.Metadata = __meta74;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta74);
-            // pair 75: NCMapper.Samples.Orm.WikiCategory -> NCMapper.Samples.Orm.WikiCategoryDto (MapFrom channel)
-            var __mfAttr75 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Orm.WikiCategory));
-            var __meta75 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Orm.FxWikiEntity, NCMapper.Samples.Orm.FxWikiDto>.Metadata = __meta78;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta78);
+            // pair 79: NCMapper.Samples.Orm.WikiCategory -> NCMapper.Samples.Orm.WikiCategoryDto (MapFrom channel)
+            var __mfAttr79 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Orm.WikiCategory));
+            var __meta79 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Orm.WikiCategory),
                 TargetType = typeof(NCMapper.Samples.Orm.WikiCategoryDto),
@@ -17782,7 +18385,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr75,
+                                MapFromAttribute = __mfAttr79,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -17822,7 +18425,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr75,
+                                MapFromAttribute = __mfAttr79,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -17862,7 +18465,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string?",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr75,
+                                MapFromAttribute = __mfAttr79,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -17902,7 +18505,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr75,
+                        MapFromAttribute = __mfAttr79,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -17925,7 +18528,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr75,
+                        MapFromAttribute = __mfAttr79,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -17948,7 +18551,7 @@ namespace NCMapper.Runtime
                         TypeName = "string?",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr75,
+                        MapFromAttribute = __mfAttr79,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -17967,11 +18570,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Orm.WikiCategory, NCMapper.Samples.Orm.WikiCategoryDto>.Metadata = __meta75;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta75);
-            // pair 76: NCMapper.Samples.Orm.WikiGroup -> NCMapper.Samples.Orm.WikiGroupFlatNoIncludeDto (MapFrom channel)
-            var __mfAttr76 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Orm.WikiGroup));
-            var __meta76 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Orm.WikiCategory, NCMapper.Samples.Orm.WikiCategoryDto>.Metadata = __meta79;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta79);
+            // pair 80: NCMapper.Samples.Orm.WikiGroup -> NCMapper.Samples.Orm.WikiGroupFlatNoIncludeDto (MapFrom channel)
+            var __mfAttr80 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Orm.WikiGroup));
+            var __meta80 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Orm.WikiGroup),
                 TargetType = typeof(NCMapper.Samples.Orm.WikiGroupFlatNoIncludeDto),
@@ -17992,7 +18595,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr76,
+                                MapFromAttribute = __mfAttr80,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -18032,7 +18635,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr76,
+                                MapFromAttribute = __mfAttr80,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -18072,7 +18675,7 @@ namespace NCMapper.Runtime
                                 TypeName = "System.Collections.Generic.List<NCMapper.Samples.Orm.WikiMemberDto>",
                                 TypeRef = typeof(System.Collections.Generic.List<NCMapper.Samples.Orm.WikiMemberDto>),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr76,
+                                MapFromAttribute = __mfAttr80,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -18113,7 +18716,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr76,
+                        MapFromAttribute = __mfAttr80,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -18136,7 +18739,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr76,
+                        MapFromAttribute = __mfAttr80,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -18159,7 +18762,7 @@ namespace NCMapper.Runtime
                         TypeName = "System.Collections.Generic.List<NCMapper.Samples.Orm.WikiMemberDto>",
                         TypeRef = typeof(System.Collections.Generic.List<NCMapper.Samples.Orm.WikiMemberDto>),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr76,
+                        MapFromAttribute = __mfAttr80,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -18178,11 +18781,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Orm.WikiGroup, NCMapper.Samples.Orm.WikiGroupFlatNoIncludeDto>.Metadata = __meta76;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta76);
-            // pair 77: NCMapper.Samples.Orm.WikiMember -> NCMapper.Samples.Orm.WikiMemberDto (MapFrom channel)
-            var __mfAttr77 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Orm.WikiMember));
-            var __meta77 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Orm.WikiGroup, NCMapper.Samples.Orm.WikiGroupFlatNoIncludeDto>.Metadata = __meta80;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta80);
+            // pair 81: NCMapper.Samples.Orm.WikiMember -> NCMapper.Samples.Orm.WikiMemberDto (MapFrom channel)
+            var __mfAttr81 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Orm.WikiMember));
+            var __meta81 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Orm.WikiMember),
                 TargetType = typeof(NCMapper.Samples.Orm.WikiMemberDto),
@@ -18203,7 +18806,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr77,
+                                MapFromAttribute = __mfAttr81,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -18243,7 +18846,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr77,
+                                MapFromAttribute = __mfAttr81,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -18283,7 +18886,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr77,
+                        MapFromAttribute = __mfAttr81,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -18306,7 +18909,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr77,
+                        MapFromAttribute = __mfAttr81,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -18325,11 +18928,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Orm.WikiMember, NCMapper.Samples.Orm.WikiMemberDto>.Metadata = __meta77;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta77);
-            // pair 78: NCMapper.Samples.Orm.WikiOrder -> NCMapper.Samples.Orm.WikiOrderCustomerDto (MapFrom channel)
-            var __mfAttr78 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Orm.WikiOrder));
-            var __meta78 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Orm.WikiMember, NCMapper.Samples.Orm.WikiMemberDto>.Metadata = __meta81;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta81);
+            // pair 82: NCMapper.Samples.Orm.WikiOrder -> NCMapper.Samples.Orm.WikiOrderCustomerDto (MapFrom channel)
+            var __mfAttr82 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Orm.WikiOrder));
+            var __meta82 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Orm.WikiOrder),
                 TargetType = typeof(NCMapper.Samples.Orm.WikiOrderCustomerDto),
@@ -18350,7 +18953,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr78,
+                                MapFromAttribute = __mfAttr82,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -18390,7 +18993,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr78,
+                                MapFromAttribute = __mfAttr82,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -18430,7 +19033,7 @@ namespace NCMapper.Runtime
                                 TypeName = "decimal",
                                 TypeRef = typeof(decimal),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr78,
+                                MapFromAttribute = __mfAttr82,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -18501,7 +19104,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr78,
+                        MapFromAttribute = __mfAttr82,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -18524,7 +19127,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr78,
+                        MapFromAttribute = __mfAttr82,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -18547,7 +19150,7 @@ namespace NCMapper.Runtime
                         TypeName = "decimal",
                         TypeRef = typeof(decimal),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr78,
+                        MapFromAttribute = __mfAttr82,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -18570,7 +19173,7 @@ namespace NCMapper.Runtime
                         TypeName = "string?",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr78,
+                        MapFromAttribute = __mfAttr82,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -18593,7 +19196,7 @@ namespace NCMapper.Runtime
                         TypeName = "string?",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr78,
+                        MapFromAttribute = __mfAttr82,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -18612,11 +19215,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Orm.WikiOrder, NCMapper.Samples.Orm.WikiOrderCustomerDto>.Metadata = __meta78;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta78);
-            // pair 79: NCMapper.Samples.Orm.WikiOrder -> NCMapper.Samples.Orm.WikiOrderFullDto (MapFrom channel)
-            var __mfAttr79 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Orm.WikiOrder));
-            var __meta79 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Orm.WikiOrder, NCMapper.Samples.Orm.WikiOrderCustomerDto>.Metadata = __meta82;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta82);
+            // pair 83: NCMapper.Samples.Orm.WikiOrder -> NCMapper.Samples.Orm.WikiOrderFullDto (MapFrom channel)
+            var __mfAttr83 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Orm.WikiOrder));
+            var __meta83 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Orm.WikiOrder),
                 TargetType = typeof(NCMapper.Samples.Orm.WikiOrderFullDto),
@@ -18637,7 +19240,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr79,
+                                MapFromAttribute = __mfAttr83,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -18677,7 +19280,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr79,
+                                MapFromAttribute = __mfAttr83,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -18762,7 +19365,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr79,
+                        MapFromAttribute = __mfAttr83,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -18785,7 +19388,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr79,
+                        MapFromAttribute = __mfAttr83,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -18808,7 +19411,7 @@ namespace NCMapper.Runtime
                         TypeName = "string?",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr79,
+                        MapFromAttribute = __mfAttr83,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -18831,7 +19434,7 @@ namespace NCMapper.Runtime
                         TypeName = "string?",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr79,
+                        MapFromAttribute = __mfAttr83,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -18854,7 +19457,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr79,
+                        MapFromAttribute = __mfAttr83,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -18873,11 +19476,11 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Orm.WikiOrder, NCMapper.Samples.Orm.WikiOrderFullDto>.Metadata = __meta79;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta79);
-            // pair 80: NCMapper.Samples.Orm.WikiTreeNode -> NCMapper.Samples.Orm.WikiTreeNodeDto (MapFrom channel)
-            var __mfAttr80 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Orm.WikiTreeNode));
-            var __meta80 = new global::NCMapper.Runtime.RuntimeMapperMetadata
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Orm.WikiOrder, NCMapper.Samples.Orm.WikiOrderFullDto>.Metadata = __meta83;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta83);
+            // pair 84: NCMapper.Samples.Orm.WikiTreeNode -> NCMapper.Samples.Orm.WikiTreeNodeDto (MapFrom channel)
+            var __mfAttr84 = new global::NCMapper.Attributes.MapFromAttribute(typeof(NCMapper.Samples.Orm.WikiTreeNode));
+            var __meta84 = new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Orm.WikiTreeNode),
                 TargetType = typeof(NCMapper.Samples.Orm.WikiTreeNodeDto),
@@ -18898,7 +19501,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int",
                                 TypeRef = typeof(int),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr80,
+                                MapFromAttribute = __mfAttr84,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -18938,7 +19541,7 @@ namespace NCMapper.Runtime
                                 TypeName = "int?",
                                 TypeRef = typeof(int?),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr80,
+                                MapFromAttribute = __mfAttr84,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -18978,7 +19581,7 @@ namespace NCMapper.Runtime
                                 TypeName = "string",
                                 TypeRef = typeof(string),
                                 HasMapFromAttribute = true,
-                                MapFromAttribute = __mfAttr80,
+                                MapFromAttribute = __mfAttr84,
                                 HasMapIgnore = false,
                                 MapIgnoreDirection = 0,
                                 HasOverrideIgnore = false,
@@ -19018,7 +19621,7 @@ namespace NCMapper.Runtime
                         TypeName = "int",
                         TypeRef = typeof(int),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr80,
+                        MapFromAttribute = __mfAttr84,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -19041,7 +19644,7 @@ namespace NCMapper.Runtime
                         TypeName = "int?",
                         TypeRef = typeof(int?),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr80,
+                        MapFromAttribute = __mfAttr84,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -19064,7 +19667,7 @@ namespace NCMapper.Runtime
                         TypeName = "string",
                         TypeRef = typeof(string),
                         HasMapFromAttribute = true,
-                        MapFromAttribute = __mfAttr80,
+                        MapFromAttribute = __mfAttr84,
                         HasMapIgnore = false,
                         MapIgnoreDirection = 0,
                         HasOverrideIgnore = false,
@@ -19083,8 +19686,8 @@ namespace NCMapper.Runtime
                     },
                 },
             };
-            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Orm.WikiTreeNode, NCMapper.Samples.Orm.WikiTreeNodeDto>.Metadata = __meta80;
-            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta80);
+            global::NCMapper.Runtime.RuntimeSnapshotPair<NCMapper.Samples.Orm.WikiTreeNode, NCMapper.Samples.Orm.WikiTreeNodeDto>.Metadata = __meta84;
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(__meta84);
         }
     }
 }

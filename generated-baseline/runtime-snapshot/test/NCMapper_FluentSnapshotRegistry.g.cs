@@ -592,6 +592,16 @@ namespace NCMapper.Runtime
                 Channel = global::NCMapper.Runtime.RuntimeMappingChannel.Fluent,
                 IsFluentForward = true,
             });
+            // fluent pair 58: NCMapper.Tests.Tests.RecBoundSrc -> NCMapper.Tests.Tests.RecBoundGenDto
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(new global::NCMapper.Runtime.RuntimeMapperMetadata
+            {
+                SourceType = typeof(NCMapper.Tests.Tests.RecBoundSrc),
+                TargetType = typeof(NCMapper.Tests.Tests.RecBoundGenDto),
+                SourceTypeFqn = "NCMapper.Tests.Tests.RecBoundSrc",
+                TargetTypeFqn = "NCMapper.Tests.Tests.RecBoundGenDto",
+                Channel = global::NCMapper.Runtime.RuntimeMappingChannel.Fluent,
+                IsFluentForward = true,
+            });
         }
     }
 }

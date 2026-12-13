@@ -122,7 +122,27 @@ namespace NCMapper.Runtime
                 Channel = global::NCMapper.Runtime.RuntimeMappingChannel.Fluent,
                 IsFluentForward = true,
             });
-            // fluent pair 11: NCMapper.Samples.Fluent.FsOrderEntity -> NCMapper.Samples.Fluent.FsOrderDto
+            // fluent pair 11: NCMapper.Samples.Fluent.DfUserEntity -> NCMapper.Samples.Fluent.DfEmptyAsNullDto
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(new global::NCMapper.Runtime.RuntimeMapperMetadata
+            {
+                SourceType = typeof(NCMapper.Samples.Fluent.DfUserEntity),
+                TargetType = typeof(NCMapper.Samples.Fluent.DfEmptyAsNullDto),
+                SourceTypeFqn = "NCMapper.Samples.Fluent.DfUserEntity",
+                TargetTypeFqn = "NCMapper.Samples.Fluent.DfEmptyAsNullDto",
+                Channel = global::NCMapper.Runtime.RuntimeMappingChannel.Fluent,
+                IsFluentForward = true,
+            });
+            // fluent pair 12: NCMapper.Samples.Fluent.DfUserEntity -> NCMapper.Samples.Fluent.DfUserDto
+            global::NCMapper.Runtime.RuntimeSnapshotStore.Register(new global::NCMapper.Runtime.RuntimeMapperMetadata
+            {
+                SourceType = typeof(NCMapper.Samples.Fluent.DfUserEntity),
+                TargetType = typeof(NCMapper.Samples.Fluent.DfUserDto),
+                SourceTypeFqn = "NCMapper.Samples.Fluent.DfUserEntity",
+                TargetTypeFqn = "NCMapper.Samples.Fluent.DfUserDto",
+                Channel = global::NCMapper.Runtime.RuntimeMappingChannel.Fluent,
+                IsFluentForward = true,
+            });
+            // fluent pair 13: NCMapper.Samples.Fluent.FsOrderEntity -> NCMapper.Samples.Fluent.FsOrderDto
             global::NCMapper.Runtime.RuntimeSnapshotStore.Register(new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.FsOrderEntity),
@@ -132,7 +152,7 @@ namespace NCMapper.Runtime
                 Channel = global::NCMapper.Runtime.RuntimeMappingChannel.Fluent,
                 IsFluentForward = true,
             });
-            // fluent pair 12: NCMapper.Samples.Fluent.HookNoteSource -> NCMapper.Samples.Fluent.AttrHookDto
+            // fluent pair 14: NCMapper.Samples.Fluent.HookNoteSource -> NCMapper.Samples.Fluent.AttrHookDto
             global::NCMapper.Runtime.RuntimeSnapshotStore.Register(new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.HookNoteSource),
@@ -142,7 +162,7 @@ namespace NCMapper.Runtime
                 Channel = global::NCMapper.Runtime.RuntimeMappingChannel.Fluent,
                 IsFluentForward = true,
             });
-            // fluent pair 13: NCMapper.Samples.Fluent.HookOrderEntity -> NCMapper.Samples.Fluent.HookOrderDto
+            // fluent pair 15: NCMapper.Samples.Fluent.HookOrderEntity -> NCMapper.Samples.Fluent.HookOrderDto
             global::NCMapper.Runtime.RuntimeSnapshotStore.Register(new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.HookOrderEntity),
@@ -152,7 +172,7 @@ namespace NCMapper.Runtime
                 Channel = global::NCMapper.Runtime.RuntimeMappingChannel.Fluent,
                 IsFluentForward = true,
             });
-            // fluent pair 14: NCMapper.Samples.Fluent.IdxEntity -> NCMapper.Samples.Fluent.IdxDto
+            // fluent pair 16: NCMapper.Samples.Fluent.IdxEntity -> NCMapper.Samples.Fluent.IdxDto
             global::NCMapper.Runtime.RuntimeSnapshotStore.Register(new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.IdxEntity),
@@ -162,7 +182,7 @@ namespace NCMapper.Runtime
                 Channel = global::NCMapper.Runtime.RuntimeMappingChannel.Fluent,
                 IsFluentForward = true,
             });
-            // fluent pair 15: NCMapper.Samples.Fluent.InlineScoreEntity -> NCMapper.Samples.Fluent.InlineScoreDto
+            // fluent pair 17: NCMapper.Samples.Fluent.InlineScoreEntity -> NCMapper.Samples.Fluent.InlineScoreDto
             global::NCMapper.Runtime.RuntimeSnapshotStore.Register(new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.InlineScoreEntity),
@@ -172,7 +192,7 @@ namespace NCMapper.Runtime
                 Channel = global::NCMapper.Runtime.RuntimeMappingChannel.Fluent,
                 IsFluentForward = true,
             });
-            // fluent pair 16: NCMapper.Samples.Fluent.InlineScoreEntity -> NCMapper.Samples.Fluent.InlineThresholdDto
+            // fluent pair 18: NCMapper.Samples.Fluent.InlineScoreEntity -> NCMapper.Samples.Fluent.InlineThresholdDto
             global::NCMapper.Runtime.RuntimeSnapshotStore.Register(new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.InlineScoreEntity),
@@ -182,7 +202,7 @@ namespace NCMapper.Runtime
                 Channel = global::NCMapper.Runtime.RuntimeMappingChannel.Fluent,
                 IsFluentForward = true,
             });
-            // fluent pair 17: NCMapper.Samples.Fluent.MwItemEntity -> NCMapper.Samples.Fluent.MwItemDto
+            // fluent pair 19: NCMapper.Samples.Fluent.MwItemEntity -> NCMapper.Samples.Fluent.MwItemDto
             global::NCMapper.Runtime.RuntimeSnapshotStore.Register(new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.MwItemEntity),
@@ -192,7 +212,7 @@ namespace NCMapper.Runtime
                 Channel = global::NCMapper.Runtime.RuntimeMappingChannel.Fluent,
                 IsFluentForward = true,
             });
-            // fluent pair 18: NCMapper.Samples.Fluent.Order -> NCMapper.Samples.Fluent.OrderDto
+            // fluent pair 20: NCMapper.Samples.Fluent.Order -> NCMapper.Samples.Fluent.OrderDto
             global::NCMapper.Runtime.RuntimeSnapshotStore.Register(new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.Order),
@@ -202,7 +222,7 @@ namespace NCMapper.Runtime
                 Channel = global::NCMapper.Runtime.RuntimeMappingChannel.Fluent,
                 IsFluentForward = true,
             });
-            // fluent pair 19: NCMapper.Samples.Fluent.RcOrderEntity -> NCMapper.Samples.Fluent.RcOrderDto
+            // fluent pair 21: NCMapper.Samples.Fluent.RcOrderEntity -> NCMapper.Samples.Fluent.RcOrderDto
             global::NCMapper.Runtime.RuntimeSnapshotStore.Register(new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.RcOrderEntity),
@@ -212,7 +232,7 @@ namespace NCMapper.Runtime
                 Channel = global::NCMapper.Runtime.RuntimeMappingChannel.Fluent,
                 IsFluentForward = true,
             });
-            // fluent pair 20: NCMapper.Samples.Fluent.ReportEntity -> NCMapper.Samples.Fluent.ReportDto
+            // fluent pair 22: NCMapper.Samples.Fluent.ReportEntity -> NCMapper.Samples.Fluent.ReportDto
             global::NCMapper.Runtime.RuntimeSnapshotStore.Register(new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.ReportEntity),
@@ -222,7 +242,7 @@ namespace NCMapper.Runtime
                 Channel = global::NCMapper.Runtime.RuntimeMappingChannel.Fluent,
                 IsFluentForward = true,
             });
-            // fluent pair 21: NCMapper.Samples.Fluent.ScAnimalEntity -> NCMapper.Samples.Fluent.ScAnimalDto
+            // fluent pair 23: NCMapper.Samples.Fluent.ScAnimalEntity -> NCMapper.Samples.Fluent.ScAnimalDto
             global::NCMapper.Runtime.RuntimeSnapshotStore.Register(new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.ScAnimalEntity),
@@ -232,7 +252,7 @@ namespace NCMapper.Runtime
                 Channel = global::NCMapper.Runtime.RuntimeMappingChannel.Fluent,
                 IsFluentForward = true,
             });
-            // fluent pair 22: NCMapper.Samples.Fluent.ScCatEntity -> NCMapper.Samples.Fluent.ScAttrCatDto
+            // fluent pair 24: NCMapper.Samples.Fluent.ScCatEntity -> NCMapper.Samples.Fluent.ScAttrCatDto
             global::NCMapper.Runtime.RuntimeSnapshotStore.Register(new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.ScCatEntity),
@@ -242,7 +262,7 @@ namespace NCMapper.Runtime
                 Channel = global::NCMapper.Runtime.RuntimeMappingChannel.Fluent,
                 IsFluentForward = true,
             });
-            // fluent pair 23: NCMapper.Samples.Fluent.ScCatEntity -> NCMapper.Samples.Fluent.ScCatDto
+            // fluent pair 25: NCMapper.Samples.Fluent.ScCatEntity -> NCMapper.Samples.Fluent.ScCatDto
             global::NCMapper.Runtime.RuntimeSnapshotStore.Register(new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.ScCatEntity),
@@ -252,7 +272,7 @@ namespace NCMapper.Runtime
                 Channel = global::NCMapper.Runtime.RuntimeMappingChannel.Fluent,
                 IsFluentForward = true,
             });
-            // fluent pair 24: NCMapper.Samples.Fluent.ScDogEntity -> NCMapper.Samples.Fluent.ScAttrDogDto
+            // fluent pair 26: NCMapper.Samples.Fluent.ScDogEntity -> NCMapper.Samples.Fluent.ScAttrDogDto
             global::NCMapper.Runtime.RuntimeSnapshotStore.Register(new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.ScDogEntity),
@@ -262,7 +282,7 @@ namespace NCMapper.Runtime
                 Channel = global::NCMapper.Runtime.RuntimeMappingChannel.Fluent,
                 IsFluentForward = true,
             });
-            // fluent pair 25: NCMapper.Samples.Fluent.ScDogEntity -> NCMapper.Samples.Fluent.ScDogDto
+            // fluent pair 27: NCMapper.Samples.Fluent.ScDogEntity -> NCMapper.Samples.Fluent.ScDogDto
             global::NCMapper.Runtime.RuntimeSnapshotStore.Register(new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.ScDogEntity),
@@ -272,7 +292,7 @@ namespace NCMapper.Runtime
                 Channel = global::NCMapper.Runtime.RuntimeMappingChannel.Fluent,
                 IsFluentForward = true,
             });
-            // fluent pair 26: NCMapper.Samples.Fluent.TreeNodeEntity -> NCMapper.Samples.Fluent.TreeNodeDto
+            // fluent pair 28: NCMapper.Samples.Fluent.TreeNodeEntity -> NCMapper.Samples.Fluent.TreeNodeDto
             global::NCMapper.Runtime.RuntimeSnapshotStore.Register(new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Fluent.TreeNodeEntity),
@@ -282,7 +302,7 @@ namespace NCMapper.Runtime
                 Channel = global::NCMapper.Runtime.RuntimeMappingChannel.Fluent,
                 IsFluentForward = true,
             });
-            // fluent pair 27: NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserEntity -> NCMapper.Samples.Infrastructure.GlobalCfgFluentDto
+            // fluent pair 29: NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserEntity -> NCMapper.Samples.Infrastructure.GlobalCfgFluentDto
             global::NCMapper.Runtime.RuntimeSnapshotStore.Register(new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Infrastructure.GlobalConfigScenarios.GlobalCfgUserEntity),
@@ -292,7 +312,7 @@ namespace NCMapper.Runtime
                 Channel = global::NCMapper.Runtime.RuntimeMappingChannel.Fluent,
                 IsFluentForward = true,
             });
-            // fluent pair 28: NCMapper.Samples.MapFormat.MfOrder -> NCMapper.Samples.MapFormat.MfFluentDto
+            // fluent pair 30: NCMapper.Samples.MapFormat.MfOrder -> NCMapper.Samples.MapFormat.MfFluentDto
             global::NCMapper.Runtime.RuntimeSnapshotStore.Register(new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.MapFormat.MfOrder),
@@ -302,7 +322,7 @@ namespace NCMapper.Runtime
                 Channel = global::NCMapper.Runtime.RuntimeMappingChannel.Fluent,
                 IsFluentForward = true,
             });
-            // fluent pair 29: NCMapper.Samples.Orm.CatalogEntity -> NCMapper.Samples.Orm.CatalogFluentDto
+            // fluent pair 31: NCMapper.Samples.Orm.CatalogEntity -> NCMapper.Samples.Orm.CatalogFluentDto
             global::NCMapper.Runtime.RuntimeSnapshotStore.Register(new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Orm.CatalogEntity),
@@ -312,7 +332,7 @@ namespace NCMapper.Runtime
                 Channel = global::NCMapper.Runtime.RuntimeMappingChannel.Fluent,
                 IsFluentForward = true,
             });
-            // fluent pair 30: NCMapper.Samples.Orm.FxMaskEntity -> NCMapper.Samples.Orm.FxMaskDto
+            // fluent pair 32: NCMapper.Samples.Orm.FxMaskEntity -> NCMapper.Samples.Orm.FxMaskDto
             global::NCMapper.Runtime.RuntimeSnapshotStore.Register(new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Orm.FxMaskEntity),
@@ -322,7 +342,7 @@ namespace NCMapper.Runtime
                 Channel = global::NCMapper.Runtime.RuntimeMappingChannel.Fluent,
                 IsFluentForward = true,
             });
-            // fluent pair 31: NCMapper.Samples.Orm.FxTreeEntity -> NCMapper.Samples.Orm.FxTreeDto
+            // fluent pair 33: NCMapper.Samples.Orm.FxTreeEntity -> NCMapper.Samples.Orm.FxTreeDto
             global::NCMapper.Runtime.RuntimeSnapshotStore.Register(new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Orm.FxTreeEntity),
@@ -332,7 +352,7 @@ namespace NCMapper.Runtime
                 Channel = global::NCMapper.Runtime.RuntimeMappingChannel.Fluent,
                 IsFluentForward = true,
             });
-            // fluent pair 32: NCMapper.Samples.Orm.FxWikiEntity -> NCMapper.Samples.Orm.FxWikiDto
+            // fluent pair 34: NCMapper.Samples.Orm.FxWikiEntity -> NCMapper.Samples.Orm.FxWikiDto
             global::NCMapper.Runtime.RuntimeSnapshotStore.Register(new global::NCMapper.Runtime.RuntimeMapperMetadata
             {
                 SourceType = typeof(NCMapper.Samples.Orm.FxWikiEntity),

@@ -875,6 +875,1686 @@ namespace NCMapper.Generated
         }
 
         /// <summary>
+        /// 源生成器核心映射：NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity → NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto（无 Action，热路径）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto? Map_RtPrimEntity_To_RtPrimDto(NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity src)
+        {
+            if (src is null) return null;
+            var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto();
+            var __default_src_Age = src.Age;
+            if (__default_src_Age == null)
+            {
+                dst.Age = 18;
+            }
+            else
+            {
+                dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+            }
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器映射：NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity → NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto（带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto? Map_RtPrimEntity_To_RtPrimDto_WithAction(NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity src, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity, NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto>? action)
+        {
+            var dst = Map_RtPrimEntity_To_RtPrimDto(src);
+            if (dst != null) action?.Invoke(src, dst);
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器更新映射：NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity → NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto（更新已有目标对象，带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void Map_RtPrimEntity_To_RtPrimDto_Update(NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity src, NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto dst, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity, NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto>? action)
+        {
+            if (src is null || dst is null) return;
+            var __default_src_Age = src.Age;
+            if (__default_src_Age == null)
+            {
+                dst.Age = 18;
+            }
+            else
+            {
+                dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+            }
+            action?.Invoke(src, dst);
+        }
+
+        /// <summary>
+        /// 源生成器列表映射：NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity → List&lt;NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto&gt;（内联赋值循环 + 预分配容量）
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto> MapList_RtPrimEntity_To_RtPrimDto(System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity> sources)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (sources is NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity[] arr)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto>(arr.Length);
+                for (int i = 0; i < arr.Length; i++)
+                {
+                    var src = arr[i];
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto();
+                    var __default_src_Age = src.Age;
+                    if (__default_src_Age == null)
+                    {
+                        dst.Age = 18;
+                    }
+                    else
+                    {
+                        dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+            if (sources is System.Collections.Generic.ICollection<NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity> coll)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto>(coll.Count);
+                foreach (var src in coll)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto();
+                    var __default_src_Age = src.Age;
+                    if (__default_src_Age == null)
+                    {
+                        dst.Age = 18;
+                    }
+                    else
+                    {
+                        dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto>();
+                foreach (var src in sources)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto();
+                    var __default_src_Age = src.Age;
+                    if (__default_src_Age == null)
+                    {
+                        dst.Age = 18;
+                    }
+                    else
+                    {
+                        dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+        }
+
+        /// <summary>
+        /// 源生成器列表映射（带 Action 回调）：NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity → List&lt;NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto&gt;
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <param name="action">每个元素映射后的回调</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto> MapList_RtPrimEntity_To_RtPrimDto(System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity> sources, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity, NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto>? action)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (action is null) return MapList_RtPrimEntity_To_RtPrimDto(sources);
+            var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto>();
+            foreach (var src in sources)
+            {
+                if (src is null)
+                {
+                    list.Add(null!);
+                    continue;
+                }
+                var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto();
+                var __default_src_Age = src.Age;
+                if (__default_src_Age == null)
+                {
+                    dst.Age = 18;
+                }
+                else
+                {
+                    dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+                }
+                action(src, dst);
+                list.Add(dst);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// 源生成器批量就地映射：NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity → NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto[]（内联赋值循环，仅覆盖映射字段；复用场景顶层零分配）
+        /// </summary>
+        /// <param name="sources">源集合</param>
+        /// <param name="destination">预分配目标数组（调用方负责初始化每个元素；null 槽位 no-op 跳过，C5）</param>
+        /// <param name="action">每个元素映射后的回调，可为 null</param>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void MapListInto_RtPrimEntity_To_RtPrimDto(System.Collections.Generic.IList<NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity> sources, NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto[] destination, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity, NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto>? action)
+        {
+            if (sources is null || destination is null) return;
+            if (sources is NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity[] srcArr)
+            {
+                for (int i = 0; i < srcArr.Length; i++)
+                {
+                    var src = srcArr[i];
+                    if (src is null) continue;
+                    var dst = destination[i];
+                    if (dst is null) continue;
+                    var __default_src_Age = src.Age;
+                    if (__default_src_Age == null)
+                    {
+                        dst.Age = 18;
+                    }
+                    else
+                    {
+                        dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+                    }
+                    action?.Invoke(src, dst);
+                }
+                return;
+            }
+            for (int i = 0; i < sources.Count; i++)
+            {
+                var src = sources[i];
+                if (src is null) continue;
+                var dst = destination[i];
+                if (dst is null) continue;
+                var __default_src_Age = src.Age;
+                if (__default_src_Age == null)
+                {
+                    dst.Age = 18;
+                }
+                else
+                {
+                    dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+                }
+                action?.Invoke(src, dst);
+            }
+        }
+
+        /// <summary>
+        /// 源生成器核心映射：NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity → NCMapper.Tests.MapDefaultAttributeTests.RtRevDto（无 Action，热路径）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtRevDto? Map_RtRevEntity_To_RtRevDto(NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity src)
+        {
+            if (src is null) return null;
+            var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtRevDto();
+            var __default_src_Age = src.Age;
+            if (__default_src_Age == null)
+            {
+                dst.Age = 18;
+            }
+            else
+            {
+                dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+            }
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器映射：NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity → NCMapper.Tests.MapDefaultAttributeTests.RtRevDto（带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtRevDto? Map_RtRevEntity_To_RtRevDto_WithAction(NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity src, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity, NCMapper.Tests.MapDefaultAttributeTests.RtRevDto>? action)
+        {
+            var dst = Map_RtRevEntity_To_RtRevDto(src);
+            if (dst != null) action?.Invoke(src, dst);
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器更新映射：NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity → NCMapper.Tests.MapDefaultAttributeTests.RtRevDto（更新已有目标对象，带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void Map_RtRevEntity_To_RtRevDto_Update(NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity src, NCMapper.Tests.MapDefaultAttributeTests.RtRevDto dst, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity, NCMapper.Tests.MapDefaultAttributeTests.RtRevDto>? action)
+        {
+            if (src is null || dst is null) return;
+            var __default_src_Age = src.Age;
+            if (__default_src_Age == null)
+            {
+                dst.Age = 18;
+            }
+            else
+            {
+                dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+            }
+            action?.Invoke(src, dst);
+        }
+
+        /// <summary>
+        /// 源生成器列表映射：NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity → List&lt;NCMapper.Tests.MapDefaultAttributeTests.RtRevDto&gt;（内联赋值循环 + 预分配容量）
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtRevDto> MapList_RtRevEntity_To_RtRevDto(System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity> sources)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (sources is NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity[] arr)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtRevDto>(arr.Length);
+                for (int i = 0; i < arr.Length; i++)
+                {
+                    var src = arr[i];
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtRevDto();
+                    var __default_src_Age = src.Age;
+                    if (__default_src_Age == null)
+                    {
+                        dst.Age = 18;
+                    }
+                    else
+                    {
+                        dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+            if (sources is System.Collections.Generic.ICollection<NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity> coll)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtRevDto>(coll.Count);
+                foreach (var src in coll)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtRevDto();
+                    var __default_src_Age = src.Age;
+                    if (__default_src_Age == null)
+                    {
+                        dst.Age = 18;
+                    }
+                    else
+                    {
+                        dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtRevDto>();
+                foreach (var src in sources)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtRevDto();
+                    var __default_src_Age = src.Age;
+                    if (__default_src_Age == null)
+                    {
+                        dst.Age = 18;
+                    }
+                    else
+                    {
+                        dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+        }
+
+        /// <summary>
+        /// 源生成器列表映射（带 Action 回调）：NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity → List&lt;NCMapper.Tests.MapDefaultAttributeTests.RtRevDto&gt;
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <param name="action">每个元素映射后的回调</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtRevDto> MapList_RtRevEntity_To_RtRevDto(System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity> sources, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity, NCMapper.Tests.MapDefaultAttributeTests.RtRevDto>? action)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (action is null) return MapList_RtRevEntity_To_RtRevDto(sources);
+            var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtRevDto>();
+            foreach (var src in sources)
+            {
+                if (src is null)
+                {
+                    list.Add(null!);
+                    continue;
+                }
+                var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtRevDto();
+                var __default_src_Age = src.Age;
+                if (__default_src_Age == null)
+                {
+                    dst.Age = 18;
+                }
+                else
+                {
+                    dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+                }
+                action(src, dst);
+                list.Add(dst);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// 源生成器批量就地映射：NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity → NCMapper.Tests.MapDefaultAttributeTests.RtRevDto[]（内联赋值循环，仅覆盖映射字段；复用场景顶层零分配）
+        /// </summary>
+        /// <param name="sources">源集合</param>
+        /// <param name="destination">预分配目标数组（调用方负责初始化每个元素；null 槽位 no-op 跳过，C5）</param>
+        /// <param name="action">每个元素映射后的回调，可为 null</param>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void MapListInto_RtRevEntity_To_RtRevDto(System.Collections.Generic.IList<NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity> sources, NCMapper.Tests.MapDefaultAttributeTests.RtRevDto[] destination, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity, NCMapper.Tests.MapDefaultAttributeTests.RtRevDto>? action)
+        {
+            if (sources is null || destination is null) return;
+            if (sources is NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity[] srcArr)
+            {
+                for (int i = 0; i < srcArr.Length; i++)
+                {
+                    var src = srcArr[i];
+                    if (src is null) continue;
+                    var dst = destination[i];
+                    if (dst is null) continue;
+                    var __default_src_Age = src.Age;
+                    if (__default_src_Age == null)
+                    {
+                        dst.Age = 18;
+                    }
+                    else
+                    {
+                        dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+                    }
+                    action?.Invoke(src, dst);
+                }
+                return;
+            }
+            for (int i = 0; i < sources.Count; i++)
+            {
+                var src = sources[i];
+                if (src is null) continue;
+                var dst = destination[i];
+                if (dst is null) continue;
+                var __default_src_Age = src.Age;
+                if (__default_src_Age == null)
+                {
+                    dst.Age = 18;
+                }
+                else
+                {
+                    dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+                }
+                action?.Invoke(src, dst);
+            }
+        }
+
+        /// <summary>
+        /// 源生成器核心映射：NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity → NCMapper.Tests.MapDefaultAttributeTests.RtStrDto（无 Action，热路径）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtStrDto? Map_RtStrEntity_To_RtStrDto(NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity src)
+        {
+            if (src is null) return null;
+            var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtStrDto();
+            var __default_src_Nick = src.Nick;
+            if (__default_src_Nick == null || __default_src_Nick == "")
+            {
+                dst.Nick = "anon";
+            }
+            else
+            {
+                dst.Nick = __default_src_Nick;
+            }
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器映射：NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity → NCMapper.Tests.MapDefaultAttributeTests.RtStrDto（带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtStrDto? Map_RtStrEntity_To_RtStrDto_WithAction(NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity src, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity, NCMapper.Tests.MapDefaultAttributeTests.RtStrDto>? action)
+        {
+            var dst = Map_RtStrEntity_To_RtStrDto(src);
+            if (dst != null) action?.Invoke(src, dst);
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器更新映射：NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity → NCMapper.Tests.MapDefaultAttributeTests.RtStrDto（更新已有目标对象，带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void Map_RtStrEntity_To_RtStrDto_Update(NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity src, NCMapper.Tests.MapDefaultAttributeTests.RtStrDto dst, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity, NCMapper.Tests.MapDefaultAttributeTests.RtStrDto>? action)
+        {
+            if (src is null || dst is null) return;
+            var __default_src_Nick = src.Nick;
+            if (__default_src_Nick == null || __default_src_Nick == "")
+            {
+                dst.Nick = "anon";
+            }
+            else
+            {
+                dst.Nick = __default_src_Nick;
+            }
+            action?.Invoke(src, dst);
+        }
+
+        /// <summary>
+        /// 源生成器列表映射：NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity → List&lt;NCMapper.Tests.MapDefaultAttributeTests.RtStrDto&gt;（内联赋值循环 + 预分配容量）
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtStrDto> MapList_RtStrEntity_To_RtStrDto(System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity> sources)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (sources is NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity[] arr)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtStrDto>(arr.Length);
+                for (int i = 0; i < arr.Length; i++)
+                {
+                    var src = arr[i];
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtStrDto();
+                    var __default_src_Nick = src.Nick;
+                    if (__default_src_Nick == null || __default_src_Nick == "")
+                    {
+                        dst.Nick = "anon";
+                    }
+                    else
+                    {
+                        dst.Nick = __default_src_Nick;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+            if (sources is System.Collections.Generic.ICollection<NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity> coll)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtStrDto>(coll.Count);
+                foreach (var src in coll)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtStrDto();
+                    var __default_src_Nick = src.Nick;
+                    if (__default_src_Nick == null || __default_src_Nick == "")
+                    {
+                        dst.Nick = "anon";
+                    }
+                    else
+                    {
+                        dst.Nick = __default_src_Nick;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtStrDto>();
+                foreach (var src in sources)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtStrDto();
+                    var __default_src_Nick = src.Nick;
+                    if (__default_src_Nick == null || __default_src_Nick == "")
+                    {
+                        dst.Nick = "anon";
+                    }
+                    else
+                    {
+                        dst.Nick = __default_src_Nick;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+        }
+
+        /// <summary>
+        /// 源生成器列表映射（带 Action 回调）：NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity → List&lt;NCMapper.Tests.MapDefaultAttributeTests.RtStrDto&gt;
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <param name="action">每个元素映射后的回调</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtStrDto> MapList_RtStrEntity_To_RtStrDto(System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity> sources, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity, NCMapper.Tests.MapDefaultAttributeTests.RtStrDto>? action)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (action is null) return MapList_RtStrEntity_To_RtStrDto(sources);
+            var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtStrDto>();
+            foreach (var src in sources)
+            {
+                if (src is null)
+                {
+                    list.Add(null!);
+                    continue;
+                }
+                var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtStrDto();
+                var __default_src_Nick = src.Nick;
+                if (__default_src_Nick == null || __default_src_Nick == "")
+                {
+                    dst.Nick = "anon";
+                }
+                else
+                {
+                    dst.Nick = __default_src_Nick;
+                }
+                action(src, dst);
+                list.Add(dst);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// 源生成器批量就地映射：NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity → NCMapper.Tests.MapDefaultAttributeTests.RtStrDto[]（内联赋值循环，仅覆盖映射字段；复用场景顶层零分配）
+        /// </summary>
+        /// <param name="sources">源集合</param>
+        /// <param name="destination">预分配目标数组（调用方负责初始化每个元素；null 槽位 no-op 跳过，C5）</param>
+        /// <param name="action">每个元素映射后的回调，可为 null</param>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void MapListInto_RtStrEntity_To_RtStrDto(System.Collections.Generic.IList<NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity> sources, NCMapper.Tests.MapDefaultAttributeTests.RtStrDto[] destination, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity, NCMapper.Tests.MapDefaultAttributeTests.RtStrDto>? action)
+        {
+            if (sources is null || destination is null) return;
+            if (sources is NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity[] srcArr)
+            {
+                for (int i = 0; i < srcArr.Length; i++)
+                {
+                    var src = srcArr[i];
+                    if (src is null) continue;
+                    var dst = destination[i];
+                    if (dst is null) continue;
+                    var __default_src_Nick = src.Nick;
+                    if (__default_src_Nick == null || __default_src_Nick == "")
+                    {
+                        dst.Nick = "anon";
+                    }
+                    else
+                    {
+                        dst.Nick = __default_src_Nick;
+                    }
+                    action?.Invoke(src, dst);
+                }
+                return;
+            }
+            for (int i = 0; i < sources.Count; i++)
+            {
+                var src = sources[i];
+                if (src is null) continue;
+                var dst = destination[i];
+                if (dst is null) continue;
+                var __default_src_Nick = src.Nick;
+                if (__default_src_Nick == null || __default_src_Nick == "")
+                {
+                    dst.Nick = "anon";
+                }
+                else
+                {
+                    dst.Nick = __default_src_Nick;
+                }
+                action?.Invoke(src, dst);
+            }
+        }
+
+        /// <summary>
+        /// 源生成器核心映射：NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity → NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto（无 Action，热路径）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto? Map_RtStrBareEntity_To_RtStrBareDto(NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity src)
+        {
+            if (src is null) return null;
+            var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto();
+            var __default_src_Nick = src.Nick;
+            if (__default_src_Nick == null)
+            {
+                dst.Nick = "anon";
+            }
+            else
+            {
+                dst.Nick = __default_src_Nick;
+            }
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器映射：NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity → NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto（带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto? Map_RtStrBareEntity_To_RtStrBareDto_WithAction(NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity src, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity, NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto>? action)
+        {
+            var dst = Map_RtStrBareEntity_To_RtStrBareDto(src);
+            if (dst != null) action?.Invoke(src, dst);
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器更新映射：NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity → NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto（更新已有目标对象，带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void Map_RtStrBareEntity_To_RtStrBareDto_Update(NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity src, NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto dst, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity, NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto>? action)
+        {
+            if (src is null || dst is null) return;
+            var __default_src_Nick = src.Nick;
+            if (__default_src_Nick == null)
+            {
+                dst.Nick = "anon";
+            }
+            else
+            {
+                dst.Nick = __default_src_Nick;
+            }
+            action?.Invoke(src, dst);
+        }
+
+        /// <summary>
+        /// 源生成器列表映射：NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity → List&lt;NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto&gt;（内联赋值循环 + 预分配容量）
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto> MapList_RtStrBareEntity_To_RtStrBareDto(System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity> sources)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (sources is NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity[] arr)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto>(arr.Length);
+                for (int i = 0; i < arr.Length; i++)
+                {
+                    var src = arr[i];
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto();
+                    var __default_src_Nick = src.Nick;
+                    if (__default_src_Nick == null)
+                    {
+                        dst.Nick = "anon";
+                    }
+                    else
+                    {
+                        dst.Nick = __default_src_Nick;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+            if (sources is System.Collections.Generic.ICollection<NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity> coll)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto>(coll.Count);
+                foreach (var src in coll)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto();
+                    var __default_src_Nick = src.Nick;
+                    if (__default_src_Nick == null)
+                    {
+                        dst.Nick = "anon";
+                    }
+                    else
+                    {
+                        dst.Nick = __default_src_Nick;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto>();
+                foreach (var src in sources)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto();
+                    var __default_src_Nick = src.Nick;
+                    if (__default_src_Nick == null)
+                    {
+                        dst.Nick = "anon";
+                    }
+                    else
+                    {
+                        dst.Nick = __default_src_Nick;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+        }
+
+        /// <summary>
+        /// 源生成器列表映射（带 Action 回调）：NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity → List&lt;NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto&gt;
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <param name="action">每个元素映射后的回调</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto> MapList_RtStrBareEntity_To_RtStrBareDto(System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity> sources, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity, NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto>? action)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (action is null) return MapList_RtStrBareEntity_To_RtStrBareDto(sources);
+            var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto>();
+            foreach (var src in sources)
+            {
+                if (src is null)
+                {
+                    list.Add(null!);
+                    continue;
+                }
+                var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto();
+                var __default_src_Nick = src.Nick;
+                if (__default_src_Nick == null)
+                {
+                    dst.Nick = "anon";
+                }
+                else
+                {
+                    dst.Nick = __default_src_Nick;
+                }
+                action(src, dst);
+                list.Add(dst);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// 源生成器批量就地映射：NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity → NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto[]（内联赋值循环，仅覆盖映射字段；复用场景顶层零分配）
+        /// </summary>
+        /// <param name="sources">源集合</param>
+        /// <param name="destination">预分配目标数组（调用方负责初始化每个元素；null 槽位 no-op 跳过，C5）</param>
+        /// <param name="action">每个元素映射后的回调，可为 null</param>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void MapListInto_RtStrBareEntity_To_RtStrBareDto(System.Collections.Generic.IList<NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity> sources, NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto[] destination, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity, NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto>? action)
+        {
+            if (sources is null || destination is null) return;
+            if (sources is NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity[] srcArr)
+            {
+                for (int i = 0; i < srcArr.Length; i++)
+                {
+                    var src = srcArr[i];
+                    if (src is null) continue;
+                    var dst = destination[i];
+                    if (dst is null) continue;
+                    var __default_src_Nick = src.Nick;
+                    if (__default_src_Nick == null)
+                    {
+                        dst.Nick = "anon";
+                    }
+                    else
+                    {
+                        dst.Nick = __default_src_Nick;
+                    }
+                    action?.Invoke(src, dst);
+                }
+                return;
+            }
+            for (int i = 0; i < sources.Count; i++)
+            {
+                var src = sources[i];
+                if (src is null) continue;
+                var dst = destination[i];
+                if (dst is null) continue;
+                var __default_src_Nick = src.Nick;
+                if (__default_src_Nick == null)
+                {
+                    dst.Nick = "anon";
+                }
+                else
+                {
+                    dst.Nick = __default_src_Nick;
+                }
+                action?.Invoke(src, dst);
+            }
+        }
+
+        /// <summary>
+        /// 源生成器核心映射：NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity → NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto（无 Action，热路径）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto? Map_RtVetoEntity_To_RtVetoDto(NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity src)
+        {
+            if (src is null) return null;
+            var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto();
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器映射：NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity → NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto（带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto? Map_RtVetoEntity_To_RtVetoDto_WithAction(NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity src, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity, NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto>? action)
+        {
+            var dst = Map_RtVetoEntity_To_RtVetoDto(src);
+            if (dst != null) action?.Invoke(src, dst);
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器更新映射：NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity → NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto（更新已有目标对象，带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void Map_RtVetoEntity_To_RtVetoDto_Update(NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity src, NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto dst, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity, NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto>? action)
+        {
+            if (src is null || dst is null) return;
+            action?.Invoke(src, dst);
+        }
+
+        /// <summary>
+        /// 源生成器列表映射：NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity → List&lt;NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto&gt;（内联赋值循环 + 预分配容量）
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto> MapList_RtVetoEntity_To_RtVetoDto(System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity> sources)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (sources is NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity[] arr)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto>(arr.Length);
+                for (int i = 0; i < arr.Length; i++)
+                {
+                    var src = arr[i];
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto();
+                    list.Add(dst);
+                }
+                return list;
+            }
+            if (sources is System.Collections.Generic.ICollection<NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity> coll)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto>(coll.Count);
+                foreach (var src in coll)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto();
+                    list.Add(dst);
+                }
+                return list;
+            }
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto>();
+                foreach (var src in sources)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto();
+                    list.Add(dst);
+                }
+                return list;
+            }
+        }
+
+        /// <summary>
+        /// 源生成器列表映射（带 Action 回调）：NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity → List&lt;NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto&gt;
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <param name="action">每个元素映射后的回调</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto> MapList_RtVetoEntity_To_RtVetoDto(System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity> sources, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity, NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto>? action)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (action is null) return MapList_RtVetoEntity_To_RtVetoDto(sources);
+            var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto>();
+            foreach (var src in sources)
+            {
+                if (src is null)
+                {
+                    list.Add(null!);
+                    continue;
+                }
+                var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto();
+                action(src, dst);
+                list.Add(dst);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// 源生成器批量就地映射：NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity → NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto[]（内联赋值循环，仅覆盖映射字段；复用场景顶层零分配）
+        /// </summary>
+        /// <param name="sources">源集合</param>
+        /// <param name="destination">预分配目标数组（调用方负责初始化每个元素；null 槽位 no-op 跳过，C5）</param>
+        /// <param name="action">每个元素映射后的回调，可为 null</param>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void MapListInto_RtVetoEntity_To_RtVetoDto(System.Collections.Generic.IList<NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity> sources, NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto[] destination, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity, NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto>? action)
+        {
+            if (sources is null || destination is null) return;
+            if (sources is NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity[] srcArr)
+            {
+                for (int i = 0; i < srcArr.Length; i++)
+                {
+                    var src = srcArr[i];
+                    if (src is null) continue;
+                    var dst = destination[i];
+                    if (dst is null) continue;
+                    action?.Invoke(src, dst);
+                }
+                return;
+            }
+            for (int i = 0; i < sources.Count; i++)
+            {
+                var src = sources[i];
+                if (src is null) continue;
+                var dst = destination[i];
+                if (dst is null) continue;
+                action?.Invoke(src, dst);
+            }
+        }
+
+        /// <summary>
+        /// 源生成器核心映射：NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity → NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto（无 Action，热路径）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto? Map_RtNotNullEntity_To_RtNotNullDto(NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity src)
+        {
+            if (src is null) return null;
+            var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto();
+            var __default_src_Age = src.Age;
+            if (__default_src_Age == null)
+            {
+                dst.Age = 18;
+            }
+            else
+            {
+                dst.Age = __default_src_Age;
+            }
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器映射：NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity → NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto（带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto? Map_RtNotNullEntity_To_RtNotNullDto_WithAction(NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity src, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity, NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto>? action)
+        {
+            var dst = Map_RtNotNullEntity_To_RtNotNullDto(src);
+            if (dst != null) action?.Invoke(src, dst);
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器更新映射：NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity → NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto（更新已有目标对象，带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void Map_RtNotNullEntity_To_RtNotNullDto_Update(NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity src, NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto dst, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity, NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto>? action)
+        {
+            if (src is null || dst is null) return;
+            var __default_src_Age = src.Age;
+            if (__default_src_Age == null)
+            {
+                dst.Age = 18;
+            }
+            else
+            {
+                dst.Age = __default_src_Age;
+            }
+            action?.Invoke(src, dst);
+        }
+
+        /// <summary>
+        /// 源生成器列表映射：NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity → List&lt;NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto&gt;（内联赋值循环 + 预分配容量）
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto> MapList_RtNotNullEntity_To_RtNotNullDto(System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity> sources)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (sources is NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity[] arr)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto>(arr.Length);
+                for (int i = 0; i < arr.Length; i++)
+                {
+                    var src = arr[i];
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto();
+                    var __default_src_Age = src.Age;
+                    if (__default_src_Age == null)
+                    {
+                        dst.Age = 18;
+                    }
+                    else
+                    {
+                        dst.Age = __default_src_Age;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+            if (sources is System.Collections.Generic.ICollection<NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity> coll)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto>(coll.Count);
+                foreach (var src in coll)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto();
+                    var __default_src_Age = src.Age;
+                    if (__default_src_Age == null)
+                    {
+                        dst.Age = 18;
+                    }
+                    else
+                    {
+                        dst.Age = __default_src_Age;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto>();
+                foreach (var src in sources)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto();
+                    var __default_src_Age = src.Age;
+                    if (__default_src_Age == null)
+                    {
+                        dst.Age = 18;
+                    }
+                    else
+                    {
+                        dst.Age = __default_src_Age;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+        }
+
+        /// <summary>
+        /// 源生成器列表映射（带 Action 回调）：NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity → List&lt;NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto&gt;
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <param name="action">每个元素映射后的回调</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto> MapList_RtNotNullEntity_To_RtNotNullDto(System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity> sources, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity, NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto>? action)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (action is null) return MapList_RtNotNullEntity_To_RtNotNullDto(sources);
+            var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto>();
+            foreach (var src in sources)
+            {
+                if (src is null)
+                {
+                    list.Add(null!);
+                    continue;
+                }
+                var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto();
+                var __default_src_Age = src.Age;
+                if (__default_src_Age == null)
+                {
+                    dst.Age = 18;
+                }
+                else
+                {
+                    dst.Age = __default_src_Age;
+                }
+                action(src, dst);
+                list.Add(dst);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// 源生成器批量就地映射：NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity → NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto[]（内联赋值循环，仅覆盖映射字段；复用场景顶层零分配）
+        /// </summary>
+        /// <param name="sources">源集合</param>
+        /// <param name="destination">预分配目标数组（调用方负责初始化每个元素；null 槽位 no-op 跳过，C5）</param>
+        /// <param name="action">每个元素映射后的回调，可为 null</param>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void MapListInto_RtNotNullEntity_To_RtNotNullDto(System.Collections.Generic.IList<NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity> sources, NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto[] destination, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity, NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto>? action)
+        {
+            if (sources is null || destination is null) return;
+            if (sources is NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity[] srcArr)
+            {
+                for (int i = 0; i < srcArr.Length; i++)
+                {
+                    var src = srcArr[i];
+                    if (src is null) continue;
+                    var dst = destination[i];
+                    if (dst is null) continue;
+                    var __default_src_Age = src.Age;
+                    if (__default_src_Age == null)
+                    {
+                        dst.Age = 18;
+                    }
+                    else
+                    {
+                        dst.Age = __default_src_Age;
+                    }
+                    action?.Invoke(src, dst);
+                }
+                return;
+            }
+            for (int i = 0; i < sources.Count; i++)
+            {
+                var src = sources[i];
+                if (src is null) continue;
+                var dst = destination[i];
+                if (dst is null) continue;
+                var __default_src_Age = src.Age;
+                if (__default_src_Age == null)
+                {
+                    dst.Age = 18;
+                }
+                else
+                {
+                    dst.Age = __default_src_Age;
+                }
+                action?.Invoke(src, dst);
+            }
+        }
+
+        /// <summary>
+        /// 源生成器核心映射：NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity → NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto（无 Action，热路径）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto? Map_RtUpdEntity_To_RtUpdDto(NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity src)
+        {
+            if (src is null) return null;
+            var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto();
+            var __default_src_Age = src.Age;
+            if (__default_src_Age == null)
+            {
+                dst.Age = 18;
+            }
+            else
+            {
+                dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+            }
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器映射：NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity → NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto（带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto? Map_RtUpdEntity_To_RtUpdDto_WithAction(NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity src, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity, NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto>? action)
+        {
+            var dst = Map_RtUpdEntity_To_RtUpdDto(src);
+            if (dst != null) action?.Invoke(src, dst);
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器更新映射：NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity → NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto（更新已有目标对象，带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void Map_RtUpdEntity_To_RtUpdDto_Update(NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity src, NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto dst, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity, NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto>? action)
+        {
+            if (src is null || dst is null) return;
+            var __default_src_Age = src.Age;
+            if (__default_src_Age == null)
+            {
+                dst.Age = 18;
+            }
+            else
+            {
+                dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+            }
+            action?.Invoke(src, dst);
+        }
+
+        /// <summary>
+        /// 源生成器列表映射：NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity → List&lt;NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto&gt;（内联赋值循环 + 预分配容量）
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto> MapList_RtUpdEntity_To_RtUpdDto(System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity> sources)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (sources is NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity[] arr)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto>(arr.Length);
+                for (int i = 0; i < arr.Length; i++)
+                {
+                    var src = arr[i];
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto();
+                    var __default_src_Age = src.Age;
+                    if (__default_src_Age == null)
+                    {
+                        dst.Age = 18;
+                    }
+                    else
+                    {
+                        dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+            if (sources is System.Collections.Generic.ICollection<NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity> coll)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto>(coll.Count);
+                foreach (var src in coll)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto();
+                    var __default_src_Age = src.Age;
+                    if (__default_src_Age == null)
+                    {
+                        dst.Age = 18;
+                    }
+                    else
+                    {
+                        dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto>();
+                foreach (var src in sources)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto();
+                    var __default_src_Age = src.Age;
+                    if (__default_src_Age == null)
+                    {
+                        dst.Age = 18;
+                    }
+                    else
+                    {
+                        dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+        }
+
+        /// <summary>
+        /// 源生成器列表映射（带 Action 回调）：NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity → List&lt;NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto&gt;
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <param name="action">每个元素映射后的回调</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto> MapList_RtUpdEntity_To_RtUpdDto(System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity> sources, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity, NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto>? action)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (action is null) return MapList_RtUpdEntity_To_RtUpdDto(sources);
+            var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto>();
+            foreach (var src in sources)
+            {
+                if (src is null)
+                {
+                    list.Add(null!);
+                    continue;
+                }
+                var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto();
+                var __default_src_Age = src.Age;
+                if (__default_src_Age == null)
+                {
+                    dst.Age = 18;
+                }
+                else
+                {
+                    dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+                }
+                action(src, dst);
+                list.Add(dst);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// 源生成器批量就地映射：NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity → NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto[]（内联赋值循环，仅覆盖映射字段；复用场景顶层零分配）
+        /// </summary>
+        /// <param name="sources">源集合</param>
+        /// <param name="destination">预分配目标数组（调用方负责初始化每个元素；null 槽位 no-op 跳过，C5）</param>
+        /// <param name="action">每个元素映射后的回调，可为 null</param>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void MapListInto_RtUpdEntity_To_RtUpdDto(System.Collections.Generic.IList<NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity> sources, NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto[] destination, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity, NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto>? action)
+        {
+            if (sources is null || destination is null) return;
+            if (sources is NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity[] srcArr)
+            {
+                for (int i = 0; i < srcArr.Length; i++)
+                {
+                    var src = srcArr[i];
+                    if (src is null) continue;
+                    var dst = destination[i];
+                    if (dst is null) continue;
+                    var __default_src_Age = src.Age;
+                    if (__default_src_Age == null)
+                    {
+                        dst.Age = 18;
+                    }
+                    else
+                    {
+                        dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+                    }
+                    action?.Invoke(src, dst);
+                }
+                return;
+            }
+            for (int i = 0; i < sources.Count; i++)
+            {
+                var src = sources[i];
+                if (src is null) continue;
+                var dst = destination[i];
+                if (dst is null) continue;
+                var __default_src_Age = src.Age;
+                if (__default_src_Age == null)
+                {
+                    dst.Age = 18;
+                }
+                else
+                {
+                    dst.Age = NCMapper.TypeConvertHelper.ConvertValue<int?, int>(__default_src_Age)!;
+                }
+                action?.Invoke(src, dst);
+            }
+        }
+
+        /// <summary>
+        /// 源生成器核心映射：NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity → NCMapper.Tests.MapDefaultAttributeTests.RtNormDto（无 Action，热路径）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtNormDto? Map_RtNormEntity_To_RtNormDto(NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity src)
+        {
+            if (src is null) return null;
+            var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtNormDto();
+            var __default_src_Age = src.Age;
+            if (__default_src_Age == null)
+            {
+                dst.Age = 0;
+            }
+            else
+            {
+                dst.Age = __default_src_Age;
+            }
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器映射：NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity → NCMapper.Tests.MapDefaultAttributeTests.RtNormDto（带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtNormDto? Map_RtNormEntity_To_RtNormDto_WithAction(NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity src, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity, NCMapper.Tests.MapDefaultAttributeTests.RtNormDto>? action)
+        {
+            var dst = Map_RtNormEntity_To_RtNormDto(src);
+            if (dst != null) action?.Invoke(src, dst);
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器更新映射：NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity → NCMapper.Tests.MapDefaultAttributeTests.RtNormDto（更新已有目标对象，带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void Map_RtNormEntity_To_RtNormDto_Update(NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity src, NCMapper.Tests.MapDefaultAttributeTests.RtNormDto dst, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity, NCMapper.Tests.MapDefaultAttributeTests.RtNormDto>? action)
+        {
+            if (src is null || dst is null) return;
+            var __default_src_Age = src.Age;
+            if (__default_src_Age == null)
+            {
+                dst.Age = 0;
+            }
+            else
+            {
+                dst.Age = __default_src_Age;
+            }
+            action?.Invoke(src, dst);
+        }
+
+        /// <summary>
+        /// 源生成器列表映射：NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity → List&lt;NCMapper.Tests.MapDefaultAttributeTests.RtNormDto&gt;（内联赋值循环 + 预分配容量）
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtNormDto> MapList_RtNormEntity_To_RtNormDto(System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity> sources)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (sources is NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity[] arr)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtNormDto>(arr.Length);
+                for (int i = 0; i < arr.Length; i++)
+                {
+                    var src = arr[i];
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtNormDto();
+                    var __default_src_Age = src.Age;
+                    if (__default_src_Age == null)
+                    {
+                        dst.Age = 0;
+                    }
+                    else
+                    {
+                        dst.Age = __default_src_Age;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+            if (sources is System.Collections.Generic.ICollection<NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity> coll)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtNormDto>(coll.Count);
+                foreach (var src in coll)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtNormDto();
+                    var __default_src_Age = src.Age;
+                    if (__default_src_Age == null)
+                    {
+                        dst.Age = 0;
+                    }
+                    else
+                    {
+                        dst.Age = __default_src_Age;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtNormDto>();
+                foreach (var src in sources)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtNormDto();
+                    var __default_src_Age = src.Age;
+                    if (__default_src_Age == null)
+                    {
+                        dst.Age = 0;
+                    }
+                    else
+                    {
+                        dst.Age = __default_src_Age;
+                    }
+                    list.Add(dst);
+                }
+                return list;
+            }
+        }
+
+        /// <summary>
+        /// 源生成器列表映射（带 Action 回调）：NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity → List&lt;NCMapper.Tests.MapDefaultAttributeTests.RtNormDto&gt;
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <param name="action">每个元素映射后的回调</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtNormDto> MapList_RtNormEntity_To_RtNormDto(System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity> sources, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity, NCMapper.Tests.MapDefaultAttributeTests.RtNormDto>? action)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (action is null) return MapList_RtNormEntity_To_RtNormDto(sources);
+            var list = new System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtNormDto>();
+            foreach (var src in sources)
+            {
+                if (src is null)
+                {
+                    list.Add(null!);
+                    continue;
+                }
+                var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtNormDto();
+                var __default_src_Age = src.Age;
+                if (__default_src_Age == null)
+                {
+                    dst.Age = 0;
+                }
+                else
+                {
+                    dst.Age = __default_src_Age;
+                }
+                action(src, dst);
+                list.Add(dst);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// 源生成器批量就地映射：NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity → NCMapper.Tests.MapDefaultAttributeTests.RtNormDto[]（内联赋值循环，仅覆盖映射字段；复用场景顶层零分配）
+        /// </summary>
+        /// <param name="sources">源集合</param>
+        /// <param name="destination">预分配目标数组（调用方负责初始化每个元素；null 槽位 no-op 跳过，C5）</param>
+        /// <param name="action">每个元素映射后的回调，可为 null</param>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void MapListInto_RtNormEntity_To_RtNormDto(System.Collections.Generic.IList<NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity> sources, NCMapper.Tests.MapDefaultAttributeTests.RtNormDto[] destination, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity, NCMapper.Tests.MapDefaultAttributeTests.RtNormDto>? action)
+        {
+            if (sources is null || destination is null) return;
+            if (sources is NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity[] srcArr)
+            {
+                for (int i = 0; i < srcArr.Length; i++)
+                {
+                    var src = srcArr[i];
+                    if (src is null) continue;
+                    var dst = destination[i];
+                    if (dst is null) continue;
+                    var __default_src_Age = src.Age;
+                    if (__default_src_Age == null)
+                    {
+                        dst.Age = 0;
+                    }
+                    else
+                    {
+                        dst.Age = __default_src_Age;
+                    }
+                    action?.Invoke(src, dst);
+                }
+                return;
+            }
+            for (int i = 0; i < sources.Count; i++)
+            {
+                var src = sources[i];
+                if (src is null) continue;
+                var dst = destination[i];
+                if (dst is null) continue;
+                var __default_src_Age = src.Age;
+                if (__default_src_Age == null)
+                {
+                    dst.Age = 0;
+                }
+                else
+                {
+                    dst.Age = __default_src_Age;
+                }
+                action?.Invoke(src, dst);
+            }
+        }
+
+        /// <summary>
         /// 源生成器核心映射：NCMapper.Tests.Models.ComposeNestedMainSource → NCMapper.Tests.Models.ComposeNestedDto（无 Action，热路径）
         /// </summary>
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
@@ -46766,6 +48446,338 @@ namespace NCMapper.Generated
         }
 
         /// <summary>
+        /// 源生成器核心映射：NCMapper.Tests.Tests.CcrTagSource → NCMapper.Tests.Tests.CcrTagGenDto（无 Action，热路径）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.Tests.CcrTagGenDto? Map_CcrTagSource_To_CcrTagGenDto(NCMapper.Tests.Tests.CcrTagSource src)
+        {
+            if (src is null) return null;
+            var dst = new NCMapper.Tests.Tests.CcrTagGenDto();
+            // Fallback path: collection element mapping runtime fallback (element type not [MapFrom]-registered). May fail under NativeAOT; see docs 05-Compose
+            #pragma warning disable IL2026, IL3050
+            var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<NCMapper.Tests.Tests.CcrColor>(System.Linq.Enumerable.Select(src.Tags, _e => NCMapper.TypeConvertHelper.ConvertValue<string, NCMapper.Tests.Tests.CcrColor>(_e)!));
+            #pragma warning restore IL2026, IL3050
+            dst.Tags = _list_Tags_Tags;
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器映射：NCMapper.Tests.Tests.CcrTagSource → NCMapper.Tests.Tests.CcrTagGenDto（带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.Tests.CcrTagGenDto? Map_CcrTagSource_To_CcrTagGenDto_WithAction(NCMapper.Tests.Tests.CcrTagSource src, System.Action<NCMapper.Tests.Tests.CcrTagSource, NCMapper.Tests.Tests.CcrTagGenDto>? action)
+        {
+            var dst = Map_CcrTagSource_To_CcrTagGenDto(src);
+            if (dst != null) action?.Invoke(src, dst);
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器更新映射：NCMapper.Tests.Tests.CcrTagSource → NCMapper.Tests.Tests.CcrTagGenDto（更新已有目标对象，带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void Map_CcrTagSource_To_CcrTagGenDto_Update(NCMapper.Tests.Tests.CcrTagSource src, NCMapper.Tests.Tests.CcrTagGenDto dst, System.Action<NCMapper.Tests.Tests.CcrTagSource, NCMapper.Tests.Tests.CcrTagGenDto>? action)
+        {
+            if (src is null || dst is null) return;
+            // Fallback path: collection element mapping runtime fallback (element type not [MapFrom]-registered). May fail under NativeAOT; see docs 05-Compose
+            #pragma warning disable IL2026, IL3050
+            var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<NCMapper.Tests.Tests.CcrColor>(System.Linq.Enumerable.Select(src.Tags, _e => NCMapper.TypeConvertHelper.ConvertValue<string, NCMapper.Tests.Tests.CcrColor>(_e)!));
+            #pragma warning restore IL2026, IL3050
+            dst.Tags = _list_Tags_Tags;
+            action?.Invoke(src, dst);
+        }
+
+        /// <summary>
+        /// 源生成器列表映射：NCMapper.Tests.Tests.CcrTagSource → List&lt;NCMapper.Tests.Tests.CcrTagGenDto&gt;（内联赋值循环 + 预分配容量）
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static System.Collections.Generic.List<NCMapper.Tests.Tests.CcrTagGenDto> MapList_CcrTagSource_To_CcrTagGenDto(System.Collections.Generic.IEnumerable<NCMapper.Tests.Tests.CcrTagSource> sources)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (sources is NCMapper.Tests.Tests.CcrTagSource[] arr)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Tests.CcrTagGenDto>(arr.Length);
+                for (int i = 0; i < arr.Length; i++)
+                {
+                    var src = arr[i];
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Tests.CcrTagGenDto();
+                    // Fallback path: collection element mapping runtime fallback (element type not [MapFrom]-registered). May fail under NativeAOT; see docs 05-Compose
+                    #pragma warning disable IL2026, IL3050
+                    var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<NCMapper.Tests.Tests.CcrColor>(System.Linq.Enumerable.Select(src.Tags, _e => NCMapper.TypeConvertHelper.ConvertValue<string, NCMapper.Tests.Tests.CcrColor>(_e)!));
+                    #pragma warning restore IL2026, IL3050
+                    dst.Tags = _list_Tags_Tags;
+                    list.Add(dst);
+                }
+                return list;
+            }
+            if (sources is System.Collections.Generic.ICollection<NCMapper.Tests.Tests.CcrTagSource> coll)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Tests.CcrTagGenDto>(coll.Count);
+                foreach (var src in coll)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Tests.CcrTagGenDto();
+                    // Fallback path: collection element mapping runtime fallback (element type not [MapFrom]-registered). May fail under NativeAOT; see docs 05-Compose
+                    #pragma warning disable IL2026, IL3050
+                    var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<NCMapper.Tests.Tests.CcrColor>(System.Linq.Enumerable.Select(src.Tags, _e => NCMapper.TypeConvertHelper.ConvertValue<string, NCMapper.Tests.Tests.CcrColor>(_e)!));
+                    #pragma warning restore IL2026, IL3050
+                    dst.Tags = _list_Tags_Tags;
+                    list.Add(dst);
+                }
+                return list;
+            }
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Tests.CcrTagGenDto>();
+                foreach (var src in sources)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Tests.CcrTagGenDto();
+                    // Fallback path: collection element mapping runtime fallback (element type not [MapFrom]-registered). May fail under NativeAOT; see docs 05-Compose
+                    #pragma warning disable IL2026, IL3050
+                    var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<NCMapper.Tests.Tests.CcrColor>(System.Linq.Enumerable.Select(src.Tags, _e => NCMapper.TypeConvertHelper.ConvertValue<string, NCMapper.Tests.Tests.CcrColor>(_e)!));
+                    #pragma warning restore IL2026, IL3050
+                    dst.Tags = _list_Tags_Tags;
+                    list.Add(dst);
+                }
+                return list;
+            }
+        }
+
+        /// <summary>
+        /// 源生成器列表映射（带 Action 回调）：NCMapper.Tests.Tests.CcrTagSource → List&lt;NCMapper.Tests.Tests.CcrTagGenDto&gt;
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <param name="action">每个元素映射后的回调</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        public static System.Collections.Generic.List<NCMapper.Tests.Tests.CcrTagGenDto> MapList_CcrTagSource_To_CcrTagGenDto(System.Collections.Generic.IEnumerable<NCMapper.Tests.Tests.CcrTagSource> sources, System.Action<NCMapper.Tests.Tests.CcrTagSource, NCMapper.Tests.Tests.CcrTagGenDto>? action)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (action is null) return MapList_CcrTagSource_To_CcrTagGenDto(sources);
+            var list = new System.Collections.Generic.List<NCMapper.Tests.Tests.CcrTagGenDto>();
+            foreach (var src in sources)
+            {
+                if (src is null)
+                {
+                    list.Add(null!);
+                    continue;
+                }
+                var dst = new NCMapper.Tests.Tests.CcrTagGenDto();
+                // Fallback path: collection element mapping runtime fallback (element type not [MapFrom]-registered). May fail under NativeAOT; see docs 05-Compose
+                #pragma warning disable IL2026, IL3050
+                var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<NCMapper.Tests.Tests.CcrColor>(System.Linq.Enumerable.Select(src.Tags, _e => NCMapper.TypeConvertHelper.ConvertValue<string, NCMapper.Tests.Tests.CcrColor>(_e)!));
+                #pragma warning restore IL2026, IL3050
+                dst.Tags = _list_Tags_Tags;
+                action(src, dst);
+                list.Add(dst);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// 源生成器批量就地映射：NCMapper.Tests.Tests.CcrTagSource → NCMapper.Tests.Tests.CcrTagGenDto[]（内联赋值循环，仅覆盖映射字段；复用场景顶层零分配）
+        /// </summary>
+        /// <param name="sources">源集合</param>
+        /// <param name="destination">预分配目标数组（调用方负责初始化每个元素；null 槽位 no-op 跳过，C5）</param>
+        /// <param name="action">每个元素映射后的回调，可为 null</param>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void MapListInto_CcrTagSource_To_CcrTagGenDto(System.Collections.Generic.IList<NCMapper.Tests.Tests.CcrTagSource> sources, NCMapper.Tests.Tests.CcrTagGenDto[] destination, System.Action<NCMapper.Tests.Tests.CcrTagSource, NCMapper.Tests.Tests.CcrTagGenDto>? action)
+        {
+            if (sources is null || destination is null) return;
+            if (sources is NCMapper.Tests.Tests.CcrTagSource[] srcArr)
+            {
+                for (int i = 0; i < srcArr.Length; i++)
+                {
+                    var src = srcArr[i];
+                    if (src is null) continue;
+                    var dst = destination[i];
+                    if (dst is null) continue;
+                    // Fallback path: collection element mapping runtime fallback (element type not [MapFrom]-registered). May fail under NativeAOT; see docs 05-Compose
+                    #pragma warning disable IL2026, IL3050
+                    var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<NCMapper.Tests.Tests.CcrColor>(System.Linq.Enumerable.Select(src.Tags, _e => NCMapper.TypeConvertHelper.ConvertValue<string, NCMapper.Tests.Tests.CcrColor>(_e)!));
+                    #pragma warning restore IL2026, IL3050
+                    dst.Tags = _list_Tags_Tags;
+                    action?.Invoke(src, dst);
+                }
+                return;
+            }
+            for (int i = 0; i < sources.Count; i++)
+            {
+                var src = sources[i];
+                if (src is null) continue;
+                var dst = destination[i];
+                if (dst is null) continue;
+                // Fallback path: collection element mapping runtime fallback (element type not [MapFrom]-registered). May fail under NativeAOT; see docs 05-Compose
+                #pragma warning disable IL2026, IL3050
+                var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<NCMapper.Tests.Tests.CcrColor>(System.Linq.Enumerable.Select(src.Tags, _e => NCMapper.TypeConvertHelper.ConvertValue<string, NCMapper.Tests.Tests.CcrColor>(_e)!));
+                #pragma warning restore IL2026, IL3050
+                dst.Tags = _list_Tags_Tags;
+                action?.Invoke(src, dst);
+            }
+        }
+
+        /// <summary>
+        /// 源生成器核心映射：NCMapper.Tests.Tests.CcrTagGenDto → NCMapper.Tests.Tests.CcrTagSource（无 Action，热路径）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.Tests.CcrTagSource? Map_CcrTagGenDto_To_CcrTagSource(NCMapper.Tests.Tests.CcrTagGenDto src)
+        {
+            if (src is null) return null;
+            var dst = new NCMapper.Tests.Tests.CcrTagSource();
+            // Fallback path: collection element mapping runtime fallback (element type not [MapFrom]-registered). May fail under NativeAOT; see docs 05-Compose
+            #pragma warning disable IL2026, IL3050
+            var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => NCMapper.TypeConvertHelper.ConvertValue<NCMapper.Tests.Tests.CcrColor, string>(_e)!));
+            #pragma warning restore IL2026, IL3050
+            dst.Tags = _list_Tags_Tags;
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器映射：NCMapper.Tests.Tests.CcrTagGenDto → NCMapper.Tests.Tests.CcrTagSource（带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.Tests.CcrTagSource? Map_CcrTagGenDto_To_CcrTagSource_WithAction(NCMapper.Tests.Tests.CcrTagGenDto src, System.Action<NCMapper.Tests.Tests.CcrTagGenDto, NCMapper.Tests.Tests.CcrTagSource>? action)
+        {
+            var dst = Map_CcrTagGenDto_To_CcrTagSource(src);
+            if (dst != null) action?.Invoke(src, dst);
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器更新映射：NCMapper.Tests.Tests.CcrTagGenDto → NCMapper.Tests.Tests.CcrTagSource（更新已有目标对象，带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void Map_CcrTagGenDto_To_CcrTagSource_Update(NCMapper.Tests.Tests.CcrTagGenDto src, NCMapper.Tests.Tests.CcrTagSource dst, System.Action<NCMapper.Tests.Tests.CcrTagGenDto, NCMapper.Tests.Tests.CcrTagSource>? action)
+        {
+            if (src is null || dst is null) return;
+            // Fallback path: collection element mapping runtime fallback (element type not [MapFrom]-registered). May fail under NativeAOT; see docs 05-Compose
+            #pragma warning disable IL2026, IL3050
+            var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => NCMapper.TypeConvertHelper.ConvertValue<NCMapper.Tests.Tests.CcrColor, string>(_e)!));
+            #pragma warning restore IL2026, IL3050
+            dst.Tags = _list_Tags_Tags;
+            action?.Invoke(src, dst);
+        }
+
+        /// <summary>
+        /// 源生成器列表映射：NCMapper.Tests.Tests.CcrTagGenDto → List&lt;NCMapper.Tests.Tests.CcrTagSource&gt;（内联赋值循环 + 预分配容量）
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static System.Collections.Generic.List<NCMapper.Tests.Tests.CcrTagSource> MapList_CcrTagGenDto_To_CcrTagSource(System.Collections.Generic.IEnumerable<NCMapper.Tests.Tests.CcrTagGenDto> sources)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (sources is NCMapper.Tests.Tests.CcrTagGenDto[] arr)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Tests.CcrTagSource>(arr.Length);
+                for (int i = 0; i < arr.Length; i++)
+                {
+                    var src = arr[i];
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Tests.CcrTagSource();
+                    // Fallback path: collection element mapping runtime fallback (element type not [MapFrom]-registered). May fail under NativeAOT; see docs 05-Compose
+                    #pragma warning disable IL2026, IL3050
+                    var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => NCMapper.TypeConvertHelper.ConvertValue<NCMapper.Tests.Tests.CcrColor, string>(_e)!));
+                    #pragma warning restore IL2026, IL3050
+                    dst.Tags = _list_Tags_Tags;
+                    list.Add(dst);
+                }
+                return list;
+            }
+            if (sources is System.Collections.Generic.ICollection<NCMapper.Tests.Tests.CcrTagGenDto> coll)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Tests.CcrTagSource>(coll.Count);
+                foreach (var src in coll)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Tests.CcrTagSource();
+                    // Fallback path: collection element mapping runtime fallback (element type not [MapFrom]-registered). May fail under NativeAOT; see docs 05-Compose
+                    #pragma warning disable IL2026, IL3050
+                    var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => NCMapper.TypeConvertHelper.ConvertValue<NCMapper.Tests.Tests.CcrColor, string>(_e)!));
+                    #pragma warning restore IL2026, IL3050
+                    dst.Tags = _list_Tags_Tags;
+                    list.Add(dst);
+                }
+                return list;
+            }
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Tests.CcrTagSource>();
+                foreach (var src in sources)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Tests.CcrTagSource();
+                    // Fallback path: collection element mapping runtime fallback (element type not [MapFrom]-registered). May fail under NativeAOT; see docs 05-Compose
+                    #pragma warning disable IL2026, IL3050
+                    var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => NCMapper.TypeConvertHelper.ConvertValue<NCMapper.Tests.Tests.CcrColor, string>(_e)!));
+                    #pragma warning restore IL2026, IL3050
+                    dst.Tags = _list_Tags_Tags;
+                    list.Add(dst);
+                }
+                return list;
+            }
+        }
+
+        /// <summary>
+        /// 源生成器列表映射（带 Action 回调）：NCMapper.Tests.Tests.CcrTagGenDto → List&lt;NCMapper.Tests.Tests.CcrTagSource&gt;
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <param name="action">每个元素映射后的回调</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        public static System.Collections.Generic.List<NCMapper.Tests.Tests.CcrTagSource> MapList_CcrTagGenDto_To_CcrTagSource(System.Collections.Generic.IEnumerable<NCMapper.Tests.Tests.CcrTagGenDto> sources, System.Action<NCMapper.Tests.Tests.CcrTagGenDto, NCMapper.Tests.Tests.CcrTagSource>? action)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (action is null) return MapList_CcrTagGenDto_To_CcrTagSource(sources);
+            var list = new System.Collections.Generic.List<NCMapper.Tests.Tests.CcrTagSource>();
+            foreach (var src in sources)
+            {
+                if (src is null)
+                {
+                    list.Add(null!);
+                    continue;
+                }
+                var dst = new NCMapper.Tests.Tests.CcrTagSource();
+                // Fallback path: collection element mapping runtime fallback (element type not [MapFrom]-registered). May fail under NativeAOT; see docs 05-Compose
+                #pragma warning disable IL2026, IL3050
+                var _list_Tags_Tags = src.Tags == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Tags, _e => NCMapper.TypeConvertHelper.ConvertValue<NCMapper.Tests.Tests.CcrColor, string>(_e)!));
+                #pragma warning restore IL2026, IL3050
+                dst.Tags = _list_Tags_Tags;
+                action(src, dst);
+                list.Add(dst);
+            }
+            return list;
+        }
+
+        /// <summary>
         /// 源生成器核心映射：NCMapper.Tests.Tests.ProbeMaskAPrimary → NCMapper.Tests.Tests.ProbeMaskADto（无 Action，热路径）
         /// </summary>
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
@@ -75147,6 +77159,572 @@ namespace NCMapper.Generated
         }
 
         /// <summary>
+        /// 源生成器核心映射：NCMapper.Tests.Tests.RecEnumSrc → NCMapper.Tests.Tests.RecEnumGenDto（无 Action，热路径）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.Tests.RecEnumGenDto? Map_RecEnumSrc_To_RecEnumGenDto(NCMapper.Tests.Tests.RecEnumSrc src)
+        {
+            if (src is null) return null;
+            var dst = new NCMapper.Tests.Tests.RecEnumGenDto(null, src.Items == null ? null : new System.Collections.Generic.List<NCMapper.Tests.Tests.PColor>(System.Linq.Enumerable.Select(src.Items, _e => NCMapper.TypeConvertHelper.ConvertValue<string, NCMapper.Tests.Tests.PColor>(_e)!)));
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器映射：NCMapper.Tests.Tests.RecEnumSrc → NCMapper.Tests.Tests.RecEnumGenDto（带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.Tests.RecEnumGenDto? Map_RecEnumSrc_To_RecEnumGenDto_WithAction(NCMapper.Tests.Tests.RecEnumSrc src, System.Action<NCMapper.Tests.Tests.RecEnumSrc, NCMapper.Tests.Tests.RecEnumGenDto>? action)
+        {
+            var dst = Map_RecEnumSrc_To_RecEnumGenDto(src);
+            if (dst != null) action?.Invoke(src, dst);
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器更新映射：NCMapper.Tests.Tests.RecEnumSrc → NCMapper.Tests.Tests.RecEnumGenDto（更新已有目标对象，带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void Map_RecEnumSrc_To_RecEnumGenDto_Update(NCMapper.Tests.Tests.RecEnumSrc src, NCMapper.Tests.Tests.RecEnumGenDto dst, System.Action<NCMapper.Tests.Tests.RecEnumSrc, NCMapper.Tests.Tests.RecEnumGenDto>? action)
+        {
+            if (src is null || dst is null) return;
+            action?.Invoke(src, dst);
+        }
+
+        /// <summary>
+        /// 源生成器列表映射：NCMapper.Tests.Tests.RecEnumSrc → List&lt;NCMapper.Tests.Tests.RecEnumGenDto&gt;（内联赋值循环 + 预分配容量）
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static System.Collections.Generic.List<NCMapper.Tests.Tests.RecEnumGenDto> MapList_RecEnumSrc_To_RecEnumGenDto(System.Collections.Generic.IEnumerable<NCMapper.Tests.Tests.RecEnumSrc> sources)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (sources is NCMapper.Tests.Tests.RecEnumSrc[] arr)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Tests.RecEnumGenDto>(arr.Length);
+                for (int i = 0; i < arr.Length; i++)
+                {
+                    var src = arr[i];
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Tests.RecEnumGenDto(default(string), src.Items == null ? null : new System.Collections.Generic.List<NCMapper.Tests.Tests.PColor>(System.Linq.Enumerable.Select(src.Items, _e => NCMapper.TypeConvertHelper.ConvertValue<string, NCMapper.Tests.Tests.PColor>(_e)!)));
+                    list.Add(dst);
+                }
+                return list;
+            }
+            if (sources is System.Collections.Generic.ICollection<NCMapper.Tests.Tests.RecEnumSrc> coll)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Tests.RecEnumGenDto>(coll.Count);
+                foreach (var src in coll)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Tests.RecEnumGenDto(default(string), src.Items == null ? null : new System.Collections.Generic.List<NCMapper.Tests.Tests.PColor>(System.Linq.Enumerable.Select(src.Items, _e => NCMapper.TypeConvertHelper.ConvertValue<string, NCMapper.Tests.Tests.PColor>(_e)!)));
+                    list.Add(dst);
+                }
+                return list;
+            }
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Tests.RecEnumGenDto>();
+                foreach (var src in sources)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Tests.RecEnumGenDto(default(string), src.Items == null ? null : new System.Collections.Generic.List<NCMapper.Tests.Tests.PColor>(System.Linq.Enumerable.Select(src.Items, _e => NCMapper.TypeConvertHelper.ConvertValue<string, NCMapper.Tests.Tests.PColor>(_e)!)));
+                    list.Add(dst);
+                }
+                return list;
+            }
+        }
+
+        /// <summary>
+        /// 源生成器列表映射（带 Action 回调）：NCMapper.Tests.Tests.RecEnumSrc → List&lt;NCMapper.Tests.Tests.RecEnumGenDto&gt;
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <param name="action">每个元素映射后的回调</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        public static System.Collections.Generic.List<NCMapper.Tests.Tests.RecEnumGenDto> MapList_RecEnumSrc_To_RecEnumGenDto(System.Collections.Generic.IEnumerable<NCMapper.Tests.Tests.RecEnumSrc> sources, System.Action<NCMapper.Tests.Tests.RecEnumSrc, NCMapper.Tests.Tests.RecEnumGenDto>? action)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (action is null) return MapList_RecEnumSrc_To_RecEnumGenDto(sources);
+            var list = new System.Collections.Generic.List<NCMapper.Tests.Tests.RecEnumGenDto>();
+            foreach (var src in sources)
+            {
+                if (src is null)
+                {
+                    list.Add(null!);
+                    continue;
+                }
+                var dst = new NCMapper.Tests.Tests.RecEnumGenDto(default(string), src.Items == null ? null : new System.Collections.Generic.List<NCMapper.Tests.Tests.PColor>(System.Linq.Enumerable.Select(src.Items, _e => NCMapper.TypeConvertHelper.ConvertValue<string, NCMapper.Tests.Tests.PColor>(_e)!)));
+                action(src, dst);
+                list.Add(dst);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// 源生成器批量就地映射：NCMapper.Tests.Tests.RecEnumSrc → NCMapper.Tests.Tests.RecEnumGenDto[]（内联赋值循环，仅覆盖映射字段；复用场景顶层零分配）
+        /// </summary>
+        /// <param name="sources">源集合</param>
+        /// <param name="destination">预分配目标数组（调用方负责初始化每个元素；null 槽位 no-op 跳过，C5）</param>
+        /// <param name="action">每个元素映射后的回调，可为 null</param>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void MapListInto_RecEnumSrc_To_RecEnumGenDto(System.Collections.Generic.IList<NCMapper.Tests.Tests.RecEnumSrc> sources, NCMapper.Tests.Tests.RecEnumGenDto[] destination, System.Action<NCMapper.Tests.Tests.RecEnumSrc, NCMapper.Tests.Tests.RecEnumGenDto>? action)
+        {
+            if (sources is null || destination is null) return;
+            if (sources is NCMapper.Tests.Tests.RecEnumSrc[] srcArr)
+            {
+                for (int i = 0; i < srcArr.Length; i++)
+                {
+                    var src = srcArr[i];
+                    if (src is null) continue;
+                    var dst = destination[i];
+                    if (dst is null) continue;
+                    action?.Invoke(src, dst);
+                }
+                return;
+            }
+            for (int i = 0; i < sources.Count; i++)
+            {
+                var src = sources[i];
+                if (src is null) continue;
+                var dst = destination[i];
+                if (dst is null) continue;
+                action?.Invoke(src, dst);
+            }
+        }
+
+        /// <summary>
+        /// 源生成器核心映射：NCMapper.Tests.Tests.RecEnumGenDto → NCMapper.Tests.Tests.RecEnumSrc（无 Action，热路径）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.Tests.RecEnumSrc? Map_RecEnumGenDto_To_RecEnumSrc(NCMapper.Tests.Tests.RecEnumGenDto src)
+        {
+            if (src is null) return null;
+            var dst = new NCMapper.Tests.Tests.RecEnumSrc();
+            // Fallback path: collection element mapping runtime fallback (element type not [MapFrom]-registered). May fail under NativeAOT; see docs 05-Compose
+            #pragma warning disable IL2026, IL3050
+            var _list_Items_Items = src.Items == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Items, _e => NCMapper.TypeConvertHelper.ConvertValue<NCMapper.Tests.Tests.PColor, string>(_e)!));
+            #pragma warning restore IL2026, IL3050
+            dst.Items = _list_Items_Items;
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器映射：NCMapper.Tests.Tests.RecEnumGenDto → NCMapper.Tests.Tests.RecEnumSrc（带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.Tests.RecEnumSrc? Map_RecEnumGenDto_To_RecEnumSrc_WithAction(NCMapper.Tests.Tests.RecEnumGenDto src, System.Action<NCMapper.Tests.Tests.RecEnumGenDto, NCMapper.Tests.Tests.RecEnumSrc>? action)
+        {
+            var dst = Map_RecEnumGenDto_To_RecEnumSrc(src);
+            if (dst != null) action?.Invoke(src, dst);
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器更新映射：NCMapper.Tests.Tests.RecEnumGenDto → NCMapper.Tests.Tests.RecEnumSrc（更新已有目标对象，带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void Map_RecEnumGenDto_To_RecEnumSrc_Update(NCMapper.Tests.Tests.RecEnumGenDto src, NCMapper.Tests.Tests.RecEnumSrc dst, System.Action<NCMapper.Tests.Tests.RecEnumGenDto, NCMapper.Tests.Tests.RecEnumSrc>? action)
+        {
+            if (src is null || dst is null) return;
+            // Fallback path: collection element mapping runtime fallback (element type not [MapFrom]-registered). May fail under NativeAOT; see docs 05-Compose
+            #pragma warning disable IL2026, IL3050
+            var _list_Items_Items = src.Items == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Items, _e => NCMapper.TypeConvertHelper.ConvertValue<NCMapper.Tests.Tests.PColor, string>(_e)!));
+            #pragma warning restore IL2026, IL3050
+            dst.Items = _list_Items_Items;
+            action?.Invoke(src, dst);
+        }
+
+        /// <summary>
+        /// 源生成器列表映射：NCMapper.Tests.Tests.RecEnumGenDto → List&lt;NCMapper.Tests.Tests.RecEnumSrc&gt;（内联赋值循环 + 预分配容量）
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static System.Collections.Generic.List<NCMapper.Tests.Tests.RecEnumSrc> MapList_RecEnumGenDto_To_RecEnumSrc(System.Collections.Generic.IEnumerable<NCMapper.Tests.Tests.RecEnumGenDto> sources)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (sources is NCMapper.Tests.Tests.RecEnumGenDto[] arr)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Tests.RecEnumSrc>(arr.Length);
+                for (int i = 0; i < arr.Length; i++)
+                {
+                    var src = arr[i];
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Tests.RecEnumSrc();
+                    // Fallback path: collection element mapping runtime fallback (element type not [MapFrom]-registered). May fail under NativeAOT; see docs 05-Compose
+                    #pragma warning disable IL2026, IL3050
+                    var _list_Items_Items = src.Items == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Items, _e => NCMapper.TypeConvertHelper.ConvertValue<NCMapper.Tests.Tests.PColor, string>(_e)!));
+                    #pragma warning restore IL2026, IL3050
+                    dst.Items = _list_Items_Items;
+                    list.Add(dst);
+                }
+                return list;
+            }
+            if (sources is System.Collections.Generic.ICollection<NCMapper.Tests.Tests.RecEnumGenDto> coll)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Tests.RecEnumSrc>(coll.Count);
+                foreach (var src in coll)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Tests.RecEnumSrc();
+                    // Fallback path: collection element mapping runtime fallback (element type not [MapFrom]-registered). May fail under NativeAOT; see docs 05-Compose
+                    #pragma warning disable IL2026, IL3050
+                    var _list_Items_Items = src.Items == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Items, _e => NCMapper.TypeConvertHelper.ConvertValue<NCMapper.Tests.Tests.PColor, string>(_e)!));
+                    #pragma warning restore IL2026, IL3050
+                    dst.Items = _list_Items_Items;
+                    list.Add(dst);
+                }
+                return list;
+            }
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Tests.RecEnumSrc>();
+                foreach (var src in sources)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Tests.RecEnumSrc();
+                    // Fallback path: collection element mapping runtime fallback (element type not [MapFrom]-registered). May fail under NativeAOT; see docs 05-Compose
+                    #pragma warning disable IL2026, IL3050
+                    var _list_Items_Items = src.Items == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Items, _e => NCMapper.TypeConvertHelper.ConvertValue<NCMapper.Tests.Tests.PColor, string>(_e)!));
+                    #pragma warning restore IL2026, IL3050
+                    dst.Items = _list_Items_Items;
+                    list.Add(dst);
+                }
+                return list;
+            }
+        }
+
+        /// <summary>
+        /// 源生成器列表映射（带 Action 回调）：NCMapper.Tests.Tests.RecEnumGenDto → List&lt;NCMapper.Tests.Tests.RecEnumSrc&gt;
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <param name="action">每个元素映射后的回调</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        public static System.Collections.Generic.List<NCMapper.Tests.Tests.RecEnumSrc> MapList_RecEnumGenDto_To_RecEnumSrc(System.Collections.Generic.IEnumerable<NCMapper.Tests.Tests.RecEnumGenDto> sources, System.Action<NCMapper.Tests.Tests.RecEnumGenDto, NCMapper.Tests.Tests.RecEnumSrc>? action)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (action is null) return MapList_RecEnumGenDto_To_RecEnumSrc(sources);
+            var list = new System.Collections.Generic.List<NCMapper.Tests.Tests.RecEnumSrc>();
+            foreach (var src in sources)
+            {
+                if (src is null)
+                {
+                    list.Add(null!);
+                    continue;
+                }
+                var dst = new NCMapper.Tests.Tests.RecEnumSrc();
+                // Fallback path: collection element mapping runtime fallback (element type not [MapFrom]-registered). May fail under NativeAOT; see docs 05-Compose
+                #pragma warning disable IL2026, IL3050
+                var _list_Items_Items = src.Items == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Items, _e => NCMapper.TypeConvertHelper.ConvertValue<NCMapper.Tests.Tests.PColor, string>(_e)!));
+                #pragma warning restore IL2026, IL3050
+                dst.Items = _list_Items_Items;
+                action(src, dst);
+                list.Add(dst);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// 源生成器核心映射：NCMapper.Tests.Tests.RecEnumSrc → NCMapper.Tests.Tests.RecStrGenDto（无 Action，热路径）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.Tests.RecStrGenDto? Map_RecEnumSrc_To_RecStrGenDto(NCMapper.Tests.Tests.RecEnumSrc src)
+        {
+            if (src is null) return null;
+            var dst = new NCMapper.Tests.Tests.RecStrGenDto(src.Items);
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器映射：NCMapper.Tests.Tests.RecEnumSrc → NCMapper.Tests.Tests.RecStrGenDto（带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.Tests.RecStrGenDto? Map_RecEnumSrc_To_RecStrGenDto_WithAction(NCMapper.Tests.Tests.RecEnumSrc src, System.Action<NCMapper.Tests.Tests.RecEnumSrc, NCMapper.Tests.Tests.RecStrGenDto>? action)
+        {
+            var dst = Map_RecEnumSrc_To_RecStrGenDto(src);
+            if (dst != null) action?.Invoke(src, dst);
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器更新映射：NCMapper.Tests.Tests.RecEnumSrc → NCMapper.Tests.Tests.RecStrGenDto（更新已有目标对象，带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void Map_RecEnumSrc_To_RecStrGenDto_Update(NCMapper.Tests.Tests.RecEnumSrc src, NCMapper.Tests.Tests.RecStrGenDto dst, System.Action<NCMapper.Tests.Tests.RecEnumSrc, NCMapper.Tests.Tests.RecStrGenDto>? action)
+        {
+            if (src is null || dst is null) return;
+            action?.Invoke(src, dst);
+        }
+
+        /// <summary>
+        /// 源生成器列表映射：NCMapper.Tests.Tests.RecEnumSrc → List&lt;NCMapper.Tests.Tests.RecStrGenDto&gt;（内联赋值循环 + 预分配容量）
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static System.Collections.Generic.List<NCMapper.Tests.Tests.RecStrGenDto> MapList_RecEnumSrc_To_RecStrGenDto(System.Collections.Generic.IEnumerable<NCMapper.Tests.Tests.RecEnumSrc> sources)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (sources is NCMapper.Tests.Tests.RecEnumSrc[] arr)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Tests.RecStrGenDto>(arr.Length);
+                for (int i = 0; i < arr.Length; i++)
+                {
+                    var src = arr[i];
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Tests.RecStrGenDto(src.Items);
+                    list.Add(dst);
+                }
+                return list;
+            }
+            if (sources is System.Collections.Generic.ICollection<NCMapper.Tests.Tests.RecEnumSrc> coll)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Tests.RecStrGenDto>(coll.Count);
+                foreach (var src in coll)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Tests.RecStrGenDto(src.Items);
+                    list.Add(dst);
+                }
+                return list;
+            }
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Tests.RecStrGenDto>();
+                foreach (var src in sources)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Tests.RecStrGenDto(src.Items);
+                    list.Add(dst);
+                }
+                return list;
+            }
+        }
+
+        /// <summary>
+        /// 源生成器列表映射（带 Action 回调）：NCMapper.Tests.Tests.RecEnumSrc → List&lt;NCMapper.Tests.Tests.RecStrGenDto&gt;
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <param name="action">每个元素映射后的回调</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        public static System.Collections.Generic.List<NCMapper.Tests.Tests.RecStrGenDto> MapList_RecEnumSrc_To_RecStrGenDto(System.Collections.Generic.IEnumerable<NCMapper.Tests.Tests.RecEnumSrc> sources, System.Action<NCMapper.Tests.Tests.RecEnumSrc, NCMapper.Tests.Tests.RecStrGenDto>? action)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (action is null) return MapList_RecEnumSrc_To_RecStrGenDto(sources);
+            var list = new System.Collections.Generic.List<NCMapper.Tests.Tests.RecStrGenDto>();
+            foreach (var src in sources)
+            {
+                if (src is null)
+                {
+                    list.Add(null!);
+                    continue;
+                }
+                var dst = new NCMapper.Tests.Tests.RecStrGenDto(src.Items);
+                action(src, dst);
+                list.Add(dst);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// 源生成器批量就地映射：NCMapper.Tests.Tests.RecEnumSrc → NCMapper.Tests.Tests.RecStrGenDto[]（内联赋值循环，仅覆盖映射字段；复用场景顶层零分配）
+        /// </summary>
+        /// <param name="sources">源集合</param>
+        /// <param name="destination">预分配目标数组（调用方负责初始化每个元素；null 槽位 no-op 跳过，C5）</param>
+        /// <param name="action">每个元素映射后的回调，可为 null</param>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void MapListInto_RecEnumSrc_To_RecStrGenDto(System.Collections.Generic.IList<NCMapper.Tests.Tests.RecEnumSrc> sources, NCMapper.Tests.Tests.RecStrGenDto[] destination, System.Action<NCMapper.Tests.Tests.RecEnumSrc, NCMapper.Tests.Tests.RecStrGenDto>? action)
+        {
+            if (sources is null || destination is null) return;
+            if (sources is NCMapper.Tests.Tests.RecEnumSrc[] srcArr)
+            {
+                for (int i = 0; i < srcArr.Length; i++)
+                {
+                    var src = srcArr[i];
+                    if (src is null) continue;
+                    var dst = destination[i];
+                    if (dst is null) continue;
+                    action?.Invoke(src, dst);
+                }
+                return;
+            }
+            for (int i = 0; i < sources.Count; i++)
+            {
+                var src = sources[i];
+                if (src is null) continue;
+                var dst = destination[i];
+                if (dst is null) continue;
+                action?.Invoke(src, dst);
+            }
+        }
+
+        /// <summary>
+        /// 源生成器核心映射：NCMapper.Tests.Tests.RecStrGenDto → NCMapper.Tests.Tests.RecEnumSrc（无 Action，热路径）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.Tests.RecEnumSrc? Map_RecStrGenDto_To_RecEnumSrc(NCMapper.Tests.Tests.RecStrGenDto src)
+        {
+            if (src is null) return null;
+            var dst = new NCMapper.Tests.Tests.RecEnumSrc();
+            var _list_Items_Items = src.Items == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Items, _e => _e));
+            dst.Items = _list_Items_Items;
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器映射：NCMapper.Tests.Tests.RecStrGenDto → NCMapper.Tests.Tests.RecEnumSrc（带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.Tests.RecEnumSrc? Map_RecStrGenDto_To_RecEnumSrc_WithAction(NCMapper.Tests.Tests.RecStrGenDto src, System.Action<NCMapper.Tests.Tests.RecStrGenDto, NCMapper.Tests.Tests.RecEnumSrc>? action)
+        {
+            var dst = Map_RecStrGenDto_To_RecEnumSrc(src);
+            if (dst != null) action?.Invoke(src, dst);
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器更新映射：NCMapper.Tests.Tests.RecStrGenDto → NCMapper.Tests.Tests.RecEnumSrc（更新已有目标对象，带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void Map_RecStrGenDto_To_RecEnumSrc_Update(NCMapper.Tests.Tests.RecStrGenDto src, NCMapper.Tests.Tests.RecEnumSrc dst, System.Action<NCMapper.Tests.Tests.RecStrGenDto, NCMapper.Tests.Tests.RecEnumSrc>? action)
+        {
+            if (src is null || dst is null) return;
+            var _list_Items_Items = src.Items == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Items, _e => _e));
+            dst.Items = _list_Items_Items;
+            action?.Invoke(src, dst);
+        }
+
+        /// <summary>
+        /// 源生成器列表映射：NCMapper.Tests.Tests.RecStrGenDto → List&lt;NCMapper.Tests.Tests.RecEnumSrc&gt;（内联赋值循环 + 预分配容量）
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static System.Collections.Generic.List<NCMapper.Tests.Tests.RecEnumSrc> MapList_RecStrGenDto_To_RecEnumSrc(System.Collections.Generic.IEnumerable<NCMapper.Tests.Tests.RecStrGenDto> sources)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (sources is NCMapper.Tests.Tests.RecStrGenDto[] arr)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Tests.RecEnumSrc>(arr.Length);
+                for (int i = 0; i < arr.Length; i++)
+                {
+                    var src = arr[i];
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Tests.RecEnumSrc();
+                    var _list_Items_Items = src.Items == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Items, _e => _e));
+                    dst.Items = _list_Items_Items;
+                    list.Add(dst);
+                }
+                return list;
+            }
+            if (sources is System.Collections.Generic.ICollection<NCMapper.Tests.Tests.RecStrGenDto> coll)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Tests.RecEnumSrc>(coll.Count);
+                foreach (var src in coll)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Tests.RecEnumSrc();
+                    var _list_Items_Items = src.Items == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Items, _e => _e));
+                    dst.Items = _list_Items_Items;
+                    list.Add(dst);
+                }
+                return list;
+            }
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Tests.RecEnumSrc>();
+                foreach (var src in sources)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Tests.RecEnumSrc();
+                    var _list_Items_Items = src.Items == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Items, _e => _e));
+                    dst.Items = _list_Items_Items;
+                    list.Add(dst);
+                }
+                return list;
+            }
+        }
+
+        /// <summary>
+        /// 源生成器列表映射（带 Action 回调）：NCMapper.Tests.Tests.RecStrGenDto → List&lt;NCMapper.Tests.Tests.RecEnumSrc&gt;
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <param name="action">每个元素映射后的回调</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        public static System.Collections.Generic.List<NCMapper.Tests.Tests.RecEnumSrc> MapList_RecStrGenDto_To_RecEnumSrc(System.Collections.Generic.IEnumerable<NCMapper.Tests.Tests.RecStrGenDto> sources, System.Action<NCMapper.Tests.Tests.RecStrGenDto, NCMapper.Tests.Tests.RecEnumSrc>? action)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (action is null) return MapList_RecStrGenDto_To_RecEnumSrc(sources);
+            var list = new System.Collections.Generic.List<NCMapper.Tests.Tests.RecEnumSrc>();
+            foreach (var src in sources)
+            {
+                if (src is null)
+                {
+                    list.Add(null!);
+                    continue;
+                }
+                var dst = new NCMapper.Tests.Tests.RecEnumSrc();
+                var _list_Items_Items = src.Items == null ? null : new System.Collections.Generic.List<string>(System.Linq.Enumerable.Select(src.Items, _e => _e));
+                dst.Items = _list_Items_Items;
+                action(src, dst);
+                list.Add(dst);
+            }
+            return list;
+        }
+
+        /// <summary>
         /// 源生成器核心映射：NCMapper.Tests.Tests.ReverseDirectCallRuntimeTests.RdRtEntity → NCMapper.Tests.Tests.ReverseDirectCallRuntimeTests.RdRtDto（无 Action，热路径）
         /// </summary>
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
@@ -97619,6 +100197,153 @@ namespace NCMapper.Generated
         }
 
         /// <summary>
+        /// 源生成器核心映射：NCMapper.Tests.Tests.RecBoundSrc → NCMapper.Tests.Tests.RecBoundGenDto（无 Action，热路径）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.Tests.RecBoundGenDto? Map_RecBoundSrc_To_RecBoundGenDto(NCMapper.Tests.Tests.RecBoundSrc src)
+        {
+            if (src is null) return null;
+            var dst = new NCMapper.Tests.Tests.RecBoundGenDto(src.Colors == null ? null : new System.Collections.Generic.List<NCMapper.Tests.Tests.PColor>(System.Linq.Enumerable.Select(src.Colors, _e => NCMapper.TypeConvertHelper.ConvertValue<string, NCMapper.Tests.Tests.PColor>(_e)!)));
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器映射：NCMapper.Tests.Tests.RecBoundSrc → NCMapper.Tests.Tests.RecBoundGenDto（带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static NCMapper.Tests.Tests.RecBoundGenDto? Map_RecBoundSrc_To_RecBoundGenDto_WithAction(NCMapper.Tests.Tests.RecBoundSrc src, System.Action<NCMapper.Tests.Tests.RecBoundSrc, NCMapper.Tests.Tests.RecBoundGenDto>? action)
+        {
+            var dst = Map_RecBoundSrc_To_RecBoundGenDto(src);
+            if (dst != null) action?.Invoke(src, dst);
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器更新映射：NCMapper.Tests.Tests.RecBoundSrc → NCMapper.Tests.Tests.RecBoundGenDto（更新已有目标对象，带 Action 回调）
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void Map_RecBoundSrc_To_RecBoundGenDto_Update(NCMapper.Tests.Tests.RecBoundSrc src, NCMapper.Tests.Tests.RecBoundGenDto dst, System.Action<NCMapper.Tests.Tests.RecBoundSrc, NCMapper.Tests.Tests.RecBoundGenDto>? action)
+        {
+            if (src is null || dst is null) return;
+            action?.Invoke(src, dst);
+        }
+
+        /// <summary>
+        /// 源生成器列表映射：NCMapper.Tests.Tests.RecBoundSrc → List&lt;NCMapper.Tests.Tests.RecBoundGenDto&gt;（内联赋值循环 + 预分配容量）
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static System.Collections.Generic.List<NCMapper.Tests.Tests.RecBoundGenDto> MapList_RecBoundSrc_To_RecBoundGenDto(System.Collections.Generic.IEnumerable<NCMapper.Tests.Tests.RecBoundSrc> sources)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (sources is NCMapper.Tests.Tests.RecBoundSrc[] arr)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Tests.RecBoundGenDto>(arr.Length);
+                for (int i = 0; i < arr.Length; i++)
+                {
+                    var src = arr[i];
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Tests.RecBoundGenDto(src.Colors == null ? null : new System.Collections.Generic.List<NCMapper.Tests.Tests.PColor>(System.Linq.Enumerable.Select(src.Colors, _e => NCMapper.TypeConvertHelper.ConvertValue<string, NCMapper.Tests.Tests.PColor>(_e)!)));
+                    list.Add(dst);
+                }
+                return list;
+            }
+            if (sources is System.Collections.Generic.ICollection<NCMapper.Tests.Tests.RecBoundSrc> coll)
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Tests.RecBoundGenDto>(coll.Count);
+                foreach (var src in coll)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Tests.RecBoundGenDto(src.Colors == null ? null : new System.Collections.Generic.List<NCMapper.Tests.Tests.PColor>(System.Linq.Enumerable.Select(src.Colors, _e => NCMapper.TypeConvertHelper.ConvertValue<string, NCMapper.Tests.Tests.PColor>(_e)!)));
+                    list.Add(dst);
+                }
+                return list;
+            }
+            {
+                var list = new System.Collections.Generic.List<NCMapper.Tests.Tests.RecBoundGenDto>();
+                foreach (var src in sources)
+                {
+                    if (src is null)
+                    {
+                        list.Add(null!);
+                        continue;
+                    }
+                    var dst = new NCMapper.Tests.Tests.RecBoundGenDto(src.Colors == null ? null : new System.Collections.Generic.List<NCMapper.Tests.Tests.PColor>(System.Linq.Enumerable.Select(src.Colors, _e => NCMapper.TypeConvertHelper.ConvertValue<string, NCMapper.Tests.Tests.PColor>(_e)!)));
+                    list.Add(dst);
+                }
+                return list;
+            }
+        }
+
+        /// <summary>
+        /// 源生成器列表映射（带 Action 回调）：NCMapper.Tests.Tests.RecBoundSrc → List&lt;NCMapper.Tests.Tests.RecBoundGenDto&gt;
+        /// </summary>
+        /// <param name="sources">源列表</param>
+        /// <param name="action">每个元素映射后的回调</param>
+        /// <returns>映射后的目标列表；sources 为 null 时实际返回 null（null 透传）。签名声明非空仅为满足 Mapper.RegisterGeneratedList 委托契约，运行时 null 语义与简单赋值路径一致</returns>
+        public static System.Collections.Generic.List<NCMapper.Tests.Tests.RecBoundGenDto> MapList_RecBoundSrc_To_RecBoundGenDto(System.Collections.Generic.IEnumerable<NCMapper.Tests.Tests.RecBoundSrc> sources, System.Action<NCMapper.Tests.Tests.RecBoundSrc, NCMapper.Tests.Tests.RecBoundGenDto>? action)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedList 委托契约（Func<List<T>, List<T>>），null 透传与简单赋值路径语义一致
+            if (sources is null) return null!;
+            if (action is null) return MapList_RecBoundSrc_To_RecBoundGenDto(sources);
+            var list = new System.Collections.Generic.List<NCMapper.Tests.Tests.RecBoundGenDto>();
+            foreach (var src in sources)
+            {
+                if (src is null)
+                {
+                    list.Add(null!);
+                    continue;
+                }
+                var dst = new NCMapper.Tests.Tests.RecBoundGenDto(src.Colors == null ? null : new System.Collections.Generic.List<NCMapper.Tests.Tests.PColor>(System.Linq.Enumerable.Select(src.Colors, _e => NCMapper.TypeConvertHelper.ConvertValue<string, NCMapper.Tests.Tests.PColor>(_e)!)));
+                action(src, dst);
+                list.Add(dst);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// 源生成器批量就地映射：NCMapper.Tests.Tests.RecBoundSrc → NCMapper.Tests.Tests.RecBoundGenDto[]（内联赋值循环，仅覆盖映射字段；复用场景顶层零分配）
+        /// </summary>
+        /// <param name="sources">源集合</param>
+        /// <param name="destination">预分配目标数组（调用方负责初始化每个元素；null 槽位 no-op 跳过，C5）</param>
+        /// <param name="action">每个元素映射后的回调，可为 null</param>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public static void MapListInto_RecBoundSrc_To_RecBoundGenDto(System.Collections.Generic.IList<NCMapper.Tests.Tests.RecBoundSrc> sources, NCMapper.Tests.Tests.RecBoundGenDto[] destination, System.Action<NCMapper.Tests.Tests.RecBoundSrc, NCMapper.Tests.Tests.RecBoundGenDto>? action)
+        {
+            if (sources is null || destination is null) return;
+            if (sources is NCMapper.Tests.Tests.RecBoundSrc[] srcArr)
+            {
+                for (int i = 0; i < srcArr.Length; i++)
+                {
+                    var src = srcArr[i];
+                    if (src is null) continue;
+                    var dst = destination[i];
+                    if (dst is null) continue;
+                    action?.Invoke(src, dst);
+                }
+                return;
+            }
+            for (int i = 0; i < sources.Count; i++)
+            {
+                var src = sources[i];
+                if (src is null) continue;
+                var dst = destination[i];
+                if (dst is null) continue;
+                action?.Invoke(src, dst);
+            }
+        }
+
+        /// <summary>
         /// 源生成器核心映射：NCMapper.Tests.Tests.MsRDog → NCMapper.Tests.Tests.MsRDogDto（无 Action，热路径）
         /// </summary>
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
@@ -98959,6 +101684,197 @@ namespace NCMapper.Generated
             dst.Id = src.Id;
             if (src.Dept is not null)
                 dst.Dept = NCMapper.Mapper.DeepCopy(src.Dept, ctx)!;
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器深拷贝：NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity → NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity DeepCopy_RtPrimEntity(NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity();
+            dst.Age = src.Age;
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器深拷贝：NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto → NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto DeepCopy_RtPrimDto(NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto();
+            dst.Age = src.Age;
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器深拷贝：NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity → NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity DeepCopy_RtRevEntity(NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity();
+            dst.Age = src.Age;
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器深拷贝：NCMapper.Tests.MapDefaultAttributeTests.RtRevDto → NCMapper.Tests.MapDefaultAttributeTests.RtRevDto（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtRevDto DeepCopy_RtRevDto(NCMapper.Tests.MapDefaultAttributeTests.RtRevDto src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtRevDto();
+            dst.Age = src.Age;
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器深拷贝：NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity → NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity DeepCopy_RtStrEntity(NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity();
+            dst.Nick = src.Nick;
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器深拷贝：NCMapper.Tests.MapDefaultAttributeTests.RtStrDto → NCMapper.Tests.MapDefaultAttributeTests.RtStrDto（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtStrDto DeepCopy_RtStrDto(NCMapper.Tests.MapDefaultAttributeTests.RtStrDto src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtStrDto();
+            dst.Nick = src.Nick;
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器深拷贝：NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity → NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity DeepCopy_RtStrBareEntity(NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity();
+            dst.Nick = src.Nick;
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器深拷贝：NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto → NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto DeepCopy_RtStrBareDto(NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto();
+            dst.Nick = src.Nick;
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器深拷贝：NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity → NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity DeepCopy_RtVetoEntity(NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity();
+            dst.Age = src.Age;
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器深拷贝：NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto → NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto DeepCopy_RtVetoDto(NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto();
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器深拷贝：NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity → NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity DeepCopy_RtNotNullEntity(NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity();
+            dst.Age = src.Age;
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器深拷贝：NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto → NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto DeepCopy_RtNotNullDto(NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto();
+            dst.Age = src.Age;
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器深拷贝：NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity → NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity DeepCopy_RtUpdEntity(NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity();
+            dst.Age = src.Age;
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器深拷贝：NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto → NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto DeepCopy_RtUpdDto(NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto();
+            dst.Age = src.Age;
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器深拷贝：NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity → NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity DeepCopy_RtNormEntity(NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity();
+            dst.Age = src.Age;
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器深拷贝：NCMapper.Tests.MapDefaultAttributeTests.RtNormDto → NCMapper.Tests.MapDefaultAttributeTests.RtNormDto（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtNormDto DeepCopy_RtNormDto(NCMapper.Tests.MapDefaultAttributeTests.RtNormDto src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Tests.MapDefaultAttributeTests.RtNormDto();
+            dst.Age = src.Age;
             return dst;
         }
 
@@ -102705,6 +105621,38 @@ namespace NCMapper.Generated
         }
 
         /// <summary>
+        /// 源生成器深拷贝：NCMapper.Tests.Tests.CcrTagSource → NCMapper.Tests.Tests.CcrTagSource（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Tests.Tests.CcrTagSource DeepCopy_CcrTagSource(NCMapper.Tests.Tests.CcrTagSource src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Tests.Tests.CcrTagSource();
+            if (src.Tags is not null) {
+                var _tmpList = new System.Collections.Generic.List<string>();
+                foreach (var _item in src.Tags) _tmpList.Add(_item);
+                dst.Tags = _tmpList;
+            }
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器深拷贝：NCMapper.Tests.Tests.CcrTagGenDto → NCMapper.Tests.Tests.CcrTagGenDto（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Tests.Tests.CcrTagGenDto DeepCopy_CcrTagGenDto(NCMapper.Tests.Tests.CcrTagGenDto src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Tests.Tests.CcrTagGenDto();
+            if (src.Tags is not null) {
+                var _tmpList = new System.Collections.Generic.List<NCMapper.Tests.Tests.CcrColor>();
+                foreach (var _item in src.Tags) _tmpList.Add(_item);
+                dst.Tags = _tmpList;
+            }
+            return dst;
+        }
+
+        /// <summary>
         /// 源生成器深拷贝：NCMapper.Tests.Tests.ProbeMaskAPrimary → NCMapper.Tests.Tests.ProbeMaskAPrimary（编译时生成，~100ns）
         /// </summary>
         public static NCMapper.Tests.Tests.ProbeMaskAPrimary DeepCopy_ProbeMaskAPrimary(NCMapper.Tests.Tests.ProbeMaskAPrimary src, NCMapper.DeepCopyContext ctx)
@@ -104928,6 +107876,44 @@ namespace NCMapper.Generated
         }
 
         /// <summary>
+        /// 源生成器深拷贝：NCMapper.Tests.Tests.RecEnumSrc → NCMapper.Tests.Tests.RecEnumSrc（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Tests.Tests.RecEnumSrc DeepCopy_RecEnumSrc(NCMapper.Tests.Tests.RecEnumSrc src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Tests.Tests.RecEnumSrc();
+            if (src.Items is not null) {
+                var _tmpList = new System.Collections.Generic.List<string>();
+                foreach (var _item in src.Items) _tmpList.Add(_item);
+                dst.Items = _tmpList;
+            }
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器深拷贝：NCMapper.Tests.Tests.RecEnumGenDto → NCMapper.Tests.Tests.RecEnumGenDto（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Tests.Tests.RecEnumGenDto DeepCopy_RecEnumGenDto(NCMapper.Tests.Tests.RecEnumGenDto src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Tests.Tests.RecEnumGenDto(src.Name, src.Items is not null ? NCMapper.Mapper.DeepCopy(src.Items, ctx)! : null);
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器深拷贝：NCMapper.Tests.Tests.RecStrGenDto → NCMapper.Tests.Tests.RecStrGenDto（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Tests.Tests.RecStrGenDto DeepCopy_RecStrGenDto(NCMapper.Tests.Tests.RecStrGenDto src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Tests.Tests.RecStrGenDto(src.Items is not null ? NCMapper.Mapper.DeepCopy(src.Items, ctx)! : null);
+            return dst;
+        }
+
+        /// <summary>
         /// 源生成器深拷贝：NCMapper.Tests.Tests.ReverseDirectCallRuntimeTests.RdRtEntity → NCMapper.Tests.Tests.ReverseDirectCallRuntimeTests.RdRtEntity（编译时生成，~100ns）
         /// </summary>
         public static NCMapper.Tests.Tests.ReverseDirectCallRuntimeTests.RdRtEntity DeepCopy_RdRtEntity(NCMapper.Tests.Tests.ReverseDirectCallRuntimeTests.RdRtEntity src, NCMapper.DeepCopyContext ctx)
@@ -106772,6 +109758,33 @@ namespace NCMapper.Generated
         }
 
         /// <summary>
+        /// 源生成器深拷贝：NCMapper.Tests.Tests.RecBoundSrc → NCMapper.Tests.Tests.RecBoundSrc（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Tests.Tests.RecBoundSrc DeepCopy_RecBoundSrc(NCMapper.Tests.Tests.RecBoundSrc src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Tests.Tests.RecBoundSrc();
+            if (src.Colors is not null) {
+                var _tmpList = new System.Collections.Generic.List<string>();
+                foreach (var _item in src.Colors) _tmpList.Add(_item);
+                dst.Colors = _tmpList;
+            }
+            return dst;
+        }
+
+        /// <summary>
+        /// 源生成器深拷贝：NCMapper.Tests.Tests.RecBoundGenDto → NCMapper.Tests.Tests.RecBoundGenDto（编译时生成，~100ns）
+        /// </summary>
+        public static NCMapper.Tests.Tests.RecBoundGenDto DeepCopy_RecBoundGenDto(NCMapper.Tests.Tests.RecBoundGenDto src, NCMapper.DeepCopyContext ctx)
+        {
+            // 签名非空仅为满足 Mapper.RegisterGeneratedDeepCopy 委托契约（Func<T, DeepCopyContext, T>），null 透传与运行时 DeepCopy 入口语义一致
+            if (src is null) return null!;
+            var dst = new NCMapper.Tests.Tests.RecBoundGenDto(src.Tags is not null ? NCMapper.Mapper.DeepCopy(src.Tags, ctx)! : null);
+            return dst;
+        }
+
+        /// <summary>
         /// 源生成器深拷贝：NCMapper.Tests.Tests.MsRDog → NCMapper.Tests.Tests.MsRDog（编译时生成，~100ns）
         /// </summary>
         public static NCMapper.Tests.Tests.MsRDog DeepCopy_MsRDog(NCMapper.Tests.Tests.MsRDog src, NCMapper.DeepCopyContext ctx)
@@ -106927,6 +109940,94 @@ namespace NCMapper.Generated
                 UnmappedProperties = new System.Collections.Generic.List<string>(),
                 TypeMismatchProperties = new System.Collections.Generic.List<string> { "Dept: AttrDeptDto -> AttrDept" },
                 Message = ", 1 incompatible type(s): Dept: AttrDeptDto -> AttrDept"
+            });
+            results.Add(new NCMapper.MapValidationResult
+            {
+                SourceType = typeof(NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity),
+                TargetType = typeof(NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto),
+                Level = NCMapper.MapValidationLevel.OK,
+                MappedCount = 1,
+                TotalCount = 1,
+                UnmappedProperties = new System.Collections.Generic.List<string>(),
+                TypeMismatchProperties = new System.Collections.Generic.List<string>(),
+                Message = ""
+            });
+            results.Add(new NCMapper.MapValidationResult
+            {
+                SourceType = typeof(NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity),
+                TargetType = typeof(NCMapper.Tests.MapDefaultAttributeTests.RtRevDto),
+                Level = NCMapper.MapValidationLevel.OK,
+                MappedCount = 1,
+                TotalCount = 1,
+                UnmappedProperties = new System.Collections.Generic.List<string>(),
+                TypeMismatchProperties = new System.Collections.Generic.List<string>(),
+                Message = ""
+            });
+            results.Add(new NCMapper.MapValidationResult
+            {
+                SourceType = typeof(NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity),
+                TargetType = typeof(NCMapper.Tests.MapDefaultAttributeTests.RtStrDto),
+                Level = NCMapper.MapValidationLevel.OK,
+                MappedCount = 1,
+                TotalCount = 1,
+                UnmappedProperties = new System.Collections.Generic.List<string>(),
+                TypeMismatchProperties = new System.Collections.Generic.List<string>(),
+                Message = ""
+            });
+            results.Add(new NCMapper.MapValidationResult
+            {
+                SourceType = typeof(NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity),
+                TargetType = typeof(NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto),
+                Level = NCMapper.MapValidationLevel.OK,
+                MappedCount = 1,
+                TotalCount = 1,
+                UnmappedProperties = new System.Collections.Generic.List<string>(),
+                TypeMismatchProperties = new System.Collections.Generic.List<string>(),
+                Message = ""
+            });
+            results.Add(new NCMapper.MapValidationResult
+            {
+                SourceType = typeof(NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity),
+                TargetType = typeof(NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto),
+                Level = NCMapper.MapValidationLevel.OK,
+                MappedCount = 0,
+                TotalCount = 0,
+                UnmappedProperties = new System.Collections.Generic.List<string>(),
+                TypeMismatchProperties = new System.Collections.Generic.List<string>(),
+                Message = ""
+            });
+            results.Add(new NCMapper.MapValidationResult
+            {
+                SourceType = typeof(NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity),
+                TargetType = typeof(NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto),
+                Level = NCMapper.MapValidationLevel.OK,
+                MappedCount = 1,
+                TotalCount = 1,
+                UnmappedProperties = new System.Collections.Generic.List<string>(),
+                TypeMismatchProperties = new System.Collections.Generic.List<string>(),
+                Message = ""
+            });
+            results.Add(new NCMapper.MapValidationResult
+            {
+                SourceType = typeof(NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity),
+                TargetType = typeof(NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto),
+                Level = NCMapper.MapValidationLevel.OK,
+                MappedCount = 1,
+                TotalCount = 1,
+                UnmappedProperties = new System.Collections.Generic.List<string>(),
+                TypeMismatchProperties = new System.Collections.Generic.List<string>(),
+                Message = ""
+            });
+            results.Add(new NCMapper.MapValidationResult
+            {
+                SourceType = typeof(NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity),
+                TargetType = typeof(NCMapper.Tests.MapDefaultAttributeTests.RtNormDto),
+                Level = NCMapper.MapValidationLevel.OK,
+                MappedCount = 1,
+                TotalCount = 1,
+                UnmappedProperties = new System.Collections.Generic.List<string>(),
+                TypeMismatchProperties = new System.Collections.Generic.List<string>(),
+                Message = ""
             });
             results.Add(new NCMapper.MapValidationResult
             {
@@ -108492,6 +111593,17 @@ namespace NCMapper.Generated
             });
             results.Add(new NCMapper.MapValidationResult
             {
+                SourceType = typeof(NCMapper.Tests.Tests.CcrTagSource),
+                TargetType = typeof(NCMapper.Tests.Tests.CcrTagGenDto),
+                Level = NCMapper.MapValidationLevel.OK,
+                MappedCount = 1,
+                TotalCount = 1,
+                UnmappedProperties = new System.Collections.Generic.List<string>(),
+                TypeMismatchProperties = new System.Collections.Generic.List<string>(),
+                Message = ""
+            });
+            results.Add(new NCMapper.MapValidationResult
+            {
                 SourceType = typeof(NCMapper.Tests.Tests.ProbeMaskAPrimary),
                 TargetType = typeof(NCMapper.Tests.Tests.ProbeMaskADto),
                 Level = NCMapper.MapValidationLevel.OK,
@@ -109515,6 +112627,28 @@ namespace NCMapper.Generated
             });
             results.Add(new NCMapper.MapValidationResult
             {
+                SourceType = typeof(NCMapper.Tests.Tests.RecEnumSrc),
+                TargetType = typeof(NCMapper.Tests.Tests.RecEnumGenDto),
+                Level = NCMapper.MapValidationLevel.OK,
+                MappedCount = 1,
+                TotalCount = 1,
+                UnmappedProperties = new System.Collections.Generic.List<string>(),
+                TypeMismatchProperties = new System.Collections.Generic.List<string>(),
+                Message = ""
+            });
+            results.Add(new NCMapper.MapValidationResult
+            {
+                SourceType = typeof(NCMapper.Tests.Tests.RecEnumSrc),
+                TargetType = typeof(NCMapper.Tests.Tests.RecStrGenDto),
+                Level = NCMapper.MapValidationLevel.OK,
+                MappedCount = 1,
+                TotalCount = 1,
+                UnmappedProperties = new System.Collections.Generic.List<string>(),
+                TypeMismatchProperties = new System.Collections.Generic.List<string>(),
+                Message = ""
+            });
+            results.Add(new NCMapper.MapValidationResult
+            {
                 SourceType = typeof(NCMapper.Tests.Tests.ReverseDirectCallRuntimeTests.RdRtEntity),
                 TargetType = typeof(NCMapper.Tests.Tests.ReverseDirectCallRuntimeTests.RdRtDto),
                 Level = NCMapper.MapValidationLevel.OK,
@@ -110329,6 +113463,17 @@ namespace NCMapper.Generated
             });
             results.Add(new NCMapper.MapValidationResult
             {
+                SourceType = typeof(NCMapper.Tests.Tests.RecBoundSrc),
+                TargetType = typeof(NCMapper.Tests.Tests.RecBoundGenDto),
+                Level = NCMapper.MapValidationLevel.OK,
+                MappedCount = 0,
+                TotalCount = 0,
+                UnmappedProperties = new System.Collections.Generic.List<string>(),
+                TypeMismatchProperties = new System.Collections.Generic.List<string>(),
+                Message = ""
+            });
+            results.Add(new NCMapper.MapValidationResult
+            {
                 SourceType = typeof(NCMapper.Tests.Tests.MsRDog),
                 TargetType = typeof(NCMapper.Tests.Tests.MsRDogDto),
                 Level = NCMapper.MapValidationLevel.OK,
@@ -110882,6 +114027,662 @@ namespace NCMapper.Generated
                 return;
             }
             GeneratedMapper.Map_AttrSiteDto_To_AttrSite_Update(src, dst, action);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity → NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto（Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto? MapToRtPrimDto(this NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity src)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_RtPrimEntity_To_RtPrimDto(src);
+            var __dst = GeneratedMapper.Map_RtPrimEntity_To_RtPrimDto(src);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity → NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto（带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto? MapToRtPrimDto(this NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity src, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity, NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_RtPrimEntity_To_RtPrimDto_WithAction(src, action);
+            var __dst = GeneratedMapper.Map_RtPrimEntity_To_RtPrimDto_WithAction(src, action);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 列表映射：IEnumerable&lt;RtPrimEntity&gt; → List&lt;RtPrimDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto>? MapToRtPrimDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity> sources)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity, NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto>(sources);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_RtPrimEntity_To_RtPrimDto(sources);
+        }
+
+        /// <summary>
+        /// 列表映射（带 Action 回调）：IEnumerable&lt;RtPrimEntity&gt; → List&lt;RtPrimDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto>? MapToRtPrimDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity> sources, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity, NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto> action)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList with action (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity, NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto>(sources, action);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_RtPrimEntity_To_RtPrimDto(sources, action);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity → NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto（更新已有目标对象，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToRtPrimDto(this NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity src, NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto dst)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_RtPrimEntity_To_RtPrimDto_Update(src, dst, null);
+                return;
+            }
+            GeneratedMapper.Map_RtPrimEntity_To_RtPrimDto_Update(src, dst, null);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity → NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto（更新已有目标对象，带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToRtPrimDto(this NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity src, NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto dst, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity, NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_RtPrimEntity_To_RtPrimDto_Update(src, dst, action);
+                return;
+            }
+            GeneratedMapper.Map_RtPrimEntity_To_RtPrimDto_Update(src, dst, action);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity → NCMapper.Tests.MapDefaultAttributeTests.RtRevDto（Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtRevDto? MapToRtRevDto(this NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity src)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_RtRevEntity_To_RtRevDto(src);
+            var __dst = GeneratedMapper.Map_RtRevEntity_To_RtRevDto(src);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity → NCMapper.Tests.MapDefaultAttributeTests.RtRevDto（带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtRevDto? MapToRtRevDto(this NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity src, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity, NCMapper.Tests.MapDefaultAttributeTests.RtRevDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_RtRevEntity_To_RtRevDto_WithAction(src, action);
+            var __dst = GeneratedMapper.Map_RtRevEntity_To_RtRevDto_WithAction(src, action);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 列表映射：IEnumerable&lt;RtRevEntity&gt; → List&lt;RtRevDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtRevDto>? MapToRtRevDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity> sources)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity, NCMapper.Tests.MapDefaultAttributeTests.RtRevDto>(sources);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_RtRevEntity_To_RtRevDto(sources);
+        }
+
+        /// <summary>
+        /// 列表映射（带 Action 回调）：IEnumerable&lt;RtRevEntity&gt; → List&lt;RtRevDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtRevDto>? MapToRtRevDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity> sources, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity, NCMapper.Tests.MapDefaultAttributeTests.RtRevDto> action)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList with action (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity, NCMapper.Tests.MapDefaultAttributeTests.RtRevDto>(sources, action);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_RtRevEntity_To_RtRevDto(sources, action);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity → NCMapper.Tests.MapDefaultAttributeTests.RtRevDto（更新已有目标对象，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToRtRevDto(this NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity src, NCMapper.Tests.MapDefaultAttributeTests.RtRevDto dst)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_RtRevEntity_To_RtRevDto_Update(src, dst, null);
+                return;
+            }
+            GeneratedMapper.Map_RtRevEntity_To_RtRevDto_Update(src, dst, null);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity → NCMapper.Tests.MapDefaultAttributeTests.RtRevDto（更新已有目标对象，带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToRtRevDto(this NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity src, NCMapper.Tests.MapDefaultAttributeTests.RtRevDto dst, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity, NCMapper.Tests.MapDefaultAttributeTests.RtRevDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_RtRevEntity_To_RtRevDto_Update(src, dst, action);
+                return;
+            }
+            GeneratedMapper.Map_RtRevEntity_To_RtRevDto_Update(src, dst, action);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity → NCMapper.Tests.MapDefaultAttributeTests.RtStrDto（Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtStrDto? MapToRtStrDto(this NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity src)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_RtStrEntity_To_RtStrDto(src);
+            var __dst = GeneratedMapper.Map_RtStrEntity_To_RtStrDto(src);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity → NCMapper.Tests.MapDefaultAttributeTests.RtStrDto（带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtStrDto? MapToRtStrDto(this NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity src, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity, NCMapper.Tests.MapDefaultAttributeTests.RtStrDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_RtStrEntity_To_RtStrDto_WithAction(src, action);
+            var __dst = GeneratedMapper.Map_RtStrEntity_To_RtStrDto_WithAction(src, action);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 列表映射：IEnumerable&lt;RtStrEntity&gt; → List&lt;RtStrDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtStrDto>? MapToRtStrDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity> sources)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity, NCMapper.Tests.MapDefaultAttributeTests.RtStrDto>(sources);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_RtStrEntity_To_RtStrDto(sources);
+        }
+
+        /// <summary>
+        /// 列表映射（带 Action 回调）：IEnumerable&lt;RtStrEntity&gt; → List&lt;RtStrDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtStrDto>? MapToRtStrDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity> sources, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity, NCMapper.Tests.MapDefaultAttributeTests.RtStrDto> action)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList with action (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity, NCMapper.Tests.MapDefaultAttributeTests.RtStrDto>(sources, action);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_RtStrEntity_To_RtStrDto(sources, action);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity → NCMapper.Tests.MapDefaultAttributeTests.RtStrDto（更新已有目标对象，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToRtStrDto(this NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity src, NCMapper.Tests.MapDefaultAttributeTests.RtStrDto dst)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_RtStrEntity_To_RtStrDto_Update(src, dst, null);
+                return;
+            }
+            GeneratedMapper.Map_RtStrEntity_To_RtStrDto_Update(src, dst, null);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity → NCMapper.Tests.MapDefaultAttributeTests.RtStrDto（更新已有目标对象，带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToRtStrDto(this NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity src, NCMapper.Tests.MapDefaultAttributeTests.RtStrDto dst, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity, NCMapper.Tests.MapDefaultAttributeTests.RtStrDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_RtStrEntity_To_RtStrDto_Update(src, dst, action);
+                return;
+            }
+            GeneratedMapper.Map_RtStrEntity_To_RtStrDto_Update(src, dst, action);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity → NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto（Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto? MapToRtStrBareDto(this NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity src)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_RtStrBareEntity_To_RtStrBareDto(src);
+            var __dst = GeneratedMapper.Map_RtStrBareEntity_To_RtStrBareDto(src);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity → NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto（带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto? MapToRtStrBareDto(this NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity src, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity, NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_RtStrBareEntity_To_RtStrBareDto_WithAction(src, action);
+            var __dst = GeneratedMapper.Map_RtStrBareEntity_To_RtStrBareDto_WithAction(src, action);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 列表映射：IEnumerable&lt;RtStrBareEntity&gt; → List&lt;RtStrBareDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto>? MapToRtStrBareDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity> sources)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity, NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto>(sources);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_RtStrBareEntity_To_RtStrBareDto(sources);
+        }
+
+        /// <summary>
+        /// 列表映射（带 Action 回调）：IEnumerable&lt;RtStrBareEntity&gt; → List&lt;RtStrBareDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto>? MapToRtStrBareDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity> sources, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity, NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto> action)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList with action (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity, NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto>(sources, action);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_RtStrBareEntity_To_RtStrBareDto(sources, action);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity → NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto（更新已有目标对象，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToRtStrBareDto(this NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity src, NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto dst)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_RtStrBareEntity_To_RtStrBareDto_Update(src, dst, null);
+                return;
+            }
+            GeneratedMapper.Map_RtStrBareEntity_To_RtStrBareDto_Update(src, dst, null);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity → NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto（更新已有目标对象，带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToRtStrBareDto(this NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity src, NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto dst, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity, NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_RtStrBareEntity_To_RtStrBareDto_Update(src, dst, action);
+                return;
+            }
+            GeneratedMapper.Map_RtStrBareEntity_To_RtStrBareDto_Update(src, dst, action);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity → NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto（Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto? MapToRtVetoDto(this NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity src)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_RtVetoEntity_To_RtVetoDto(src);
+            var __dst = GeneratedMapper.Map_RtVetoEntity_To_RtVetoDto(src);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity → NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto（带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto? MapToRtVetoDto(this NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity src, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity, NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_RtVetoEntity_To_RtVetoDto_WithAction(src, action);
+            var __dst = GeneratedMapper.Map_RtVetoEntity_To_RtVetoDto_WithAction(src, action);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 列表映射：IEnumerable&lt;RtVetoEntity&gt; → List&lt;RtVetoDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto>? MapToRtVetoDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity> sources)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity, NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto>(sources);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_RtVetoEntity_To_RtVetoDto(sources);
+        }
+
+        /// <summary>
+        /// 列表映射（带 Action 回调）：IEnumerable&lt;RtVetoEntity&gt; → List&lt;RtVetoDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto>? MapToRtVetoDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity> sources, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity, NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto> action)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList with action (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity, NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto>(sources, action);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_RtVetoEntity_To_RtVetoDto(sources, action);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity → NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto（更新已有目标对象，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToRtVetoDto(this NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity src, NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto dst)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_RtVetoEntity_To_RtVetoDto_Update(src, dst, null);
+                return;
+            }
+            GeneratedMapper.Map_RtVetoEntity_To_RtVetoDto_Update(src, dst, null);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity → NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto（更新已有目标对象，带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToRtVetoDto(this NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity src, NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto dst, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity, NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_RtVetoEntity_To_RtVetoDto_Update(src, dst, action);
+                return;
+            }
+            GeneratedMapper.Map_RtVetoEntity_To_RtVetoDto_Update(src, dst, action);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity → NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto（Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto? MapToRtNotNullDto(this NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity src)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_RtNotNullEntity_To_RtNotNullDto(src);
+            var __dst = GeneratedMapper.Map_RtNotNullEntity_To_RtNotNullDto(src);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity → NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto（带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto? MapToRtNotNullDto(this NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity src, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity, NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_RtNotNullEntity_To_RtNotNullDto_WithAction(src, action);
+            var __dst = GeneratedMapper.Map_RtNotNullEntity_To_RtNotNullDto_WithAction(src, action);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 列表映射：IEnumerable&lt;RtNotNullEntity&gt; → List&lt;RtNotNullDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto>? MapToRtNotNullDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity> sources)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity, NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto>(sources);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_RtNotNullEntity_To_RtNotNullDto(sources);
+        }
+
+        /// <summary>
+        /// 列表映射（带 Action 回调）：IEnumerable&lt;RtNotNullEntity&gt; → List&lt;RtNotNullDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto>? MapToRtNotNullDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity> sources, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity, NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto> action)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList with action (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity, NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto>(sources, action);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_RtNotNullEntity_To_RtNotNullDto(sources, action);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity → NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto（更新已有目标对象，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToRtNotNullDto(this NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity src, NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto dst)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_RtNotNullEntity_To_RtNotNullDto_Update(src, dst, null);
+                return;
+            }
+            GeneratedMapper.Map_RtNotNullEntity_To_RtNotNullDto_Update(src, dst, null);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity → NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto（更新已有目标对象，带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToRtNotNullDto(this NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity src, NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto dst, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity, NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_RtNotNullEntity_To_RtNotNullDto_Update(src, dst, action);
+                return;
+            }
+            GeneratedMapper.Map_RtNotNullEntity_To_RtNotNullDto_Update(src, dst, action);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity → NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto（Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto? MapToRtUpdDto(this NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity src)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_RtUpdEntity_To_RtUpdDto(src);
+            var __dst = GeneratedMapper.Map_RtUpdEntity_To_RtUpdDto(src);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity → NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto（带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto? MapToRtUpdDto(this NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity src, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity, NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_RtUpdEntity_To_RtUpdDto_WithAction(src, action);
+            var __dst = GeneratedMapper.Map_RtUpdEntity_To_RtUpdDto_WithAction(src, action);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 列表映射：IEnumerable&lt;RtUpdEntity&gt; → List&lt;RtUpdDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto>? MapToRtUpdDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity> sources)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity, NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto>(sources);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_RtUpdEntity_To_RtUpdDto(sources);
+        }
+
+        /// <summary>
+        /// 列表映射（带 Action 回调）：IEnumerable&lt;RtUpdEntity&gt; → List&lt;RtUpdDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto>? MapToRtUpdDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity> sources, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity, NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto> action)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList with action (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity, NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto>(sources, action);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_RtUpdEntity_To_RtUpdDto(sources, action);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity → NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto（更新已有目标对象，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToRtUpdDto(this NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity src, NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto dst)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_RtUpdEntity_To_RtUpdDto_Update(src, dst, null);
+                return;
+            }
+            GeneratedMapper.Map_RtUpdEntity_To_RtUpdDto_Update(src, dst, null);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity → NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto（更新已有目标对象，带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToRtUpdDto(this NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity src, NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto dst, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity, NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_RtUpdEntity_To_RtUpdDto_Update(src, dst, action);
+                return;
+            }
+            GeneratedMapper.Map_RtUpdEntity_To_RtUpdDto_Update(src, dst, action);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity → NCMapper.Tests.MapDefaultAttributeTests.RtNormDto（Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtNormDto? MapToRtNormDto(this NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity src)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_RtNormEntity_To_RtNormDto(src);
+            var __dst = GeneratedMapper.Map_RtNormEntity_To_RtNormDto(src);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity → NCMapper.Tests.MapDefaultAttributeTests.RtNormDto（带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.MapDefaultAttributeTests.RtNormDto? MapToRtNormDto(this NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity src, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity, NCMapper.Tests.MapDefaultAttributeTests.RtNormDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_RtNormEntity_To_RtNormDto_WithAction(src, action);
+            var __dst = GeneratedMapper.Map_RtNormEntity_To_RtNormDto_WithAction(src, action);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 列表映射：IEnumerable&lt;RtNormEntity&gt; → List&lt;RtNormDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtNormDto>? MapToRtNormDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity> sources)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity, NCMapper.Tests.MapDefaultAttributeTests.RtNormDto>(sources);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_RtNormEntity_To_RtNormDto(sources);
+        }
+
+        /// <summary>
+        /// 列表映射（带 Action 回调）：IEnumerable&lt;RtNormEntity&gt; → List&lt;RtNormDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.MapDefaultAttributeTests.RtNormDto>? MapToRtNormDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity> sources, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity, NCMapper.Tests.MapDefaultAttributeTests.RtNormDto> action)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList with action (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity, NCMapper.Tests.MapDefaultAttributeTests.RtNormDto>(sources, action);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_RtNormEntity_To_RtNormDto(sources, action);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity → NCMapper.Tests.MapDefaultAttributeTests.RtNormDto（更新已有目标对象，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToRtNormDto(this NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity src, NCMapper.Tests.MapDefaultAttributeTests.RtNormDto dst)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_RtNormEntity_To_RtNormDto_Update(src, dst, null);
+                return;
+            }
+            GeneratedMapper.Map_RtNormEntity_To_RtNormDto_Update(src, dst, null);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity → NCMapper.Tests.MapDefaultAttributeTests.RtNormDto（更新已有目标对象，带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToRtNormDto(this NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity src, NCMapper.Tests.MapDefaultAttributeTests.RtNormDto dst, System.Action<NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity, NCMapper.Tests.MapDefaultAttributeTests.RtNormDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_RtNormEntity_To_RtNormDto_Update(src, dst, action);
+                return;
+            }
+            GeneratedMapper.Map_RtNormEntity_To_RtNormDto_Update(src, dst, action);
             NCMapper.MapPipeline.RunPostMap(src, dst);
         }
 
@@ -134152,6 +137953,170 @@ namespace NCMapper.Generated
         }
 
         /// <summary>
+        /// 直接映射：NCMapper.Tests.Tests.CcrTagSource → NCMapper.Tests.Tests.CcrTagGenDto（Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.Tests.CcrTagGenDto? MapToCcrTagGenDto(this NCMapper.Tests.Tests.CcrTagSource src)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_CcrTagSource_To_CcrTagGenDto(src);
+            var __dst = GeneratedMapper.Map_CcrTagSource_To_CcrTagGenDto(src);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.Tests.CcrTagSource → NCMapper.Tests.Tests.CcrTagGenDto（带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.Tests.CcrTagGenDto? MapToCcrTagGenDto(this NCMapper.Tests.Tests.CcrTagSource src, System.Action<NCMapper.Tests.Tests.CcrTagSource, NCMapper.Tests.Tests.CcrTagGenDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_CcrTagSource_To_CcrTagGenDto_WithAction(src, action);
+            var __dst = GeneratedMapper.Map_CcrTagSource_To_CcrTagGenDto_WithAction(src, action);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 列表映射：IEnumerable&lt;CcrTagSource&gt; → List&lt;CcrTagGenDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.Tests.CcrTagGenDto>? MapToCcrTagGenDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.Tests.CcrTagSource> sources)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.Tests.CcrTagSource, NCMapper.Tests.Tests.CcrTagGenDto>(sources);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_CcrTagSource_To_CcrTagGenDto(sources);
+        }
+
+        /// <summary>
+        /// 列表映射（带 Action 回调）：IEnumerable&lt;CcrTagSource&gt; → List&lt;CcrTagGenDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.Tests.CcrTagGenDto>? MapToCcrTagGenDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.Tests.CcrTagSource> sources, System.Action<NCMapper.Tests.Tests.CcrTagSource, NCMapper.Tests.Tests.CcrTagGenDto> action)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList with action (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.Tests.CcrTagSource, NCMapper.Tests.Tests.CcrTagGenDto>(sources, action);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_CcrTagSource_To_CcrTagGenDto(sources, action);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.Tests.CcrTagSource → NCMapper.Tests.Tests.CcrTagGenDto（更新已有目标对象，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToCcrTagGenDto(this NCMapper.Tests.Tests.CcrTagSource src, NCMapper.Tests.Tests.CcrTagGenDto dst)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_CcrTagSource_To_CcrTagGenDto_Update(src, dst, null);
+                return;
+            }
+            GeneratedMapper.Map_CcrTagSource_To_CcrTagGenDto_Update(src, dst, null);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.Tests.CcrTagSource → NCMapper.Tests.Tests.CcrTagGenDto（更新已有目标对象，带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToCcrTagGenDto(this NCMapper.Tests.Tests.CcrTagSource src, NCMapper.Tests.Tests.CcrTagGenDto dst, System.Action<NCMapper.Tests.Tests.CcrTagSource, NCMapper.Tests.Tests.CcrTagGenDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_CcrTagSource_To_CcrTagGenDto_Update(src, dst, action);
+                return;
+            }
+            GeneratedMapper.Map_CcrTagSource_To_CcrTagGenDto_Update(src, dst, action);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.Tests.CcrTagGenDto → NCMapper.Tests.Tests.CcrTagSource（Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.Tests.CcrTagSource? MapToCcrTagSource(this NCMapper.Tests.Tests.CcrTagGenDto src)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_CcrTagGenDto_To_CcrTagSource(src);
+            var __dst = GeneratedMapper.Map_CcrTagGenDto_To_CcrTagSource(src);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.Tests.CcrTagGenDto → NCMapper.Tests.Tests.CcrTagSource（带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.Tests.CcrTagSource? MapToCcrTagSource(this NCMapper.Tests.Tests.CcrTagGenDto src, System.Action<NCMapper.Tests.Tests.CcrTagGenDto, NCMapper.Tests.Tests.CcrTagSource> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_CcrTagGenDto_To_CcrTagSource_WithAction(src, action);
+            var __dst = GeneratedMapper.Map_CcrTagGenDto_To_CcrTagSource_WithAction(src, action);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 列表映射：IEnumerable&lt;CcrTagGenDto&gt; → List&lt;CcrTagSource&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.Tests.CcrTagSource>? MapToCcrTagSourceList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.Tests.CcrTagGenDto> sources)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.Tests.CcrTagGenDto, NCMapper.Tests.Tests.CcrTagSource>(sources);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_CcrTagGenDto_To_CcrTagSource(sources);
+        }
+
+        /// <summary>
+        /// 列表映射（带 Action 回调）：IEnumerable&lt;CcrTagGenDto&gt; → List&lt;CcrTagSource&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.Tests.CcrTagSource>? MapToCcrTagSourceList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.Tests.CcrTagGenDto> sources, System.Action<NCMapper.Tests.Tests.CcrTagGenDto, NCMapper.Tests.Tests.CcrTagSource> action)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList with action (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.Tests.CcrTagGenDto, NCMapper.Tests.Tests.CcrTagSource>(sources, action);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_CcrTagGenDto_To_CcrTagSource(sources, action);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.Tests.CcrTagGenDto → NCMapper.Tests.Tests.CcrTagSource（更新已有目标对象，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToCcrTagSource(this NCMapper.Tests.Tests.CcrTagGenDto src, NCMapper.Tests.Tests.CcrTagSource dst)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_CcrTagGenDto_To_CcrTagSource_Update(src, dst, null);
+                return;
+            }
+            GeneratedMapper.Map_CcrTagGenDto_To_CcrTagSource_Update(src, dst, null);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.Tests.CcrTagGenDto → NCMapper.Tests.Tests.CcrTagSource（更新已有目标对象，带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToCcrTagSource(this NCMapper.Tests.Tests.CcrTagGenDto src, NCMapper.Tests.Tests.CcrTagSource dst, System.Action<NCMapper.Tests.Tests.CcrTagGenDto, NCMapper.Tests.Tests.CcrTagSource> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_CcrTagGenDto_To_CcrTagSource_Update(src, dst, action);
+                return;
+            }
+            GeneratedMapper.Map_CcrTagGenDto_To_CcrTagSource_Update(src, dst, action);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
         /// 直接映射：NCMapper.Tests.Tests.ProbeMaskAPrimary → NCMapper.Tests.Tests.ProbeMaskADto（Pipeline 启用时自动触发 PostMap）
         /// </summary>
         public static NCMapper.Tests.Tests.ProbeMaskADto? MapToProbeMaskADto(this NCMapper.Tests.Tests.ProbeMaskAPrimary src)
@@ -149224,6 +153189,334 @@ namespace NCMapper.Generated
         }
 
         /// <summary>
+        /// 直接映射：NCMapper.Tests.Tests.RecEnumSrc → NCMapper.Tests.Tests.RecEnumGenDto（Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.Tests.RecEnumGenDto? MapToRecEnumGenDto(this NCMapper.Tests.Tests.RecEnumSrc src)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_RecEnumSrc_To_RecEnumGenDto(src);
+            var __dst = GeneratedMapper.Map_RecEnumSrc_To_RecEnumGenDto(src);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.Tests.RecEnumSrc → NCMapper.Tests.Tests.RecEnumGenDto（带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.Tests.RecEnumGenDto? MapToRecEnumGenDto(this NCMapper.Tests.Tests.RecEnumSrc src, System.Action<NCMapper.Tests.Tests.RecEnumSrc, NCMapper.Tests.Tests.RecEnumGenDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_RecEnumSrc_To_RecEnumGenDto_WithAction(src, action);
+            var __dst = GeneratedMapper.Map_RecEnumSrc_To_RecEnumGenDto_WithAction(src, action);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 列表映射：IEnumerable&lt;RecEnumSrc&gt; → List&lt;RecEnumGenDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.Tests.RecEnumGenDto>? MapToRecEnumGenDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.Tests.RecEnumSrc> sources)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.Tests.RecEnumSrc, NCMapper.Tests.Tests.RecEnumGenDto>(sources);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_RecEnumSrc_To_RecEnumGenDto(sources);
+        }
+
+        /// <summary>
+        /// 列表映射（带 Action 回调）：IEnumerable&lt;RecEnumSrc&gt; → List&lt;RecEnumGenDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.Tests.RecEnumGenDto>? MapToRecEnumGenDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.Tests.RecEnumSrc> sources, System.Action<NCMapper.Tests.Tests.RecEnumSrc, NCMapper.Tests.Tests.RecEnumGenDto> action)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList with action (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.Tests.RecEnumSrc, NCMapper.Tests.Tests.RecEnumGenDto>(sources, action);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_RecEnumSrc_To_RecEnumGenDto(sources, action);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.Tests.RecEnumSrc → NCMapper.Tests.Tests.RecEnumGenDto（更新已有目标对象，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToRecEnumGenDto(this NCMapper.Tests.Tests.RecEnumSrc src, NCMapper.Tests.Tests.RecEnumGenDto dst)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_RecEnumSrc_To_RecEnumGenDto_Update(src, dst, null);
+                return;
+            }
+            GeneratedMapper.Map_RecEnumSrc_To_RecEnumGenDto_Update(src, dst, null);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.Tests.RecEnumSrc → NCMapper.Tests.Tests.RecEnumGenDto（更新已有目标对象，带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToRecEnumGenDto(this NCMapper.Tests.Tests.RecEnumSrc src, NCMapper.Tests.Tests.RecEnumGenDto dst, System.Action<NCMapper.Tests.Tests.RecEnumSrc, NCMapper.Tests.Tests.RecEnumGenDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_RecEnumSrc_To_RecEnumGenDto_Update(src, dst, action);
+                return;
+            }
+            GeneratedMapper.Map_RecEnumSrc_To_RecEnumGenDto_Update(src, dst, action);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.Tests.RecEnumGenDto → NCMapper.Tests.Tests.RecEnumSrc（Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.Tests.RecEnumSrc? MapToRecEnumSrc(this NCMapper.Tests.Tests.RecEnumGenDto src)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_RecEnumGenDto_To_RecEnumSrc(src);
+            var __dst = GeneratedMapper.Map_RecEnumGenDto_To_RecEnumSrc(src);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.Tests.RecEnumGenDto → NCMapper.Tests.Tests.RecEnumSrc（带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.Tests.RecEnumSrc? MapToRecEnumSrc(this NCMapper.Tests.Tests.RecEnumGenDto src, System.Action<NCMapper.Tests.Tests.RecEnumGenDto, NCMapper.Tests.Tests.RecEnumSrc> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_RecEnumGenDto_To_RecEnumSrc_WithAction(src, action);
+            var __dst = GeneratedMapper.Map_RecEnumGenDto_To_RecEnumSrc_WithAction(src, action);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 列表映射：IEnumerable&lt;RecEnumGenDto&gt; → List&lt;RecEnumSrc&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.Tests.RecEnumSrc>? MapToRecEnumSrcList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.Tests.RecEnumGenDto> sources)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.Tests.RecEnumGenDto, NCMapper.Tests.Tests.RecEnumSrc>(sources);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_RecEnumGenDto_To_RecEnumSrc(sources);
+        }
+
+        /// <summary>
+        /// 列表映射（带 Action 回调）：IEnumerable&lt;RecEnumGenDto&gt; → List&lt;RecEnumSrc&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.Tests.RecEnumSrc>? MapToRecEnumSrcList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.Tests.RecEnumGenDto> sources, System.Action<NCMapper.Tests.Tests.RecEnumGenDto, NCMapper.Tests.Tests.RecEnumSrc> action)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList with action (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.Tests.RecEnumGenDto, NCMapper.Tests.Tests.RecEnumSrc>(sources, action);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_RecEnumGenDto_To_RecEnumSrc(sources, action);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.Tests.RecEnumGenDto → NCMapper.Tests.Tests.RecEnumSrc（更新已有目标对象，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToRecEnumSrc(this NCMapper.Tests.Tests.RecEnumGenDto src, NCMapper.Tests.Tests.RecEnumSrc dst)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_RecEnumGenDto_To_RecEnumSrc_Update(src, dst, null);
+                return;
+            }
+            GeneratedMapper.Map_RecEnumGenDto_To_RecEnumSrc_Update(src, dst, null);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.Tests.RecEnumGenDto → NCMapper.Tests.Tests.RecEnumSrc（更新已有目标对象，带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToRecEnumSrc(this NCMapper.Tests.Tests.RecEnumGenDto src, NCMapper.Tests.Tests.RecEnumSrc dst, System.Action<NCMapper.Tests.Tests.RecEnumGenDto, NCMapper.Tests.Tests.RecEnumSrc> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_RecEnumGenDto_To_RecEnumSrc_Update(src, dst, action);
+                return;
+            }
+            GeneratedMapper.Map_RecEnumGenDto_To_RecEnumSrc_Update(src, dst, action);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.Tests.RecEnumSrc → NCMapper.Tests.Tests.RecStrGenDto（Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.Tests.RecStrGenDto? MapToRecStrGenDto(this NCMapper.Tests.Tests.RecEnumSrc src)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_RecEnumSrc_To_RecStrGenDto(src);
+            var __dst = GeneratedMapper.Map_RecEnumSrc_To_RecStrGenDto(src);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.Tests.RecEnumSrc → NCMapper.Tests.Tests.RecStrGenDto（带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.Tests.RecStrGenDto? MapToRecStrGenDto(this NCMapper.Tests.Tests.RecEnumSrc src, System.Action<NCMapper.Tests.Tests.RecEnumSrc, NCMapper.Tests.Tests.RecStrGenDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_RecEnumSrc_To_RecStrGenDto_WithAction(src, action);
+            var __dst = GeneratedMapper.Map_RecEnumSrc_To_RecStrGenDto_WithAction(src, action);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 列表映射：IEnumerable&lt;RecEnumSrc&gt; → List&lt;RecStrGenDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.Tests.RecStrGenDto>? MapToRecStrGenDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.Tests.RecEnumSrc> sources)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.Tests.RecEnumSrc, NCMapper.Tests.Tests.RecStrGenDto>(sources);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_RecEnumSrc_To_RecStrGenDto(sources);
+        }
+
+        /// <summary>
+        /// 列表映射（带 Action 回调）：IEnumerable&lt;RecEnumSrc&gt; → List&lt;RecStrGenDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.Tests.RecStrGenDto>? MapToRecStrGenDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.Tests.RecEnumSrc> sources, System.Action<NCMapper.Tests.Tests.RecEnumSrc, NCMapper.Tests.Tests.RecStrGenDto> action)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList with action (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.Tests.RecEnumSrc, NCMapper.Tests.Tests.RecStrGenDto>(sources, action);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_RecEnumSrc_To_RecStrGenDto(sources, action);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.Tests.RecEnumSrc → NCMapper.Tests.Tests.RecStrGenDto（更新已有目标对象，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToRecStrGenDto(this NCMapper.Tests.Tests.RecEnumSrc src, NCMapper.Tests.Tests.RecStrGenDto dst)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_RecEnumSrc_To_RecStrGenDto_Update(src, dst, null);
+                return;
+            }
+            GeneratedMapper.Map_RecEnumSrc_To_RecStrGenDto_Update(src, dst, null);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.Tests.RecEnumSrc → NCMapper.Tests.Tests.RecStrGenDto（更新已有目标对象，带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToRecStrGenDto(this NCMapper.Tests.Tests.RecEnumSrc src, NCMapper.Tests.Tests.RecStrGenDto dst, System.Action<NCMapper.Tests.Tests.RecEnumSrc, NCMapper.Tests.Tests.RecStrGenDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_RecEnumSrc_To_RecStrGenDto_Update(src, dst, action);
+                return;
+            }
+            GeneratedMapper.Map_RecEnumSrc_To_RecStrGenDto_Update(src, dst, action);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.Tests.RecStrGenDto → NCMapper.Tests.Tests.RecEnumSrc（Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.Tests.RecEnumSrc? MapToRecEnumSrc(this NCMapper.Tests.Tests.RecStrGenDto src)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_RecStrGenDto_To_RecEnumSrc(src);
+            var __dst = GeneratedMapper.Map_RecStrGenDto_To_RecEnumSrc(src);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.Tests.RecStrGenDto → NCMapper.Tests.Tests.RecEnumSrc（带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.Tests.RecEnumSrc? MapToRecEnumSrc(this NCMapper.Tests.Tests.RecStrGenDto src, System.Action<NCMapper.Tests.Tests.RecStrGenDto, NCMapper.Tests.Tests.RecEnumSrc> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_RecStrGenDto_To_RecEnumSrc_WithAction(src, action);
+            var __dst = GeneratedMapper.Map_RecStrGenDto_To_RecEnumSrc_WithAction(src, action);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 列表映射：IEnumerable&lt;RecStrGenDto&gt; → List&lt;RecEnumSrc&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.Tests.RecEnumSrc>? MapToRecEnumSrcList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.Tests.RecStrGenDto> sources)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.Tests.RecStrGenDto, NCMapper.Tests.Tests.RecEnumSrc>(sources);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_RecStrGenDto_To_RecEnumSrc(sources);
+        }
+
+        /// <summary>
+        /// 列表映射（带 Action 回调）：IEnumerable&lt;RecStrGenDto&gt; → List&lt;RecEnumSrc&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.Tests.RecEnumSrc>? MapToRecEnumSrcList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.Tests.RecStrGenDto> sources, System.Action<NCMapper.Tests.Tests.RecStrGenDto, NCMapper.Tests.Tests.RecEnumSrc> action)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList with action (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.Tests.RecStrGenDto, NCMapper.Tests.Tests.RecEnumSrc>(sources, action);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_RecStrGenDto_To_RecEnumSrc(sources, action);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.Tests.RecStrGenDto → NCMapper.Tests.Tests.RecEnumSrc（更新已有目标对象，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToRecEnumSrc(this NCMapper.Tests.Tests.RecStrGenDto src, NCMapper.Tests.Tests.RecEnumSrc dst)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_RecStrGenDto_To_RecEnumSrc_Update(src, dst, null);
+                return;
+            }
+            GeneratedMapper.Map_RecStrGenDto_To_RecEnumSrc_Update(src, dst, null);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.Tests.RecStrGenDto → NCMapper.Tests.Tests.RecEnumSrc（更新已有目标对象，带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToRecEnumSrc(this NCMapper.Tests.Tests.RecStrGenDto src, NCMapper.Tests.Tests.RecEnumSrc dst, System.Action<NCMapper.Tests.Tests.RecStrGenDto, NCMapper.Tests.Tests.RecEnumSrc> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_RecStrGenDto_To_RecEnumSrc_Update(src, dst, action);
+                return;
+            }
+            GeneratedMapper.Map_RecStrGenDto_To_RecEnumSrc_Update(src, dst, action);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
         /// 直接映射：NCMapper.Tests.Tests.ReverseDirectCallRuntimeTests.RdRtEntity → NCMapper.Tests.Tests.ReverseDirectCallRuntimeTests.RdRtDto（Pipeline 启用时自动触发 PostMap）
         /// </summary>
         public static NCMapper.Tests.Tests.ReverseDirectCallRuntimeTests.RdRtDto? MapToRdRtDto(this NCMapper.Tests.Tests.ReverseDirectCallRuntimeTests.RdRtEntity src)
@@ -160992,6 +165285,88 @@ namespace NCMapper.Generated
         }
 
         /// <summary>
+        /// 直接映射：NCMapper.Tests.Tests.RecBoundSrc → NCMapper.Tests.Tests.RecBoundGenDto（Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.Tests.RecBoundGenDto? MapToRecBoundGenDto(this NCMapper.Tests.Tests.RecBoundSrc src)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_RecBoundSrc_To_RecBoundGenDto(src);
+            var __dst = GeneratedMapper.Map_RecBoundSrc_To_RecBoundGenDto(src);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 直接映射：NCMapper.Tests.Tests.RecBoundSrc → NCMapper.Tests.Tests.RecBoundGenDto（带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static NCMapper.Tests.Tests.RecBoundGenDto? MapToRecBoundGenDto(this NCMapper.Tests.Tests.RecBoundSrc src, System.Action<NCMapper.Tests.Tests.RecBoundSrc, NCMapper.Tests.Tests.RecBoundGenDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+                return GeneratedMapper.Map_RecBoundSrc_To_RecBoundGenDto_WithAction(src, action);
+            var __dst = GeneratedMapper.Map_RecBoundSrc_To_RecBoundGenDto_WithAction(src, action);
+            if (__dst != null) NCMapper.MapPipeline.RunPostMap(src, __dst);
+            return __dst;
+        }
+
+        /// <summary>
+        /// 列表映射：IEnumerable&lt;RecBoundSrc&gt; → List&lt;RecBoundGenDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.Tests.RecBoundGenDto>? MapToRecBoundGenDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.Tests.RecBoundSrc> sources)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.Tests.RecBoundSrc, NCMapper.Tests.Tests.RecBoundGenDto>(sources);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_RecBoundSrc_To_RecBoundGenDto(sources);
+        }
+
+        /// <summary>
+        /// 列表映射（带 Action 回调）：IEnumerable&lt;RecBoundSrc&gt; → List&lt;RecBoundGenDto&gt;（Pipeline 启用时逐元素触发 PostMap）
+        /// </summary>
+        public static System.Collections.Generic.List<NCMapper.Tests.Tests.RecBoundGenDto>? MapToRecBoundGenDtoList(this System.Collections.Generic.IEnumerable<NCMapper.Tests.Tests.RecBoundSrc> sources, System.Action<NCMapper.Tests.Tests.RecBoundSrc, NCMapper.Tests.Tests.RecBoundGenDto> action)
+        {
+            if (NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                // Fallback path: Pipeline degradation to runtime MapList with action (per-element PostMap). May fail under NativeAOT; see docs 05-Compose
+#pragma warning disable IL2026, IL3050
+                return NCMapper.Mapper.MapList<NCMapper.Tests.Tests.RecBoundSrc, NCMapper.Tests.Tests.RecBoundGenDto>(sources, action);
+#pragma warning restore IL2026, IL3050
+            }
+            return GeneratedMapper.MapList_RecBoundSrc_To_RecBoundGenDto(sources, action);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.Tests.RecBoundSrc → NCMapper.Tests.Tests.RecBoundGenDto（更新已有目标对象，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToRecBoundGenDto(this NCMapper.Tests.Tests.RecBoundSrc src, NCMapper.Tests.Tests.RecBoundGenDto dst)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_RecBoundSrc_To_RecBoundGenDto_Update(src, dst, null);
+                return;
+            }
+            GeneratedMapper.Map_RecBoundSrc_To_RecBoundGenDto_Update(src, dst, null);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
+        /// 更新映射：NCMapper.Tests.Tests.RecBoundSrc → NCMapper.Tests.Tests.RecBoundGenDto（更新已有目标对象，带 Action 回调，Pipeline 启用时自动触发 PostMap）
+        /// </summary>
+        public static void MapToRecBoundGenDto(this NCMapper.Tests.Tests.RecBoundSrc src, NCMapper.Tests.Tests.RecBoundGenDto dst, System.Action<NCMapper.Tests.Tests.RecBoundSrc, NCMapper.Tests.Tests.RecBoundGenDto> action)
+        {
+            if (!NCMapper.MapPipeline.IsPipelineEnabled)
+            {
+                GeneratedMapper.Map_RecBoundSrc_To_RecBoundGenDto_Update(src, dst, action);
+                return;
+            }
+            GeneratedMapper.Map_RecBoundSrc_To_RecBoundGenDto_Update(src, dst, action);
+            NCMapper.MapPipeline.RunPostMap(src, dst);
+        }
+
+        /// <summary>
         /// 直接映射：NCMapper.Tests.Tests.MsRDog → NCMapper.Tests.Tests.MsRDogDto（Pipeline 启用时自动触发 PostMap）
         /// </summary>
         public static NCMapper.Tests.Tests.MsRDogDto? MapToMsRDogDto(this NCMapper.Tests.Tests.MsRDog src)
@@ -161681,6 +166056,46 @@ namespace NCMapper.Generated
             NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.FluentSourceGenNestedPropertyTests.AttrSiteDto, NCMapper.Tests.FluentSourceGenNestedPropertyTests.AttrSite>(GeneratedMapper.Map_AttrSiteDto_To_AttrSite_WithAction);
             NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.FluentSourceGenNestedPropertyTests.AttrSiteDto, NCMapper.Tests.FluentSourceGenNestedPropertyTests.AttrSite>(GeneratedMapper.Map_AttrSiteDto_To_AttrSite_Update);
             NCMapper.Mapper.RegisterGeneratedList<NCMapper.Tests.FluentSourceGenNestedPropertyTests.AttrSiteDto, NCMapper.Tests.FluentSourceGenNestedPropertyTests.AttrSite>(GeneratedMapper.MapList_AttrSiteDto_To_AttrSite);
+            NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity, NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto>(GeneratedMapper.Map_RtPrimEntity_To_RtPrimDto);
+            NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity, NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto>(GeneratedMapper.Map_RtPrimEntity_To_RtPrimDto_WithAction);
+            NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity, NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto>(GeneratedMapper.Map_RtPrimEntity_To_RtPrimDto_Update);
+            NCMapper.Mapper.RegisterGeneratedList<NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity, NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto>(GeneratedMapper.MapList_RtPrimEntity_To_RtPrimDto);
+            NCMapper.Mapper.RegisterGeneratedListInto<NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity, NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto>(GeneratedMapper.MapListInto_RtPrimEntity_To_RtPrimDto);
+            NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity, NCMapper.Tests.MapDefaultAttributeTests.RtRevDto>(GeneratedMapper.Map_RtRevEntity_To_RtRevDto);
+            NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity, NCMapper.Tests.MapDefaultAttributeTests.RtRevDto>(GeneratedMapper.Map_RtRevEntity_To_RtRevDto_WithAction);
+            NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity, NCMapper.Tests.MapDefaultAttributeTests.RtRevDto>(GeneratedMapper.Map_RtRevEntity_To_RtRevDto_Update);
+            NCMapper.Mapper.RegisterGeneratedList<NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity, NCMapper.Tests.MapDefaultAttributeTests.RtRevDto>(GeneratedMapper.MapList_RtRevEntity_To_RtRevDto);
+            NCMapper.Mapper.RegisterGeneratedListInto<NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity, NCMapper.Tests.MapDefaultAttributeTests.RtRevDto>(GeneratedMapper.MapListInto_RtRevEntity_To_RtRevDto);
+            NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity, NCMapper.Tests.MapDefaultAttributeTests.RtStrDto>(GeneratedMapper.Map_RtStrEntity_To_RtStrDto);
+            NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity, NCMapper.Tests.MapDefaultAttributeTests.RtStrDto>(GeneratedMapper.Map_RtStrEntity_To_RtStrDto_WithAction);
+            NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity, NCMapper.Tests.MapDefaultAttributeTests.RtStrDto>(GeneratedMapper.Map_RtStrEntity_To_RtStrDto_Update);
+            NCMapper.Mapper.RegisterGeneratedList<NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity, NCMapper.Tests.MapDefaultAttributeTests.RtStrDto>(GeneratedMapper.MapList_RtStrEntity_To_RtStrDto);
+            NCMapper.Mapper.RegisterGeneratedListInto<NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity, NCMapper.Tests.MapDefaultAttributeTests.RtStrDto>(GeneratedMapper.MapListInto_RtStrEntity_To_RtStrDto);
+            NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity, NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto>(GeneratedMapper.Map_RtStrBareEntity_To_RtStrBareDto);
+            NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity, NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto>(GeneratedMapper.Map_RtStrBareEntity_To_RtStrBareDto_WithAction);
+            NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity, NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto>(GeneratedMapper.Map_RtStrBareEntity_To_RtStrBareDto_Update);
+            NCMapper.Mapper.RegisterGeneratedList<NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity, NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto>(GeneratedMapper.MapList_RtStrBareEntity_To_RtStrBareDto);
+            NCMapper.Mapper.RegisterGeneratedListInto<NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity, NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto>(GeneratedMapper.MapListInto_RtStrBareEntity_To_RtStrBareDto);
+            NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity, NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto>(GeneratedMapper.Map_RtVetoEntity_To_RtVetoDto);
+            NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity, NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto>(GeneratedMapper.Map_RtVetoEntity_To_RtVetoDto_WithAction);
+            NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity, NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto>(GeneratedMapper.Map_RtVetoEntity_To_RtVetoDto_Update);
+            NCMapper.Mapper.RegisterGeneratedList<NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity, NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto>(GeneratedMapper.MapList_RtVetoEntity_To_RtVetoDto);
+            NCMapper.Mapper.RegisterGeneratedListInto<NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity, NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto>(GeneratedMapper.MapListInto_RtVetoEntity_To_RtVetoDto);
+            NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity, NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto>(GeneratedMapper.Map_RtNotNullEntity_To_RtNotNullDto);
+            NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity, NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto>(GeneratedMapper.Map_RtNotNullEntity_To_RtNotNullDto_WithAction);
+            NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity, NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto>(GeneratedMapper.Map_RtNotNullEntity_To_RtNotNullDto_Update);
+            NCMapper.Mapper.RegisterGeneratedList<NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity, NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto>(GeneratedMapper.MapList_RtNotNullEntity_To_RtNotNullDto);
+            NCMapper.Mapper.RegisterGeneratedListInto<NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity, NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto>(GeneratedMapper.MapListInto_RtNotNullEntity_To_RtNotNullDto);
+            NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity, NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto>(GeneratedMapper.Map_RtUpdEntity_To_RtUpdDto);
+            NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity, NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto>(GeneratedMapper.Map_RtUpdEntity_To_RtUpdDto_WithAction);
+            NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity, NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto>(GeneratedMapper.Map_RtUpdEntity_To_RtUpdDto_Update);
+            NCMapper.Mapper.RegisterGeneratedList<NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity, NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto>(GeneratedMapper.MapList_RtUpdEntity_To_RtUpdDto);
+            NCMapper.Mapper.RegisterGeneratedListInto<NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity, NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto>(GeneratedMapper.MapListInto_RtUpdEntity_To_RtUpdDto);
+            NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity, NCMapper.Tests.MapDefaultAttributeTests.RtNormDto>(GeneratedMapper.Map_RtNormEntity_To_RtNormDto);
+            NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity, NCMapper.Tests.MapDefaultAttributeTests.RtNormDto>(GeneratedMapper.Map_RtNormEntity_To_RtNormDto_WithAction);
+            NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity, NCMapper.Tests.MapDefaultAttributeTests.RtNormDto>(GeneratedMapper.Map_RtNormEntity_To_RtNormDto_Update);
+            NCMapper.Mapper.RegisterGeneratedList<NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity, NCMapper.Tests.MapDefaultAttributeTests.RtNormDto>(GeneratedMapper.MapList_RtNormEntity_To_RtNormDto);
+            NCMapper.Mapper.RegisterGeneratedListInto<NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity, NCMapper.Tests.MapDefaultAttributeTests.RtNormDto>(GeneratedMapper.MapListInto_RtNormEntity_To_RtNormDto);
             NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Tests.Models.ComposeNestedMainSource, NCMapper.Tests.Models.ComposeNestedDto>(GeneratedMapper.Map_ComposeNestedMainSource_To_ComposeNestedDto);
             NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.Models.ComposeNestedMainSource, NCMapper.Tests.Models.ComposeNestedDto>(GeneratedMapper.Map_ComposeNestedMainSource_To_ComposeNestedDto_WithAction);
             NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.Models.ComposeNestedMainSource, NCMapper.Tests.Models.ComposeNestedDto>(GeneratedMapper.Map_ComposeNestedMainSource_To_ComposeNestedDto_Update);
@@ -162962,6 +167377,15 @@ namespace NCMapper.Generated
             NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.Tests.T7A1Dto, NCMapper.Tests.Tests.T7A1Order>(GeneratedMapper.Map_T7A1Dto_To_T7A1Order_WithAction);
             NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.Tests.T7A1Dto, NCMapper.Tests.Tests.T7A1Order>(GeneratedMapper.Map_T7A1Dto_To_T7A1Order_Update);
             NCMapper.Mapper.RegisterGeneratedList<NCMapper.Tests.Tests.T7A1Dto, NCMapper.Tests.Tests.T7A1Order>(GeneratedMapper.MapList_T7A1Dto_To_T7A1Order);
+            NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Tests.Tests.CcrTagSource, NCMapper.Tests.Tests.CcrTagGenDto>(GeneratedMapper.Map_CcrTagSource_To_CcrTagGenDto);
+            NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.Tests.CcrTagSource, NCMapper.Tests.Tests.CcrTagGenDto>(GeneratedMapper.Map_CcrTagSource_To_CcrTagGenDto_WithAction);
+            NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.Tests.CcrTagSource, NCMapper.Tests.Tests.CcrTagGenDto>(GeneratedMapper.Map_CcrTagSource_To_CcrTagGenDto_Update);
+            NCMapper.Mapper.RegisterGeneratedList<NCMapper.Tests.Tests.CcrTagSource, NCMapper.Tests.Tests.CcrTagGenDto>(GeneratedMapper.MapList_CcrTagSource_To_CcrTagGenDto);
+            NCMapper.Mapper.RegisterGeneratedListInto<NCMapper.Tests.Tests.CcrTagSource, NCMapper.Tests.Tests.CcrTagGenDto>(GeneratedMapper.MapListInto_CcrTagSource_To_CcrTagGenDto);
+            NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Tests.Tests.CcrTagGenDto, NCMapper.Tests.Tests.CcrTagSource>(GeneratedMapper.Map_CcrTagGenDto_To_CcrTagSource);
+            NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.Tests.CcrTagGenDto, NCMapper.Tests.Tests.CcrTagSource>(GeneratedMapper.Map_CcrTagGenDto_To_CcrTagSource_WithAction);
+            NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.Tests.CcrTagGenDto, NCMapper.Tests.Tests.CcrTagSource>(GeneratedMapper.Map_CcrTagGenDto_To_CcrTagSource_Update);
+            NCMapper.Mapper.RegisterGeneratedList<NCMapper.Tests.Tests.CcrTagGenDto, NCMapper.Tests.Tests.CcrTagSource>(GeneratedMapper.MapList_CcrTagGenDto_To_CcrTagSource);
             NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Tests.Tests.ProbeMaskAPrimary, NCMapper.Tests.Tests.ProbeMaskADto>(GeneratedMapper.Map_ProbeMaskAPrimary_To_ProbeMaskADto);
             NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.Tests.ProbeMaskAPrimary, NCMapper.Tests.Tests.ProbeMaskADto>(GeneratedMapper.Map_ProbeMaskAPrimary_To_ProbeMaskADto_WithAction);
             NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.Tests.ProbeMaskAPrimary, NCMapper.Tests.Tests.ProbeMaskADto>(GeneratedMapper.Map_ProbeMaskAPrimary_To_ProbeMaskADto_Update);
@@ -163797,6 +168221,24 @@ namespace NCMapper.Generated
             NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.Tests.P1Fix_T003_PipelineIdempotency.T3CDto, NCMapper.Tests.Tests.P1Fix_T003_PipelineIdempotency.T3Derived>(GeneratedMapper.Map_T3CDto_To_T3Derived_WithAction);
             NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.Tests.P1Fix_T003_PipelineIdempotency.T3CDto, NCMapper.Tests.Tests.P1Fix_T003_PipelineIdempotency.T3Derived>(GeneratedMapper.Map_T3CDto_To_T3Derived_Update);
             NCMapper.Mapper.RegisterGeneratedList<NCMapper.Tests.Tests.P1Fix_T003_PipelineIdempotency.T3CDto, NCMapper.Tests.Tests.P1Fix_T003_PipelineIdempotency.T3Derived>(GeneratedMapper.MapList_T3CDto_To_T3Derived);
+            NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Tests.Tests.RecEnumSrc, NCMapper.Tests.Tests.RecEnumGenDto>(GeneratedMapper.Map_RecEnumSrc_To_RecEnumGenDto);
+            NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.Tests.RecEnumSrc, NCMapper.Tests.Tests.RecEnumGenDto>(GeneratedMapper.Map_RecEnumSrc_To_RecEnumGenDto_WithAction);
+            NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.Tests.RecEnumSrc, NCMapper.Tests.Tests.RecEnumGenDto>(GeneratedMapper.Map_RecEnumSrc_To_RecEnumGenDto_Update);
+            NCMapper.Mapper.RegisterGeneratedList<NCMapper.Tests.Tests.RecEnumSrc, NCMapper.Tests.Tests.RecEnumGenDto>(GeneratedMapper.MapList_RecEnumSrc_To_RecEnumGenDto);
+            NCMapper.Mapper.RegisterGeneratedListInto<NCMapper.Tests.Tests.RecEnumSrc, NCMapper.Tests.Tests.RecEnumGenDto>(GeneratedMapper.MapListInto_RecEnumSrc_To_RecEnumGenDto);
+            NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Tests.Tests.RecEnumGenDto, NCMapper.Tests.Tests.RecEnumSrc>(GeneratedMapper.Map_RecEnumGenDto_To_RecEnumSrc);
+            NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.Tests.RecEnumGenDto, NCMapper.Tests.Tests.RecEnumSrc>(GeneratedMapper.Map_RecEnumGenDto_To_RecEnumSrc_WithAction);
+            NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.Tests.RecEnumGenDto, NCMapper.Tests.Tests.RecEnumSrc>(GeneratedMapper.Map_RecEnumGenDto_To_RecEnumSrc_Update);
+            NCMapper.Mapper.RegisterGeneratedList<NCMapper.Tests.Tests.RecEnumGenDto, NCMapper.Tests.Tests.RecEnumSrc>(GeneratedMapper.MapList_RecEnumGenDto_To_RecEnumSrc);
+            NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Tests.Tests.RecEnumSrc, NCMapper.Tests.Tests.RecStrGenDto>(GeneratedMapper.Map_RecEnumSrc_To_RecStrGenDto);
+            NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.Tests.RecEnumSrc, NCMapper.Tests.Tests.RecStrGenDto>(GeneratedMapper.Map_RecEnumSrc_To_RecStrGenDto_WithAction);
+            NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.Tests.RecEnumSrc, NCMapper.Tests.Tests.RecStrGenDto>(GeneratedMapper.Map_RecEnumSrc_To_RecStrGenDto_Update);
+            NCMapper.Mapper.RegisterGeneratedList<NCMapper.Tests.Tests.RecEnumSrc, NCMapper.Tests.Tests.RecStrGenDto>(GeneratedMapper.MapList_RecEnumSrc_To_RecStrGenDto);
+            NCMapper.Mapper.RegisterGeneratedListInto<NCMapper.Tests.Tests.RecEnumSrc, NCMapper.Tests.Tests.RecStrGenDto>(GeneratedMapper.MapListInto_RecEnumSrc_To_RecStrGenDto);
+            NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Tests.Tests.RecStrGenDto, NCMapper.Tests.Tests.RecEnumSrc>(GeneratedMapper.Map_RecStrGenDto_To_RecEnumSrc);
+            NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.Tests.RecStrGenDto, NCMapper.Tests.Tests.RecEnumSrc>(GeneratedMapper.Map_RecStrGenDto_To_RecEnumSrc_WithAction);
+            NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.Tests.RecStrGenDto, NCMapper.Tests.Tests.RecEnumSrc>(GeneratedMapper.Map_RecStrGenDto_To_RecEnumSrc_Update);
+            NCMapper.Mapper.RegisterGeneratedList<NCMapper.Tests.Tests.RecStrGenDto, NCMapper.Tests.Tests.RecEnumSrc>(GeneratedMapper.MapList_RecStrGenDto_To_RecEnumSrc);
             NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Tests.Tests.ReverseDirectCallRuntimeTests.RdRtEntity, NCMapper.Tests.Tests.ReverseDirectCallRuntimeTests.RdRtDto>(GeneratedMapper.Map_RdRtEntity_To_RdRtDto);
             NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.Tests.ReverseDirectCallRuntimeTests.RdRtEntity, NCMapper.Tests.Tests.ReverseDirectCallRuntimeTests.RdRtDto>(GeneratedMapper.Map_RdRtEntity_To_RdRtDto_WithAction);
             NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.Tests.ReverseDirectCallRuntimeTests.RdRtEntity, NCMapper.Tests.Tests.ReverseDirectCallRuntimeTests.RdRtDto>(GeneratedMapper.Map_RdRtEntity_To_RdRtDto_Update);
@@ -164449,6 +168891,11 @@ namespace NCMapper.Generated
             NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.Tests.MsROAnimalDto, NCMapper.Tests.Tests.MsROAnimal>(GeneratedMapper.Map_MsROAnimalDto_To_MsROAnimal_WithAction);
             NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.Tests.MsROAnimalDto, NCMapper.Tests.Tests.MsROAnimal>(GeneratedMapper.Map_MsROAnimalDto_To_MsROAnimal_Update);
             NCMapper.Mapper.RegisterGeneratedList<NCMapper.Tests.Tests.MsROAnimalDto, NCMapper.Tests.Tests.MsROAnimal>(GeneratedMapper.MapList_MsROAnimalDto_To_MsROAnimal);
+            NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Tests.Tests.RecBoundSrc, NCMapper.Tests.Tests.RecBoundGenDto>(GeneratedMapper.Map_RecBoundSrc_To_RecBoundGenDto);
+            NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.Tests.RecBoundSrc, NCMapper.Tests.Tests.RecBoundGenDto>(GeneratedMapper.Map_RecBoundSrc_To_RecBoundGenDto_WithAction);
+            NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.Tests.RecBoundSrc, NCMapper.Tests.Tests.RecBoundGenDto>(GeneratedMapper.Map_RecBoundSrc_To_RecBoundGenDto_Update);
+            NCMapper.Mapper.RegisterGeneratedList<NCMapper.Tests.Tests.RecBoundSrc, NCMapper.Tests.Tests.RecBoundGenDto>(GeneratedMapper.MapList_RecBoundSrc_To_RecBoundGenDto);
+            NCMapper.Mapper.RegisterGeneratedListInto<NCMapper.Tests.Tests.RecBoundSrc, NCMapper.Tests.Tests.RecBoundGenDto>(GeneratedMapper.MapListInto_RecBoundSrc_To_RecBoundGenDto);
             NCMapper.Mapper.RegisterGeneratedCore<NCMapper.Tests.Tests.MsRDog, NCMapper.Tests.Tests.MsRDogDto>(GeneratedMapper.Map_MsRDog_To_MsRDogDto);
             NCMapper.Mapper.RegisterGenerated<NCMapper.Tests.Tests.MsRDog, NCMapper.Tests.Tests.MsRDogDto>(GeneratedMapper.Map_MsRDog_To_MsRDogDto_WithAction);
             NCMapper.Mapper.RegisterGeneratedUpdate<NCMapper.Tests.Tests.MsRDog, NCMapper.Tests.Tests.MsRDogDto>(GeneratedMapper.Map_MsRDog_To_MsRDogDto_Update);
@@ -164491,6 +168938,22 @@ namespace NCMapper.Generated
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.CollectionIndexValidatorTests.VBlogDtoInvalid>(GeneratedMapper.DeepCopy_VBlogDtoInvalid, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.FluentSourceGenNestedPropertyTests.AttrSite>(GeneratedMapper.DeepCopy_AttrSite, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.FluentSourceGenNestedPropertyTests.AttrSiteDto>(GeneratedMapper.DeepCopy_AttrSiteDto, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.MapDefaultAttributeTests.RtPrimEntity>(GeneratedMapper.DeepCopy_RtPrimEntity, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.MapDefaultAttributeTests.RtPrimDto>(GeneratedMapper.DeepCopy_RtPrimDto, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.MapDefaultAttributeTests.RtRevEntity>(GeneratedMapper.DeepCopy_RtRevEntity, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.MapDefaultAttributeTests.RtRevDto>(GeneratedMapper.DeepCopy_RtRevDto, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.MapDefaultAttributeTests.RtStrEntity>(GeneratedMapper.DeepCopy_RtStrEntity, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.MapDefaultAttributeTests.RtStrDto>(GeneratedMapper.DeepCopy_RtStrDto, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.MapDefaultAttributeTests.RtStrBareEntity>(GeneratedMapper.DeepCopy_RtStrBareEntity, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.MapDefaultAttributeTests.RtStrBareDto>(GeneratedMapper.DeepCopy_RtStrBareDto, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.MapDefaultAttributeTests.RtVetoEntity>(GeneratedMapper.DeepCopy_RtVetoEntity, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.MapDefaultAttributeTests.RtVetoDto>(GeneratedMapper.DeepCopy_RtVetoDto, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.MapDefaultAttributeTests.RtNotNullEntity>(GeneratedMapper.DeepCopy_RtNotNullEntity, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.MapDefaultAttributeTests.RtNotNullDto>(GeneratedMapper.DeepCopy_RtNotNullDto, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.MapDefaultAttributeTests.RtUpdEntity>(GeneratedMapper.DeepCopy_RtUpdEntity, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.MapDefaultAttributeTests.RtUpdDto>(GeneratedMapper.DeepCopy_RtUpdDto, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.MapDefaultAttributeTests.RtNormEntity>(GeneratedMapper.DeepCopy_RtNormEntity, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.MapDefaultAttributeTests.RtNormDto>(GeneratedMapper.DeepCopy_RtNormDto, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Models.ComposeNestedMainSource>(GeneratedMapper.DeepCopy_ComposeNestedMainSource, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Models.ComposeNestedDto>(GeneratedMapper.DeepCopy_ComposeNestedDto, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Models.MultiCtorSource>(GeneratedMapper.DeepCopy_MultiCtorSource, acyclic: true);
@@ -164746,6 +169209,8 @@ namespace NCMapper.Generated
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Tests.T7B3Dto>(GeneratedMapper.DeepCopy_T7B3Dto, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Tests.T7A1Order>(GeneratedMapper.DeepCopy_T7A1Order, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Tests.T7A1Dto>(GeneratedMapper.DeepCopy_T7A1Dto, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Tests.CcrTagSource>(GeneratedMapper.DeepCopy_CcrTagSource, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Tests.CcrTagGenDto>(GeneratedMapper.DeepCopy_CcrTagGenDto, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Tests.ProbeMaskAPrimary>(GeneratedMapper.DeepCopy_ProbeMaskAPrimary, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Tests.ProbeMaskADto>(GeneratedMapper.DeepCopy_ProbeMaskADto, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Tests.ProbeMaskBPrimary>(GeneratedMapper.DeepCopy_ProbeMaskBPrimary, acyclic: true);
@@ -164916,6 +169381,9 @@ namespace NCMapper.Generated
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Tests.P1Fix_T001_CacheConcurrency.B3ComposeDto>(GeneratedMapper.DeepCopy_B3ComposeDto, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Tests.P1Fix_T003_PipelineIdempotency.T3Derived>(GeneratedMapper.DeepCopy_T3Derived, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Tests.P1Fix_T003_PipelineIdempotency.T3CDto>(GeneratedMapper.DeepCopy_T3CDto, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Tests.RecEnumSrc>(GeneratedMapper.DeepCopy_RecEnumSrc, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Tests.RecEnumGenDto>(GeneratedMapper.DeepCopy_RecEnumGenDto, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Tests.RecStrGenDto>(GeneratedMapper.DeepCopy_RecStrGenDto, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Tests.ReverseDirectCallRuntimeTests.RdRtEntity>(GeneratedMapper.DeepCopy_RdRtEntity, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Tests.ReverseDirectCallRuntimeTests.RdRtDto>(GeneratedMapper.DeepCopy_RdRtDto, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Tests.ReverseDirectCallRuntimeTests.RdRtFlattenEntity>(GeneratedMapper.DeepCopy_RdRtFlattenEntity, acyclic: true);
@@ -165058,6 +169526,8 @@ namespace NCMapper.Generated
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Tests.MsRAnimalDto>(GeneratedMapper.DeepCopy_MsRAnimalDto, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Tests.MsROAnimal>(GeneratedMapper.DeepCopy_MsROAnimal, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Tests.MsROAnimalDto>(GeneratedMapper.DeepCopy_MsROAnimalDto, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Tests.RecBoundSrc>(GeneratedMapper.DeepCopy_RecBoundSrc, acyclic: true);
+            NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Tests.RecBoundGenDto>(GeneratedMapper.DeepCopy_RecBoundGenDto, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Tests.MsRDog>(GeneratedMapper.DeepCopy_MsRDog, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Tests.MsRDogDto>(GeneratedMapper.DeepCopy_MsRDogDto, acyclic: true);
             NCMapper.Mapper.RegisterGeneratedDeepCopy<NCMapper.Tests.Tests.MsRCat>(GeneratedMapper.DeepCopy_MsRCat, acyclic: true);

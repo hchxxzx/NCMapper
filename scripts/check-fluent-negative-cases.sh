@@ -14,7 +14,13 @@ if [ "${1:-}" = "--mode" ]; then MODE="${2:?usage: --mode coexist|final}"; fi
 case "$MODE" in coexist|final) ;; *) echo "unknown mode: $MODE" >&2; exit 2 ;; esac
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PROJ="$ROOT/test/NCMapper.FluentNegativeCases/NCMapper.FluentNegativeCases.csproj"
-export PATH="$HOME/.dotnet:$PATH"
+# #1393 修复：不再无条件前置 ~/.dotnet——当其与 global.json 钉版（rollForward=disable）
+# 不符时会「A compatible .NET SDK was not found」，构建根本没跑、负例全被假判「无错误」
+# （恒假红，已第三次实测卡门）。改为：仅当 PATH 上没有 dotnet 时才回退 ~/.dotnet；
+# 调用方已配好正确 SDK（DOTNET_ROOT/PATH，如 CI 的 setup-dotnet）时尊重之、不覆盖。
+if ! command -v dotnet >/dev/null 2>&1; then
+  export PATH="$HOME/.dotnet:$PATH"
+fi
 LOG="$(mktemp /tmp/fluent-neg-XXXXXX.log)"
 dotnet build "$PROJ" --configuration Release --nologo > "$LOG" 2>&1
 

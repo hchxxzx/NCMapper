@@ -8,7 +8,7 @@
     <IsPackable>false</IsPackable>
     <!-- 示例项目使用实验性 API（BuildProjection/Compose/Validate），抑制诊断 -->
     <!-- NCMapper001: 实验性 API 警告；NCMAP001/NCMAP002: 源生成器映射诊断 -->
-    <NoWarn>$(NoWarn);NCMapper001;NCMAP001;NCMAP002</NoWarn>
+    <NoWarn>$(NoWarn);NCMapper001;NCMAP001;NCMAP002;NCMAP054</NoWarn>
     <!-- 源生成器生成代码(.g.cs)的 nullable 标注警告不升级为 error（生成逻辑待后续优化） -->
     <WarningsNotAsErrors>CS8601;CS8602;CS8603;CS8604;CS8610;CS8614;CS8618;CS8620;CS8621;CS8625;CS8634</WarningsNotAsErrors>
     <!-- 本机 CET 崩溃缓解（samples 运行阶段 net10.0 进程 CET fail-fast） -->

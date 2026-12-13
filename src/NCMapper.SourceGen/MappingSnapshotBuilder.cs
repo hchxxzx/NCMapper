@@ -473,7 +473,8 @@ internal static partial class MappingSnapshotBuilder
                             else if (decl.BlockKind == FluentDeclarationKind.Format && decl.FormatString != null)
                             {
                                 var fmtTargetOk = cm.TargetProperty.Type.SpecialType == SpecialType.System_String;
-                                var fmtSourceOk = MappingExtractor.IsFormattableSourceSymbol(cm.SourceProperty.Type);
+                                var fmtSourceOk = cm.SourceProperty != null
+                                    && MappingExtractor.IsFormattableSourceSymbol(cm.SourceProperty.Type);
                                 if (fmtTargetOk && fmtSourceOk)
                                     cm.FormatString = decl.FormatString;
                                 else if (!fmtTargetOk)
@@ -487,7 +488,7 @@ internal static partial class MappingSnapshotBuilder
                                     info.Diagnostics.Add(new DiagnosticInfo
                                     {
                                         Descriptor = DiagnosticDescriptorsFluent.FormatSourceNotFormattableRule,
-                                        Args = new object[] { cm.TargetProperty.Name, cm.SourceProperty.Type.ToDisplayString() },
+                                        Args = new object[] { cm.TargetProperty.Name, cm.SourceProperty?.Type.ToDisplayString() ?? "（源属性缺失）" },
                                         Location = decl.Location,
                                     });
                             }

@@ -339,7 +339,7 @@ public class MemberHead<TSource, TTarget, TProp>
     /// 不扩展到纯空格 / 字面 <c>"null"</c>。</para>
     /// <para><b>组合次序（候选 B）</b>：先变换（Convert/Format/Mask/FromJson）、结果为 null 才回退；
     /// <see cref="MapWhen(System.Func{TProp,bool})"/> 守卫在外层——条件假时整个属性不赋值
-    /// （Default 亦不生效）。与 <see cref="Ignore()"/> 天然互斥（Ignore 返回独唱终态，无本方法）。</para>
+    /// （Default 亦不生效）。与 <c>Ignore()</c> 天然互斥（Ignore 返回独唱终态，无本方法）。</para>
     /// <para><b>边界</b>：同字段重复 <c>.Default()</c> 报 NCMAP_F70（同维度重复，非静默 last-wins）；
     /// 反向映射不消费本声明（正向专属，报 NCMAP054）；深拷贝不消费；
     /// 源属性非可空时本声明恒不触发（NCMAP053 Info 提示死配置）；
@@ -645,7 +645,7 @@ public class MemberConfig<TSource, TTarget, TProp> : FluentTypeConfig<TSource, T
     /// 不扩展到纯空格 / 字面 <c>"null"</c>。</para>
     /// <para><b>组合次序（候选 B）</b>：先变换（Convert/Format/Mask/FromJson）、结果为 null 才回退；
     /// <see cref="MapWhen(System.Func{TProp,bool})"/> 守卫在外层——条件假时整个属性不赋值
-    /// （Default 亦不生效）。与 <see cref="Ignore()"/> 天然互斥（Ignore 返回独唱终态，无本方法）。</para>
+    /// （Default 亦不生效）。与 <c>Ignore()</c> 天然互斥（Ignore 返回独唱终态，无本方法）。</para>
     /// <para><b>边界</b>：同字段重复 <c>.Default()</c> 报 NCMAP_F70（同维度重复，非静默 last-wins）；
     /// 反向映射不消费本声明（正向专属，报 NCMAP054）；深拷贝不消费；
     /// 源属性非可空时本声明恒不触发（NCMAP053 Info 提示死配置）；

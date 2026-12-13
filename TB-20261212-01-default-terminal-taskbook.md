@@ -4,9 +4,9 @@
 |---|---|
 | **任务书编号** | TB-20261212-01 |
 | **创建日期** | 2026-12-12 |
-| **状态** | 🔄 执行中（default-terminal-impl）（2026-12-12 22:40：卡审通过（audit-1 + workbuddy/glm-5.3-flash + 2026-12-12 22:3x，复审 r2，报告 TB-20261212-01-cardreview-r2.md）；首轮 t1 打回 11 项 → captain 修（191dc01）→ 复审 11/11 闭环、M-04 按实测常量 123/56/67 改判正确；质量卡 R0/C1~C5 已建放行，C1（dev-1）领跑；未做项指针：§6） |
+| **状态** | ✅ 已交付 ⏳ 待用户确认归档（default-terminal-impl）（2026-12-13 10:25 收官：C1~C5 全部交卷通过——C1（dev-1，`f71a346`）/ C2（dev-2，`629f357`）/ C3（dev-4，`0a01912`）/ C4 收口闸（qa-1，verdict=pass，8/8 verify exit 0、三工程四 TFM 零失败）/ C5 一路复审（review-1，verdict=pass，2 low findings 不阻塞）；coverage 全 AC passed；HEAD=`0a01912`；卡审首卡 t1 打回 11 项 → captain 修（`191dc01`）→ 复审 t2 11/11 闭环；未做项：§6 + §7 修订记录） |
 | **一句话目标** | 把 Default 终端（Fluent `.Default` + 特性 `[MapDefault]`、积极投影、空串显式选项、Ignore 否决）落成可验收实现，过卡审、全量回归与一路复审 |
-| **一句话结果** | （收官时填） |
+| **一句话结果** | Default 终端在源生成器与运行时双引擎落地：Fluent `.Default()` + 特性 `[MapDefault]` 双通道、共用发射内核、积极投影 CASE WHEN 两形态、空串 `emptyAsNull` 显式选项、MapIgnore 否决、NCMAP050~055 六枚诊断；C1~C5 全过（C4 全量回归三工程四 TFM 零失败 + C5 复审 verdict=pass），交付于 `0a01912`。 |
 | **依据** | [方案书 PD-20261212-01（✅ 已通过，用户终签 2026-12-12）](PD-20261212-01-default-terminal-plan.md)；[三路评审汇总](PD-20261212-01-plan-summary.md)；[单路复核](PD-20261212-01-plan-recheck.md)；[Ignore 否决优先级审计](PD-20261212-01-ignore-priority-audit.md)；用户裁决全集见方案书表头「依据」行；中央库 #1299（本需求）、#1377（Ignore 组件化后续批次·挂账） |
 | **命名与模板** | 文件名 TB-YYYYMMDD-NN；模板 v3 三册：`02-任务书模板.md` 629 行 sha256 前 16 位 CC863626D1F4DE42、`02A-流程纪律.md` 342 行 A0D179FF76E9767A、`02B-界面开发模式.md` 148 行 B1EB2757FEB9E7FF；判据 `00-契约基线.md` 366 行 53FEA2C3E2CBE8A4、`04-评审清单模板.md` 542 行 29B1E4CB7477A417（`~/.dsh/skills/write-taskbook/refs/`） |
 
@@ -280,6 +280,9 @@
 | 2026-12-13 | C3 acceptance 8 订正：原「无锚 `[MapDefault]` 拦截用例在 FluentNegativeCases 可复现」→「`check-fluent-negative-cases.sh` exit 0（既有用例全过）；无锚 `[MapDefault]` 拦截用例不在 FluentNegativeCases 内（NCMAP019 仓库级压制、复现机制上不可达）」 | 同上（用户裁决 b） |
 | 2026-12-13 | C3 inScope 加 `src/NCMapper.SourceGen/AnalyzerReleases.Unshipped.md`（单文件）；outOfScope 由 `src/` blanket 改 `src/NCMapper/`、`src/NCMapper.FreeSql/`、`src/NCMapper.EFCore/`；acceptance 5 注明补登六行 | `check-diagnostics-sync.sh` 三源含 AnalyzerReleases.Unshipped.md，原 outOfScope `src/` 致 acceptance 5 在 inScope 内不可能完成（合同缺陷）；用户裁决扩 inScope（补登六行已实测 → 门禁 exit 0） |
 | 2026-12-13 | t6（C3）重试（attempt 2）+ 合同 amend，未新建 repair 卡 | C3 失败属合同/机制缺陷（8/10 acceptance 绿、磁盘 17 文件工作正确），非实现错误；dev-4 在其在途工作之上续做 |
+| 2026-12-13 | 状态行翻 ✅ 已交付 ⏳ 待归档 + 一句话结果回填（收官） | C1~C5 全交卷通过、coverage 全 AC 绿、HEAD=`0a01912`（§5.7 收官义务） |
+| 2026-12-13 | C5 复审 2 low findings 处置：F1 L4 文件 `MapDefaultProjectionTests.cs` 归 C1 提交 `f71a346`（提交信息明写「随 C1 落袋」、非无主；t4 终态不可回溯 amend inScope/deliverables，归属以提交为准）；F2 A-27 `EndToEndAnchor` 与 L3 桶 Capability 标注分腿（弱校验不红），登记中央库挂账、下次触碰该登记行时对齐 | review-1 C5 verdict=pass、2 low 不阻塞交卷 |
+| 2026-12-13 | 收官闸注记：t1（卡审首卡）failed 属设计（打回 11 项）→ 被 t2 复审通过取代，交付闸「t1 not completed」是 v3 卡审流程的机械工件；t3（R0 requirements 卡）verdict 未绑字节身份（predates content-bound verdicts），方案书已终签未变、verdict 实质有效，记为已知工件 | 收官对账（§5.7） |
 
 ---
 

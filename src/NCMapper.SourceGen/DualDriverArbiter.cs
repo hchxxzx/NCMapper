@@ -300,6 +300,9 @@ internal static class DualDriverArbiter
             // 双向忽略目标属性名集全量透传（否决事实承载——抑制臂重建后
             // 构造实参路径的 Ignore 判定不得失效）
             BothIgnoreTargetPropertyNames = m.BothIgnoreTargetPropertyNames,
+            // 方向性忽略目标属性名集全量透传（同上）
+            ToDtoIgnoreTargetPropertyNames = m.ToDtoIgnoreTargetPropertyNames,
+            ToEntityIgnoreTargetPropertyNames = m.ToEntityIgnoreTargetPropertyNames,
         };
     }
 }

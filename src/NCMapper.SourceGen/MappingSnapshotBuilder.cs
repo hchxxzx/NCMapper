@@ -578,6 +578,12 @@ internal static partial class MappingSnapshotBuilder
                                 continue;
                             }
                             info.AllTargetProperties.Add(prop);
+                            // 方向性忽略名集记录：自动匹配失败（同名源缺失）时不建 pm，
+                            // 否决事实无法靠属性映射反查——必须在 BuildAutoMatch 之前记录
+                            var dirNames = declared.Direction == 1
+                                ? info.ToDtoIgnoreTargetPropertyNames
+                                : info.ToEntityIgnoreTargetPropertyNames;
+                            dirNames.Add(prop.Name);
                             var dirPm = BuildAutoMatch(info, prop, fs.SourceType);
                             if (dirPm != null)
                             {

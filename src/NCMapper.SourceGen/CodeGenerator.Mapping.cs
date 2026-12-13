@@ -1496,6 +1496,12 @@ internal static partial class CodeGenerator
     private static void EmitValueDeclarationVetoedByDirection(
         MappingSnapshot mapping, PropertyMappingSnapshot pm, bool toDto, GenerationContext ctx)
     {
+        // OverrideIgnore=true 同标属矛盾配置（NCMAP022 独占可见性），不重复报——与采集侧
+        // EmitValueDeclarationVetoedByMapIgnore 的排除门同口径。判定经方向跳过单点，
+        // 保证「跳过判定」与「否决提示判定」读同一字段集。
+        ShouldSkipForDirection(pm.Target, toDto, out var overrideIgnoreForm);
+        if (overrideIgnoreForm) return;
+
         var vetoedNames = new List<string>(5);
         if (toDto)
         {

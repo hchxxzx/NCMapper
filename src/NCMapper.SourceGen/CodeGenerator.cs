@@ -942,6 +942,18 @@ internal static partial class CodeGenerator
         }
 
         var toDto = IsToDtoMapping(mapping);
+        // 方向性忽略名集：属性可能因同名源缺失/显式路径不匹配而未建属性映射
+        //（NCMAP001 豁免路径直接返回），此时属性映射里查不到，只能读名集
+        var directionalNames = toDto
+            ? mapping.ToDtoIgnoreTargetPropertyNames
+            : mapping.ToEntityIgnoreTargetPropertyNames;
+        foreach (var name in directionalNames)
+        {
+            if (!System.StringComparer.OrdinalIgnoreCase.Equals(name, param.Name)) continue;
+            direction = toDto ? "ToDto" : "ToEntity";
+            return true;
+        }
+
         foreach (var pm in mapping.PropertyMappings)
         {
             if (pm.IsReverseWriteBack) continue;
@@ -1268,8 +1280,23 @@ internal static partial class CodeGenerator
     /// <param name="toDto">是否为 ToDto 方向</param>
     /// <returns>true 表示应跳过</returns>
     private static bool ShouldSkipForDirection(PropertyRef prop, bool toDto)
+        => ShouldSkipForDirection(prop, toDto, out _);
+
+    /// <summary>
+    /// 检查属性是否在指定方向应被跳过，并同时给出该跳过是否属 OverrideIgnore 形态
+    /// <para>OverrideIgnore=true 与 [MapIgnore] 同标是矛盾配置（NCMAP022）：忽略照常生效
+    /// （本方法返回值不变），但值类声明否决提示（NCMAP057）不再重复报——该形态已由
+    /// NCMAP022 独占可见性，与采集侧排除门同口径。</para>
+    /// </summary>
+    /// <param name="prop">目标属性快照</param>
+    /// <param name="toDto">是否为 ToDto 方向</param>
+    /// <param name="overrideIgnoreForm">true = 该属性带 OverrideIgnore=true（跳过由矛盾配置形态承载）</param>
+    /// <returns>true 表示应跳过</returns>
+    private static bool ShouldSkipForDirection(PropertyRef prop, bool toDto, out bool overrideIgnoreForm)
     {
+        overrideIgnoreForm = false;
         if (!prop.HasMapIgnore) return false;
+        overrideIgnoreForm = prop.HasOverrideIgnore;
         return prop.MapIgnoreDirection switch
         {
             0 => true,          // Both

@@ -393,4 +393,87 @@ public class IgnorePrioritySignalTests
         // 不重复报 NCMAP057
         AssertNcmap057Count(result, 0);
     }
+
+    // ================================================================
+    // 方向性 × OverrideIgnore（生成侧 / 反向腿两发射点的排除门）
+    // ================================================================
+
+    /// <summary>
+    /// 正向 `[MapIgnore(Direction.ToDto)]` + `[Convert(OverrideIgnore=true)]` →
+    /// 只报 NCMAP022，不报 NCMAP057（矛盾配置由 NCMAP022 独占可见性）。
+    /// <para>与 <see cref="override_ignore_form_not_double_reported"/> 的区别：那条锁双向形态
+    /// （采集侧发射点），本条锁方向性形态（生成侧发射点）——两发射点的排除门各自独立，
+    /// 前者有门不代表后者有门。</para>
+    /// </summary>
+    [Fact]
+    public void directional_override_ignore_forward_not_double_reported()
+    {
+        const string source = """
+            using NCMapper;
+            using NCMapper.Attributes;
+            public static class IpS10Conv
+            {
+                public static string Run(string v) => v + "!";
+            }
+            public class IpS10Entity
+            {
+                public int Id { get; set; }
+                public string Name { get; set; } = "";
+            }
+            [MapFrom(typeof(IpS10Entity))]
+            public class IpS10Dto
+            {
+                public int Id { get; set; }
+                [MapIgnore(Direction.ToDto)]
+                [Convert(typeof(IpS10Conv), nameof(IpS10Conv.Run), OverrideIgnore = true)]
+                public string Name { get; set; } = "";
+            }
+            """;
+
+        var result = TestHelper.GenerateMapper(source);
+
+        Assert.True(result.DiagnosticsByDescriptorId.ContainsKey("NCMAP022"),
+            "方向性 OverrideIgnore 同标应报 NCMAP022。"
+            + $"实际诊断: [{string.Join(", ", result.DiagnosticsByDescriptorId.Keys)}]");
+        AssertNcmap057Count(result, 0);
+    }
+
+    /// <summary>
+    /// 反向腿 `[MapIgnore(Direction.ToEntity)]` + `[ConvertBack(OverrideIgnore=true)]` →
+    /// 只报 NCMAP022，不报 NCMAP057。
+    /// <para>锁定反向腿发射点（<c>ReversePlanner</c>）的排除门——该点与正向发射点独立，
+    /// 只补正向会漏此形态。</para>
+    /// </summary>
+    [Fact]
+    public void directional_override_ignore_reverse_not_double_reported()
+    {
+        const string source = """
+            using NCMapper;
+            using NCMapper.Attributes;
+            public static class IpS11Conv
+            {
+                public static string Run(string v) => v + "!";
+            }
+            public class IpS11Entity
+            {
+                public int Id { get; set; }
+                public string Name { get; set; } = "";
+            }
+            [MapFrom(typeof(IpS11Entity))]
+            public class IpS11Dto
+            {
+                public int Id { get; set; }
+                [MapIgnore(Direction.ToEntity)]
+                [ConvertBack(typeof(IpS11Conv), nameof(IpS11Conv.Run), OverrideIgnore = true)]
+                public string Name { get; set; } = "";
+            }
+            """;
+
+        var result = TestHelper.GenerateMapper(source);
+
+        Assert.True(result.DiagnosticsByDescriptorId.ContainsKey("NCMAP022"),
+            "方向性 OverrideIgnore 同标应报 NCMAP022。"
+            + $"实际诊断: [{string.Join(", ", result.DiagnosticsByDescriptorId.Keys)}]");
+        AssertNcmap057Count(result, 0);
+    }
 }

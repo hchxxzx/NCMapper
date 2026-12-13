@@ -1712,6 +1712,19 @@ namespace NCMapper.SourceGen
         /// </summary>
         public IReadOnlyList<string> BothIgnoreTargetPropertyNames { get; init; } = Array.Empty<string>();
 
+        /// <summary>
+        /// 仅在 ToDto 方向忽略的目标属性名集（采集期记录）。
+        /// <para>方向性忽略的属性会进入候选集，但同名源缺失或显式路径不匹配时可能不建属性映射
+        /// （NCMAP001 豁免路径直接返回），此时生成期无属性映射可判——本字段承载该否决事实。</para>
+        /// <para>与 <see cref="BothIgnoreTargetPropertyNames"/> 同族；仅编译期使用，不发射进运行时元数据。</para>
+        /// </summary>
+        public IReadOnlyList<string> ToDtoIgnoreTargetPropertyNames { get; init; } = Array.Empty<string>();
+
+        /// <summary>
+        /// 仅在 ToEntity 方向忽略的目标属性名集（采集期记录，同 <see cref="ToDtoIgnoreTargetPropertyNames"/> 口径）。
+        /// </summary>
+        public IReadOnlyList<string> ToEntityIgnoreTargetPropertyNames { get; init; } = Array.Empty<string>();
+
         public bool Equals(MappingSnapshot? other)
         {
             if (other is null) return false;
@@ -1750,7 +1763,10 @@ namespace NCMapper.SourceGen
                    // 多态子类型对参与相等性（增量缓存正确性）
                    && SubclassPairs.SequenceEqual(other.SubclassPairs)
                    // 双向忽略目标属性名集参与相等性（增量缓存正确性——增删忽略声明须触发重算）
-                   && BothIgnoreTargetPropertyNames.SequenceEqual(other.BothIgnoreTargetPropertyNames, StringComparer.Ordinal);
+                   && BothIgnoreTargetPropertyNames.SequenceEqual(other.BothIgnoreTargetPropertyNames, StringComparer.Ordinal)
+                   // 方向性忽略目标属性名集参与相等性（同上）
+                   && ToDtoIgnoreTargetPropertyNames.SequenceEqual(other.ToDtoIgnoreTargetPropertyNames, StringComparer.Ordinal)
+                   && ToEntityIgnoreTargetPropertyNames.SequenceEqual(other.ToEntityIgnoreTargetPropertyNames, StringComparer.Ordinal);
         }
 
         public override bool Equals(object? obj) => Equals(obj as MappingSnapshot);
@@ -1801,6 +1817,9 @@ namespace NCMapper.SourceGen
                 foreach (var sp in SubclassPairs) hash = hash * 31 + sp.GetHashCode();
                 // 双向忽略目标属性名集参与哈希（与 Equals 字段集对齐）
                 foreach (var bi in BothIgnoreTargetPropertyNames) hash = hash * 31 + StringComparer.Ordinal.GetHashCode(bi);
+                // 方向性忽略目标属性名集参与哈希（与 Equals 字段集对齐）
+                foreach (var td in ToDtoIgnoreTargetPropertyNames) hash = hash * 31 + StringComparer.Ordinal.GetHashCode(td);
+                foreach (var te in ToEntityIgnoreTargetPropertyNames) hash = hash * 31 + StringComparer.Ordinal.GetHashCode(te);
                 _cachedHashCode = hash;
                 return hash;
             }

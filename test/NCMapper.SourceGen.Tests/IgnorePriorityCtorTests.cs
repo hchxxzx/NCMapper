@@ -349,6 +349,55 @@ public class IgnorePriorityCtorTests
         // required 契约仍由初始化器条目满足（排除会导致 CS9035 复发）
         Assert.Contains("Secret = ", body);
     }
+
+    /// <summary>
+    /// 方向性忽略 + 目标属性无同名源 + 显式绑定 → 绑定被否决（形参落默认值）并报 NCMAP056。
+    /// <para>该形态的属性因同名源缺失走 NCMAP001 豁免路径直接返回、不建属性映射，
+    /// 否决事实只存在于采集期记录的忽略名集——判定面须读名集而非属性映射，
+    /// 否则绑定会静默拿到源值（忽略意图被绕过）。</para>
+    /// </summary>
+    [Fact]
+    public void directional_ignore_without_same_name_source_still_vetoes()
+    {
+        const string source = """
+            using NCMapper;
+            using NCMapper.Attributes;
+            public class IpR10Entity
+            {
+                public int Id { get; set; }
+                public string Other { get; set; } = "";
+            }
+            public class IpR10Dto
+            {
+                public int Id { get; set; }
+                public string Secret { get; set; } = "";
+                public IpR10Dto(string secret) { Secret = secret; }
+            }
+
+            [MapperConfig]
+            public class IpR10Mapper
+            {
+                public static void Configure(FluentMappingConfig cfg)
+                {
+                    // Fluent 通道不读特性级 [MapIgnore]，方向性忽略须用 .Ignore(Direction)
+                    cfg.For<IpR10Entity, IpR10Dto>()
+                       .MapCtorParam("secret", s => s.Other)
+                       .Member(d => d.Secret).Ignore(Direction.ToDto);
+                }
+            }
+            """;
+
+        var result = TestHelper.GenerateMapper(source);
+        var body = result.Methods["Map_IpR10Entity_To_IpR10Dto"][0].Body;
+
+        // 否决生效：构参不接收绑定源值，落类型默认值
+        Assert.DoesNotContain("src.Other", body);
+        Assert.Contains("new IpR10Dto(null)", body);
+        // 否决可见化
+        Assert.True(result.DiagnosticsByDescriptorId.ContainsKey("NCMAP056"),
+            "无同名源的方向性忽略形态，绑定被否决时仍应报 NCMAP056。"
+            + $"实际诊断: [{string.Join(", ", result.DiagnosticsByDescriptorId.Keys)}]");
+    }
 }
 
 // ================================================================

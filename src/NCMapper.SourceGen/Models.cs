@@ -1306,6 +1306,20 @@ internal enum ConditionShape
         public System.Collections.Generic.List<string> BothIgnoreTargetPropertyNames { get; set; } = new();
 
         /// <summary>
+        /// 仅在 ToDto 方向忽略的目标属性名集（符号态采集承载）
+        /// 方向性忽略的属性会进候选集，但同名源缺失或显式路径不匹配时可能不建属性映射，
+        /// 生成期无属性映射可判；采集点须在该形态的任何 return/continue 之前记录。
+        /// <para>物化期透传至 <c>MappingSnapshot.ToDtoIgnoreTargetPropertyNames</c>。</para>
+        /// </summary>
+        public System.Collections.Generic.List<string> ToDtoIgnoreTargetPropertyNames { get; set; } = new();
+
+        /// <summary>
+        /// 仅在 ToEntity 方向忽略的目标属性名集（同 <see cref="ToDtoIgnoreTargetPropertyNames"/> 口径）
+        /// <para>物化期透传至 <c>MappingSnapshot.ToEntityIgnoreTargetPropertyNames</c>。</para>
+        /// </summary>
+        public System.Collections.Generic.List<string> ToEntityIgnoreTargetPropertyNames { get; set; } = new();
+
+        /// <summary>
         /// 判断当前映射信息是否与另一个映射信息相等（基于类型名称、属性映射列表、
         /// 诊断与配置相关字段—— 补齐 Diagnostics/
         /// AllTargetProperties/DiagnosticOptions，修复缓存击穿）
@@ -1339,7 +1353,10 @@ internal enum ConditionShape
                    && string.Equals(BeforeMappingMethodRef, other.BeforeMappingMethodRef, System.StringComparison.Ordinal)
                    && IsFluentForward == other.IsFluentForward
                    // 双向忽略目标属性名集参与相等性（增量缓存正确性——增删忽略声明须触发重算）
-                   && BothIgnoreTargetPropertyNames.SequenceEqual(other.BothIgnoreTargetPropertyNames, System.StringComparer.Ordinal);
+                   && BothIgnoreTargetPropertyNames.SequenceEqual(other.BothIgnoreTargetPropertyNames, System.StringComparer.Ordinal)
+                   // 方向性忽略目标属性名集参与相等性（同上）
+                   && ToDtoIgnoreTargetPropertyNames.SequenceEqual(other.ToDtoIgnoreTargetPropertyNames, System.StringComparer.Ordinal)
+                   && ToEntityIgnoreTargetPropertyNames.SequenceEqual(other.ToEntityIgnoreTargetPropertyNames, System.StringComparer.Ordinal);
         }
 
         /// <summary>
@@ -1385,6 +1402,11 @@ internal enum ConditionShape
                 // 双向忽略目标属性名集参与哈希（与 Equals 字段集对齐）
                 foreach (var bi in BothIgnoreTargetPropertyNames)
                     hash = hash * 31 + System.StringComparer.Ordinal.GetHashCode(bi);
+                // 方向性忽略目标属性名集参与哈希（与 Equals 字段集对齐）
+                foreach (var td in ToDtoIgnoreTargetPropertyNames)
+                    hash = hash * 31 + System.StringComparer.Ordinal.GetHashCode(td);
+                foreach (var te in ToEntityIgnoreTargetPropertyNames)
+                    hash = hash * 31 + System.StringComparer.Ordinal.GetHashCode(te);
                 return hash;
             }
         }

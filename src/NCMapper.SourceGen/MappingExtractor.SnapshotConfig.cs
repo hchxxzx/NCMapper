@@ -113,6 +113,9 @@ namespace NCMapper.SourceGen
                 // 双向忽略目标属性名集全量透传（否决事实承载——过滤重建丢字段会让
                 // 构造实参路径的 Ignore 判定静默失效）
                 BothIgnoreTargetPropertyNames = info.BothIgnoreTargetPropertyNames,
+                // 方向性忽略目标属性名集全量透传（同上——过滤重建丢字段会让否决判定静默失效）
+                ToDtoIgnoreTargetPropertyNames = info.ToDtoIgnoreTargetPropertyNames,
+                ToEntityIgnoreTargetPropertyNames = info.ToEntityIgnoreTargetPropertyNames,
             };
         }
 

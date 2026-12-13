@@ -607,6 +607,9 @@ internal static class ReversePlanner
     {
         // 反向面只有 [ConvertBack] 有执行落点；其余值类声明属正向面，反向本就不执行（非否决）
         if (!revSource.HasConvertBackUsing) return;
+        // OverrideIgnore=true 同标属矛盾配置（NCMAP022 独占可见性），不重复报——与采集侧
+        // EmitValueDeclarationVetoedByMapIgnore 的排除门同口径
+        if (revSource.HasOverrideIgnore) return;
 
         reverseDiagnostics.Add(new DiagnosticSnapshot
         {

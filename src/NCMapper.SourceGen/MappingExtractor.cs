@@ -176,6 +176,11 @@ namespace NCMapper.SourceGen;
                     continue;
                 }
 
+                // 方向性忽略：属性进候选集，但同名源缺失或显式路径不匹配时不建属性映射
+                //（NCMAP001 豁免路径直接返回），该否决事实同样无法靠属性映射反查——
+                // 在候选登记与 ProcessTargetProperty 之前记录，豁免路径一并覆盖
+                RecordDirectionalIgnoreTarget(info, prop);
+
                 // 特性通道对级白名单门——门位置于
                 // AllTargetProperties.Add **之前**（未声明不入候选：该列直进 AllTargetSlots 发射面
                 //（SnapshotMetadataEmitter:227-233）、反向候选 SourceProperties（ReversePlanner:435）与
@@ -326,9 +331,31 @@ namespace NCMapper.SourceGen;
         /// <returns>true 表示该属性在当前方向应被忽略</returns>
         private static bool ShouldIgnoreInDirection(IPropertySymbol prop, bool toDto)
         {
+            var directionValue = GetMapIgnoreDirectionValue(prop);
+            if (directionValue == null) return false;
+
+            // Direction 枚举值：0=Both, 1=ToDto, 2=ToEntity
+            return directionValue.Value switch
+            {
+                0 => true,          // Both
+                1 => toDto,         // ToDto
+                2 => !toDto,        // ToEntity
+                _ => true           // 未知值默认跳过
+            };
+        }
+
+        /// <summary>
+        /// 读取 [MapIgnore] 的 Direction 值（0=Both / 1=ToDto / 2=ToEntity）
+        /// <para>支持构造函数参数 [MapIgnore(Direction.ToDto)] 与命名属性
+        /// [MapIgnore(Direction = Direction.ToDto)] 两种写法；无 [MapIgnore] 返回 null。</para>
+        /// </summary>
+        /// <param name="prop">属性符号</param>
+        /// <returns>方向位；未标注 [MapIgnore] 时为 null</returns>
+        private static int? GetMapIgnoreDirectionValue(IPropertySymbol prop)
+        {
             var attr = prop.GetAttributes().FirstOrDefault(
                 a => AttrSymbolCache.DisplayName(a.AttributeClass) == AttributeNames.MapIgnore);
-            if (attr == null) return false;
+            if (attr == null) return null;
 
             // 默认 Direction = Both (0)
             int directionValue = 0;
@@ -347,14 +374,27 @@ namespace NCMapper.SourceGen;
                 }
             }
 
-            // Direction 枚举值：0=Both, 1=ToDto, 2=ToEntity
-            return directionValue switch
-            {
-                0 => true,          // Both
-                1 => toDto,         // ToDto
-                2 => !toDto,        // ToEntity
-                _ => true           // 未知值默认跳过
-            };
+            return directionValue;
+        }
+
+        /// <summary>
+        /// 记录方向性忽略的目标属性（携带方向位），供生成期构造实参路径判否决
+        /// <para>方向性忽略的属性会进候选集，但同名源缺失（NCMAP001 豁免路径直接返回）
+        /// 或显式路径不匹配时可能不建属性映射——此时否决事实无法靠属性映射反查，
+        /// 故在候选登记与属性处理之前独立记录。双向忽略不在此列（属性连候选集都不进，
+        /// 由 <c>BothIgnoreTargetPropertyNames</c> 承载）。</para>
+        /// </summary>
+        /// <param name="info">映射信息（记录目标）</param>
+        /// <param name="prop">目标属性符号</param>
+        private static void RecordDirectionalIgnoreTarget(MappingInfo info, IPropertySymbol prop)
+        {
+            var directionValue = GetMapIgnoreDirectionValue(prop);
+            // 0 = Both（已由双向分支 continue 覆盖）/ null = 无 [MapIgnore]
+            if (directionValue is null or 0) return;
+            var names = directionValue.Value == 1
+                ? info.ToDtoIgnoreTargetPropertyNames
+                : info.ToEntityIgnoreTargetPropertyNames;
+            names.Add(prop.Name);
         }
 
         /// <summary>

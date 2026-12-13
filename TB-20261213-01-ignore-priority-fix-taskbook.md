@@ -4,7 +4,7 @@
 |---|---|
 | **任务书编号** | TB-20261213-01 |
 | **创建日期** | 2026-12-13 |
-| **状态** | 🔄 执行中（ignore-priority-fix）（2026-12-13 14:11：用户批准团队计划，t-doc 锚点卡完成；#638 探针文件已删除（用户终裁，取代「本地保留」）；下一步建三路评审卡 R1/R2/R3 → 评审 → 修订 → 用户批准 → 实现卡） |
+| **状态** | 🔄 执行中（ignore-priority-fix）（2026-12-13 17:00：三路评审收口——R1/R2 needs_revision、R3 pass；用户裁决两裁决点（V-1=Warning 拆两码 / F1=选项②扩快照）；captain 已按三路发现 + 裁决完成合并修订；下一步呈修订版任务书给用户终批 → 建 R0 + C1~C5 实现卡） |
 | **一句话目标** | 修复 MapIgnore 否决优先级在构参路径的两处违反（V-1/V-2），补齐特性侧同标族诊断（U-1/U-2），落成全局原则章与方向组合表（U-3/U-4）并同步门禁登记面；过三路评审、一路复审与全量回归收口 |
 | **一句话结果** | （收官时填） |
 | **依据** | [Ignore 否决优先级审计报告](PD-20261212-01-ignore-priority-audit.md)（review-2，2026-12-12，逐路径带证据）；中央库 #1377（本批需求，用户裁决 2026-12-12：挂账 + 另开小批次，正确性优先、不靠文档豁免维持现状）；规则源 = 方案书 PD-20261212-01 §4 点 4（MapIgnore 最高优先级否决，组件级扩展） |
@@ -19,13 +19,13 @@
 | 0 | t-doc 任务书承载卡（staged 唯一卡） | doc-1 | work | — | 锚点卡：被审文件 = 本任务书；批准后 doc-1 领取即完成（零改动），output 记文件 sha256 作修订身份 |
 | 1 | R1/R2/R3 三路评审（任务书） | review-1/2/3 | review | t-doc | 审本任务书全部设计决策；三路逐字相同描述与验收、模型错开、严禁互看产出 |
 | 1 | R0 承接卡（栅栏锚） | doc-1 | requirements | R1,R2,R3 | 三路评审收口 + 用户批准修订版任务书后 verdict=pass 收口；acceptance 含「状态行已按节点更新」条 |
-| 2 | C1 构参路径违反修复（V-1+V-2） | dev-1 | implementation | R0 | 构参绑定/深拷贝构参查 Ignore + NCMAP056 注册 + 负向用例 + 生成基线闸 |
+| 2 | C1 构参路径违反修复（V-1+V-2） | dev-1 | implementation | R0 | 构参绑定/深拷贝构参查 Ignore（选项②快照承载）+ NCMAP056 + NCMAP057 双码注册 + 负向用例 + 生成基线闸（必做重建） |
 | 3 | C2 族诊断发射（U-1/U-2） | dev-2 | implementation | C1 | 采集侧「值类声明与 [MapIgnore] 同标被否决」Info 发射 + 防误报用例 |
-| 4 | C3 文档与门禁同步（U-3/U-4 + 登记面 + #638 候选 a） | doc-1 | implementation | C1,C2 | ignore-priority.md 双语新章 + 方向组合表行 + freesql-multi-table.md 措辞澄清（zh+en）+ rules.md/locales/AnalyzerReleases/矩阵/CHANGELOG 同步 |
+| 4 | C3 文档与门禁同步（U-3/U-4 + 登记面 + #638 候选 a） | doc-1 | implementation | C1,C2 | ignore-priority.md 双语新章 + 方向组合表行 + freesql-multi-table.md 措辞澄清（zh+en）+ rules.md/AnalyzerReleases/矩阵/CHANGELOG 同步（locales 不动——R1 F2） |
 | 5 | C4 一路复审 | review-4 | review | C1,C2,C3 | 评审范围 = C1~C3 全部产物 + 跨批次一致性；零 build 纯只读 |
 | 6 | C5 全量回归收口 | qa-1 | verification | C1,C2,C3,C4 | local-ci 规范门禁集合（scan/build/test/equivalence-gate/samples/generated-baseline）+ AotTests 构建门 + 格式闸 + 补测项，相对基线无新增失败 |
 
-- **串行理由**：C1→C2 有真实依赖（C2 发射的 NCMAP056 由 C1 注册）；C3 依赖 C1,C2（文档措辞须反映修复后状态）；C4 在全部实现后统一评审；C5 为收口闸（用户级 §11：qa 依赖挂全部实现卡与评审卡）。
+- **串行理由**：C1→C2 有真实依赖（C2 发射的 NCMAP057 由 C1 注册）；C3 依赖 C1,C2（文档措辞须反映修复后状态）；C4 在全部实现后统一评审；C5 为收口闸（用户级 §11：qa 依赖挂全部实现卡与评审卡）。
 - **并行说明**：本批无并行写卡——C1/C2 的 inScope 均触及 `src/NCMapper.SourceGen/` 与 `test/NCMapper.SourceGen.Tests/`，且存在诊断码注册依赖，串行是真实依赖而非默认。
 - **人员轮换**：dev-1（C1）→ dev-2（C2）各做一批即换人；doc-1 持 t-doc/R0/C3（前两卡为锚点/承接轻卡）；qa-1 ≠ 任何实现卡 owner ≠ review-4；review-4 ≠ 实现 owner。
 - **三路评审模型**：review-1 = deepseek（`local`/`trae-cn/deepseek-v4.1-flash`）、review-2 = glm（`local`/`workbuddy/glm-5.3-flash`）、review-3 = mimo（`local`/`trae-cn/mimo-v2.6-pro`）。**第三路偏离标准三元（deepseek/glm/qwen）的原因**：编制者 captain = qwen，同模型换会话不算换视角（用户级 §5 / 02A §0.2.6 同口径），第三路改绑 mimo 保持独立性（**用户已确认 2026-12-13**）。
@@ -34,16 +34,16 @@
 
 | 项 | 写死值 |
 |---|---|
-| 诊断码 | **NCMAP056（Info）**——族诊断「X 声明与 [MapIgnore] 同标，被 Ignore 否决不生效」；**落卡时动态复核登记面当前最大值续编**（现状最大 = NCMAP055，`Models.cs:912-1002` + resx 双语 + Designer.cs；#1055 禁硬编码）。消息形态对齐 NCMAP021（`Models.cs:718-722`）与 NCMAP051（MapIgnore 否决 MapDefault，Info 先例） |
-| 诊断码覆盖组合 | U-1：`[MapIgnore(Both)]` + `[MapWhen]` 同标；U-2：`[MapIgnore]` + `[Convert]`/`[Mask]`/`[MapFormat]` 同标（非 OverrideIgnore 形态）；V-1 信号：`.MapCtorParam` 绑定 × Ignore 命中被否决。**严重级差异呈三路评审裁决**：审计报告对 V-1 建议 Error/Warning，本任务书建议 Info（与 NCMAP051 同族一致）——评审可改判 |
-| V-1 修法落点 | `TryBuildBoundConstructorArg`（`CodeGenerator.cs:849-905`）：boundSrc 解析后加同名 pm 方向跳过判定（复用 `ShouldSkipForDirectionPair(boundPm, isToDto)`）+ 属性面 `[MapIgnore]`/`.Ignore()` 判定（`HasMapIgnore` 或 `FluentIgnoreDirection` 命中当前方向）→ 命中落 `default(paramType)` + NCMAP056。**「仅加诊断不改行为」的最小改动版不采纳**（用户裁决：正确性优先，不靠文档豁免维持现状） |
+| 诊断码 | **拆两码（用户裁决 2026-12-13）**：**NCMAP056（Warning）**=V-1 信号（`.MapCtorParam` 绑定 × Ignore 命中被否决——行为变更、数据落 default）；**NCMAP057（Info）**=U 族死声明（U-1/U-2 值类声明与 [MapIgnore] 同标被否决、不生效）。**落卡时动态复核登记面当前最大值续编**（现状最大 = NCMAP055，`Models.cs:996` + resx 双语 + Designer.cs；#1055 禁硬编码；**编号变更替换清单**：若登记面最大值已移动，056/057 整体顺延，rules.md/AnalyzerReleases/矩阵/CHANGELOG 同步替换）。消息形态对齐 NCMAP021（`Models.cs:725-737`；**校正**：718-722 实为 NCMAP020，三路评审一致）与 NCMAP051（MapIgnore 否决 MapDefault，Info 先例）；NCMAP056 严重级对齐 NCMAP022（Warning，矛盾配置先例） |
+| 诊断码覆盖组合 | U-1：`[MapIgnore(Both)]` + `[MapWhen]` 同标；U-2：`[MapIgnore]` + `[Convert]`/`[Mask]`/`[MapFormat]`/`[ConvertBack]` 同标（非 OverrideIgnore 形态；**[ConvertBack] 补入**——R3 发现同族死声明，Fluent 侧同构 F17=Error、NCMAP022 矛盾面含 ConvertBack）；V-1 信号：`.MapCtorParam` 绑定 × Ignore 命中被否决。**严重级已裁（用户 2026-12-13）**：V-1=NCMAP056 Warning（拆两码，U 族=NCMAP057 Info）——不再呈评审 |
+| V-1 修法落点 | **选项②扩快照结构（用户裁决 2026-12-13，完整修法）**：`TryBuildBoundConstructorArg`（`CodeGenerator.cs:849-905`）boundSrc 解析后，**读快照 Both-Ignore 承载判定否决**（不再用「同名 pm」载体——Both 形态在物化门 continue 不建 pm，载体挂空，R2 blocker/R1 high 实证）。承载面 = 新增快照字段记录两通道 Both-Ignore：`MappingSnapshotBuilder.cs:573-576`（Fluent 无参 .Ignore() 不再 continue 丢弃、改写记录）+ `MappingExtractor.cs:168`（特性侧同构记录）→ 新 `MappingInfo`/`MappingSnapshot` 字段，连带 `Equals`/`GetHashCode`/`DeepCopyNodeShape` 等价性面；属性侧亦可复用既有 `DeepCopyNodes.HasMapIgnore`（`Models.Snapshots.cs:1274`，先例 `BuildRequiredMembersWithDeepCopyFallback` `CodeGenerator.Mapping.cs:801-817`）作判定来源之一。**命中落 `default(paramType)` + NCMAP056（Warning）**。**「仅加诊断不改行为」的最小改动版不采纳**（用户裁决：正确性优先）；**选项①+③（Fluent 侧改方向性、Both 形态留不可判定区）不采纳**——用户裁完整修法（§12 正确性优先，否决对所有声明路径生效） |
 | V-2 修法落点 | `CodeGenerator.DeepCopy.cs:229-248`（record 构参本体）：构参循环加 `HasMapIgnore → default` 分支（镜像 `:284-290` 口径）；`:278-282`（required 初始化器）：MapIgnore 判定提前到 ctorCoveredProps 之前（与 `:402-406` 无参路径「先判 MapIgnore 再判写入性」对齐）；`ctorArgExprByProp` 复用表（`:282`）同步排除，防占位覆盖语义被构参表达式复活 |
-| U-1/U-2 发射落点 | 采集侧：`MappingExtractor.cs:168`（Both-Ignore continue 前记录被否决的值类声明）+ `MappingExtractor.Properties.cs:493-569`（值类采集点查 MapIgnore 同标）。发射面覆盖用**通道枚举法**（#1253）：特性侧 × 值类四种（Convert/Mask/MapFormat/MapWhen）× 方向三态（Both/ToDto/ToEntity），防漏发射面 |
+| U-1/U-2 发射落点 | **两落点覆盖全方向形态（R1 F4 校正）**：Both 形态走采集侧 `MappingExtractor.cs:168`（Both-Ignore continue 前记录被否决的值类声明）；方向性形态（`[MapIgnore(ToDto/ToEntity)]` + 值类）在 :168 判 `true&&false` 不 continue、属性正常采集建 pm，落点在生成侧 `CodeGenerator.Mapping.cs:1511`（`ShouldSkipForDirectionPair` 赋值流跳过点，定义 :1474-1479）——**方向命中（声明在当前方向失效）即报 NCMAP057、方向不命中（声明生效）不报**（R1 F5/R3 F2「命中即报」口径，与用户已裁否决规则一致）。采集点 `MappingExtractor.Properties.cs:493-569` 查 MapIgnore 同标。发射面覆盖用**通道枚举法**（#1253）：特性侧 × 值类五种（Convert/Mask/MapFormat/MapWhen/**ConvertBack**）× 方向三态（Both/ToDto/ToEntity），逐组合记「报/不报」结论进 output，防漏发射面 |
 | 测试类 | `IgnorePriorityCtorTests`（V-1/V-2，落 `test/NCMapper.SourceGen.Tests/`）；`IgnorePrioritySignalTests`（U-1/U-2，落 `test/NCMapper.SourceGen.Tests/`） |
-| U-3 文档落点 | `docs/zh-CN/explanation/reverse-mapping-semantics.md` §7.3 方向组合表增行 + `docs/en-US/` 镜像同位增行：`[MapIgnore(ToDto)]` + `[MapWhen]` → 正向整条跳过（守卫同跳，`CodeGenerator.Mapping.cs:1485-1486`）、反向无条件赋值（条件剥离，`ReversePlanner.cs:118-121`）。**落点二选一（本表 vs advanced.md）呈三路评审裁决**（审计报告原文「advanced.md 或 reverse-mapping-semantics.md」） |
+| U-3 文档落点 | **已裁（三路评审一致 + 用户确认 2026-12-13）：`docs/zh-CN/explanation/reverse-mapping-semantics.md` §7.3 方向组合表增行**（该处已是四行方向组合表 :198-203，drop-in；advanced.md:37 仅一句无表、会双源，不采纳）+ `docs/en-US/` 镜像同位增行：`[MapIgnore(ToDto)]` + `[MapWhen]` → 正向整条跳过（守卫同跳，**锚点校正 `CodeGenerator.Mapping.cs:1474-1479` ShouldSkipForDirectionPair 定义 / :1511 赋值流调用；原写 1485-1486 实为 XML 文档行，三路评审一致**）、反向无条件赋值（条件剥离，`ReversePlanner.cs:118-121`） |
 | U-4 文档落点 | 新章 `docs/zh-CN/explanation/ignore-priority.md` + `docs/en-US/explanation/ignore-priority.md` 镜像 + TOC 登记（`docs/toc-zh.md`/`docs/toc-en.md` 或 `docs/*/toc.md`，落卡时动态确认）。内容四节：① 总原则一句话（MapIgnore 最高优先级否决）② 两层豁免结构（全局清单可豁免 ⊂ 属性级恒否决）③ 判定序约定（属性遍历门 → 方向跳过 → required 占位例外）④ MapWhen 族原则同构引用。**「已知例外」节按修复后状态写**（V-1/V-2 本批已修，不写「未决」）。**[MapDefault] 遵守清单（审计 §5 点 5）不在本批**（属 Default 批次，已抄进方案书 §4 点 7） |
-| 门禁登记面（C3） | `docs/zh-CN/diagnostics/rules.md` + en 镜像（NCMAP056 行 + 索引上界 055→056）；`locales/zh-Hans/` + `locales/en/`（NCMAP056_Title/Message/Description 三键 × 两语）；`src/NCMapper.SourceGen/AnalyzerReleases.Unshipped.md`（补登一行）；`test/NCMapper.SourceGen.Tests/Equivalence/DiagnosticCoverageMatrixTests.cs`（矩阵行 + 计数按登记面现状 +1，落卡时动态复核）；`CHANGELOG.md` [Unreleased] 条目 |
-| 既有回归基线（2026-12-13 实测） | `FluentCtorParamTests` = 80 passed / 0 failed；`RecordDeepCopyCtorTests` + `MapIgnoreTests` = 52 passed / 0 failed |
+| 门禁登记面（C3） | `docs/zh-CN/diagnostics/rules.md` + en 镜像（**NCMAP056 + NCMAP057 两行各一** + 索引上界 055→**057**，两处同改：头注行 + 正文全集句）；~~locales~~ **删除（R1 F2 实证：locales/*.xml 是 XML 文档注释侧车、0 个 NCMAP 定位键，诊断三键真落点 = DiagnosticResources.resx 由 C1 注册；check-locales-drift 只比 key 集合差、恒绿零判别力）**；`src/NCMapper.SourceGen/AnalyzerReleases.Unshipped.md`（**补两行** 056+057）；`test/NCMapper.SourceGen.Tests/Equivalence/DiagnosticCoverageMatrixTests.cs`（**矩阵两行 + 计数 ExpectedTotalCodes 123→125、ExpectedNumericCodes 56→58、ExpectedFluentCodes 67 不变**，落卡时动态复核）；`CHANGELOG.md` [Unreleased] 条目（**两码**；V-1=NCMAP056 Warning 属行为变更 + 数据落 default，须行为变更条目） |
+| 既有回归基线（2026-12-13 实测） | `FluentCtorParamTests` = 80 passed / 0 failed；`RecordDeepCopyCtorTests` + `MapIgnoreTests` = 52 passed / 0 failed；`RecordCtorCollectionTests` + `MapCtorParamRuntimeTests` = 96 passed / 0 failed（R3 F4/R1 F11：原缺 96/0，补入——RecordCtorCollectionTests 是 TryBuildBoundConstructorArg 发射点 3 载体） |
 
 ## 2.5 经验库自审对照（已并入卡面，供评审追溯）
 
@@ -52,7 +52,7 @@
 | #1253 「声明被静默无视」排查判法（通道枚举 + 全组合对照） | C2 硬性要求 | U-1/U-2 属该族——发射面用通道枚举法全覆盖，防漏 |
 | #1255/#1209 Fluent 测试加载坑 | C1/C2 硬性要求 | 测试类 `[ModuleInitializer]` 加载 + `typeof(X).Assembly` 触发程序集加载；入口标 `[MapperConfig]`；Configure 体内禁局部变量（NCMAP_F08） |
 | #1211 ProjectReference 前置 | C1/C2 自查 | 落测试文件前确认目标工程对被测工程有 ProjectReference |
-| #1055 编号动态续编 | §2 诊断码行 | NCMAP056 落卡时动态复核登记面当前最大值，禁硬编码 |
+| #1055 编号动态续编 | §2 诊断码行 | NCMAP056/057 落卡时动态复核登记面当前最大值，禁硬编码 |
 | #962 反证实验隔离 | C1/C2 回退验证 | 变异验证先报备、改完立即还原，破坏态不留工作区 |
 | #1391 回退验证清全部 TFM 产物 | C1/C2 回退验证 | 改回后清全部 TFM bin/obj 再跑，防增量缓存假红假绿 |
 | #1203 变异验证 mtime 陷阱 | C1/C2 回退验证 | 还原后必须 touch 源文件再跑——还原写回旧 mtime 比已构建 DLL 旧，MSBuild 不重编译继续跑旧二进制，假红假绿双向失效 |
@@ -106,11 +106,11 @@
 
 ### C1 构参路径违反修复 V-1+V-2（dev-1，implementation，依赖 R0）
 
-- **objective**：修复构参路径两处 MapIgnore 否决违反——V-1：`TryBuildBoundConstructorArg` 加方向跳过 + MapIgnore 判定，命中落 `default(paramType)` 并报 NCMAP056；V-2：record 深拷贝构参循环加 MapIgnore→default 分支、required 初始化器先判 MapIgnore、ctorArgExprByProp 复用表同步排除；达到「被忽略属性不被任何构参路径赋值/填充，有构参/无构参深拷贝结果一致」。
+- **objective**：修复构参路径两处 MapIgnore 否决违反——V-1：`TryBuildBoundConstructorArg` 读**快照 Both-Ignore 承载（选项②，用户裁决 2026-12-13）**判定否决（不用「同名 pm」载体——Both 形态物化门不建 pm、载体挂空），命中落 `default(paramType)` 并报 **NCMAP056（Warning）**；V-2：record 深拷贝构参循环加 MapIgnore→default 分支、required 初始化器先判 MapIgnore、ctorArgExprByProp 复用表同步排除；达到「被忽略属性不被任何构参路径赋值/填充（Both/方向性、特性/Fluent 全通道生效），有构参/无构参深拷贝结果一致」。
 - **acceptance**（每条点名用例；正常 + 异常分列；命令均为定向）：
   1. （正常·V-1）Fluent `.MapCtorParam("X", s => s.Y)` + X `.Ignore()` → 跑 `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~IgnorePriorityCtorTests" --minimum-expected-tests 9` → 退出码 0，`fluent_ctorparam_ignore_emits_default` 通过（生成构参落 default，X 不被赋源值）；
   2. （正常·V-1）特性侧 `[MapIgnore]` + `.MapCtorParam` 绑定 → 同命令 → `attribute_mapignore_ctorparam_emits_default` 通过；
-  3. （正常·V-1）绑定被否决时报 NCMAP056 Info → 同命令 → `ctorparam_ignore_veto_reports_ncmap056` 通过（断言诊断发射，非「没报错」）；
+  3. （正常·V-1）绑定被否决时报 **NCMAP056（Warning）** → 同命令 → `ctorparam_ignore_veto_reports_ncmap056` 通过（断言诊断发射且严重级 = Warning，非「没报错」）；
   4. （异常·V-1）方向性 `[MapIgnore(ToDto)]` 命中当前方向 → 绑定被否决；反向（ToEntity 方向）绑定正常（方向感知，防误报）→ 同命令 → `directional_ignore_ctorparam_direction_aware` 通过；
   5. （负向·V-1）无 Ignore 标注 → 绑定正常工作（回归防误报）→ 同命令 → `ctorparam_without_ignore_unaffected` 通过；
   6. （正常·V-2）record 深拷贝 + 构参同名 + `[MapIgnore]` → 构参落 default、深拷贝产物属性 = 默认值 → 同命令 → `record_deepcopy_ctor_mapignore_default` 通过；
@@ -118,7 +118,7 @@
   8. （异常·V-2）有构参/无构参两种深拷贝形态结果一致（分叉修复）→ 同命令 → `record_deepcopy_ctor_vs_noctor_consistent` 通过；
   9. （负向·V-2）ctorArgExprByProp 复用表不复活占位 → 同命令 → `ctorarg_reuse_table_excludes_ignored` 通过；
   10. （回归）既有构参/Ignore 测试不破坏 → 跑 `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~FluentCtorParamTests" --minimum-expected-tests 80` → 退出码 0，80 passed / 0 failed（基线 2026-12-13 实测）；跑 `dotnet test test/NCMapper.Tests --filter "FullyQualifiedName~RecordDeepCopyCtorTests|FullyQualifiedName~MapIgnoreTests" --minimum-expected-tests 52` → 退出码 0，52 passed / 0 failed（基线同日实测）；跑 `dotnet test test/NCMapper.Tests --filter "FullyQualifiedName~RecordCtorCollectionTests|FullyQualifiedName~MapCtorParamRuntimeTests" --minimum-expected-tests 96` → 退出码 0，96 passed / 0 failed（基线同日实测——RecordCtorCollectionTests 是 TryBuildBoundConstructorArg 发射点 3 载体，#1360 定向过滤器盲区兜底）；
-  11. （基线闸）生成产物基线一致 → 跑 `pwsh scripts/verify-generated-baseline.ps1` → 退出码 0。**前置已满足**：HEAD 既有漂移已由独立 chore `b3a7068` 清偿（2026-12-13，verify PASS 比对 8 项全部一致，§6）；若本卡修复使基线模型生成产物漂移 → `pwsh scripts/regenerate-generated-baseline.ps1` 重建 + output 记 diff 逐条归因（有意变更才重建，非有意 = 修复引入缺陷须回改）。
+  11. （基线闸·**本卡必做动作**）本卡选项②扩快照字段 → 生成产物必漂移 → `pwsh scripts/regenerate-generated-baseline.ps1` 重建为**本卡必做动作（非条件项）** + output 记 diff 逐条归因（快照字段变更属有意漂移）；重建后跑 `pwsh scripts/verify-generated-baseline.ps1` → 退出码 0。**前置已满足**：HEAD 既有漂移已由独立 chore `b3a7068` 清偿（2026-12-13，verify PASS 比对 8 项全部一致，§6）——本卡从干净基线起算。
 - **inScope**：`src/NCMapper.SourceGen/`、`test/NCMapper.SourceGen.Tests/`、`generated-baseline/`
 - **outOfScope**：`src/NCMapper/`、`src/NCMapper.FreeSql/`、`src/NCMapper.EFCore/`、`docs/`、`locales/`、`samples/`、`test/NCMapper.Tests/`、`test/NCMapper.IntegrationTests/`（文档归 C3；测试工程只读复跑不改）。若发现运行时侧需配套改动 → 停卡报 captain 扩范围，不得越界改。
 - **verify**：
@@ -128,7 +128,7 @@
   4. `dotnet test test/NCMapper.Tests --filter "FullyQualifiedName~RecordDeepCopyCtorTests|FullyQualifiedName~MapIgnoreTests" --minimum-expected-tests 52`；
   5. `dotnet test test/NCMapper.Tests --filter "FullyQualifiedName~RecordCtorCollectionTests|FullyQualifiedName~MapCtorParamRuntimeTests" --minimum-expected-tests 96`；
   6. `pwsh scripts/verify-generated-baseline.ps1`（前置：开工时基线闸绿，见 acceptance 11）。
-- **deliverables**：`src/NCMapper.SourceGen/CodeGenerator.cs`、`src/NCMapper.SourceGen/CodeGenerator.DeepCopy.cs`、`src/NCMapper.SourceGen/Models.cs`、`src/NCMapper.SourceGen/Resources/DiagnosticResources.resx`、`src/NCMapper.SourceGen/Resources/DiagnosticResources.zh-CN.resx`、`src/NCMapper.SourceGen/Resources/DiagnosticResources.Designer.cs`（如生成物需同步）、`test/NCMapper.SourceGen.Tests/IgnorePriorityCtorTests.cs`、`generated-baseline/`（条件项：仅当本卡修复使基线模型生成产物漂移时重建，见 acceptance 11）
+- **deliverables**：`src/NCMapper.SourceGen/CodeGenerator.cs`、`src/NCMapper.SourceGen/CodeGenerator.DeepCopy.cs`、`src/NCMapper.SourceGen/Models.cs`（056+057 双描述符）、`src/NCMapper.SourceGen/MappingSnapshotBuilder.cs`（选项② Fluent Both-Ignore 承载）、`src/NCMapper.SourceGen/Models.Snapshots.cs`（选项② 新快照字段 + Equals/GetHashCode/等价性面）、`src/NCMapper.SourceGen/Resources/DiagnosticResources.resx`、`src/NCMapper.SourceGen/Resources/DiagnosticResources.zh-CN.resx`、`src/NCMapper.SourceGen/Resources/DiagnosticResources.Designer.cs`（如生成物需同步）、`test/NCMapper.SourceGen.Tests/IgnorePriorityCtorTests.cs`、`generated-baseline/`（**必做项**：选项②快照字段变更使生成产物漂移，重建见 acceptance 11）。卡面注：属性侧 Both 判定复用既有 `DeepCopyNodes.HasMapIgnore`（`Models.Snapshots.cs:1274`）则不动 `MappingExtractor.cs`；若 C1 选统一字段落点亦记属性侧（`MappingExtractor.cs:168`），该文件在 inScope `src/NCMapper.SourceGen/` 内。
 - **nonGoals**：不做 U-1/U-2 采集侧发射（C2）、不做文档/门禁登记面（C3）、不动 NCMAP019 仓库级压制（#1392 另批）、不采纳 V-1「仅诊断不改行为」最小改动版
 - **coverageOf**：审计报告 V-1、V-2（三路评审收口后按评审意见编号定稿）
 - **回退验证**（≥2 行；反证样本 = 改回旧错误写法，属最易通过形态；#962 报备 + #1391 清全 TFM 产物）：
@@ -144,73 +144,74 @@
   2. **ProjectReference 前置**（#1211）：落测试文件前确认 `test/NCMapper.SourceGen.Tests` 对 `NCMapper.SourceGen` 的引用。
   3. **变异验证隔离**（#962/#1391/#1203/#1375）：回退验证改生产代码先报备、改完立即还原；**还原后必须 touch 源文件（或清全部 TFM bin/obj 产物）再复跑**——还原写回的旧 mtime 比已构建 DLL 旧，MSBuild 判无需重编译会继续跑旧二进制，假红假绿双向失效（#1203）；`dotnet test` 不支持 `--no-incremental`（#1375，MTP 下恒 exitCode 5），清产物用手动删除或 `build -t:Rebuild`。
   4. **行尾 LF**（#973）：改文件保持 LF。
-  5. **NCMAP056 注册面**：Models.cs 描述符 + resx 双语三键（Title/Message/Description）+ Designer.cs（如生成物）；AnalyzerReleases/rules.md/locales/矩阵归 C3，本卡不动。
+  5. **NCMAP056 + NCMAP057 注册面（双码均由本卡注册）**：Models.cs 两枚描述符（056=Warning V-1 / 057=Info U 族）+ resx 双语**各 6 键**（两码 × Title/Message/Description）+ Designer.cs（如生成物）；AnalyzerReleases/rules.md/矩阵/CHANGELOG 归 C3，本卡不动；**locales 不动**（R1 F2 实证：诊断三键真落点 = resx，locales/*.xml 是文档注释侧车、0 个 NCMAP 定位键）。
 
 ### C2 族诊断发射 U-1/U-2（dev-2，implementation，依赖 C1）
 
-- **objective**：在采集侧补「值类声明与 [MapIgnore] 同标被否决」NCMAP056 Info 发射——U-1（`[MapWhen]` × `[MapIgnore(Both)]`）、U-2（`[Convert]`/`[Mask]`/`[MapFormat]` × `[MapIgnore]`）；达到「死声明有信号、与 Fluent 侧 F43/F59 fail-fast 双通道对齐、方向不命中与无 Ignore 形态不误报」。
+- **objective**：在采集侧 + 生成侧补「值类声明与 [MapIgnore] 同标被否决」**NCMAP057（Info）** 发射——U-1（`[MapWhen]` × `[MapIgnore(Both)]`）、U-2（`[Convert]`/`[Mask]`/`[MapFormat]`/`[ConvertBack]` × `[MapIgnore]`）；达到「死声明有信号、与 Fluent 侧 F43/F59 fail-fast 双通道对齐、方向性命中报 / 不命中与无 Ignore 形态不误报」。
 - **acceptance**：
-  1. （正常·U-2）`[MapIgnore]` + `[Convert]` 同标 → 报 NCMAP056 Info 且 Convert 不生效（属性不被赋值）→ 跑 `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~IgnorePrioritySignalTests" --minimum-expected-tests 7` → 退出码 0，`mapignore_convert_together_reports_ncmap056` 通过；
-  2. （正常·U-2）`[MapIgnore]` + `[Mask]` 同标 → 同命令 → `mapignore_mask_together_reports_ncmap056` 通过；
-  3. （正常·U-2）`[MapIgnore]` + `[MapFormat]` 同标 → 同命令 → `mapignore_format_together_reports_ncmap056` 通过；
-  4. （正常·U-1）`[MapIgnore(Both)]` + `[MapWhen]` 同标 → 报 NCMAP056（守卫声明被否决）→ 同命令 → `mapignore_both_mapwhen_together_reports_ncmap056` 通过；
-  5. （负向·防误报）方向性 `[MapIgnore(ToDto)]` + `[MapWhen]` 当前方向不命中 → 不报 NCMAP056 → 同命令 → `directional_ignore_mapwhen_no_report` 通过；
-  6. （负向·防误报）无 `[MapIgnore]` 同标 → 不报 → 同命令 → `no_ignore_no_report` 通过；
-  7. （负向·边界）OverrideIgnore 同标形态 → NCMAP022 照常报、不重复报 NCMAP056 → 同命令 → `override_ignore_form_not_double_reported` 通过。
-- **交接前置检查（验收第 0 条）**：开工第一件事复跑三条地基命令，任一不过停卡报 captain：① `dotnet build NCMapper.slnx --nologo` = 0 个错误且警告数 ≤ 开工基线（基线实测 1609 警告/0 错误，本卡开工时点重测，#1242）；② `dotnet test test/NCMapper.SourceGen.Tests --nologo` 失败: 0 且通过数 ≥ 开工基线（**本卡开工时点重测**，不沿用 C1 交卷旧数，02A §0.3.2）；③ `git status --porcelain` = 空（#638 探针文件已删除 2026-12-13 用户终裁，无已知未跟踪文件需排除）。output 固定行：`前置检查：build=0错误/警告≤基线，SourceGen.Tests=N/0，工作区=空`。
+  1. （正常·U-2）`[MapIgnore]` + `[Convert]` 同标 → 报 **NCMAP057（Info）** 且 Convert 不生效（属性不被赋值）→ 跑 `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~IgnorePrioritySignalTests" --minimum-expected-tests 9` → 退出码 0，`mapignore_convert_together_reports_ncmap057` 通过；
+  2. （正常·U-2）`[MapIgnore]` + `[Mask]` 同标 → 同命令 → `mapignore_mask_together_reports_ncmap057` 通过；
+  3. （正常·U-2）`[MapIgnore]` + `[MapFormat]` 同标 → 同命令 → `mapignore_format_together_reports_ncmap057` 通过；
+  4. （正常·U-2·R3 F1 补）`[MapIgnore]` + `[ConvertBack]` 同标 → **C2 落卡先实证 NCMAP022 矛盾面与 NCMAP057 死声明面边界**：NCMAP022 已报则显式记「不重复报 NCMAP057 + 理由」（与 acceptance 9 OverrideIgnore 口径对齐）、NCMAP022 未覆盖则报 NCMAP057 → 同命令 → `mapignore_convertback_together` 通过；
+  5. （正常·U-1）`[MapIgnore(Both)]` + `[MapWhen]` 同标 → 报 NCMAP057（守卫声明被否决）→ 同命令 → `mapignore_both_mapwhen_together_reports_ncmap057` 通过；
+  6. （正常·方向性命中·R1 F5/R3 F2 校正）方向性 `[MapIgnore(ToDto)]` + `[MapWhen]` **ToDto 方向命中**（守卫声明在当前方向失效）→ 报 NCMAP057 → 同命令 → `directional_ignore_mapwhen_hit_reports_ncmap057` 通过（**原 acceptance 5 把命中形态误锚为「不命中不报」、会锁错行为——校正为命中即报**）；
+  7. （负向·方向性不命中）方向性 `[MapIgnore(ToDto)]` + `[MapWhen]` **ToEntity 方向不命中**（守卫声明生效）→ 不报 NCMAP057 → 同命令 → `directional_ignore_mapwhen_miss_no_report` 通过；
+  8. （负向·防误报）无 `[MapIgnore]` 同标 → 不报 → 同命令 → `no_ignore_no_report` 通过；
+  9. （负向·边界）OverrideIgnore 同标形态 → NCMAP022 照常报、不重复报 NCMAP057 → 同命令 → `override_ignore_form_not_double_reported` 通过。
+- **交接前置检查（验收第 0 条）**：开工第一件事复跑三条地基命令，任一不过停卡报 captain：① `dotnet build NCMapper.slnx --nologo` = 0 个错误且警告数 ≤ 开工基线（基线实测 1609 警告/0 错误，本卡开工时点重测，#1242）；② `dotnet test test/NCMapper.SourceGen.Tests --nologo` 失败: 0 且通过数 ≥ 开工基线（**本卡开工时点重测**，不沿用 C1 交卷旧数，02A §0.3.2）——**唯一例外 `DiagnosticCoverageMatrixTests`（R2 F2：预期红，C1 已注册 NCMAP056/057 + 测试引用、台账未由 C3 同步，属中间态；此例外须在 output 逐条归因，其余测试失败仍停卡）**；③ `git status --porcelain` = 空（#638 探针文件已删除 2026-12-13 用户终裁，无已知未跟踪文件需排除）。output 固定行：`前置检查：build=0错误/警告≤基线，SourceGen.Tests=N/0（矩阵例外已归因），工作区=空`。
 - **inScope**：`src/NCMapper.SourceGen/`、`test/NCMapper.SourceGen.Tests/`
 - **outOfScope**：`src/NCMapper/`、`src/NCMapper.FreeSql/`、`src/NCMapper.EFCore/`、`docs/`、`locales/`、`samples/`、`test/NCMapper.Tests/`、`test/NCMapper.IntegrationTests/`
 - **verify**：
   1. `dotnet build NCMapper.slnx`；
-  2. `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~IgnorePrioritySignalTests" --minimum-expected-tests 7`。
+  2. `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~IgnorePrioritySignalTests" --minimum-expected-tests 9`（期望条数 = 9，与 acceptance 一一对应；落卡时按实际 [Test]/[Theory] 条数动态复核，#1245）。
 - **deliverables**：`src/NCMapper.SourceGen/MappingExtractor.cs`、`src/NCMapper.SourceGen/MappingExtractor.Properties.cs`、`test/NCMapper.SourceGen.Tests/IgnorePrioritySignalTests.cs`
-- **nonGoals**：不改 C1 已注册的诊断码描述符（仅发射）、不做文档/门禁登记面（C3）、不动 NCMAP022 既有口径
+- **nonGoals**：不改 C1 已注册的诊断码描述符（仅发射；**注：拆两码后 NCMAP057 描述符亦由 C1 注册**——056/057 均在 C1 注册面，本卡只发射不改描述符）、不做文档/门禁登记面（C3）、不动 NCMAP022 既有口径
 - **coverageOf**：审计报告 U-1、U-2（三路评审收口后按评审意见编号定稿）
 - **回退验证**（≥2 行；#962/#1391 同 C1）：
   | 改回的错误写法 | 应被哪条验收抓住 |
   |---|---|
-  | 采集点删 NCMAP056 发射（回到静默） | acceptance 1~4（诊断断言红） |
-  | 发射条件放宽（无 MapIgnore 也报） | acceptance 5/6（防误报用例红） |
+  | 采集点删 NCMAP057 发射（回到静默） | acceptance 1~6（诊断断言红） |
+  | 发射条件放宽（无 MapIgnore 也报） | acceptance 7/8/9（防误报用例红） |
 - **交付前自查清单**：同 C1 十一条。
 - **完成时回填**：同 C1 四项。
 - **本卡硬性要求**：
-  1. **通道枚举法**（#1253）：发射面覆盖 = 特性侧 × 值类四种 × 方向三态全组合对照，逐组合记「报/不报」结论进 output，防漏发射面。
+  1. **通道枚举法**（#1253）：发射面覆盖 = 特性侧 × 值类五种（Convert/Mask/MapFormat/MapWhen/ConvertBack）× 方向三态全组合对照，逐组合记「报/不报」结论进 output，防漏发射面。
   2. 测试加载纪律 / ProjectReference 前置 / 变异验证隔离 / 行尾 LF：同 C1。
 
 ### C3 文档与门禁同步 U-3/U-4 + 登记面（doc-1，implementation，依赖 C1,C2）
 
-- **objective**：落成 Ignore 否决优先级全局文档（U-4 新章双语 + U-3 方向组合表行）、澄清 freesql-multi-table.md 降级副源字段措辞（#638 候选 a，用户裁决 2026-12-13 折入本卡）并同步 NCMAP056 全部门禁登记面；达到「文档双语齐、TOC 可达、check-diagnostics-sync / locales-drift / 矩阵 / 文档闸全绿、CHANGELOG 有痕」。
+- **objective**：落成 Ignore 否决优先级全局文档（U-4 新章双语 + U-3 方向组合表行）、澄清 freesql-multi-table.md 降级副源字段措辞（#638 候选 a，用户裁决 2026-12-13 折入本卡）并同步 **NCMAP056 + NCMAP057（双码）** 全部门禁登记面；达到「文档双语齐、TOC 可达、check-diagnostics-sync / 矩阵 / 文档闸全绿、CHANGELOG 两码有痕」。
 - **acceptance**：
-  1. （正常·U-4）`docs/zh-CN/explanation/ignore-priority.md` 存在且含三节锚点（总原则 / 两层豁免 / 判定序）→ 跑 `Select-String -Path docs/zh-CN/explanation/ignore-priority.md -Pattern '最高优先级否决'` 等三锚点各 ≥1 命中（锚点串避开 markdown 标记，落卡时按正文实写校准）；
+  1. （正常·U-4）`docs/zh-CN/explanation/ignore-priority.md` 存在且含**四节锚点**（总原则 / 两层豁免 / 判定序 / MapWhen 族同构——与 §2 U-4 内容四节对齐，R2 F3 校正：原三节缺第④节）→ 跑 `Select-String -Path docs/zh-CN/explanation/ignore-priority.md -Pattern '最高优先级否决'` + `-Pattern '两层豁免'` + `-Pattern '判定序'` + `-Pattern 'MapWhen'` 四锚点各 ≥1 命中（**四锚点串全写死，R3 F6**；锚点串避开 markdown 标记，落卡时按正文实写校准）；
   2. （正常·U-4）`docs/en-US/explanation/ignore-priority.md` 镜像存在 → 同 grep 英文锚点 ≥1；
   3. （正常）TOC 登记 → 跑 `Select-String -Path docs/toc-zh.md,docs/toc-en.md,docs/zh-CN/toc.md,docs/en-US/toc.md -Pattern 'ignore-priority'` → 每个含兄弟 explanation 页登记的 TOC 文件 ≥1 命中（落卡时按 sibling 页实际登记文件清单校准）；
-  4. （正常·U-3）`reverse-mapping-semantics.md` §7.3 组合表新行（zh+en）→ 跑 `Select-String -Path docs/zh-CN/explanation/reverse-mapping-semantics.md,docs/en-US/explanation/reverse-mapping-semantics.md -Pattern 'MapWhen'` → 各 ≥1 命中（基线实测 0 命中，2026-12-13）；
-  5. （正常）rules.md 双语 NCMAP056 行 + 索引上界 056 → 跑 `Select-String -Path docs/zh-CN/diagnostics/rules.md,docs/en-US/diagnostics/rules.md -Pattern 'NCMAP056'` → 各 ≥1；
-  6. （正常）locales 三键 × 两语 → 跑 `pwsh scripts/check-locales-drift.ps1` → exit 0；
-  7. （正常）AnalyzerReleases + 矩阵计数 → 跑 `bash scripts/check-diagnostics-sync.sh` → exit 0；跑 `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~DiagnosticCoverageMatrixTests"` → 退出码 0；
-  8. （正常）CHANGELOG [Unreleased] 条目 → 跑 `Select-String -Path CHANGELOG.md -Pattern 'NCMAP056'` → ≥1；
+  4. （正常·U-3）`reverse-mapping-semantics.md` §7.3 组合表新行（zh+en）→ 跑 `Select-String -Path docs/zh-CN/explanation/reverse-mapping-semantics.md,docs/en-US/explanation/reverse-mapping-semantics.md -Pattern '<新行锁定字面>'` → 各 ≥1 命中（**R1 F7 校正：原只查 'MapWhen' 单词可糊弄——该词文件他处已有、新行未必含；改用新行唯一描述锁定字面，落卡时按实写校准并记 output**；基线实测 0 命中，2026-12-13）；
+  5. （正常）rules.md 双语 **NCMAP056 + NCMAP057 两行各一** + 索引上界 **057**（两处同改：头注行 + 正文全集句）→ 跑 `Select-String -Path docs/zh-CN/diagnostics/rules.md,docs/en-US/diagnostics/rules.md -Pattern 'NCMAP056'` 与 `-Pattern 'NCMAP057'` → 各 ≥1；索引句含 NCMAP001–057；
+  6. ~~locales 三键 × 两语~~ **删除（R1 F2 实证：locales/*.xml 是 XML 文档注释侧车、0 个 NCMAP 定位键，诊断三键真落点 = DiagnosticResources.resx 由 C1 注册；check-locales-drift 只比 key 集合差、恒绿零判别力）**——本卡不动 locales（inScope/deliverables 同步删）；C5 补测项保留 check-locales-drift 作回归守卫；
+  7. （正常）AnalyzerReleases **两行（056+057）** + 矩阵**两行 + 计数 ExpectedTotalCodes 123→125、ExpectedNumericCodes 56→58、ExpectedFluentCodes 67 不变（R1 F12/doc-1 移交：拆两码后 +2 非 +1）** → 跑 `bash scripts/check-diagnostics-sync.sh` → exit 0；跑 `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~DiagnosticCoverageMatrixTests"` → 退出码 0；
+  8. （正常）CHANGELOG [Unreleased] 条目（**两码**；NCMAP056=Warning 属行为变更 + 数据落 default，须行为变更条目）→ 跑 `Select-String -Path CHANGELOG.md -Pattern 'NCMAP056'` 与 `-Pattern 'NCMAP057'` → 各 ≥1；
   9. （负向·文档闸不破坏）→ 跑 `python scripts/check-doc-anchors.py` + `bash scripts/check-markdown-links.sh`（脚本实名为 scripts/ 目录 2026-12-13 实测；check-doc-anchors 指 test 目录时须并 src 根同跑，#1349）→ 各 exit 0；
   10. （落盘三证）output 含：文件修改时间晚于开工 / 新增锚点 grep 命中数（逐条 ≥1）/ `git status` 显示 M。
   11. （正常·#638 候选 a）`docs/zh-CN/how-to/orm/freesql-multi-table.md` L298 注意句澄清：区分「手动两步形态不产出副源字段」与「多表 Compose 降级路径产出副源字段」两形态 → 跑 `Select-String -Path docs/zh-CN/how-to/orm/freesql-multi-table.md -Pattern '多表 Compose 降级路径会产出副源字段'` → ≥1 命中（**锁定字面**，实现者措辞可润色但此串须逐字出现）；英文镜像同位澄清 → 跑 `Select-String -Path docs/en-US/how-to/orm/freesql-multi-table.md -Pattern 'degraded Compose path produces secondary source fields'` → ≥1 命中。
 - **交接前置检查（验收第 0 条）**：同 C2 三条（基线 = 本卡开工时点重测，不沿用前卡交卷旧数）。
-- **inScope**：`docs/`、`locales/`、`CHANGELOG.md`、`test/NCMapper.SourceGen.Tests/Equivalence/`、`src/NCMapper.SourceGen/AnalyzerReleases.Unshipped.md`、`samples/`
+- **inScope**：`docs/`、`CHANGELOG.md`、`test/NCMapper.SourceGen.Tests/Equivalence/`、`src/NCMapper.SourceGen/AnalyzerReleases.Unshipped.md`、`samples/`（**locales 已删——R1 F2**）
   - 卡面注：`samples/` 默认不动，仅当 `check-api-demo-coverage.sh` 要求补登记时动；`docs/` 含根 TOC 文件（`docs/toc-zh.md`/`docs/toc-en.md`）与 `docs/zh-CN/`、`docs/en-US/` 两树。
 - **outOfScope**：`src/NCMapper/`、`src/NCMapper.FreeSql/`、`src/NCMapper.EFCore/`、`test/NCMapper.Tests/`、`test/NCMapper.IntegrationTests/`、`scripts/`（实现逻辑归 C1/C2；本卡只动文档/登记面/基线）
 - **verify**：
   1. `bash scripts/check-diagnostics-sync.sh`；
-  2. `pwsh scripts/check-locales-drift.ps1`；
-  3. `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~DiagnosticCoverageMatrixTests"`；
-  4. `bash scripts/check-api-coverage.sh`；
-  5. `bash scripts/check-api-demo-coverage.sh`；
-  6. `python scripts/check-doc-anchors.py`；
-  7. `bash scripts/check-markdown-links.sh`。
-- **deliverables**：`docs/zh-CN/explanation/ignore-priority.md`、`docs/en-US/explanation/ignore-priority.md`、`docs/zh-CN/explanation/reverse-mapping-semantics.md`、`docs/en-US/explanation/reverse-mapping-semantics.md`、`docs/toc-zh.md`、`docs/toc-en.md`、`docs/zh-CN/toc.md`、`docs/en-US/toc.md`、`docs/zh-CN/diagnostics/rules.md`、`docs/en-US/diagnostics/rules.md`、`docs/zh-CN/how-to/orm/freesql-multi-table.md`、`docs/en-US/how-to/orm/freesql-multi-table.md`、`locales/zh-Hans/NCMapper.xml`、`locales/en/NCMapper.xml`、`src/NCMapper.SourceGen/AnalyzerReleases.Unshipped.md`、`test/NCMapper.SourceGen.Tests/Equivalence/DiagnosticCoverageMatrixTests.cs`、`CHANGELOG.md`
+  2. `dotnet test test/NCMapper.SourceGen.Tests --filter "FullyQualifiedName~DiagnosticCoverageMatrixTests"`；
+  3. `bash scripts/check-api-coverage.sh`；
+  4. `bash scripts/check-api-demo-coverage.sh`；
+  5. `python scripts/check-doc-anchors.py`；
+  6. `bash scripts/check-markdown-links.sh`。
+- **deliverables**：`docs/zh-CN/explanation/ignore-priority.md`、`docs/en-US/explanation/ignore-priority.md`、`docs/zh-CN/explanation/reverse-mapping-semantics.md`、`docs/en-US/explanation/reverse-mapping-semantics.md`、`docs/toc-zh.md`、`docs/toc-en.md`、`docs/zh-CN/toc.md`、`docs/en-US/toc.md`、`docs/zh-CN/diagnostics/rules.md`、`docs/en-US/diagnostics/rules.md`、`docs/zh-CN/how-to/orm/freesql-multi-table.md`、`docs/en-US/how-to/orm/freesql-multi-table.md`、`src/NCMapper.SourceGen/AnalyzerReleases.Unshipped.md`、`test/NCMapper.SourceGen.Tests/Equivalence/DiagnosticCoverageMatrixTests.cs`、`CHANGELOG.md`（**locales 已删——R1 F2：诊断三键真落点 = C1 注册的 resx，locales/*.xml 是文档注释侧车**）
 - **nonGoals**：不改实现逻辑（C1/C2）、不动 [MapDefault] 遵守清单文档（Default 批次已承接）
 - **coverageOf**：审计报告 U-3、U-4 + 门禁同步（三路评审收口后按评审意见编号定稿）
 - **回退验证**（≥2 行）：
   | 改回的错误写法 | 应被哪条验收抓住 |
   |---|---|
-  | 只改 zh 不改 en 镜像 | acceptance 2/5/6（镜像 grep / locales-drift 红） |
+  | 只改 zh 不改 en 镜像 | acceptance 2/5（镜像 grep 红） |
   | rules.md 索引上界不随新码更新 | acceptance 7（check-diagnostics-sync 红） |
 - **交付前自查清单**：同 C1 十一条（第 9 条格式闸照跑）。
 - **完成时回填**：同 C1 四项。
@@ -220,17 +221,17 @@
   3. 行尾 LF 同 C1。
   4. **字节级体检**（#1373）：改存量文档（reverse-mapping-semantics.md / freesql-multi-table.md / rules.md×2）前，在 output 记录被改文件同族符号（`>`/`<`/`→`/`≠` 等）字符计数，改后对比防「符号被吞」——保护区语义反转是最危险形态，通读抓不到。
   5. **diff 为主证据**（#1334）：文档改动以 diff 逐行读为主证据、grep 锚点命中为佐证——grep 扫描面不覆盖改动面时其通过属弱证据。
-  6. **门禁反证**（#1063）：开工先跑 verify 命令记「改前基线」——预期 `check-diagnostics-sync` / 矩阵测试为红（C1 已注册 NCMAP056、文档面未同步），改后转绿 = 反证闸有牙；若改前已绿，该判据判别力存疑，停卡报 captain。
+  6. **门禁反证**（#1063 · R1 F1 校正）：开工先跑 verify 命令记「改前基线」——**反证目标 = `DiagnosticCoverageMatrixTests` 矩阵测试（预期红：C1 已注册 NCMAP056/057 + 测试引用、台账未由本卡同步），本卡补矩阵两行 + 计数后转绿 = 反证闸有牙**；**`check-diagnostics-sync` 不作反证目标（R1 F1 实证：它只对账 rules.md ↔ AnalyzerReleases 三源、不读 Models.cs/resx，C1 不动这两面，改前改后皆绿、零判别力）**；若矩阵改前已绿，该判据判别力存疑，停卡报 captain。
   7. **验收 grep 用显式路径**（#1378）：`Select-String -Path` 用显式文件清单，禁多级通配（不递归、静默假 0 命中）。
   8. **改前基线恒真预检**（#1346）：本卡各 grep 验收均为新增内容判定，改前基线 = 0（新码/新章/新字面不存在）；任一验收发现改前已命中 = 恒真判据，停卡报 captain。含管道符的判定命令移出表格（防转义污染正则）。
 
 ### C4 一路复审（review-4，review，依赖 C1,C2,C3，reviewedTaskId=C3）
 
-- **objective**：对 C1~C3 全部实现卡产物做一路复审，重点跨批次接口一致性（NCMAP056 注册面 C1↔C3、文档措辞↔修复后行为）+ 验收标准可判性 + 测试有效性。评审范围在描述写明 = 全部实现卡。
+- **objective**：对 C1~C3 全部实现卡产物做一路复审，重点跨批次接口一致性（**NCMAP056 + NCMAP057（双码）** 注册面 C1↔C3、文档措辞↔修复后行为）+ 验收标准可判性 + 测试有效性。评审范围在描述写明 = 全部实现卡（依赖直挂 C1,C2,C3，lineage 覆盖三卡，R1 F14）。
 - **acceptance**（评审卡，verdict 语义；已避开净化正则字样）：
   1. 先判验收标准能不能判：C1~C3 每条 acceptance 四问逐条 → 任一条答不出第 1/2 问 → 记 blocker 级 finding；
   2. 测试有效性：deliverables 含测试文件 / 正常异常分列 / 断言业务结果 / acceptance 点名用例；故意失败抽查引用 C1/C2 回退验证留档（本卡零 build，只读 grep 抽验）；
-  3. 跨批次接口一致性：NCMAP056 注册面（Models.cs/resx/AnalyzerReleases/rules.md/locales/矩阵）C1 与 C3 逐处一致；文档「已知例外」节与修复后行为一致；
+  3. 跨批次接口一致性：**NCMAP056 + NCMAP057（双码）** 注册面（Models.cs/resx/AnalyzerReleases/rules.md/矩阵；**locales 已删——R1 F2**）C1 与 C3 逐处一致；文档「已知例外」节与修复后行为一致；
   4. output 三段齐全（逐条结论 + 命令证据 + 本视角盲区）；pass 也至少 1 条 finding；
   5. findings 按 02A §0.2.7 三分类，output 含三行固定格式（分类计数 / ②类登记编号 / 本轮修复轮次）。
 - **inScope**：[]（评审只读）
@@ -249,7 +250,7 @@
   1. 规范门禁集合全绿 → 跑 `pwsh scripts/local-ci-check.ps1 -Phase scan,build,test,equivalence-gate,samples,generated-baseline`（= 默认阶段集合去 aot——aot 需 MSVC+Windows SDK 环境依赖，以 acceptance 2 构建门替代，与前批 C4 同口径）→ 退出码 0；任一阶段红 → output 归因并注明（基线红项记登记编号；generated-baseline 阶段须绿——前置：C1 开工时既有漂移已处置，§6）；
   2. AotTests 构建门 → 跑 `dotnet build test/NCMapper.AotTests` → 退出码 0（IsTestProject=false，不产生测试计数）；
   3. 格式闸相对基线无新增违规（基线本卡开工时点重测；基线红则记差集）→ 跑 `dotnet format NCMapper.slnx --verify-no-changes` → 退出码 0 或差集为空；
-  4. 补测项（非常驻脚本，单列不计为 local-ci 子门禁，#1264）NCMAP056 登记面机器校验 → 跑 `bash scripts/check-diagnostics-sync.sh` → exit 0；
+  4. 补测项（非常驻脚本，单列不计为 local-ci 子门禁，#1264）NCMAP056 + NCMAP057（双码）登记面机器校验 → 跑 `bash scripts/check-diagnostics-sync.sh` → exit 0；
   5. 补测项 → 跑 `pwsh scripts/check-locales-drift.ps1` → exit 0；
   6. 补测项 → 跑 `bash scripts/check-fluent-negative-cases.sh` → exit 0。
 - **inScope**：`test/`、`scripts/`（只读复跑，零改动）
@@ -291,7 +292,7 @@
 9. **行尾 LF**：改文件保持 LF（仓库 blob 是 LF），避免 ENDOFLINE 格式红。
 10. **编号动态复核**：诊断码落卡时动态扫登记面当前最大值 +1 续编，禁硬编码历史常量（#1055）。
 11. **C# 注释**：新增 public/private 成员带多行式 `/// <summary>`（仓基线 §三口径）；注释门禁 `check-comment-symbol-refs.ps1` / `check-comment-process-noise.ps1` exit 0。
-12. **诊断登记面同步分工**：C1 注册码（Models.cs + resx×2 + Designer 如生成物）→ C3 同步文档面（rules.md×2 + locales×2 + AnalyzerReleases + 矩阵 + CHANGELOG）→ C5 机器校验全表面。中间态（码已注册、文档面未同步）由 C3 收口，C1/C2 不跑 check-diagnostics-sync。
+12. **诊断登记面同步分工**：C1 注册**双码**（Models.cs 056+057 双描述符 + resx×2 各 6 键 + Designer 如生成物）→ C3 同步文档面（rules.md×2 各两行 + 索引上界 057 + AnalyzerReleases 两行 + **矩阵两行 + 计数 123→125/56→58** + CHANGELOG 两码；**locales 不动——R1 F2 诊断三键真落点 = resx**）→ C5 机器校验全表面。中间态（码已注册、文档面未同步）由 C3 收口——**期间 `DiagnosticCoverageMatrixTests` 预期红（C2 前置②例外归因，见 C2 卡）；C1/C2 不跑 check-diagnostics-sync**。
 
 ## 5. 发卡时序
 
@@ -314,7 +315,7 @@
 - **★ generated-baseline 既有漂移（自审发现，已清偿）**：`verify-generated-baseline.ps1` 曾在 HEAD 为红——6 项 DIFF，归因 = Default 批次 TB-20261212-01 新增的 MapDefault 测试模型（RtPrim/RtNorm 等 pair）与样本场景 110；基线 2026-12-08（45c865e）后未重建，该批 qa 卡未跑此门禁。**用户裁决 2026-12-13：选项 1 独立 chore——已完成 `b3a7068`**（diff 审查：映射计数新旧相等 NoPublicCtorSource 288/288、Map_PrivateCtorDto 15/15，行数纯增 test +4270 / samples +1574，无净删除零语义丢失；verify 复跑 PASS 比对 8 项全部一致）。C1 基线闸前置解除。
 - **#638 改进候选**：候选 a（freesql-multi-table.md L298 措辞澄清）**用户裁决 2026-12-13：顺手修掉、不另立项——已折入本批 C3（acceptance 11）**；候选 b（单表无导航形态默认关 Trace 下的信号可见性）维持挂账、待裁决。**探针文件处置（用户终裁 2026-12-13）：已删除**——一次性取证用毕即删，结论已录中央库 #638（三形态对照方法在案，可重建）；交接前置检查第 ③ 条恢复严格「git status 为空」。
 - **#1392**（NCMAP019 文案陈旧 + 仓库级粒度缺口）：另批。
-- **三路评审裁决点**（用户裁决 2026-12-13）：① V-1 诊断严重级（审计建议 Error/Warning vs 本任务书建议 Info）→ **交三路评审裁决**；② U-3 文档落点（reverse-mapping-semantics.md §7.3 vs advanced.md）→ **交三路评审裁决**；③ 三路评审第三路模型 → **用户已确认 mimo**（编制者 = qwen，同模型不算换视角）。
+- **三路评审裁决点（已全部收口）**：① V-1 诊断严重级 → **用户裁决 2026-12-13：Warning、拆两码（NCMAP056=V-1 Warning / NCMAP057=U 族 Info）**（R1 deepseek 路建议 Warning / R3 mimo 路建议 Info，冲突呈用户定夺）；② U-3 文档落点 → **§7.3 方向组合表**（R1/R3 两路一致）；③ 三路评审第三路模型 → 用户已确认 mimo；④ **F1 V-1 修法载体缺口（R2 blocker / R1 high；doc-1 实证双通道 Both 形态不建 pm、Fluent 侧快照无承载）→ 用户裁决 2026-12-13：选项②扩快照结构（完整修法、否决对所有声明路径生效、§12 正确性优先）**——选项①+③（Fluent Both 形态留不可判定区）不采纳。
 
 ## 7. 修订记录
 
@@ -325,6 +326,7 @@
 | 2026-12-13 | **经验库对照自审**（用户指示「先结合经验库对任务书进行自审」）：① C5 acceptance 1 与自查清单第 9 条改相对口径——实测构建基线 1609 警告/0 错误，「0 警告」绝对判据恒假（#1242）② C1 inScope 补 `generated-baseline/` + verify 补基线闸（acceptance 11）+ acceptance 10 补 RecordCtorCollectionTests/MapCtorParamRuntimeTests（96/0 实测，#1360/#1344 发射点 3 载体盲区）③ C5 verify 改以 local-ci-check.ps1 默认阶段实际挂载为准 + 非常驻脚本单列补测项（#1264）④ §2.5 经验表扩至 25 条 ⑤ C1/C2 回退验证补 #1203 touch/#1375 --no-incremental 不可用 ⑥ C3 硬性要求补 #1373 字节体检/#1334 diff 主证/#1063 门禁反证/#1378 显式路径/#1346 恒真预检 ⑦ C5 纪律补 #1270 逐条记退出码/#1244 SDK 环境假红 ⑧ §6 记 generated-baseline 既有漂移（6 项 DIFF 归因 Default 批次） | 实测基线：build 1609/0、FluentCtorParamTests 80/0、RecordDeepCopy+MapIgnore 52/0、RecordCtor+MapCtorParamRuntime 96/0、基线闸 6 项 DIFF（diff 行归因 MapDefault 模型/场景 110） |
 | 2026-12-13 | **用户裁决落地**：① 基线漂移 = 选项 1 独立 chore——**已完成 `b3a7068`**（diff 审查：计数相等/行数纯增/verify PASS），C1 acceptance 11 前置、§5.10、§6 同步；② 三路评审第三路 = mimo 确认；③ V-1 严重级 + U-3 落点 → 交三路评审裁决；④ #638 探针文件 = 本地保留不提交 → 交接前置检查第 ③ 条放宽排除该已知未跟踪文件（§5.10/C2 卡面同步，C3 继承） | 用户裁决 2026-12-13：「1/2 同意；3、4 三路评审；5 本地保留但不提交」 |
 | 2026-12-13 | **探针删除 + 状态翻牌**：① #638 探针文件 `SingleTableCrossTableNoNavProbeTests.cs` 已删除（用户终裁，取代此前「本地保留不提交」）——§5.10/C2 卡面/§6 同步，交接前置检查第 ③ 条恢复严格「git status 为空」；② 状态行翻 🔄 执行中（ignore-priority-fix）（用户批准团队计划，t-doc 锚点卡完成）；③ 任务书 sha 因本次修订变更，R1/R2/R3 以重采 sha 为准（t1 快照 AAD2C3BF2174A9E9 为修订前版本） | 用户指示「那就删除探针文件」+ 团队计划批准 |
+| 2026-12-13 | **三路评审收口 + 合并修订**（captain 汇总三路发现 + 用户裁决单轮修订）：① 诊断码拆两——NCMAP056=V-1 Warning / NCMAP057=U 族 Info（用户裁决采 R1 案；R3 的 Info 案被压倒），C1 注册双码 + resx 各 6 键、C2 只发射 057、C3 登记面上界 055→057 / 矩阵计数 123→125 + 56→58；② V-1 修法载体改选项②扩快照（用户裁决，§12 正确性优先）——MappingSnapshotBuilder.cs:573-576 Fluent Both-Ignore 不再 continue 丢弃 + 新快照字段 + generated-baseline 重建升 C1 必做动作；③ C2 acceptance 5 极性校正（方向性命中即报，R1 F5/R3 F2）+ 补 ConvertBack（R3 F1）+ 前置②矩阵红例外归因（R2 F2）；④ C3 门禁反证改挂矩阵测试（R1 F1：check-diagnostics-sync 只对账 rules.md↔AnalyzerReleases 恒绿）+ 删 locales 幽灵验收/交付（R1 F2）+ 四节锚点写死（R2 F3/R3 F6）+ U-3 锁定字面（R1 F7）；⑤ 锚点校正：NCMAP021→Models.cs:725-737、守卫同跳→Mapping.cs:1474-1479/:1511（三路一致）；⑥ 基线补 96/0（R3 F4/R1 F11）；⑦ C4 lineage 写明覆盖 C1~C3（R1 F14）；⑧ §4.12 登记面分工同步 | 三路评审（R1/R2 needs_revision、R3 pass）+ 用户裁决 2026-12-13（拆两码 / 选项②） |
 
 ---
 

@@ -1,8 +1,8 @@
 ---
 wiki-id: explanation/dual-channel
-涉及诊断码: NCMAP_F11、NCMAP_F16、NCMAP_F39、NCMAP_F15、NCMAP025
+涉及诊断码: NCMAP_F11、NCMAP_F16、NCMAP_F39、NCMAP_F15、NCMAP025、NCMAP050
 库版本: v1.0.0+
-更新时间: 2026-09-29
+更新时间: 2026-12-13
 ---
 
 # 双通道架构原理
@@ -145,6 +145,22 @@ public class ProductDto { ... }
 
 - **Fluent 独有**：构造器形参绑定（`.MapCtorParam`）、链式顺序依赖（同链多终端按书写顺序生效）、条件守卫 `.MapWhen` 的内联 lambda 写法（直接在调用处写判断条件，不用先定义命名方法）
 - **Attribute 侧保留**：实体侧（非 DTO 侧）的 `[ConvertBack]` 反向转换器——这类表达在特性侧有原生形态，不强求翻成 Fluent
+
+### 6.1 回退常量（Default 终端）的允许差异档
+
+回退常量（`[MapDefault]` ↔ `.Default()`，等价对 A-27）在两通道上**语义等价**，但**可表达的类型档不等价**——差异来自 C# 语言对「特性实参须为编译期常量」的限制，而非实现取舍：
+
+| 类型档 | Fluent `.Default(常量)` | Attribute `[MapDefault(常量)]` | 说明 |
+|--------|:---:|:---:|------|
+| 基元（`int`/`bool`/`double` 等） | 可 | 可 | 装箱类型即目标类型，归一成功 |
+| `string` | 可 | 可 | 含 `EmptyAsNull` 空串回退形态 |
+| 枚举 | 可 | 可 | 特性实参以底层整数值承载，发射端回铸目标枚举类型 |
+| `null` | 可 | 可 | 常量显式为 null |
+| **`decimal`** | 可 | **不可** | `[MapDefault(1.5)]` 装箱为 `double`，无到 `decimal` 的隐式常量转换 → NCMAP050（Error）。须写 `[MapDefault(1.5m)]` |
+| **`Guid`** | 可 | **不可** | `Guid` 无编译期常量形态（`Guid.Empty` 不是常量表达式）→ NCMAP050 |
+| **`DateTime`** | 可 | **不可** | `DateTime` 无编译期常量形态 → NCMAP050 |
+
+上述三档**不列入等价对 A-27**，只由 Fluent 侧承载；特性侧遇到这类类型由源生成器报 NCMAP050（编译期可见，不静默失效）。等价 fixture 以显式「差异档不参与等价对」用例锁定该边界（`EquivalenceTests.Default.cs`）。
 
 完整等价关系与差异逐行对照见 [双 API 面对照 §2](../reference/api-comparison.md)；新增能力默认先进 Fluent 主线，再按等价对机制回补特性侧。
 

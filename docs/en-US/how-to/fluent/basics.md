@@ -62,6 +62,7 @@ The chained entry `cfg.For<TSource, TTarget>()` returns the pair-level configura
 | Config | `Mask<TMask>(overrideIgnore = false)` | `where TMask : IMask` + optional override gate | Data masking (shares `MaskProvider` downstream with `[Mask]`; target must be `string`; composable with explicit `From`) |
 | Config | `Format(format, overrideIgnore = false)` | Compile-time constant format string + optional override gate | Property-level formatting (source `IFormattable` → target `string`; semantic mirror of `[MapFormat]`; see dedicated [format](format.md) section) |
 | Config | `FromJson()` | No arguments | JSON string expansion (deserializes source `string` via `JsonConverter`; equivalent to `[MapProperty(IsFromJson = true)]`) |
+| Config | `Default(defaultValue, emptyAsNull = false, overrideIgnore = false)` | Compile-time constant of the target type + optional empty-string switch + optional exemption gate | Fallback constant (a null source value falls back to the constant; a non-null source value is assigned as-is; semantic mirror of `[MapDefault]`, see the Default section below) |
 | Config | `MapTree()` | No arguments | Tree-shaped mapping (recursively applies the same `(S,T)` config to this field; if `From` is omitted, resolves source by name; distinction from pair-level `Tree()` explained under *Three Tree Semantics* below) |
 | Config | `Convert(converter, overrideIgnore = false)` (4 overloads) | T0: `Func<TProp>`<br>T1: `Convert<TSrcProp>(Func<TSrcProp, TProp>)`<br>T2: `Func<TSource, TProp>`<br>T3: `Convert<TSrcProp>(Func<TSource, TSrcProp, TProp>)` | Forward custom conversion (Entity → DTO; semantic mirror of `[Convert]`; four forms detailed in [convert](convert.md)) |
 | Config | `ConvertBack<TEntityProp>(converter, overrideIgnore = false)` (4 overloads) | T0: `Func<TEntityProp>`<br>T1: `Func<TProp, TEntityProp>`<br>T2: `Func<TTarget, TEntityProp>`<br>T3: `Func<TTarget, TProp, TEntityProp>` | Reverse custom conversion (DTO → Entity; semantic mirror of `[ConvertBack]`; see [convert](convert.md)). Write-back target resolution order: name match → auto-flattened leaf → lambda body. When names differ (first two steps fail), use lambda form to specify explicitly: T2 full-source form `(dto) => dto.XxxYyy` (direct member access on parameter = write-back target); T3 composite form `(dto, fieldValue) => M(fieldValue)` (write-back target matches forward source field). Resolution rules are intentionally narrow — composite forms do *not* perform inference (still report `NCMAP_F18`) |
@@ -99,6 +100,36 @@ Runnable example (`dotnet run --scenario 102` for live validation):
 Omitting the direction (bare `Ignore()`) equals bidirectional ignore (`Both` semantics).
 
 **Ignore is a terminal state**: `Ignore()` / `Ignore(direction)` ends the field-stage declaration — no further mapping/transformation operations are permitted afterward (enforced at compile time). The sole exception is the field-level `NoAutoInclude` used in the "ignore + skip query loading" combination (returns immediately to pair-level; no second operation allowed).
+
+## Default: Fallback Constants
+
+`Default(defaultValue, emptyAsNull = false, overrideIgnore = false)` declares *what the target property receives when the source value is `null`* — when the source value is non-`null` the source value is assigned as usual (including type conversion), and the constant never overrides a real value.
+
+```csharp
+cfg.For<UserEntity, UserDto>()
+   .Member(d => d.Age).Default(18)                       // source int? is null -> 18
+   .Member(d => d.Nick).Default("anonymous")             // null only; an empty string is a legal value and does not fall back
+   .Member(d => d.Level).Default(DfLevel.Normal);        // enum tier
+```
+
+**Four decision rules** (get one wrong and the result is wrong — remember each):
+
+| Rule | Conclusion |
+|------|------------|
+| What counts as "missing" | `null` only. The empty string does **not** count as missing (it is a legal value and is assigned as-is) |
+| Want empty strings to fall back too | Write `emptyAsNull: true` explicitly — and it works on **`string` targets only** (other types report `NCMAP055`) |
+| Order when combined with transforms | Transforms run first (`Convert`/`Format`/`Mask`/`FromJson`) and the fallback applies **only when the result is null**; the `.MapWhen` guard sits outside — when the condition is false the whole property is not assigned, so Default does not apply either |
+| Conflict with `Ignore` | `Ignore` has the highest priority: declaring `Ignore()` and then `Default(...)` in the same segment is a compile-time true conflict (`NCMAP_F59`); on the attribute side, `[MapIgnore]` together with `[MapDefault]` means Default does not execute and `NCMAP051` is reported |
+
+**Reverse mapping and deep copy do not consume it**: reverse mapping writes back through the ordinary type-conversion path without filling in the default (filling it back would make it impossible to explicitly clear an entity field to null — `NCMAP054` is reported); `Mapper.DeepCopy` copies as-is and does not consume Default.
+
+**Type-tier limits**: `decimal` / `Guid` / `DateTime` have no compile-time constant form on the attribute side (`[MapDefault(1.5)]` boxes as `double` and fails normalization to `decimal` → `NCMAP050`), so those three tiers are available through Fluent `.Default(...)` only; the full divergence table is in [Dual-Channel Architecture §6.1](../../explanation/dual-channel.md).
+
+**ORM projection**: mapping pairs carrying Default are **not** forced to degrade — the main AsDto path translates to SQL `CASE WHEN src IS NOT NULL THEN src ELSE <constant> END` (the `emptyAsNull` form appends `AND src <> ''`).
+
+Runnable example (`dotnet run --scenario 110` for live validation):
+
+[!code-csharp[Default terminal, three tiers in one chain](~/samples/NCMapper.Samples/01-Fluent/DefaultTerminalScenarios.cs#Default_Fluent_Configure)]
 
 ## Default Auto-Matching Behavior
 

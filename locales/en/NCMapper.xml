@@ -171,7 +171,35 @@ One-parameter constructor — “nearest-declaration” form; resolution scope =
 <para>Usable only when the static method is declared within the current type (including other partial parts); partial types are naturally merged, so the method and annotation may reside in separate partial files.</para><para>nameof qualified-name truncation warning: nameof(OtherType.M) yields only "M" at compile time — OtherType is silently discarded. If the method resides outside the current type, use the two-parameter constructor instead: [ConvertBack(typeof(OtherType), nameof(OtherType.M))]; otherwise, NCMAP035 reports an error with a rewrite suggestion (no silent misbinding).</para></summary>
             <param name="methodName">The method name (a static method declared directly on the current type).</param>
         </member>
-        <member name="T:NCMapper.Attributes.MapDefaultsAttribute">
+        <member name="T:NCMapper.Attributes.MapDefaultAttribute">
+            <summary>
+            Attribute-channel form of the Default terminal — marks a property so that "source value is null maps to a compile-time constant" during mapping.
+            <para>Usage: [MapDefault(0)] / [MapDefault("")] / [MapDefault(Status.Unknown)] / [MapDefault("unknown", EmptyAsNull = true)].</para><para>Semantics: when the source property is readable and its value is null, the target property receives DefaultValue; when the source value is non-null it is assigned as usual (including type conversion). The empty string does NOT count as null — to also fall back on empty strings, set EmptyAsNull explicitly (string targets only).</para><para>Type domain (attribute-side tiers): the parameter is object, so before assignment the constant must be implicitly constant-convertible to the target property type. Primitive / string / enum / null are expressible directly; decimal / Guid / DateTime have no compile-time constant form (a C# language limit — [MapDefault(1.5)] boxes as double and fails normalization to decimal) — use Fluent .Default(constant) or [Convert] for those types. Normalization failures are reported by the source generator as NCMAP050 (visible at compile time, never silent).</para><para>Direction: consumed in the forward direction only (Entity to DTO). Reverse derivation does not consume this attribute (properties are written back by ordinary type conversion, the default is not filled in); the source generator reports NCMAP054.</para><para>Relationship to Ignore: [MapIgnore] has the highest priority — when both [MapIgnore] and [MapDefault] are present the Default does not execute (the property is not assigned at all) and NCMAP051 Info is reported; OverrideIgnore does not lift that veto. The global ignore list, by contrast, can be exempted via OverrideIgnore.</para><para>Composition order (candidate B): transforms run first (Convert/Format/Mask/FromJson) and the fallback applies only when the result is null; the .MapWhen guard sits outside — when the condition is false the whole property is not assigned (so Default does not apply either).</para><para>Out of scope: deep copy (Mapper.DeepCopy) copies as-is and does not consume this attribute; expression fallbacks (() =&gt; DateTime.Now) are not supported — the argument must be a compile-time constant, use [Convert] for dynamic values.</para><para>Projection path: implements IProjectionPolicy (RequiresDowngrade =&gt; false, aggressive route) — the main AsDto path of an anchor-less mapping pair translates to SQL CASE WHEN ... IS NOT NULL ..., without degrading the whole DTO to a two-step mapping.</para><para>Activation path (same no-anchor-no-consumption rule as [Mask]/[MapFormat]): this attribute takes effect when its declaring class carries [MapFrom] (or is declared as a mapping target via Fluent); without such an anchor the annotation is not consumed, and anchor-less property-level annotations are intercepted at compile time by NCMAP019.</para></summary>
+        </member>
+        <member name="P:NCMapper.Attributes.MapDefaultAttribute.DefaultValue">
+            <summary>
+            Fallback constant used when the source value is null (boxed form; must be implicitly constant-convertible before being written to the target property)
+            </summary>
+        </member>
+        <member name="P:NCMapper.Attributes.MapDefaultAttribute.EmptyAsNull">
+            <summary>
+            Whether the empty string is also treated as null (string targets only); default false = handle null only
+            <para>When enabled, empty strings fall back to DefaultValue just like null; setting this on a non-string target is reported by the source generator as NCMAP055 (compile-time interception, never silent).</para></summary>
+        </member>
+        <member name="P:NCMapper.Attributes.MapDefaultAttribute.OverrideIgnore">
+            <summary>
+            Explicitly exempt from the global ignore list; default false = obey the global ignore
+            <para>The exemption applies to the mapping pair as a whole (same rule as [Convert]/[Mask]/[MapFormat]). It does NOT lift the property-level [MapIgnore] veto — [MapIgnore] is an explicit ignore with the highest priority (precedent: NCMAP022), so Default still does not execute.</para></summary>
+        </member>
+        <member name="P:NCMapper.Attributes.MapDefaultAttribute.RequiresDowngrade">
+            <inheritdoc />
+        </member>
+        <member name="M:NCMapper.Attributes.MapDefaultAttribute.#ctor(System.Object)">
+            <summary>
+            Creates an attribute instance carrying the given fallback constant
+            </summary>
+            <param name="defaultValue">Constant written to the target property when the source is null</param>
+        </member>        <member name="T:NCMapper.Attributes.MapDefaultsAttribute">
             <summary>
 Assembly-level global mapping defaults — applies to all mappings within the assembly.
 <para>Precedence: property-level explicit annotations &gt; this attribute &gt; MSBuild properties &gt; built-in defaults.</para><para>Configuration is frozen on first mapping usage and cannot be modified at runtime (frozen rule; single source of truth = compile-time configuration).</para><para>Directional semantics: ToEntity-direction ignore ⟺ (bidirectional list match) ∨ (ToEntity-specific list match); ToDto-direction ignore applies only to bidirectional lists (ToDto-specific lists are design decisions — see documentation).</para><para>This attribute can also be read reflectively by <see cref="T:NCMapper.Mapper" /> in assemblies without source-generated code (fallback path).</para></summary>

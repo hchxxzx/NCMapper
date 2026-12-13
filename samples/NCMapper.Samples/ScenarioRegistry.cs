@@ -25,6 +25,7 @@ public static class ScenarioRegistry
             new(107, "MapSubclass", Fluent.SubclassScenarios.Run),
             new(108, "Inline Lambda Transcription", Fluent.InlineLambdaScenarios.Run),
             new(109, "Compose Runtime Metadata (RuntimeComposeMapping)", Fluent.RuntimeComposeScenarios.Run),
+            new(110, "Default Terminal (Fluent .Default / [MapDefault])", Fluent.DefaultTerminalScenarios.Run),
         ]),
         new("02-Declarative",
         [

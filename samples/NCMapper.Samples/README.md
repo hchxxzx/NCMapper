@@ -1,6 +1,6 @@
 # NCMapper Samples — 演示项目
 
-NCMapper 的完整演示项目，按特性域组织（6 个场景域 + 1 个 AOT 占位域 / 23 个场景），场景号为三位数域编（域号×100+序号）。每个场景为独立可运行单元，可通过交互式菜单（域→场景二级结构，支持输入 `all` 一次运行全部场景）或 `--scenario <id>` 运行。
+NCMapper 的完整演示项目，按特性域组织（6 个场景域 + 1 个 AOT 占位域 / 24 个场景），场景号为三位数域编（域号×100+序号）。每个场景为独立可运行单元，可通过交互式菜单（域→场景二级结构，支持输入 `all` 一次运行全部场景）或 `--scenario <id>` 运行。
 
 ## 运行方式
 
@@ -21,7 +21,7 @@ dotnet run -- --all           # 运行全部场景
 
 | 域 | 场景号 | 场景 | 说明 |
 |----|--------|------|------|
-| [01-Fluent](./01-Fluent/) | 101-109 | Fluent 全家桶 | 基础链/转换/跨源/钩子/守卫/构造器/多态/内联转录/运行时元数据合成 |
+| [01-Fluent](./01-Fluent/) | 101-110 | Fluent 全家桶 | 基础链/转换/跨源/钩子/守卫/构造器/多态/内联转录/运行时元数据合成/Default 终端 |
 | [02-Declarative](./02-Declarative/) | 201-202 | Basic Mapping (Attribute) | Map/MapList/Action/Property/Convert/SourceGen/JSON 字段/索引路径/MapFormat 属性级格式化 |
 | [03-Compose](./03-Compose/) | 301 | Multi-Source Compose | Compose/MultiSourceCompose/ComposeList/反向直调/跨表转换 |
 | [04-DeepCopy](./04-DeepCopy/) | 401 | Deep Copy | 三策略（Fast/ExpressionTree/Json）/集合深拷贝/深度限制 |
@@ -69,6 +69,10 @@ dotnet run -- --all           # 运行全部场景
 **109 Compose 运行时元数据（RuntimeComposeMapping）** — `dotnet run -- --scenario 109`
 覆盖：新语法叠加组合三形态同链（跨型 `From`：int→string；`From+Format+Mask`：FormatThenMask 先格式化再脱敏；`From+Mask+MapWhen`：条件→脱敏→赋值三重叠加）；Compose 跨源声明（速记 + 分组块）在运行时经 `RuntimeSnapshotStore.TryGetFluentDetailMeta` 可读（`ComposeMappings` 明细逐项断言：目标属性/子源类型/源路径/Format/Mask 槽位）；负向探针（未声明的目标属性应查不到，防恒真断言）。
 预期输出：主源面、MapWhen 假守卫跳过赋值、Compose 合成面三段 JSON，以及运行时元数据明细（3 行 ComposeMappings 关键字段对照）。
+
+**110 Default 终端（Fluent `.Default` / `[MapDefault]`）** — `dotnet run -- --scenario 110`
+覆盖：源 null 落常量 / 源有值赋源值（常量不覆盖真实值）；空串口径（默认空串是合法值不回退，`emptyAsNull: true` 才回退）；三档常量（基元 / string / enum）；双通道等价（`[MapDefault]` 与 `.Default` 同输入同输出）；Ignore 否决（`[MapIgnore]` 优先级最高，同标时 Default 不执行、属性保持类型默认值）。
+预期输出：六段 JSON 对照（null 回退 / 源值优先 / 空串保留 / emptyAsNull / 双通道 / Ignore 否决），每段带字面量断言与负向断言。
 
 ### 02-Declarative 域
 
@@ -155,7 +159,7 @@ dotnet run -- --all           # 运行全部场景
 
 | 功能点 | 场景号 |
 |--------|--------|
-| Fluent 链式声明全家桶 | 101-109 |
+| Fluent 链式声明全家桶 | 101-110 |
 | 特性通道基础与进阶 | 201-202 |
 | 多源合成 | 301 |
 | 深拷贝三策略 | 401 |

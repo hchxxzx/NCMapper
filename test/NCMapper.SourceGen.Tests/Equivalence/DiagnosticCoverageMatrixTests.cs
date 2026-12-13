@@ -11,7 +11,7 @@ namespace NCMapper.SourceGen.Tests.Equivalence;
 
 /// <summary>
 /// Check7 —— 诊断码<b>双列</b>覆盖矩阵门禁（全码台账 = 正例锚点 × 邻界反例锚点 × 豁免）。
-/// <para><b>契约</b>：全库<b>引用侧</b> 115 个诊断码（数字族 48 + F 系 67）每码一册，
+/// <para><b>契约</b>：全库<b>引用侧</b> 123 个诊断码（数字族 56 + F 系 67）每码一册，
 /// 登记「正例触发锚点 / 邻界反例锚点 / 豁免（含理由）」三态归属 <b>0 空缺</b>。
 /// 锚点 = <c>file::method</c> <b>弱校验</b>（锚点文件存在 + 该类中该方法体文本含该码字符串），
 /// 与 Check6 同哲学——<b>不保证断言强度</b>，只拦「锚点消失 / 改名 / 引用移除 / 漏登」。</para>
@@ -22,11 +22,11 @@ namespace NCMapper.SourceGen.Tests.Equivalence;
 /// <item><c>DIAGCOVER_MISSING_NEG</c> —— 该码无有效邻界反例锚点（列空且未豁免，或锚点失效）。</item>
 /// </list>
 /// 另设域门禁（<see cref="RunDiagnosticDomainCheck"/>）：<c>UNREGISTERED</c>（引用侧有码而台账漏登）/
-/// <c>STALE</c>（台账有码而引用侧已无引用）/ <c>COUNT</c>（码数 ≠ 115 = 48 + 67）/ <c>VACUOUS</c>（扫描面为空）。</para>
+/// <c>STALE</c>（台账有码而引用侧已无引用）/ <c>COUNT</c>（码数 ≠ 123 = 56 + 67）/ <c>VACUOUS</c>（扫描面为空）。</para>
 ///
 /// <para><b>检出力边界（拦 / 不拦，明写）</b>——
 /// <b>拦</b>：某码正/反例锚点被删除、改名、其所在文件被移除、方法体内对该码的引用被移除；
-/// 新增诊断码未登台账；退役码未清台账；台账码数与 115/48/67 口径不符。
+/// 新增诊断码未登台账；退役码未清台账；台账码数与 123/56/67 口径不符。
 /// <b>不拦</b>：锚点对应断言是否<b>真实行使</b>该码（弱存在性校验）；
 /// 断言强度与假阳/假阴性（由防假测试与人工金标抽样承担）。</para>
 ///
@@ -44,7 +44,7 @@ namespace NCMapper.SourceGen.Tests.Equivalence;
 public class DiagnosticCoverageMatrixTests
 {
     // =================================================================
-    // 台账数据面：引用侧 115 码（数字族 48 + F 系 67）
+    // 台账数据面：引用侧 123 码（数字族 56 + F 系 67）
     // =================================================================
 
     /// <summary>
@@ -53,7 +53,7 @@ public class DiagnosticCoverageMatrixTests
     /// <para>豁免理由非空 = 该行标注豁免，缺列不再判红（保留/退役位与「无稳定正例触发」码如实登记）。</para>
     /// </summary>
     /// <remarks>
-    /// <b>基线（2026-10-13 收敛后实测）</b>：115 行 = 48 数字族 + 67 F 系；豁免 7 行
+    /// <b>基线（2026-10-13 收敛后实测，TB-20261212-01 C3 增至 123 行）</b>：123 行 = 56 数字族 + 67 F 系；豁免 7 行
     /// （004 / 008 / 030 / F03 / F09 / F10 / F13）。剩余 108 码正反双列齐备。
     /// 锚点选取 = 混合式（初盘扫描产候选 + 人工金标定案，见探索项 E1/E2）。
     /// </remarks>
@@ -176,6 +176,14 @@ public class DiagnosticCoverageMatrixTests
         ("NCMAP_F71", "test/NCMapper.SourceGen.Tests/Fluent/FluentMemberFoolProofTests.cs::F71_MapWhenTypeArgMismatch_Emitted", "test/NCMapper.SourceGen.Tests/Fluent/FluentMemberFoolProofTests.cs::F71_MapWhenLegalForms_NotEmitted", ""),
         ("NCMAP048", "test/NCMapper.SourceGen.Tests/RequiredMemberGenerationTests.cs::MapIgnoreDirection_OnRequiredInitOnly_PositiveMapping_Matrix", "test/NCMapper.SourceGen.Tests/RequiredMemberGenerationTests.cs::MapIgnoreDirection_OnRequiredInitOnly_PositiveMapping_Matrix", ""),
         ("NCMAP049", "test/NCMapper.Tests/Tests/RecordCtorCollectionTests.D2NegativeLock.cs::NonEnumPathCollectionCtorArg_TopLevelRecord_EmitsNCMAP049_NoDirectConversion", "test/NCMapper.Tests/Tests/RecordCtorCollectionTests.D2NegativeLock.cs::EnumPathCollectionCtorArg_StillElementPipeline_NoNCMAP049", ""),
+        // Default 终端诊断族（NCMAP050~055，TB-20261212-01 C1 发射 + C3 登记）——
+        // 正例 = 各误配形态的生成器直跑取证；反例 = 相邻合法形态不得误报（DefaultDiagnosticBoundaryTests）。
+        ("NCMAP050", "test/NCMapper.SourceGen.Tests/MapDefaultAttributeTests.cs::attribute_normalization_failure_reports", "test/NCMapper.SourceGen.Tests/Equivalence/DefaultDiagnosticBoundaryTests.cs::boundary_no_ncmap050_when_constant_type_matches_target", ""),
+        ("NCMAP051", "test/NCMapper.SourceGen.Tests/Equivalence/DefaultDiagnosticBoundaryTests.cs::veto_positive_ncmap051_reported_when_mapignore_coexists", "test/NCMapper.SourceGen.Tests/Equivalence/DefaultDiagnosticBoundaryTests.cs::boundary_no_ncmap051_without_mapignore", ""),
+        ("NCMAP052", "test/NCMapper.SourceGen.Tests/DefaultTerminalTests.cs::source_unreachable_reports", "test/NCMapper.SourceGen.Tests/Equivalence/DefaultDiagnosticBoundaryTests.cs::boundary_no_ncmap052_when_source_member_reachable", ""),
+        ("NCMAP053", "test/NCMapper.SourceGen.Tests/MapDefaultAttributeTests.cs::attribute_source_not_nullable_reports", "test/NCMapper.SourceGen.Tests/Equivalence/DefaultDiagnosticBoundaryTests.cs::boundary_no_ncmap053_when_source_nullable", ""),
+        ("NCMAP054", "test/NCMapper.SourceGen.Tests/MapDefaultAttributeTests.cs::attribute_default_not_consumed_in_reverse_reports", "test/NCMapper.SourceGen.Tests/Equivalence/DefaultDiagnosticBoundaryTests.cs::boundary_no_ncmap054_when_default_not_effective", ""),
+        ("NCMAP055", "test/NCMapper.SourceGen.Tests/MapDefaultAttributeTests.cs::attribute_empty_as_null_non_string_reports", "test/NCMapper.SourceGen.Tests/Equivalence/DefaultDiagnosticBoundaryTests.cs::boundary_no_ncmap055_when_target_is_string", ""),
     };
 
     // 计数守门基准（非自证派生——护栏自身不得成为下一个「自证恒绿」载体）。
@@ -183,8 +191,10 @@ public class DiagnosticCoverageMatrixTests
     // 正例锚点 = RequiredMemberGenerationTests 场景6/7 + 场景1 补断言；反例 = 场景6 ToEntity 守门）。
     // 117 = 116 + NCMAP049（非 enum-path 集合构造实参对构建期拦截，TB-20261211-03 卡3 批次登记——
     // 正例锚点 = D2 负向锁 Neg1（顶层 record 主路拦截）；反例锚点 = enum-path 无误伤锁（管线域不拦截））。
-    private const int ExpectedTotalCodes = 117;
-    private const int ExpectedNumericCodes = 50;
+    // 123 = 117 + NCMAP050~055 六枚（Default 终端诊断族，TB-20261212-01 C1 发射 / C3 登记——
+    // 正例锚点 = 各误配形态生成器直跑取证；反例锚点 = DefaultDiagnosticBoundaryTests 相邻合法形态不误报）。
+    private const int ExpectedTotalCodes = 123;
+    private const int ExpectedNumericCodes = 56;
     private const int ExpectedFluentCodes = 67;
 
     /// <summary>台账声明标识串——引用侧扫描据此排除「持有全量台账的文件」（抗改名，见 <see cref="EnumerateReferencedCodes"/>）。</summary>
@@ -204,7 +214,7 @@ public class DiagnosticCoverageMatrixTests
             "Check7 诊断码双列覆盖门禁 FAILED:\n" + string.Join("\n", failures));
     }
 
-    /// <summary>域门禁：台账码集 ↔ 引用侧扫描码集 双射；码数 115 = 48 + 67。</summary>
+    /// <summary>域门禁：台账码集 ↔ 引用侧扫描码集 双射；码数 123 = 56 + 67。</summary>
     [Fact]
     public void DiagnosticCoverage_CodeDomain_MatchesReferenceScan()
     {
@@ -332,7 +342,7 @@ public class DiagnosticCoverageMatrixTests
         Assert.Contains(failures, f => f.Contains("VACUOUS"));
     }
 
-    /// <summary>自证 ⑧：码数口径违例（删 1 F 系行）→ 域门禁 COUNT 红（115/67 口径守门）。</summary>
+    /// <summary>自证 ⑧：码数口径违例（删 1 F 系行）→ 域门禁 COUNT 红（123/67 口径守门）。</summary>
     [Fact]
     public void SelfProof8_RemovedFluentRow_CountGateRed()
     {
@@ -401,7 +411,7 @@ public class DiagnosticCoverageMatrixTests
         return failures;
     }
 
-    /// <summary>域门禁纯核查：台账码集 ↔ 引用侧码集双射 + 码数口径（115 = 48 + 67）+ vacuous 护栏。</summary>
+    /// <summary>域门禁纯核查：台账码集 ↔ 引用侧码集双射 + 码数口径（123 = 56 + 67）+ vacuous 护栏。</summary>
     internal static List<string> RunDiagnosticDomainCheck(
         IEnumerable<(string Code, string PositiveAnchor, string NegativeAnchor, string Exemption)> rows,
         IReadOnlyCollection<string> referencedCodes)

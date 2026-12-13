@@ -3,9 +3,9 @@
 
 ---
 wiki-id: explanation/dual-channel
-Related Diagnostic Codes: NCMAP_F11, NCMAP_F16, NCMAP_F39, NCMAP_F15, NCMAP025  
+Related Diagnostic Codes: NCMAP_F11, NCMAP_F16, NCMAP_F39, NCMAP_F15, NCMAP025, NCMAP050  
 Library Version: v1.0.0+  
-Last Updated: 2026-09-29  
+Last Updated: 2026-12-13  
 ---
 
 # Dual-Channel Architecture Principles
@@ -168,6 +168,22 @@ Semantic equivalence does *not* imply full capability parity. A few features exi
 
 - **Attribute-retained**:  
   - Reverse converters (`[ConvertBack]`) on *entity side* (non-DTO side) — natively supported in attributes; no forced Fluent counterpart required.
+
+### 6.1 Allowed divergence tiers for fallback constants (Default terminal)
+
+Fallback constants (`[MapDefault]` ↔ `.Default()`, equivalence pair A-27) are **semantically equivalent** across both channels, but the **set of expressible type tiers is not** — the gap comes from the C# language rule that attribute arguments must be compile-time constants, not from an implementation choice:
+
+| Type tier | Fluent `.Default(constant)` | Attribute `[MapDefault(constant)]` | Notes |
+|-----------|:---:|:---:|------|
+| Primitive (`int`/`bool`/`double`, etc.) | Yes | Yes | The boxed type equals the target type, so normalization succeeds |
+| `string` | Yes | Yes | Includes the `EmptyAsNull` empty-string fallback form |
+| Enum | Yes | Yes | The attribute argument carries the underlying integer value; the emitter casts it back to the target enum type |
+| `null` | Yes | Yes | The constant is explicitly null |
+| **`decimal`** | Yes | **No** | `[MapDefault(1.5)]` boxes as `double`, which has no implicit constant conversion to `decimal` → NCMAP050 (Error). Write `[MapDefault(1.5m)]` instead |
+| **`Guid`** | Yes | **No** | `Guid` has no compile-time constant form (`Guid.Empty` is not a constant expression) → NCMAP050 |
+| **`DateTime`** | Yes | **No** | `DateTime` has no compile-time constant form → NCMAP050 |
+
+These three tiers are **not part of equivalence pair A-27** and are carried by the Fluent channel only; on the attribute side the source generator reports NCMAP050 for such types (visible at compile time, never silently ignored). The equivalence fixture pins this boundary with an explicit "divergence tier is not an equivalence pair" test case (`EquivalenceTests.Default.cs`).
 
 Full equivalence mapping and divergence details are documented in [Dual API Comparison §2](../reference/api-comparison.md). New capabilities are introduced first in the Fluent channel by default, then back-ported to the Attribute channel via equivalence-mapping mechanisms to ensure gradual alignment.
 

@@ -259,8 +259,6 @@ public class ProductEntity2
 - `IsFromJson` 会触发 `RequiresDowngrade = true`——ORM 投影（`AsDto`）遇到该特性会自动**降级到内存映射**，因为 SQL 无法表达 JSON 反序列化
 - 序列化策略可替换：见 [§2.3 JSON 序列化策略可替换](#23-json-序列化策略可替换)
 
----
-
 ### 2.3 JSON 序列化策略可替换
 
 NCMapper 的 JSON 中转（`IsFromJson` 映射 + JSON 深拷贝）默认使用 `System.Text.Json`。可通过 `JsonSerializerBase.Current` 替换为其他实现（如 Newtonsoft.Json）：
@@ -323,6 +321,56 @@ JsonSerializerBase.Current = new StringEnumJsonSerializer();
 - `IsFromJson`/`.FromJson()` 反序列化失败时，报错消息随文附带底层原因；目标类型含枚举时还会附带 `JsonStringEnumConverter` 配置提示，便于定位本项配置
 
 > **相关 API**：`JsonConverter`——引擎侧 JSON 互转辅助类（表达式树 Lambda 与源生成代码经它完成对象 ↔ JSON 字符串转换，内部转发 `JsonSerializerBase.Current`；替换 Current 即替换其底层序列化实现）（源码锚：JsonConverter.cs:8）。
+
+---
+
+### 2.4 回退常量（[MapDefault]）
+
+源属性值为 `null` 时把目标属性写成编译期常量；源值非 `null` 时照常赋源值（含类型转换）。
+
+```csharp
+public class UserEntity
+{
+    public int? Age { get; set; }        // null = 未填
+    public string? Nick { get; set; }
+}
+
+[MapFrom(typeof(UserEntity))]
+public class UserDto
+{
+    [MapDefault(18)]
+    public int Age { get; set; }
+
+    [MapDefault("匿名")]
+    public string Nick { get; set; } = "";
+
+    [MapDefault("未知", EmptyAsNull = true)]   // 空串也回退（仅 string 目标）
+    public string Remark { get; set; } = "";
+}
+```
+
+**行为规则**：
+
+| 判据 | 结论 |
+|------|------|
+| 什么算「缺失」 | 只认 `null`。空串**不**算缺失——空串是合法值，照原样赋 `""` |
+| 要空串也回退 | 命名属性 `EmptyAsNull = true`，且**仅 `string` 目标**可用；其他类型报 `NCMAP055`（Error，编译期拦截） |
+| 与变换叠加的次序 | 先变换（`[Convert]`/`[MapFormat]`/`[Mask]`/`IsFromJson`）、**结果为 null 才回退**；`[MapWhen]` 守卫在外层——条件假时整个属性不赋值，Default 亦不生效 |
+| 与 `[MapIgnore]` 冲突 | `[MapIgnore]` 优先级最高：同标时 Default 不执行（属性完全不被赋值）并报 `NCMAP051` Info；`OverrideIgnore` **不**免除该否决（但可豁免全局忽略清单） |
+| 方向 | 仅正向（Entity→DTO）。反向按常规类型转换写回、不回填默认值（回填会让「显式清空为 null」不可能），报 `NCMAP054` Warning |
+| 深拷贝 | `Mapper.DeepCopy` 拷贝原样、不消费 Default |
+| 类型档 | 基元 / `string` / 枚举 / `null` 四档可直接表达；`decimal` / `Guid` / `DateTime` 无编译期常量形态（`[MapDefault(1.5)]` 装箱为 `double`，对 `decimal` 归一失败 → `NCMAP050`）→ 改用 Fluent `.Default(...)` 或 `[Convert]` |
+| ORM 投影 | **不**强制降级——主 AsDto 路径翻译为 SQL `CASE WHEN src IS NOT NULL THEN src ELSE 常量 END`（`EmptyAsNull` 形态追加 `AND src <> ''`） |
+
+**无锚不消费**：本特性标注在其所在类标 `[MapFrom]`（或经 Fluent 声明为映射目标）时生效；所在类无锚时标注不消费，由 `NCMAP019` 编译期拦截（与其他属性级映射特性同口径）。
+
+对应 Fluent 形态 `.Default(...)` 见 [Fluent 基础 §Default](../fluent/basics.md)；两通道类型档差异的完整表见 [双通道架构原理 §6.1](../../explanation/dual-channel.md)。
+
+可运行示例（`dotnet run --scenario 110` 实跑验证）：
+
+[!code-csharp[Default 终端特性侧三档声明](~/samples/NCMapper.Samples/01-Fluent/DefaultTerminalScenarios.cs#Default_Fluent_Configure)]
+
+---
 
 ---
 

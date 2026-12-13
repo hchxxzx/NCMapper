@@ -1,8 +1,8 @@
 ---
 wiki-id: diagnostics/rules
-涉及诊断码: 全索引（NCMAP001-049[缺004 空号], 099；NCMAP_F02-F71[F61 空号] 见 Fluent 各 how-to 页诊断表）
+涉及诊断码: 全索引（NCMAP001-055[缺004 空号], 099；NCMAP_F02-F71[F61 空号] 见 Fluent 各 how-to 页诊断表）
 库版本: v1.0.0+
-更新时间: 2026-12-11
+更新时间: 2026-12-13
 ---
 
 # 诊断规则（NCMAP 数字族全表 + Fluent 族分页转指）
@@ -61,6 +61,12 @@ wiki-id: diagnostics/rules
 | NCMAP047 | ❌ Error | `[MapNoAutoMatch]` 白名单模式下属性带映射变换特性（`[Convert]`/`[Mask]`/`[MapFormat]`/`[MapWhen]`）但未同身标注 `[MapProperty]`——白名单只映射点名声明的属性，该属性不映射、不入候选。最小示例：`[MapFrom(typeof(U))] [MapNoAutoMatch] class UDto { [Convert(typeof(C))] public string Name { get; set; } }` → 本码（`Name` 无 `[MapProperty]`）。两条出路：补 `[MapProperty]` 显式声明，或移除变换特性 |
 | NCMAP048 | ℹ️ Info | required 成员占位值成为终值——C# 11 required 成员必须出现在对象初始化器中（CS9035）；当成员随后未被真实源值覆盖（[MapIgnore]、方向跳过、不相容/不可访问等）时，占位 default(T) 将静默成为映射结果。本 Info 使该数据缺失可观测 |
 | NCMAP049 | ❌ Error | 集合构造实参对不可转换——构造器实参为「集合→集合」对、但元素对既非 enum-path 亦非双值类型对：不再发射直转，构建期拦截（本码阻断编译），生成代码抛 `MapConfigurationException`（带类型上下文，与运行时通道构建期失败对齐）。出路：为元素对声明 `[Convert]`，或对齐集合元素类型 |
+| NCMAP050 | ❌ Error | `[MapDefault]` 默认值无法归一为目标属性类型——特性形参为 `object`，常量被装箱，须「可隐式常量转换」到目标属性类型；`[MapDefault(1.5)]` 对 `decimal` 属性即此形态（装箱类型是 `double`，无到 `decimal` 的隐式常量转换），回退不生效。出路：改用目标类型的常量（如 `1.5m`），或改用 Fluent `.Default(...)`（泛型签名由编译器保证类型）。Fluent 侧无对应码 |
+| NCMAP051 | ℹ️ Info | `[MapDefault]` 被同属性的 `[MapIgnore]` 否决——`[MapIgnore]` 优先级最高（与 `MapWhen` 否决同原则），属性完全不被赋值，Default 回退永不执行；`OverrideIgnore` 不免除该否决（属性级 `[MapIgnore]` 为显式忽略）。出路：二者删其一 |
+| NCMAP052 | ❌ Error | `[MapDefault]` 的源属性不可达——Default 需要源值判空，源属性无法解析（源类型上无同名可读成员）时回退无从发射，声明静默永不生效。出路：修正 `.From(...)` 路径或 `[MapProperty]` 源字段，或移除 Default 声明 |
+| NCMAP053 | ℹ️ Info | `[MapDefault]` 为死配置：源属性为非可空值类型——该类型恒有值，null 判定永不成立、回退永不触发。映射照常走常规类型转换路径（不阻断），本提示让死配置可见。出路：移除 Default 声明，或源确实可能缺失时把源改为可空（`T?`） |
+| NCMAP054 | ⚠️ Warn | `[MapDefault]` 在反向映射不消费——Default 仅作用于正向（Entity→DTO）；反向（DTO→Entity）按常规类型转换写回，不回填默认常量。此为设计：反向回填会让「显式把实体字段清空为 null」变得不可能。与 `[MapFormat]` 反向跳过族（NCMAP046/F67）同口径 |
+| NCMAP055 | ❌ Error | `EmptyAsNull` 要求 string 目标属性——`EmptyAsNull=true` 只对 string 目标有意义（其他类型不存在空串），在别处是无可观测效果的空转，会静默放大声明意图。出路：置 `EmptyAsNull=false`，或对齐目标属性类型 |
 | NCMAP_F55 | ⚠️ Warn | Fluent 多段目标路径不支持（`Map(d => d.Address.City, ...)` 形态当前无实现），该声明跳过 |
 | NCMAP_F18 | ❌ Error | `ConvertBack` 反向写回目标不存在：实体类型上不存在锚点对应属性（写回目标按「同名 → 自动扁平化叶 → lambda 体」三级顺序解析均未命中，或 lambda 体不在收窄规则内——只认形参上的单层成员访问 / 直接使用字段形参，复合表达式不猜测）。出路：为实体类型补充该属性、修改锚点名称、移除 `ConvertBack` 声明，或异名时用 lambda 形态自行指明写回目标 |
 | NCMAP_F56 | ❌ Error | Fluent 属性实参不是 lambda 表达式（方法组/委托变量等可编译形态），整条声明不生成，编译期显式报错 |
@@ -80,7 +86,7 @@ wiki-id: diagnostics/rules
 | NCMAP_F71 | ❌ Error | MapWhen 整源形态类型参数既不匹配目标属性类型也不匹配源类型——整源形态用 `.MapWhen<源类型>(...)`，字段值形态（条件入参为目标属性类型）省略类型参数 |
 | NCMAP099 | ⚠️ Warn | 单映射源生成失败（其余映射不受影响，降级运行时）                                                                                                         |
 
-> 诊断码全集：`NCMAP001`–`NCMAP049`（`NCMAP004` 为预留空号）+ `NCMAP099` + Fluent 族 `NCMAP_F02`–`NCMAP_F71`（`F61` 为预留空号，码号不再使用）；其中 `NCMAP014/015/019/025/031/035/036/037/038/039/040/041/043/044/045/047/049` 与 Fluent 族 `F11/F12/F14/F16/F17/F18/F19/F20/F21/F23/F24/F25/F26/F27/F29/F30/F31/F32/F35/F36/F37/F38/F39/F40/F41/F42/F43/F44/F45/F46/F47/F48/F49/F51/F52/F53/F56/F58/F59/F64/F65/F66/F69/F70/F71` 为 Error 级诊断码。
+> 诊断码全集：`NCMAP001`–`NCMAP055`（`NCMAP004` 为预留空号）+ `NCMAP099` + Fluent 族 `NCMAP_F02`–`NCMAP_F71`（`F61` 为预留空号，码号不再使用）；其中 `NCMAP014/015/019/025/031/035/036/037/038/039/040/041/043/044/045/047/049/050/052/055` 与 Fluent 族 `F11/F12/F14/F16/F17/F18/F19/F20/F21/F23/F24/F25/F26/F27/F29/F30/F31/F32/F35/F36/F37/F38/F39/F40/F41/F42/F43/F44/F45/F46/F47/F48/F49/F51/F52/F53/F56/F58/F59/F64/F65/F66/F69/F70/F71` 为 Error 级诊断码。
 
 > Fluent 通道诊断族 `NCMAP_F02`–`NCMAP_F71`（Fluent 声明面；F46–F50 = MapSubclass 族；F20/F26 因转录引擎收窄至闭包类残余；F55–F58 = 静默语义治理族，F59/F60/F62/F63 = 链解析显式化族，F64–F67 = Format 终端族，F68–F71 = Member 三段式防呆族——F68 裸字段提醒 Warning，F69 省略来源无同名 / F70 同槽位重复 / F71 MapWhen 类型参不符 = Error）：逐码条目分布为「主表 + 分页转指」——本族大多数码（F02–F45、F51–F54、F59、F60、F64–F71）逐码见 [Fluent 入口](../how-to/fluent/basics.md) 诊断表；F46–F50 = MapSubclass 族逐码见 [terminals](../how-to/fluent/terminals.md) 的 MapSubclass 专节诊断表；F55–F58、F62、F63 逐码条目在本主表上方各行。特性侧双通道解析族 `NCMAP038`–`NCMAP041`（生命周期钩子/条件守卫）见表内条目；`NCMAP043`–`NCMAP046` = [MapFormat] 特性族见表内条目；`NCMAP047` = [MapNoAutoMatch] 白名单门（变换特性缺 [MapProperty] 头声明）见表内条目。
 

@@ -88,6 +88,7 @@ wiki-id: reference/architecture-map
 | 属性忽略 | `[MapIgnore]` ↔ `.Ignore()` | 201 / 101 | BasicMapping_MapIgnore / —（整场景级） | [basics](../how-to/declarative/basics.md) |
 | 属性脱敏 | `[Mask]` ↔ `.Mask<TMask>()`（`where TMask : IMask`，Member 段内） | 605 / 501 | —（Run 主体）/ —（Run 主体降级片段） | [masking](../how-to/infrastructure/masking.md) |
 | 属性级格式化 | `[MapFormat]` ↔ `.Format()`（同锚、源侧按名自动匹配；豁免门两侧同参；成员级演示 = 202 场景） | 202 / 202 | —（Run 主体）/ —（Run 主体） | [declarative/map-format](../how-to/declarative/map-format.md) / [fluent/format](../how-to/fluent/format.md) |
+| 回退常量（Default 终端） | `[MapDefault]` ↔ `.Default()`（源值为 null 落编译期常量；`EmptyAsNull` 开空串回退、仅 string 目标；`[MapIgnore]` 优先否决） | 110 / 110 | Default_Run / Default_Run | [declarative/basics](../how-to/declarative/basics.md) / [fluent/basics](../how-to/fluent/basics.md) |
 | 条件守卫 | `[MapWhen]` ↔ `.MapWhen()` | 105 / 105（内联 lambda 转录另见 108） | —（整场景级）/ —（整场景级） | [advanced](../how-to/declarative/advanced.md) |
 | 树形声明（ToTreeList 消费） | `[MapTree]` ↔ `.Tree()`（子级属性指定用 `.MapTree<TProp>()`） | 502 / 501 | Dapper_Advanced / OrmProjection_FluentTree | [dapper-advanced](../how-to/orm/dapper-advanced.md) |
 | 多态子类映射 | `[MapSubclass]` ↔ `.MapSubclass()` | 107 / 107 | —（整场景级）/ —（整场景级） | [declarative/advanced](../how-to/declarative/advanced.md) |

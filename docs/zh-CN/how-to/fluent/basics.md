@@ -58,6 +58,7 @@ NCMapper 推荐以 **Fluent 链式入口**声明映射：在独立的 **Mapper �
 | 配置段 | `Mask<TMask>(overrideIgnore = false)` | `where TMask : IMask` + 可选豁免门 | 脱敏（下游与 `[Mask]` 共享 MaskProvider；目标须为 string；可与 From 显式来源叠用） |
 | 配置段 | `Format(format, overrideIgnore = false)` | 编译期常量格式串 + 可选豁免门 | 属性级格式化（源 `IFormattable` → 目标 string，语义镜像 `[MapFormat]`，见 [format](format.md) 专节） |
 | 配置段 | `FromJson()` | 无参 | JSON 字符串展开（源侧 string 经 JsonConverter 反序列化，等同 `[MapProperty(IsFromJson = true)]`） |
+| 配置段 | `Default(defaultValue, emptyAsNull = false, overrideIgnore = false)` | 目标类型的编译期常量 + 可选空串开关 + 可选豁免门 | 回退常量（源值为 null 落常量，源值非 null 赋源值；语义镜像 `[MapDefault]`，见下文 Default 专节） |
 | 配置段 | `MapTree()` | 无参 | 树形映射（该字段递归走相同 (S,T) 配置，源侧省略 From 时按同名属性解析；与对级 `Tree()` 辨析见下文三语义） |
 | 配置段 | `Convert(converter, overrideIgnore = false)` 等 4 重载 | T0 `Func<TProp>` / T1 `Convert<TSrcProp>(Func<TSrcProp, TProp>)` / T2 `Func<TSource, TProp>` / T3 `Convert<TSrcProp>(Func<TSource, TSrcProp, TProp>)` | 正向自定义转换（Entity→DTO，语义镜像 `[Convert]`，四形态见 [convert](convert.md) 专节） |
 | 配置段 | `ConvertBack<TEntityProp>(converter, overrideIgnore = false)` 等 4 重载 | T0 `Func<TEntityProp>` / T1 `Func<TProp, TEntityProp>` / T2 `Func<TTarget, TEntityProp>` / T3 `Func<TTarget, TProp, TEntityProp>` | 反向自定义转换（DTO→Entity，语义镜像 `[ConvertBack]`，见 [convert](convert.md) 专节）。写回目标解析顺序：同名 → 自动扁平化叶 → lambda 体；两侧属性名不同（前两步落空）时用 lambda 形态自行指明——T2 整源形态 `(dto) => dto.XxxYyy`（形参上的直接成员访问即写回目标）、T3 组合形态 `(dto, 字段值) => M(字段值)`（写回目标取正向来源字段）；解析规则刻意收窄，复合形态不猜测（仍报 `NCMAP_F18`） |
@@ -95,6 +96,36 @@ NCMapper 推荐以 **Fluent 链式入口**声明映射：在独立的 **Mapper �
 省略方向（裸 `Ignore()`）等同双向忽略（`Both` 语义）。
 
 **忽略独唱终态**：`Ignore()` / `Ignore(direction)` 是该字段段的结束声明——其后不得跟任何映射/变换操作（编译期强制），唯一例外是"忽略 + 查询不加载"组合的字段级 `NoAutoInclude`（写完即回对级、不可再写第二个）。
+
+## Default：回退常量
+
+`Default(defaultValue, emptyAsNull = false, overrideIgnore = false)` 声明「源值为 `null` 时目标属性写什么」——源值非 `null` 时照常赋源值（含类型转换），常量绝不覆盖真实值。
+
+```csharp
+cfg.For<UserEntity, UserDto>()
+   .Member(d => d.Age).Default(18)                       // 源 int? 为 null → 18
+   .Member(d => d.Nick).Default("匿名")                    // 只认 null；空串是合法值，不回退
+   .Member(d => d.Level).Default(DfLevel.Normal);         // 枚举档
+```
+
+**四条判据**（判错就出错，逐条记住）：
+
+| 判据 | 结论 |
+|------|------|
+| 什么算「缺失」 | 只认 `null`。空串**不**算缺失（空串是合法值，照原样赋 `""`） |
+| 要空串也回退 | 显式写 `emptyAsNull: true`，且**仅 `string` 目标**可用（其他类型报 `NCMAP055`） |
+| 与变换叠加的次序 | 先变换（`Convert`/`Format`/`Mask`/`FromJson`）、**结果为 null 才回退**；`.MapWhen` 守卫在外层——条件假时整个属性不赋值，Default 亦不生效 |
+| 与 `Ignore` 冲突 | `Ignore` 优先级最高：同段声明 `Ignore()` 后再写 `Default(...)` 属编译期真冲突（`NCMAP_F59`）；特性侧同标 `[MapIgnore] + [MapDefault]` 时 Default 不执行并报 `NCMAP051` |
+
+**反向与深拷贝不消费**：反向映射按常规类型转换写回、不回填默认值（回填会让「显式把实体字段清空为 null」变得不可能，报 `NCMAP054`）；`Mapper.DeepCopy` 拷贝原样、不消费 Default。
+
+**类型档限制**：`decimal` / `Guid` / `DateTime` 在特性侧无编译期常量形态（`[MapDefault(1.5)]` 装箱为 `double`，对 `decimal` 归一失败 → `NCMAP050`），这三档只能用 Fluent `.Default(...)`；完整差异表见 [双通道架构原理 §6.1](../../explanation/dual-channel.md)。
+
+**ORM 投影**：带 Default 的映射对**不**强制降级——主 AsDto 路径翻译为 SQL `CASE WHEN src IS NOT NULL THEN src ELSE 常量 END`（`emptyAsNull` 形态追加 `AND src <> ''`）。
+
+可运行示例（`dotnet run --scenario 110` 实跑验证）：
+
+[!code-csharp[Default 终端三档同链](~/samples/NCMapper.Samples/01-Fluent/DefaultTerminalScenarios.cs#Default_Fluent_Configure)]
 
 ## 自动匹配默认行为
 

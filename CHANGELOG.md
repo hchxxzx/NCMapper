@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 新增
 
+- **Default 终端（回退常量）双通道：Fluent `.Default(...)` + 特性 `[MapDefault(...)]`**（`REQ-20261209-01` / `PD-20261212-01`）：源属性值为 `null` 时把目标属性写成编译期常量，源值非 `null` 时照常赋源值（含类型转换）。两通道填同一组快照字段（`HasDefault` / `DefaultValue` / `EmptyAsNull`），共用同一发射内核，生成代码零差异（等价对 A-27，fixture `EquivalenceTests.Default.cs`）。
+  - **Fluent 形态**：`MemberConfig<TSource,TTarget,TProp>.Default(TProp defaultValue, bool emptyAsNull = false, bool overrideIgnore = false)`，挂在 `Member` / `MemberConfig` 配置段（`.Member(d => d.X).Default(18)`）。
+  - **特性形态**：`[MapDefault(object defaultValue)]`，命名属性 `EmptyAsNull`（默认 `false`），实现 `IProjectionPolicy` 且 `RequiresDowngrade => false`。
+  - **空串口径**：空串**不**算 null（空串是合法值，默认不回退）；需要「空串也回退」须显式开 `EmptyAsNull`，且仅 `string` 目标可用（其他类型报 NCMAP055）。
+  - **组合次序**：先变换（`Convert` / `Format` / `Mask` / `FromJson`）、结果为 null 才回退；`.MapWhen` 守卫在外层——条件假时整个属性不赋值（Default 亦不生效）。
+  - **Ignore 优先级**：`[MapIgnore]` 最高，同标 `[MapIgnore] + [MapDefault]` 时 Default 不执行（属性完全不被赋值）并报 NCMAP051 Info；`OverrideIgnore` 不免除该否决（但可豁免全局忽略清单）。
+  - **方向**：仅正向（Entity→DTO）消费。反向映射按常规类型转换写回、不回填默认值（回填会让「显式清空为 null」不可能），报 NCMAP054 Warning。深拷贝（`Mapper.DeepCopy`）拷贝原样、不消费 Default。
+  - **投影路径（积极路线）**：无锚映射对的主 AsDto 路径把 Default 翻译为 SQL `CASE WHEN src IS NOT NULL THEN src ELSE 常量 END`（`emptyAsNull` 形态为 `... IS NOT NULL AND src <> '' ...`），**不**触发整个 DTO 降级为二步映射；Compose 块内的 Default 走降级二步映射、内存阶段生效。
+  - **类型档（允许差异面）**：基元 / `string` / 枚举 / `null` 四档两通道均可表达；`decimal` / `Guid` / `DateTime` 在特性侧无编译期常量形态（C# 语言限制，`[MapDefault(1.5)]` 装箱为 `double`，对 `decimal` 归一失败），只能用 Fluent `.Default(...)`——这三档不列入等价对 A-27，特性侧误用报 NCMAP050 Error。
+  - **新增诊断码 6 枚（数字族 NCMAP050~055）**：NCMAP050 特性侧常量归一失败（Error）/ NCMAP051 `[MapIgnore]` 否决 `[MapDefault]`（Info）/ NCMAP052 Default 源属性不可达（Error）/ NCMAP053 源为非可空值类型＝死配置（Info）/ NCMAP054 反向不消费 Default（Warning）/ NCMAP055 `EmptyAsNull` 要求 `string` 目标（Error）。同维度重复 `.Default()` 复用既有 `NCMAP_F70`（不加新码）。
 - **集合构造实参拦截诊断 NCMAP049（Error）**：构造器实参为「集合→集合」对、但元素对既非 enum-path 亦非双值类型对时，不再发射 `ConvertValue<List,List>` 直转，改为构建期拦截（本码阻断编译）＋生成代码抛 `MapConfigurationException`（带类型上下文，与运行时通道构建期失败对齐）。**存量影响**：此前静默发射直转的存量代码升级后可能新见 NCMAP049 编译错误——属「配置不可能成立」的显式化（与 NCMAP019/031/035/036/037 同族）；请按诊断指引为元素对声明 `[Convert]` 或对齐集合元素类型，或经 `<NoWarn>` 单独抑制并附注释说明。
 
 ### 变更

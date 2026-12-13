@@ -338,6 +338,54 @@ JsonSerializerBase.Current = new StringEnumJsonSerializer();
 
 ---
 
+### 2.4 Fallback Constants (`[MapDefault]`)
+
+When the source property value is `null`, write a compile-time constant to the target property; when the source value is non-`null`, assign the source value as usual (including type conversion).
+
+```csharp
+public class UserEntity
+{
+    public int? Age { get; set; }        // null = not filled in
+    public string? Nick { get; set; }
+}
+
+[MapFrom(typeof(UserEntity))]
+public class UserDto
+{
+    [MapDefault(18)]
+    public int Age { get; set; }
+
+    [MapDefault("anonymous")]
+    public string Nick { get; set; } = "";
+
+    [MapDefault("unknown", EmptyAsNull = true)]   // empty strings fall back too (string targets only)
+    public string Remark { get; set; } = "";
+}
+```
+
+**Behavior rules**:
+
+| Rule | Conclusion |
+|------|------------|
+| What counts as "missing" | `null` only. The empty string does **not** count — it is a legal value and is assigned as-is |
+| Want empty strings to fall back too | Named property `EmptyAsNull = true`, and it works on **`string` targets only**; other types report `NCMAP055` (Error, compile-time interception) |
+| Order when combined with transforms | Transforms run first (`[Convert]`/`[MapFormat]`/`[Mask]`/`IsFromJson`) and the fallback applies **only when the result is null**; the `[MapWhen]` guard sits outside — when the condition is false the whole property is not assigned, so Default does not apply either |
+| Conflict with `[MapIgnore]` | `[MapIgnore]` has the highest priority: when both are present Default does not execute (the property is not assigned at all) and `NCMAP051` Info is reported; `OverrideIgnore` does **not** lift that veto (but does exempt from the global ignore list) |
+| Direction | Forward only (Entity→DTO). Reverse mapping writes back through the ordinary type-conversion path without filling in the default (filling it back would make "explicitly clear to null" impossible) — `NCMAP054` Warning is reported |
+| Deep copy | `Mapper.DeepCopy` copies as-is and does not consume Default |
+| Type tiers | Primitive / `string` / enum / `null` are expressible directly; `decimal` / `Guid` / `DateTime` have no compile-time constant form (`[MapDefault(1.5)]` boxes as `double` and fails normalization to `decimal` → `NCMAP050`) → use Fluent `.Default(...)` or `[Convert]` instead |
+| ORM projection | **Not** forced to degrade — the main AsDto path translates to SQL `CASE WHEN src IS NOT NULL THEN src ELSE <constant> END` (the `EmptyAsNull` form appends `AND src <> ''`) |
+
+**No anchor, no consumption**: this attribute takes effect when its declaring class carries `[MapFrom]` (or is declared as a mapping target via Fluent); without such an anchor the annotation is not consumed and is intercepted at compile time by `NCMAP019` (same rule as the other property-level mapping attributes).
+
+The Fluent counterpart `.Default(...)` is documented in [Fluent Basics §Default](../fluent/basics.md); the full dual-channel type-tier divergence table is in [Dual-Channel Architecture §6.1](../../explanation/dual-channel.md).
+
+Runnable example (`dotnet run --scenario 110` for live validation):
+
+[!code-csharp[Default terminal, three tiers declared](~/samples/NCMapper.Samples/01-Fluent/DefaultTerminalScenarios.cs#Default_Fluent_Configure)]
+
+---
+
 ## 3. PascalCase Flattening
 
 ### Usage

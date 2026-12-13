@@ -210,7 +210,35 @@
             否则以 NCMAP035 报错并给出改写指引（不静默错配）。</para></summary>
             <param name="methodName">方法名（当前类型自身声明的静态方法）</param>
         </member>
-        <member name="T:NCMapper.Attributes.MapDefaultsAttribute">
+        <member name="T:NCMapper.Attributes.MapDefaultAttribute">
+            <summary>
+            Default 终端特性侧形态 — 标注属性在映射时「源值为 null → 落编译期常量」
+            <para>用法：[MapDefault(0)] / [MapDefault("")] / [MapDefault(Status.Unknown)] / [MapDefault("未知", EmptyAsNull = true)]。</para><para>语义：源属性可读且其值为 null 时，目标属性写 DefaultValue；源值非 null 时照常赋源值（含类型转换）。空串不算子 null——需要「空串也回退」须显式开 EmptyAsNull（仅 string 目标可用）。</para><para>类型域（特性侧分档）：形参为 object，写入前须「可隐式常量转换归一」到目标属性类型。基元类型 / string / 枚举 / null 四档可直接表达；decimal / Guid / DateTime 无编译期常量形态（C# 语言限制，[MapDefault(1.5)] 的装箱类型是 double，对 decimal 属性归一失败）→ 这类类型请改用 Fluent .Default(常量) 或 [Convert]。归一失败由源生成器报 NCMAP050（编译期可见，不静默）。</para><para>方向：仅正向（Entity→DTO）消费。反向派生不消费本特性（属性照常按类型转换写回，默认值不回填），源生成器报 NCMAP054。</para><para>与 Ignore 的关系：[MapIgnore] 优先级最高——同标 [MapIgnore] + [MapDefault] 时 Default 不执行（属性不被赋值），并报 NCMAP051 Info 提示；OverrideIgnore 不免除该否决。全局忽略清单则可由 OverrideIgnore 豁免。</para><para>组合次序（候选 B）：先变换（Convert/Format/Mask/FromJson）、结果为 null 才回退；.MapWhen 守卫在外层——条件假时整个属性不赋值（Default 亦不生效）。</para><para>不覆盖的场景：深拷贝（Mapper.DeepCopy）拷贝原样、不消费本特性；表达式回退（() =&gt; DateTime.Now）不支持——实参须为编译期常量，动态值请走 [Convert]。</para><para>投影路径：实现 IProjectionPolicy（RequiresDowngrade =&gt; false，积极路线）——无锚映射对的主 AsDto 路径翻译为 SQL CASE WHEN ... IS NOT NULL ...，不触发整个 DTO 降级为二步映射。</para><para>路径说明（无锚不消费口径，与 [Mask]/[MapFormat] 同）：本特性标注在其所在类标 [MapFrom]（或经 Fluent 声明为映射目标）时生效；所在类无锚时标注不消费，无锚属性级标注由 NCMAP019 编译期拦截。</para></summary>
+        </member>
+        <member name="P:NCMapper.Attributes.MapDefaultAttribute.DefaultValue">
+            <summary>
+            源值为 null 时的回退常量（装箱形态；写入目标属性前须可隐式常量归一）
+            </summary>
+        </member>
+        <member name="P:NCMapper.Attributes.MapDefaultAttribute.EmptyAsNull">
+            <summary>
+            是否把「空串」也当作 null 处理（仅 string 目标可用）；默认 false = 只处理 null
+            <para>开启后空串与 null 同样落到 DefaultValue；非 string 目标标注本项由源生成器报 NCMAP055（编译期拦截，不静默）。</para></summary>
+        </member>
+        <member name="P:NCMapper.Attributes.MapDefaultAttribute.OverrideIgnore">
+            <summary>
+            命中全局忽略清单时显式豁免；默认 false = 服从全局忽略
+            <para>豁免作用于映射对整体（与 [Convert]/[Mask]/[MapFormat] 同口径）。不免除属性级 [MapIgnore] 的否决——[MapIgnore] 为最高优先级显式忽略（先例：NCMAP022 口径），Default 仍不执行。</para></summary>
+        </member>
+        <member name="P:NCMapper.Attributes.MapDefaultAttribute.RequiresDowngrade">
+            <inheritdoc />
+        </member>
+        <member name="M:NCMapper.Attributes.MapDefaultAttribute.#ctor(System.Object)">
+            <summary>
+            创建指定回退常量的特性实例
+            </summary>
+            <param name="defaultValue">源为 null 时写入目标属性的常量</param>
+        </member>        <member name="T:NCMapper.Attributes.MapDefaultsAttribute">
             <summary>
             程序集级全局映射默认配置 — 对该程序集中所有映射生效。
             <para>优先级：属性级显式标注 &gt; 本特性 &gt; MSBuild 属性 &gt; 内建默认。</para><para>配置在首次映射使用时冻结，运行中不可修改（冻结规则，单一事实来源 = 编译期配置）。</para><para>方向语义：ToEntity 方向忽略 ⟺（双向清单命中）∨（ToEntity 清单命中）；

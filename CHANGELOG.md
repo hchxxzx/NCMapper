@@ -31,6 +31,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 缺陷修复
 
+- **[行为变更] MapIgnore 否决优先级在构参路径的两处违反已修复**（`#1377` / `TB-20261213-01`）：`[MapIgnore]` / `.Ignore()` 是最高优先级否决，但此前两条路径绕过它——① **构造器形参绑定**：`.MapCtorParam` 显式绑定的属性被忽略声明命中时仍取源值写入（否决失效）；② **record 深拷贝**：有构参形态的深拷贝循环不查 `MapIgnore`，被忽略属性被真实拷贝值填充，与无构参形态行为不一致。两处现均落默认值，且两形态结果一致。
+  - **新增诊断码 2 枚（数字族 NCMAP056 / NCMAP057）**：**NCMAP056**（Warning）= 构参绑定被 `[MapIgnore]` 否决（形参落默认值而非源值，含 record 深拷贝构参路径）；**NCMAP057**（Info）= 值类声明（`[Convert]` / `[Mask]` / `[MapFormat]` / `[MapWhen]` / `[ConvertBack]`）与 `[MapIgnore]` 同标被否决——方向性命中即报、不命中不报，让「标注了却不生效」的死声明可见。
+  - **`AllTargetSlots` 零痕迹口径不变**：双向忽略属性仍不进入目标属性候选集与运行时信号槽（差集重建不受影响），否决判定改用新增快照字段承载，不改变既有运行时语义。
+  - **文档**：新增 [Ignore 否决优先级](docs/zh-CN/explanation/ignore-priority.md)（[EN](docs/en-US/explanation/ignore-priority.md)）说明判定序与两层豁免结构；[反向映射语义 §7.3](docs/zh-CN/explanation/reverse-mapping-semantics.md) 方向组合表增 `[MapIgnore(ToDto)] + [MapWhen]` 行。
+
 - **值类型元素集合 → 类包装目标映射构建期崩溃**（`REQ-20261210-01`）：`List<int>` → `List<包装类>` 族映射在运行时路径构建列表/数组映射委托时抛 `ArgumentException`——循环体 null 元素检查对非可空值类型源发射 `Constant(null, typeof(TSource))`，表达式构建期即非法。现非可空值类型源（元素不可能为 null）直接发射映射体、不再带 null 检查分支；引用类型与 `Nullable<T>` 源行为不变（null 元素保留占位、索引一致）。元素语义 = 既有按名匹配（值类型源无属性可配 → 目标属性落默认值；包装语义需显式声明）。锁定用例：`RuntimeCollectionDefectsTests` 用例 10c 翻转为成功断言。
 
 ## [1.0.0-preview4] - 2026-12-08

@@ -202,6 +202,9 @@ Directional ignore has three usage modes; their combination determines the fate 
 | `[MapIgnore(Direction.ToDto)]`          | Skipped           | Mapped                |
 | `[MapIgnore(Direction.ToEntity)]`       | Mapped            | Skipped (NCMAP013)    |
 | `[MapIgnore(Direction.Both)]`           | Skipped           | Skipped               |
+| `[MapIgnore(Direction.ToDto)]` + `[MapWhen]` co-declared | Skipped (guard skipped too) | Unconditional assignment (condition stripped) |
+
+When `[MapIgnore]` and `[MapWhen]` are co-declared, ignore outranks the conditional guard: a forward-direction ignore hit skips the whole entry and the guard is skipped with it; in the reverse direction the ignore is inert, the conditional guard is stripped, and the writeback runs unconditionally. A guard declaration made inert by the ignore is reported as **NCMAP057** (Info) — see [Ignore Veto Priority](ignore-priority.md).
 
 Ignoring display fields (masked values, derived text) via `ToEntity` is the recommended practice in CRUD scenarios: needed for UI display, unnecessary for writeback.
 

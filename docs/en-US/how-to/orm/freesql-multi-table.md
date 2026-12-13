@@ -297,7 +297,7 @@ Fluent-channel multi-source `FromSource` declarations in ORM projection have shi
 
 **Troubleshooting entry point**: When degradation occurs, enable `MapTracer.GloballyEnabled = true`; the logged `reason` (e.g., `Contains non-translatable declaration (Mask)`) identifies the non-translatable element — removing it enables SQL-side projection.
 
-**To retain current two-step pattern**: Non-translatable forms automatically degrade (no action needed); for translatable forms, if you prefer explicit two-step queries + in-memory mapping pipeline (`Mapper.MapList`), do so manually — the framework provides no global fallback switch. Note: Degraded in-memory mapping does *not* populate secondary-source fields (cross-table fields remain `default`).
+**To retain current two-step pattern**: Non-translatable forms automatically degrade (no action needed); for translatable forms, if you prefer explicit two-step queries + in-memory mapping pipeline (`Mapper.MapList`), do so manually — the framework provides no global fallback switch. Note: in the **manual two-step** pattern, cross-table fields are not fed through Compose and the secondary source is not loaded, so it does *not* populate secondary-source fields (cross-table fields remain `default`). This differs from the **multi-table Compose degraded path** — the degraded Compose path produces secondary source fields: cross-table declarations (`[MapProperty(FromSource)]`) point directly at a field on the other Compose source, and the mapper reads the value from that secondary source — so even when the query degrades to in-memory mapping, the secondary source still arrives with Compose.
 
 ## Companion Examples
 

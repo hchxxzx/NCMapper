@@ -60,6 +60,7 @@
 ##[Constructors and Record Types](explanation/mechanics/constructors-and-types.md)
 ##[Callbacks and Collections](explanation/mechanics/callbacks-collections.md)
 ##[Reverse Mapping Semantics](explanation/reverse-mapping-semantics.md)
+##[Ignore Veto Priority](explanation/ignore-priority.md)
 ##[Deep Copy System](explanation/deep-copy.md)
 ##[Multi-Source Composition (Compose)](explanation/compose.md)
 ##[ORM Projection Design](explanation/orm-projection-design.md)

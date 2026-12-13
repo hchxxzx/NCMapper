@@ -184,6 +184,8 @@ public class DiagnosticCoverageMatrixTests
         ("NCMAP053", "test/NCMapper.SourceGen.Tests/MapDefaultAttributeTests.cs::attribute_source_not_nullable_reports", "test/NCMapper.SourceGen.Tests/Equivalence/DefaultDiagnosticBoundaryTests.cs::boundary_no_ncmap053_when_source_nullable", ""),
         ("NCMAP054", "test/NCMapper.SourceGen.Tests/MapDefaultAttributeTests.cs::attribute_default_not_consumed_in_reverse_reports", "test/NCMapper.SourceGen.Tests/Equivalence/DefaultDiagnosticBoundaryTests.cs::boundary_no_ncmap054_when_default_not_effective", ""),
         ("NCMAP055", "test/NCMapper.SourceGen.Tests/MapDefaultAttributeTests.cs::attribute_empty_as_null_non_string_reports", "test/NCMapper.SourceGen.Tests/Equivalence/DefaultDiagnosticBoundaryTests.cs::boundary_no_ncmap055_when_target_is_string", ""),
+        ("NCMAP056", "test/NCMapper.SourceGen.Tests/IgnorePriorityCtorTests.cs::ctorparam_ignore_veto_reports_ncmap056", "test/NCMapper.SourceGen.Tests/IgnorePriorityCtorTests.cs::ctorparam_without_ignore_unaffected", ""),
+        ("NCMAP057", "test/NCMapper.SourceGen.Tests/IgnorePrioritySignalTests.cs::AssertNcmap057Count", "test/NCMapper.SourceGen.Tests/IgnorePrioritySignalTests.cs::override_ignore_form_not_double_reported", ""),
     };
 
     // 计数守门基准（非自证派生——护栏自身不得成为下一个「自证恒绿」载体）。
@@ -193,8 +195,13 @@ public class DiagnosticCoverageMatrixTests
     // 正例锚点 = D2 负向锁 Neg1（顶层 record 主路拦截）；反例锚点 = enum-path 无误伤锁（管线域不拦截））。
     // 123 = 117 + NCMAP050~055 六枚（Default 终端诊断族，TB-20261212-01 C1 发射 / C3 登记——
     // 正例锚点 = 各误配形态生成器直跑取证；反例锚点 = DefaultDiagnosticBoundaryTests 相邻合法形态不误报）。
-    private const int ExpectedTotalCodes = 123;
-    private const int ExpectedNumericCodes = 56;
+    // 125 = 123 + NCMAP056/057 两枚（Ignore 否决优先级族，TB-20261213-01 C1 注册 / C2 发射 / C3 登记——
+    // 056 = 构参绑定被 MapIgnore 否决（Warning），正例锚点 = IgnorePriorityCtorTests 否决用例、
+    // 反例 = 同文件无 Ignore 绑定用例；057 = 值类声明与 MapIgnore 同标死声明（Info），
+    // 正例锚点 = IgnorePrioritySignalTests.AssertNcmap057Count（该族用例共用断言内核）、
+    // 反例 = 同文件 OverrideIgnore 形态不重复报用例）。
+    private const int ExpectedTotalCodes = 125;
+    private const int ExpectedNumericCodes = 58;
     private const int ExpectedFluentCodes = 67;
 
     /// <summary>台账声明标识串——引用侧扫描据此排除「持有全量台账的文件」（抗改名，见 <see cref="EnumerateReferencedCodes"/>）。</summary>

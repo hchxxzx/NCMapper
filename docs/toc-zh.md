@@ -60,6 +60,7 @@
 ##[构造器与 record 类型](zh-CN/explanation/mechanics/constructors-and-types.md)
 ##[回调与集合](zh-CN/explanation/mechanics/callbacks-collections.md)
 ##[反向映射语义](zh-CN/explanation/reverse-mapping-semantics.md)
+##[Ignore 否决优先级](zh-CN/explanation/ignore-priority.md)
 ##[深拷贝体系](zh-CN/explanation/deep-copy.md)
 ##[多源合成 Compose](zh-CN/explanation/compose.md)
 ##[ORM Projection 设计](zh-CN/explanation/orm-projection-design.md)

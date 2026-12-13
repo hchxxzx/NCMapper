@@ -201,6 +201,9 @@ CRUD 更新场景下，脱敏 DTO 属性建议标注 `[MapIgnore(Direction.ToEnt
 | `[MapIgnore(Direction.ToDto)]`    | 跳过        | 映射           |
 | `[MapIgnore(Direction.ToEntity)]` | 映射        | 跳过（NCMAP013） |
 | `[MapIgnore(Direction.Both)]`     | 跳过        | 跳过           |
+| `[MapIgnore(Direction.ToDto)]` + `[MapWhen]` 同标 | 跳过（守卫同跳） | 无条件赋值（条件剥离） |
+
+`[MapIgnore]` 与 `[MapWhen]` 同标时，忽略优先于条件守卫：正向命中忽略则整条跳过、守卫一并同跳；反向该忽略不生效，条件守卫在反向被剥离，写回恒无条件执行。守卫声明因忽略而失效时由 **NCMAP057**（Info）提示——详见 [Ignore 否决优先级](ignore-priority.md)。
 
 展示字段（脱敏值、派生文本）用 ToEntity 忽略是 CRUD 场景的推荐姿势：页面展示需要、写回不需要。
 

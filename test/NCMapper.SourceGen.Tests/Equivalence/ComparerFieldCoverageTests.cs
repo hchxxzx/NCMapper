@@ -47,7 +47,8 @@ public class ComparerFieldCoverageTests
     // 92 = 86 + 6（A-27 Default 终端——主源 PropertyMappingSnapshot 与 ComposeMappingSnapshot
     //      各 3 字段：HasDefault/DefaultValue/EmptyAsNull，双通道同值锚）
     private const int ExpectedCheckedCompared = 92;
-    private const int ExpectedCheckedStripped = 33;
+    // 34 = 33 + PropertyRef.HasMapWhen（NCMAP057 死声明判定载体，通道输入镜像位——属性侧存在性标志）
+    private const int ExpectedCheckedStripped = 34;
     private const int ExpectedMappedTypeCount = 7;
 
     // 判据形态 ② 的比较方法名（步骤 4 枚举，不自创措辞）

@@ -83,13 +83,14 @@ public class SnapshotEquivalenceComparerTests
             .OrderBy(n => n, StringComparer.Ordinal)
             .ToList();
 
-        // PropertyRef: 11 symbol structure + 23 attr-snapshot stripped + 1 Location stripped = 35
+        // PropertyRef: 11 symbol structure + 24 attr-snapshot stripped + 1 Location stripped = 36
         // (HasFluentExplicit 通道输入镜像)
         // (ConverterBackMethodBody/ParamTypes/ParamNames 3 B 形态反向转换器镜像)
         // (HasMapFormat 通道输入镜像)
+        // (HasMapWhen 通道输入镜像——NCMAP057 死声明判定载体)
         // (IsRequired 符号结构位——required 成员 CS9035 修复新增)
         Assert.Equal(11, covered.Count);
-        Assert.Equal(24, stripped.Count);  // 23 attr + 1 Location
+        Assert.Equal(25, stripped.Count);  // 24 attr + 1 Location
 
         var coverUnionStripped = covered.ToList();
         coverUnionStripped.AddRange(stripped);
@@ -110,11 +111,11 @@ public class SnapshotEquivalenceComparerTests
         var expectedStripped = new[]
         {
             // Attribute snapshot group (18 + 3 B 形态反向转换器镜像
-            //  + 1 HasMapFormat 通道输入镜像)
+            //  + 2 通道输入镜像 HasMapFormat/HasMapWhen)
             "HasMapIgnore", "MapIgnoreDirection", "HasMapProperty", "IsFromJson", "HasOverrideIgnore",
             "HasConvertUsing", "ConverterDeclaringType", "ConverterMethodName", "ConverterShape",
             "HasConvertBackUsing", "ConverterBackDeclaringType", "ConverterBackMethodName", "ConverterBackShape",
-                  "HasMask", "HasMapFormat", "MaskType", "MapPropertyFromField", "MapPropertyFromSource", "HasMapNoAutoInclude", "HasFluentExplicit",
+                  "HasMask", "HasMapFormat", "HasMapWhen", "MaskType", "MapPropertyFromField", "MapPropertyFromSource", "HasMapNoAutoInclude", "HasFluentExplicit",
             "ConverterBackMethodBody", "ConverterBackMethodParamTypes", "ConverterBackMethodParamNames",
             // Location group (1)
             "Location"

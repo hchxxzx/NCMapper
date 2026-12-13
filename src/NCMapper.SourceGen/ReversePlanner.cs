@@ -268,7 +268,12 @@ internal static class ReversePlanner
                 // 源侧 getter 检查（符号版：revSource.GetMethod == null continue）
                 if (wbSource.GetMethodAccessibility == Accessibility.NotApplicable) continue;
                 // [MapIgnore] 跳过 — 反向映射检查 DTO 属性（revSource）的 Direction，方向为 ToEntity
-                if (MappingExtractor.ShouldIgnoreInDirectionValue(wbSource, toDto: false)) continue;
+                if (MappingExtractor.ShouldIgnoreInDirectionValue(wbSource, toDto: false))
+                {
+                    // NCMAP057（Info）：反向命中使 [ConvertBack] 永不执行——死声明可见化
+                    EmitReverseValueDeclarationVetoed(wbSource, reverseDiagnostics);
+                    continue;
+                }
 
                 // 写回属性快照：SourcePath 单段（读 DTO 扁平属性），ReverseWritePath = 目标链
                 // 反向默认不消费 [Convert]（转换器泛型绑定正向方向）；
@@ -367,7 +372,12 @@ internal static class ReversePlanner
                 continue;
             }
             // [MapIgnore] 跳过 — 反向映射检查 DTO 属性（revSource）的 Direction，方向为 ToEntity
-            if (MappingExtractor.ShouldIgnoreInDirectionValue(revSource, toDto: false)) continue;
+            if (MappingExtractor.ShouldIgnoreInDirectionValue(revSource, toDto: false))
+            {
+                // NCMAP057（Info）：反向命中使 [ConvertBack] 永不执行——死声明可见化
+                EmitReverseValueDeclarationVetoed(revSource, reverseDiagnostics);
+                continue;
+            }
 
             // / DTO 属性标 [ConvertBack] → 反向 pm 携带反向转换器
             // 三字段（正向三元组承载，TSource = DTO = revSource 类型，发射端内联静态调用消费）
@@ -584,6 +594,28 @@ internal static class ReversePlanner
     /// </summary>
     /// <param name="pm">反向属性映射快照</param>
     /// <returns>分组键字符串（形态前缀 D/W 隔离两种形态，防跨形态键碰撞）</returns>
+    /// <summary>
+    /// 反向命中 [MapIgnore] 时 [ConvertBack] 死声明 → NCMAP057（Info）。
+    /// <para>反向腿（DTO→Entity）命中忽略即该属性不被写回，[ConvertBack] 转换器永不执行；
+    /// 本提示让死声明可见。正向面（[Convert]/[Mask]/[MapFormat]/[MapWhen]）由生成侧
+    /// 赋值流跳过点发射，两处判定面方向互斥不重叠。</para>
+    /// </summary>
+    /// <param name="revSource">反向源属性（DTO 侧属性，[MapIgnore] 与值类声明承载位）</param>
+    /// <param name="reverseDiagnostics">反向诊断收集</param>
+    private static void EmitReverseValueDeclarationVetoed(
+        PropertyRef revSource, List<DiagnosticSnapshot> reverseDiagnostics)
+    {
+        // 反向面只有 [ConvertBack] 有执行落点；其余值类声明属正向面，反向本就不执行（非否决）
+        if (!revSource.HasConvertBackUsing) return;
+
+        reverseDiagnostics.Add(new DiagnosticSnapshot
+        {
+            DescriptorId = DiagnosticDescriptors.ValueDeclarationVetoedByMapIgnoreRule.Id,
+            Args = new[] { revSource.Name, "[ConvertBack]", "ToEntity" },
+            Location = revSource.Location,
+        });
+    }
+
     private static string BuildReverseWriteTargetKey(PropertyMappingSnapshot pm)
     {
         var writePath = pm.ReverseWritePath;

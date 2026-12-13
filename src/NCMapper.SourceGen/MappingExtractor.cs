@@ -170,6 +170,9 @@ namespace NCMapper.SourceGen;
                     // 双向忽略：属性不入候选集、不建 pm（零痕迹口径），本行是该否决事实
                     // 在快照上的唯一记录点（生成期构造实参路径据此判否决）
                     info.BothIgnoreTargetPropertyNames.Add(prop.Name);
+                    // NCMAP057（Info）：双向忽略使同标值类声明永不执行——死声明可见化。
+                    // 必须在 continue 之前（该属性不建 pm，生成侧 :1511 到达不了本形态）
+                    EmitValueDeclarationVetoedByMapIgnore(info, prop, "Both");
                     continue;
                 }
 
@@ -352,6 +355,56 @@ namespace NCMapper.SourceGen;
                 2 => !toDto,        // ToEntity
                 _ => true           // 未知值默认跳过
             };
+        }
+
+        /// <summary>
+        /// 值类声明与 [MapIgnore] 同标 → NCMAP057（Info）——死声明可见化。
+        /// <para>值类声明 = [Convert]/[Mask]/[MapFormat]/[ConvertBack]/[MapWhen]：只在属性真正被映射时
+        /// 才有执行落点；[MapIgnore] 使属性不入候选集，声明永远不会执行。本提示让「标注了却不生效」
+        /// 可见，不阻断编译（Ignore 语义不变）。口径对齐 NCMAP051（Ignore 否决 [MapDefault]，Info 先例）。</para>
+        /// <para>OverrideIgnore=true 形态由 NCMAP022 独占（矛盾配置，Warning），本函数不重复报——
+        /// 两条诊断面不重叠。</para>
+        /// </summary>
+        /// <param name="info">映射信息（诊断收集）</param>
+        /// <param name="prop">目标属性符号（[MapIgnore] 与值类声明同标承载位）</param>
+        /// <param name="directionText">方向文本（"Both"/"ToDto"/"ToEntity"，进诊断消息）</param>
+        internal static void EmitValueDeclarationVetoedByMapIgnore(MappingInfo info, IPropertySymbol prop, string directionText)
+        {
+            var vetoedNames = new List<string>(5);
+            foreach (var attr in prop.GetAttributes())
+            {
+                var name = AttrSymbolCache.DisplayName(attr.AttributeClass);
+                if (name is AttributeNames.Convert or AttributeNames.Mask or AttributeNames.MapFormat
+                    or AttributeNames.ConvertBack or AttributeNames.MapWhen)
+                {
+                    // OverrideIgnore=true 的显式特性归 NCMAP022（矛盾配置面），此处不重复报
+                    if (attr.NamedArguments.Any(kv => kv.Key == "OverrideIgnore" && kv.Value.Value is true)) continue;
+                    vetoedNames.Add(ShortAttributeName(name));
+                }
+            }
+            if (vetoedNames.Count == 0) return;
+
+            info.Diagnostics.Add(new DiagnosticInfo
+            {
+                Descriptor = DiagnosticDescriptors.ValueDeclarationVetoedByMapIgnoreRule,
+                Args = new object[] { prop.Name, string.Join(", ", vetoedNames), directionText },
+                Location = prop.Locations.FirstOrDefault(),
+            });
+        }
+
+        /// <summary>
+        /// 特性全名 → 方括号短名（诊断消息展示用）。
+        /// </summary>
+        /// <param name="fullName">特性全名（如 <c>NCMapper.Attributes.ConvertAttribute</c>）</param>
+        /// <returns>短名（如 <c>[Convert]</c>）</returns>
+        private static string ShortAttributeName(string fullName)
+        {
+            var lastDot = fullName.LastIndexOf('.');
+            var simple = lastDot >= 0 ? fullName.Substring(lastDot + 1) : fullName;
+            const string suffix = "Attribute";
+            if (simple.EndsWith(suffix, StringComparison.Ordinal))
+                simple = simple.Substring(0, simple.Length - suffix.Length);
+            return "[" + simple + "]";
         }
 
         /// <summary>

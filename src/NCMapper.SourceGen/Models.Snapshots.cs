@@ -499,6 +499,14 @@ namespace NCMapper.SourceGen
         public bool HasMapFormat { get; init; }
 
         /// <summary>
+        /// 是否标注 [MapWhen]（条件守卫声明存在性；采集期无条件置位，与
+        /// <see cref="HasMask"/>/<see cref="HasMapFormat"/> 同族）
+        /// <para>与 pm 级 <c>ConditionMethodRef</c> 的区别：后者需方法解析成功才置位，
+        /// 前者只表「声明存在」——NCMAP057 判死声明须用存在性（解析失败另由 NCMAP041 报）。</para>
+        /// </summary>
+        public bool HasMapWhen { get; init; }
+
+        /// <summary>
         /// [Mask(typeof(X))] 的脱敏类型（未标注为 null）
         /// </summary>
         public TypeRef? MaskType { get; init; }
@@ -566,6 +574,7 @@ namespace NCMapper.SourceGen
                        other.ConverterBackMethodParamNames ?? Array.Empty<string>(), StringComparer.Ordinal)
                    && HasMask == other.HasMask
                    && HasMapFormat == other.HasMapFormat
+                   && HasMapWhen == other.HasMapWhen
                    && Equals(MaskType, other.MaskType)
                    && string.Equals(MapPropertyFromField, other.MapPropertyFromField, StringComparison.Ordinal)
                    && Equals(MapPropertyFromSource, other.MapPropertyFromSource)
@@ -603,6 +612,7 @@ namespace NCMapper.SourceGen
                 hash = hash * 31 + HasConvertUsing.GetHashCode();
                 hash = hash * 31 + HasMask.GetHashCode();
                 hash = hash * 31 + HasMapFormat.GetHashCode();
+                hash = hash * 31 + HasMapWhen.GetHashCode();
                 return hash;
             }
         }

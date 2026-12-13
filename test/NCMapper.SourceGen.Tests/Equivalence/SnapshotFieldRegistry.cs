@@ -117,6 +117,9 @@ internal static class SnapshotFieldRegistry
         // （接入面 g 派生登记）：[MapFormat] 存在性标志（NCMAP021 触发载体）——
         // 通道输入镜像组（与 HasMask 同口径），PropertyRef 层无格式串文本承载（pm 级 FormatString 承载）
         Stripped("HasMapFormat", "Channel-input mirror", "长期/暂无"),
+        // （NCMAP057 死声明判定载体）：[MapWhen] 存在性标志——通道输入镜像组（与 HasMask/HasMapFormat
+        // 同口径）。只表「声明存在」，与 pm 级 ConditionMethodRef（需方法解析成功才置位）区分。
+        Stripped("HasMapWhen", "Channel-input mirror", "长期/暂无"),
         Stripped("MaskType", "Channel-input mirror", "长期/暂无"),
         Stripped("MapPropertyFromField", "Channel-input mirror", "长期/暂无"),
         Stripped("MapPropertyFromSource", "Channel-input mirror", "长期/暂无"),

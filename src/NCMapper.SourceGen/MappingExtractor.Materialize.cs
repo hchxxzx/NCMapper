@@ -806,6 +806,10 @@ namespace NCMapper.SourceGen
                 // （接入面 g）：[MapFormat] 存在性标志（NCMAP021 触发载体）
                 HasMapFormat = attributes.Any(a =>
                     AttrSymbolCache.DisplayName(a.AttributeClass) == AttributeNames.MapFormat),
+                // [MapWhen] 存在性标志（NCMAP057 死声明判定载体——只表「声明存在」，
+                // 与 pm 级 ConditionMethodRef（需方法解析成功）区分）
+                HasMapWhen = attributes.Any(a =>
+                    AttrSymbolCache.DisplayName(a.AttributeClass) == AttributeNames.MapWhen),
                 MaskType = maskType,
                 MapPropertyFromField = fromField,
                 MapPropertyFromSource = fromSource,

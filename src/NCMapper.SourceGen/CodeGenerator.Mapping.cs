@@ -1479,6 +1479,53 @@ internal static partial class CodeGenerator
     }
 
     /// <summary>
+    /// 方向性命中 [MapIgnore] 时，本方向实际失效的值类声明 → NCMAP057（Info）。
+    /// <para>只在本方向跳过（<see cref="ShouldSkipForDirectionPair"/> 已判 true）时调用，
+    /// 即「方向命中、声明失效」——方向不命中（声明生效）不报，与赋值流判定同源。</para>
+    /// <para>判定面用 <see cref="PropertyRef"/> 的<b>存在性标志</b>（<c>HasConvertUsing</c>/<c>HasMask</c>/
+    /// <c>HasMapFormat</c>/<c>HasConvertBackUsing</c>），不用值字段：方向性命中时属性仍走完整采集，
+    /// 但 Mask/MapFormat 的值字段须过校验才置位、[MapWhen] 只挂 pm 级不落 PropertyRef——
+    /// 用值字段会漏判（实测 4 格漏报）。存在性标志在采集期无条件置位，与「是否声明」同义。</para>
+    /// <para>方向判定面（与 <see cref="ShouldSkipForDirection"/> 同口径）：<c>toDto=true</c> 为正向
+    /// （Entity→DTO），<c>false</c> 为反向（DTO→Entity）。</para>
+    /// </summary>
+    /// <param name="mapping">映射快照（诊断去重键）</param>
+    /// <param name="pm">属性映射快照（值类声明承载位）</param>
+    /// <param name="toDto">当前映射方向是否为 ToDto</param>
+    /// <param name="ctx">生成上下文（诊断收集器）</param>
+    private static void EmitValueDeclarationVetoedByDirection(
+        MappingSnapshot mapping, PropertyMappingSnapshot pm, bool toDto, GenerationContext ctx)
+    {
+        var vetoedNames = new List<string>(5);
+        if (toDto)
+        {
+            // 正向面：[Convert]/[Mask]/[MapFormat]/[MapWhen] 都只在正向有执行落点
+            if (pm.Target.HasConvertUsing) vetoedNames.Add("[Convert]");
+            if (pm.Target.HasMask) vetoedNames.Add("[Mask]");
+            if (pm.Target.HasMapFormat) vetoedNames.Add("[MapFormat]");
+            if (pm.Target.HasMapWhen) vetoedNames.Add("[MapWhen]");
+        }
+        else
+        {
+            // 反向面：[ConvertBack] 只在反向有执行落点
+            if (pm.Target.HasConvertBackUsing) vetoedNames.Add("[ConvertBack]");
+        }
+        if (vetoedNames.Count == 0) return;
+
+        ctx.Diagnostics.AddDistinct(mapping, new DiagnosticSnapshot
+        {
+            DescriptorId = DiagnosticDescriptors.ValueDeclarationVetoedByMapIgnoreRule.Id,
+            Args = new[]
+            {
+                pm.Target.Name,
+                string.Join(", ", vetoedNames),
+                toDto ? "ToDto" : "ToEntity",
+            },
+            Location = pm.Target.Location,
+        });
+    }
+
+    /// <summary>
     /// 生成属性映射代码（逐属性赋值，被 GeneratePropertyMappingSnapshot 和 GenerateInlineElement 共用）
     /// </summary>
     /// <param name="sb">字符串构建器</param>
@@ -1508,7 +1555,14 @@ internal static partial class CodeGenerator
             }
 
             // [MapIgnore] 方向控制 — 正向(ToDto)跳过 Direction.ToDto/Both 的属性（双侧判定， 源侧补齐）
-            if (ShouldSkipForDirectionPair(pm, IsToDtoMapping(mapping))) continue;
+            if (ShouldSkipForDirectionPair(pm, IsToDtoMapping(mapping)))
+            {
+                // NCMAP057（Info）：方向性命中 = 值类声明在当前方向失效（属性不赋值，声明永不执行）。
+                // 方向不命中（声明生效）不报——判定面与跳过面同源（ShouldSkipForDirectionPair），
+                // 天然与赋值流一致。Both 形态不建 pm，由采集侧 MappingExtractor.cs:168 前发射，两落点不重叠。
+                if (ctx != null) EmitValueDeclarationVetoedByDirection(mapping, pm, IsToDtoMapping(mapping), ctx);
+                continue;
+            }
 
             // 可访问性守卫（CS0122 防护，NCMAP028）
             // 生成代码仅访问 public：源/目标属性及其容器类型任一非 public → 跳过 + Info 诊断。

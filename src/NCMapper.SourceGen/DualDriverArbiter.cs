@@ -297,6 +297,9 @@ internal static class DualDriverArbiter
             PropertyNoAutoIncludeTargets = m.PropertyNoAutoIncludeTargets,
             HasComposeMappings = m.HasComposeMappings,
             SubclassPairs = m.SubclassPairs,
+            // 双向忽略目标属性名集全量透传（否决事实承载——抑制臂重建后
+            // 构造实参路径的 Ignore 判定不得失效）
+            BothIgnoreTargetPropertyNames = m.BothIgnoreTargetPropertyNames,
         };
     }
 }

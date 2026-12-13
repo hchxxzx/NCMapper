@@ -446,6 +446,8 @@ public class EqualityConservationTests
                 new Mutation("AfterMappingMethodRef", () => "Ns.Mapper.HookA"),
                 new Mutation("BeforeMappingMethodRef", () => "Ns.Mapper.HookB"),
                 new Mutation("IsFluentForward", () => true),
+                // 双向忽略承载（构造实参路径的否决判定输入——参与 Equals/哈希）
+                new Mutation("BothIgnoreTargetPropertyNames", () => new List<string> { "Ignored" }, HashExempt: true),
             });
 
         // ---- 8. DiagnosticInfo（符号态；B5-4 B4-07——IsExplicit 修复前不参与

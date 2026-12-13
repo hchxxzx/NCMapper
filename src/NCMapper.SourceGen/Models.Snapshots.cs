@@ -1694,6 +1694,14 @@ namespace NCMapper.SourceGen
         /// </summary>
         public IReadOnlyList<SubclassPairSnapshot> SubclassPairs { get; init; } = Array.Empty<SubclassPairSnapshot>();
 
+        /// <summary>
+        /// 双向忽略的目标属性名集（采集期记录，双向忽略使属性不进候选集）。
+        /// <para>双向忽略的属性不进入 <see cref="AllTargetProperties"/>（零痕迹口径），也不建属性映射，
+        /// 生成期无其它载体可判——本字段是该否决事实在快照上的唯一承载。</para>
+        /// <para>消费端：构造器实参路径的显式绑定否决判定；仅编译期使用，不发射进运行时元数据。</para>
+        /// </summary>
+        public IReadOnlyList<string> BothIgnoreTargetPropertyNames { get; init; } = Array.Empty<string>();
+
         public bool Equals(MappingSnapshot? other)
         {
             if (other is null) return false;
@@ -1730,7 +1738,9 @@ namespace NCMapper.SourceGen
                    && PropertyNoAutoIncludeTargets.SequenceEqual(other.PropertyNoAutoIncludeTargets, StringComparer.Ordinal)
                    && HasComposeMappings == other.HasComposeMappings
                    // 多态子类型对参与相等性（增量缓存正确性）
-                   && SubclassPairs.SequenceEqual(other.SubclassPairs);
+                   && SubclassPairs.SequenceEqual(other.SubclassPairs)
+                   // 双向忽略目标属性名集参与相等性（增量缓存正确性——增删忽略声明须触发重算）
+                   && BothIgnoreTargetPropertyNames.SequenceEqual(other.BothIgnoreTargetPropertyNames, StringComparer.Ordinal);
         }
 
         public override bool Equals(object? obj) => Equals(obj as MappingSnapshot);
@@ -1779,6 +1789,8 @@ namespace NCMapper.SourceGen
                 hash = hash * 31 + IsFluentForward.GetHashCode();
                 // 多态子类型对参与哈希（与 Equals 字段集对齐）
                 foreach (var sp in SubclassPairs) hash = hash * 31 + sp.GetHashCode();
+                // 双向忽略目标属性名集参与哈希（与 Equals 字段集对齐）
+                foreach (var bi in BothIgnoreTargetPropertyNames) hash = hash * 31 + StringComparer.Ordinal.GetHashCode(bi);
                 _cachedHashCode = hash;
                 return hash;
             }

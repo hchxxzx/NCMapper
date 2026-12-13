@@ -232,7 +232,13 @@ internal static partial class CodeGenerator
             {
                 var propType = prop.Type;
                 string arg;
-                if (IsSimpleTypeValue(propType))
+                if (prop.HasMapIgnore)
+                {
+                    // [MapIgnore]：不拷贝（与构参外补填同一口径）——占位取目标默认值，
+                    // 且不登记进复用表（否则 required 初始化器会把占位改回真实拷贝值）
+                    arg = TypeRefHelpers.NullLiteralFor(propType);
+                }
+                else if (IsSimpleTypeValue(propType))
                 {
                     arg = $"src.{SourceGenEscape.Identifier(prop.Name)}";
                 }
@@ -245,7 +251,8 @@ internal static partial class CodeGenerator
                     arg = $"src.{SourceGenEscape.Identifier(prop.Name)} is not null ? NCMapper.Mapper.DeepCopy(src.{SourceGenEscape.Identifier(prop.Name)}, ctx)! : {TypeRefHelpers.NullLiteralFor(propType)}";
                 }
                 args.Add(arg);
-                ctorArgExprByProp[prop.Name] = arg;
+                if (!prop.HasMapIgnore)
+                    ctorArgExprByProp[prop.Name] = arg;
             }
             else
             {
@@ -275,18 +282,20 @@ internal static partial class CodeGenerator
                 var initPropType = p.Type;
                 var initName = SourceGenEscape.Identifier(p.Name);
                 string initValue;
-                if (ctorCoveredProps.Contains(p.Name))
-                {
-                    // 构参覆盖：复用构参表达式同值重写（初始化器赋值发生在构造器体之后，
-                    // 占位会把构参已传的真实值覆盖掉）。构参拷贝既有实现不查 MapIgnore，此处同口径。
-                    initValue = ctorArgExprByProp[p.Name];
-                }
-                else if (p.HasMapIgnore)
+                if (p.HasMapIgnore)
                 {
                     // [MapIgnore]：不拷贝（既有补填口径跳过，占位永不覆盖 → 深拷贝保持默认值，
                     // 承载「不拷贝」语义）；但 required 契约仍须初始化器占位满足（验收口径：
                     // 全部 required 成员列入初始化器——排除会导致该角落 CS9035 复发）。
+                    // 判定序在构参覆盖之前：构参覆盖优先会让占位被真实拷贝值改写（与无参路径
+                    // 「先判 MapIgnore 再判写入性」口径一致）。
                     initValue = TypeRefHelpers.NullLiteralFor(initPropType);
+                }
+                else if (ctorCoveredProps.Contains(p.Name))
+                {
+                    // 构参覆盖：复用构参表达式同值重写（初始化器赋值发生在构造器体之后，
+                    // 占位会把构参已传的真实值覆盖掉）。
+                    initValue = ctorArgExprByProp[p.Name];
                 }
                 else if (p.SetterIsInitOnly && p.SetterIsPublic)
                 {

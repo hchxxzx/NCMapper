@@ -131,6 +131,16 @@ internal static class SnapshotEquivalenceComparer
         }
 
         // Dispatch by type
+        // 字符串名集先判（BothIgnoreTargetPropertyNames）——不能写成 case 标签：
+        // 顶层 case 分派穷举断言要求 case 类型集 ≡ 容器元素类型集 ∩ Namespace==NCMapper.SourceGen，
+        // string 无命名空间，登记成 case 会与该断言冲突；本前置判定的比较语义与其它容器一致（逐项序数）。
+        if (expectedVal is IReadOnlyList<string> expStrList)
+        {
+            if (!expStrList.SequenceEqual(actualVal as IReadOnlyList<string> ?? Array.Empty<string>(), StringComparer.Ordinal))
+                differences.Add(new EquivalenceDifference(path, string.Join(",", expStrList), FormatVal(actualVal), "Table 1", "string list differs"));
+            return;
+        }
+
         switch (expectedVal)
         {
             case IReadOnlyList<PropertyMappingSnapshot> expList:

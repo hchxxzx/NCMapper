@@ -510,6 +510,24 @@
   <data name="NCMAP055_Description" xml:space="preserve">
     <value>EmptyAsNull extends the null test to the empty string, which only exists for string-typed targets. On any other target type the flag would be a no-op with no observable effect, silently widening the declared intent. This Error rejects the misconfiguration at compile time instead of accepting a meaningless flag.</value>
   </data>
+  <data name="NCMAP056_Title" xml:space="preserve">
+    <value>Constructor-parameter binding vetoed by [MapIgnore]</value>
+  </data>
+  <data name="NCMAP056_Message" xml:space="preserve">
+    <value>Constructor parameter '{0}' of '{1}' is explicitly bound to source property '{2}', but the target property '{0}' is ignored (direction '{3}' covers this mapping direction). The binding is vetoed: the argument falls back to the type default and the ignored property receives no source value. Action: remove the [MapIgnore]/.Ignore() declaration, or drop the .MapCtorParam binding for this parameter.</value>
+  </data>
+  <data name="NCMAP056_Description" xml:space="preserve">
+    <value>An explicit constructor-parameter binding takes precedence over same-name matching, so the ignore guard on the same-name path never runs. Without this diagnostic the ignored property would silently receive a real source value through the constructor argument — the exact opposite of the ignore intent — and the binding would look like it worked.</value>
+  </data>
+  <data name="NCMAP057_Title" xml:space="preserve">
+    <value>Value declaration vetoed by [MapIgnore] on the same property</value>
+  </data>
+  <data name="NCMAP057_Message" xml:space="preserve">
+    <value>Property '{0}' declares '{1}' together with [MapIgnore] (direction '{2}'). [MapIgnore] has the highest priority: the property is not mapped, so the declaration never executes. Remove one of the two declarations.</value>
+  </data>
+  <data name="NCMAP057_Description" xml:space="preserve">
+    <value>A value declaration ([Convert]/[Mask]/[MapFormat]/[ConvertBack]/[MapWhen]) only has meaning when the property is actually mapped. [MapIgnore] removes the property from the candidate set, so the declaration is dead configuration. This is an Info-level advisory: the mapping compiles and the ignore semantics are unchanged; the diagnostic makes the dead declaration visible instead of dropping it silently.</value>
+  </data>
   <data name="NCMAP030_Description" xml:space="preserve">
     <value>The explicit dot path mapping succeeds, but the generated side does not consume [Mask]/[Convert]: the target property is not masked/converted. This is a known limitation of the current version (consumption added in phase B); this diagnostic only guarantees observability and does not block mapping.</value>
   </data>

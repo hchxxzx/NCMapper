@@ -866,6 +866,21 @@ internal static partial class CodeGenerator
         // 绑定源属性名 @ 转义（用户属性名可为关键字）
         var access = "src." + SourceGenEscape.Identifier(boundSrc.Name);
 
+        // MapIgnore 否决（显式绑定优先于同名匹配，同名路径的 Ignore 守卫被其短路——
+        // 本判定是绑定路径唯一的一道）：
+        // ① 双向忽略——属性不入候选集、不建 pm，唯一承载是快照记录名集；
+        // ② 方向性忽略——同名 pm 携带方向位，按当前方向判定。
+        if (IsCtorBindingVetoedByMapIgnore(mapping, param, out var vetoDirection))
+        {
+            // 实参落默认值——与同名匹配路径 Ignore 守卫 break 后的回落形态同口径
+            // （显式默认值 > 引用类型 null > default(T)）
+            arg = param.HasExplicitDefaultValue
+                ? FormatExplicitDefault(param.ExplicitDefaultValue, param.Type)
+                : param.Type.IsReferenceType ? "null" : $"default({param.Type.FullName})";
+            ReportCtorParamBindingVetoedByMapIgnore(ctx, mapping, param, boundSrc.Name, vetoDirection);
+            return true;
+        }
+
         // Convert 修饰继承：同名 pm 的转换器作用于绑定源值（T1 无源形态传 null——与 同口径）
         if (boundPm?.ConverterDeclaringType != null)
         {
@@ -902,6 +917,66 @@ internal static partial class CodeGenerator
             raw = $"NCMapper.TypeConvertHelper.ConvertValue<{srcType}, {paramType}>({access})!";
         arg = boundPm != null ? ApplyWhenToConstructorArg(boundPm, raw, param.Type) : raw;
         return true;
+    }
+
+    /// <summary>
+    /// 构造器形参绑定是否被 [MapIgnore]/<c>.Ignore()</c> 否决 — 绑定路径的 Ignore 判定单点
+    /// <para>两条判定面：① 双向忽略读快照名集 <c>BothIgnoreTargetPropertyNames</c>
+    /// （属性不入候选集、不建 pm，无其它载体）；② 方向性忽略读同名 pm 的方向位，
+    /// 按当前映射方向判定（另一方向照常绑定——防误报）。</para>
+    /// </summary>
+    /// <param name="mapping">映射快照</param>
+    /// <param name="param">构造器形参快照（形参名 = 目标属性名）</param>
+    /// <param name="direction">命中时的忽略方向描述（Both/ToDto/ToEntity）；未命中为空串</param>
+    /// <returns>true = 绑定被否决（调用方落默认值）</returns>
+    private static bool IsCtorBindingVetoedByMapIgnore(MappingSnapshot mapping, ConstructorParameterRef param, out string direction)
+    {
+        direction = "";
+        foreach (var name in mapping.BothIgnoreTargetPropertyNames)
+        {
+            if (System.StringComparer.OrdinalIgnoreCase.Equals(name, param.Name))
+            {
+                direction = "Both";
+                return true;
+            }
+        }
+
+        var toDto = IsToDtoMapping(mapping);
+        foreach (var pm in mapping.PropertyMappings)
+        {
+            if (pm.IsReverseWriteBack) continue;
+            if (!System.StringComparer.OrdinalIgnoreCase.Equals(pm.Target.Name, param.Name)) continue;
+            if (!ShouldSkipForDirectionPair(pm, toDto)) continue;
+            direction = pm.Target.MapIgnoreDirection switch
+            {
+                1 => "ToDto",
+                2 => "ToEntity",
+                _ => "Both",
+            };
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// NCMAP056 报告——构造器形参显式绑定被 [MapIgnore] 否决（Warning）
+    /// <para>三发射点共享（顶层 record 主路 / 集合元素内联路 / 显式绑定路均经
+    /// <see cref="TryBuildBoundConstructorArg"/>），按 (mapping, 诊断值) 去重——同对只报一次。</para>
+    /// </summary>
+    /// <param name="ctx">生成期上下文（null 时静默）</param>
+    /// <param name="mapping">映射快照</param>
+    /// <param name="param">构造器形参快照（Args[0]）</param>
+    /// <param name="sourcePropertyName">绑定源属性名（Args[2]）</param>
+    /// <param name="direction">忽略方向描述（Args[3]）</param>
+    internal static void ReportCtorParamBindingVetoedByMapIgnore(GenerationContext? ctx, MappingSnapshot mapping, ConstructorParameterRef param, string sourcePropertyName, string direction)
+    {
+        if (ctx == null) return;
+        ctx.Diagnostics.AddDistinct(mapping, new DiagnosticSnapshot
+        {
+            DescriptorId = DiagnosticDescriptors.CtorParamBindingVetoedByMapIgnoreRule.Id,
+            Args = new[] { param.Name, mapping.TargetType.FullName, sourcePropertyName, direction },
+            Location = mapping.TargetIdentifierLocation,
+        });
     }
 
     /// <summary>

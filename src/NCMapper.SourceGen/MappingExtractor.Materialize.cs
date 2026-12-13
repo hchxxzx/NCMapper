@@ -95,6 +95,9 @@ namespace NCMapper.SourceGen
                         TargetClassName = sp.TargetType.Name,
                     })
                     .ToArray(),
+                // 双向忽略目标属性名集物化（该否决事实在快照上的唯一承载——属性本身不进
+                // AllTargetProperties、不建 pm，生成期无其它可判载体）
+                BothIgnoreTargetPropertyNames = info.BothIgnoreTargetPropertyNames.ToArray(),
             };
         }
 

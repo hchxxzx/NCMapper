@@ -483,6 +483,9 @@ internal static class ReversePlanner
             //（SnapshotConservationTests mayOmit 同批移除）。收益定性按开工探针结论（/：
             // 运行时注册表无 (Dto,Entity) 反向条目，透传非运行时反向腿必要条件）。
             NoAutoInclude = forward.NoAutoInclude,
+            // 双向忽略目标属性名集不透传（反向快照的目标 = 正向源类型，正向记录的是 DTO 侧属性名；
+            // 透传会让同名的实体构造形参被误判否决）。反向腿无 MapCtorParam 绑定
+            // （绑定只作用于正向目标类型构造器形状），故恒空集为诚实值。
         };
     }
 
@@ -705,6 +708,8 @@ internal static class ReversePlanner
             // （回验）：本处取 reverse.NoAutoInclude——其余字段自 reverse 透传，
             // CreateReverseMapping 构造补齐后两处值等价
             NoAutoInclude = reverse.NoAutoInclude,
+            // 双向忽略目标属性名集恒空集（CreateReverseMapping 不填——见该处说明），
+            // 本重建不赋值保持同值
         };
     }
 }

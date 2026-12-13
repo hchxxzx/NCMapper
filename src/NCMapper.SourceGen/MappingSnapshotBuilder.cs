@@ -572,6 +572,9 @@ internal static partial class MappingSnapshotBuilder
                             // 正向 ShouldSkipForDirection / 反向 ShouldIgnoreInDirectionValue 自动消费）
                             if (declared.Direction is null or 0)
                             {
+                                // 双向忽略：属性不入候选集、不建 pm（零痕迹口径），本行是该否决事实
+                                // 在快照上的唯一记录点（生成期构造实参路径据此判否决）
+                                info.BothIgnoreTargetPropertyNames.Add(prop.Name);
                                 continue;
                             }
                             info.AllTargetProperties.Add(prop);

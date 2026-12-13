@@ -159,6 +159,9 @@ internal enum ConditionShape
                 [DefaultSourceNotNullableRule.Id] = DefaultSourceNotNullableRule,
                 [DefaultNotConsumedInReverseRule.Id] = DefaultNotConsumedInReverseRule,
                 [EmptyAsNullRequiresStringRule.Id] = EmptyAsNullRequiresStringRule,
+                // Ignore 否决优先级诊断族（NCMAP056~057——漏登记 = FromId 查空回落 NCMAP099）
+                [CtorParamBindingVetoedByMapIgnoreRule.Id] = CtorParamBindingVetoedByMapIgnoreRule,
+                [ValueDeclarationVetoedByMapIgnoreRule.Id] = ValueDeclarationVetoedByMapIgnoreRule,
             };
             // Fluent 通道描述符（NCMAP_F02/F04~F08/F11~F15）注册
             DiagnosticDescriptorsFluent.Register(map);
@@ -1000,6 +1003,39 @@ internal enum ConditionShape
             defaultSeverity: DiagnosticSeverity.Error,
             isEnabledByDefault: true,
             description: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP055_Description), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)));
+
+        // ============ Ignore 否决优先级诊断族（NCMAP056~NCMAP057）============
+        // 号段动态复核：NCMAP055 为本族落卡时登记面最大号，故本族自 056 顺延。
+
+        /// <summary>
+        /// NCMAP056: 构造器形参显式绑定被 [MapIgnore] 否决 — Warning 级诊断
+        /// <para>显式绑定优先于同名匹配，同名匹配路径的 Ignore 守卫被其短路；绑定命中被忽略
+        /// 属性时实参落默认值，本提示让「绑定了却不生效」可见。不阻断编译（映射产物正确，
+        /// 仅绑定意图未达成）。</para>
+        /// </summary>
+        public static readonly DiagnosticDescriptor CtorParamBindingVetoedByMapIgnoreRule = new(
+            id: "NCMAP056",
+            title: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP056_Title), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)),
+            messageFormat: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP056_Message), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)),
+            category: "NCMapper",
+            defaultSeverity: DiagnosticSeverity.Warning,
+            isEnabledByDefault: true,
+            description: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP056_Description), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)));
+
+        /// <summary>
+        /// NCMAP057: 值类声明与 [MapIgnore] 同标被否决 — Info 级提示
+        /// <para>Ignore 使属性不入候选、不建属性映射，附着在属性上的值类声明
+        /// （[Convert]/[Mask]/[MapFormat]/[ConvertBack]/[MapWhen]）永远不会执行；
+        /// 本提示让死声明可见。不阻断编译（Ignore 语义不变）。</para>
+        /// </summary>
+        public static readonly DiagnosticDescriptor ValueDeclarationVetoedByMapIgnoreRule = new(
+            id: "NCMAP057",
+            title: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP057_Title), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)),
+            messageFormat: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP057_Message), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)),
+            category: "NCMapper",
+            defaultSeverity: DiagnosticSeverity.Info,
+            isEnabledByDefault: true,
+            description: new LocalizableResourceString(nameof(DiagnosticResources.NCMAP057_Description), DiagnosticResources.ResourceManager, typeof(DiagnosticResources)));
     }
 
     /// <summary>
@@ -1262,6 +1298,14 @@ internal enum ConditionShape
         public System.Collections.Generic.IReadOnlyDictionary<string, string>? CtorParamBindings { get; set; }
 
         /// <summary>
+        /// 双向忽略的目标属性名集（符号态采集承载）
+        /// 双向忽略使属性不进入 <see cref="AllTargetProperties"/>、不建属性映射，生成期无其它载体
+        /// 可判；采集点须在双向忽略 <c>continue</c> 之前记录本清单。
+        /// <para>物化期透传至 <c>MappingSnapshot.BothIgnoreTargetPropertyNames</c>。</para>
+        /// </summary>
+        public System.Collections.Generic.List<string> BothIgnoreTargetPropertyNames { get; set; } = new();
+
+        /// <summary>
         /// 判断当前映射信息是否与另一个映射信息相等（基于类型名称、属性映射列表、
         /// 诊断与配置相关字段—— 补齐 Diagnostics/
         /// AllTargetProperties/DiagnosticOptions，修复缓存击穿）
@@ -1293,7 +1337,9 @@ internal enum ConditionShape
                    && NoAutoInclude == other.NoAutoInclude
                    && string.Equals(AfterMappingMethodRef, other.AfterMappingMethodRef, System.StringComparison.Ordinal)
                    && string.Equals(BeforeMappingMethodRef, other.BeforeMappingMethodRef, System.StringComparison.Ordinal)
-                   && IsFluentForward == other.IsFluentForward;
+                   && IsFluentForward == other.IsFluentForward
+                   // 双向忽略目标属性名集参与相等性（增量缓存正确性——增删忽略声明须触发重算）
+                   && BothIgnoreTargetPropertyNames.SequenceEqual(other.BothIgnoreTargetPropertyNames, System.StringComparer.Ordinal);
         }
 
         /// <summary>
@@ -1336,6 +1382,9 @@ internal enum ConditionShape
                 hash = hash * 31 + (AfterMappingMethodRef != null ? System.StringComparer.Ordinal.GetHashCode(AfterMappingMethodRef) : 0);
                 hash = hash * 31 + (BeforeMappingMethodRef != null ? System.StringComparer.Ordinal.GetHashCode(BeforeMappingMethodRef) : 0);
                 hash = hash * 31 + IsFluentForward.GetHashCode();
+                // 双向忽略目标属性名集参与哈希（与 Equals 字段集对齐）
+                foreach (var bi in BothIgnoreTargetPropertyNames)
+                    hash = hash * 31 + System.StringComparer.Ordinal.GetHashCode(bi);
                 return hash;
             }
         }

@@ -510,6 +510,24 @@
   <data name="NCMAP055_Description" xml:space="preserve">
     <value>EmptyAsNull 把 null 判定扩展到空串，而空串只存在于 string 目标。在其他目标类型上该开关是无可观测效果的空转，会静默放大声明的意图。本 Error 在编译期拒绝该误配，而不是接受一个无意义的开关。</value>
   </data>
+  <data name="NCMAP056_Title" xml:space="preserve">
+    <value>构造器形参绑定被 [MapIgnore] 否决</value>
+  </data>
+  <data name="NCMAP056_Message" xml:space="preserve">
+    <value>'{1}' 的构造器形参 '{0}' 显式绑定到源属性 '{2}'，但目标属性 '{0}' 已被忽略（方向 '{3}' 覆盖当前映射方向）。绑定被否决：实参落类型默认值，被忽略属性不收到任何源值。请删除 [MapIgnore]/.Ignore() 声明，或去掉该形参的 .MapCtorParam 绑定。</value>
+  </data>
+  <data name="NCMAP056_Description" xml:space="preserve">
+    <value>显式构造器形参绑定优先于同名匹配，故同名路径上的 Ignore 守卫不会执行。没有本诊断时，被忽略属性会经构造器实参静默收到真实源值——与忽略意图完全相反，且绑定看起来是生效的。</value>
+  </data>
+  <data name="NCMAP057_Title" xml:space="preserve">
+    <value>值类声明被同属性的 [MapIgnore] 否决</value>
+  </data>
+  <data name="NCMAP057_Message" xml:space="preserve">
+    <value>属性 '{0}' 同时标注了 '{1}' 与 [MapIgnore]（方向 '{2}'）。[MapIgnore] 优先级最高：该属性不被映射，故该声明永不执行。请删除两者之一。</value>
+  </data>
+  <data name="NCMAP057_Description" xml:space="preserve">
+    <value>值类声明（[Convert]/[Mask]/[MapFormat]/[ConvertBack]/[MapWhen]）只在属性确实要被映射的前提下才有意义。[MapIgnore] 把属性移出候选集，该声明即死配置。本诊断是 Info 级提示、不阻断编译：映射照常生成、忽略语义不变，只是让死声明可见，而不是静默丢弃。</value>
+  </data>
   <data name="NCMAP030_Description" xml:space="preserve">
     <value>显式点路径映射成功，但生成端不消费 [Mask]/[Convert]：目标属性不会脱敏/转换。这是当前版本的已知限制（阶段 B 补消费），本诊断仅保证可观测，不阻断映射.</value>
   </data>

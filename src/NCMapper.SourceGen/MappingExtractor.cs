@@ -165,7 +165,13 @@ namespace NCMapper.SourceGen;
                     });
                 }
 
-                if (ShouldIgnoreInDirection(prop, toDto: true) && ShouldIgnoreInDirection(prop, toDto: false)) continue;
+                if (ShouldIgnoreInDirection(prop, toDto: true) && ShouldIgnoreInDirection(prop, toDto: false))
+                {
+                    // 双向忽略：属性不入候选集、不建 pm（零痕迹口径），本行是该否决事实
+                    // 在快照上的唯一记录点（生成期构造实参路径据此判否决）
+                    info.BothIgnoreTargetPropertyNames.Add(prop.Name);
+                    continue;
+                }
 
                 // 特性通道对级白名单门——门位置于
                 // AllTargetProperties.Add **之前**（未声明不入候选：该列直进 AllTargetSlots 发射面

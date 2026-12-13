@@ -180,6 +180,9 @@ public class SnapshotConservationTests
             "ForInvocationLocation", "AfterMappingMethodRef", "BeforeMappingMethodRef",
             "IsFluentForward", "TreeConfig", "PropertyNoAutoIncludeTargets",
             "HasComposeMappings", "SubclassPairs",
+            // 双向忽略目标属性名集：反向快照目标 = 正向源类型，正向记录的是 DTO 侧属性名，
+            // 透传会让同名实体构造形参被误判否决（反向腿无 MapCtorParam 绑定，恒空集为诚实值）
+            "BothIgnoreTargetPropertyNames",
         ]);
     }
 
@@ -315,7 +318,8 @@ public class SnapshotConservationTests
              "Diagnostics", "TargetIdentifierLocation", "ForInvocationLocation",
              "NoAutoInclude", "AfterMappingMethodRef",
              "BeforeMappingMethodRef", "IsFluentForward", "TreeConfig",
-             "PropertyNoAutoIncludeTargets", "HasComposeMappings", "SubclassPairs"],
+             "PropertyNoAutoIncludeTargets", "HasComposeMappings", "SubclassPairs",
+             "BothIgnoreTargetPropertyNames"],
             [],
             ["SourceType", "TargetType", "SourceClassName", "TargetClassName",
              "SkipCodeGeneration", "ReportUnmappedTargetMembers", "ReportUnmappedSourceMembers",
@@ -324,7 +328,8 @@ public class SnapshotConservationTests
              "Diagnostics", "TargetIdentifierLocation", "ForInvocationLocation",
              "NoAutoInclude", "AfterMappingMethodRef",
              "BeforeMappingMethodRef", "IsFluentForward", "TreeConfig",
-             "PropertyNoAutoIncludeTargets", "HasComposeMappings", "SubclassPairs"], []),
+             "PropertyNoAutoIncludeTargets", "HasComposeMappings", "SubclassPairs",
+             "BothIgnoreTargetPropertyNames"], []),
         // ---- 符号族 4（Models.cs）----
         new("Models.cs", "DiagnosticInfo",
             ["Descriptor", "Args", "Location", "IsExplicit"], [],
@@ -334,14 +339,17 @@ public class SnapshotConservationTests
              "SkipCodeGeneration", "Diagnostics", "AllTargetProperties", "DiagnosticOptions",
              "PropertyMappings", "ComposeMappings", "ReverseOnlyConvertBacks",
              // B5-4（R-10）：四字段随修复转正入覆盖面（X2 同 commit 移出）
-             "NoAutoInclude", "AfterMappingMethodRef", "BeforeMappingMethodRef", "IsFluentForward"],
+             "NoAutoInclude", "AfterMappingMethodRef", "BeforeMappingMethodRef", "IsFluentForward",
+             // Ignore 否决优先级承载（构造实参路径的判定输入）参与相等/哈希
+             "BothIgnoreTargetPropertyNames"],
             ["MethodSuffix", "TargetSyntax", "ForLocation", "TreeConfig",
              "PropertyNoAutoIncludeTargets", "HasComposeMappings", "SubclassPairs",
              "CtorParamBindings"],
             ["SourceClassName", "TargetClassName", "SourceType", "TargetType",
              "SkipCodeGeneration", "Diagnostics", "AllTargetProperties", "DiagnosticOptions",
              "PropertyMappings", "ComposeMappings", "ReverseOnlyConvertBacks",
-             "NoAutoInclude", "AfterMappingMethodRef", "BeforeMappingMethodRef", "IsFluentForward"], []),
+             "NoAutoInclude", "AfterMappingMethodRef", "BeforeMappingMethodRef", "IsFluentForward",
+             "BothIgnoreTargetPropertyNames"], []),
         new("Models.cs", "PropertyMapping",
             ["SourceProperty", "TargetProperty", "SourcePath", "SourceIndexes", "IsFlattened",
              "PathOrigin", "ConverterDeclaringType", "ConverterMethodName", "ConverterShape",

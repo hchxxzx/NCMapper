@@ -31,6 +31,8 @@ var dtos = fsql.Select<OrderEntity, CustomerEntity, ProductEntity>()
     .ToList<OrderFullDto>();
 ```
 
+> 多表 `AsDto` 入口当前最多 3 表——4 表及以上的 SQL 直出投影暂不提供（JOIN 超过 3 表后可能造成性能下降）。超过 3 表的两条公开路径（FreeSql 原生查询 + `Mapper.Compose` 两步合成 / 单表导航嵌套投影）见 [FreeSql 投影（二）：多表查询](../how-to/orm/freesql-multi-table.md)。
+
 默认走**投影表达式路径**（`ISelect<T1,T2>.ToList(expr)` 在 SQL 侧完成多表字段映射）；仅当导航属性无法翻译为 SQL 时才降级：查询 `Tuple<T1, T2>` 实体 → 逐条 `Mapper.Compose<TTarget>(item1, item2)` 内存组合映射。
 
 #### 分页查询
@@ -168,4 +170,3 @@ public class MenuDto
 #### AsDto 带映射转手
 
 当 DTO 已标注 `[MapFrom]`（携带完整映射配置）时，AsDto 的终端方法走\*\*「原生终端方法 + Map / MapList」转手路径\*\*：直接调用 ORM 原生终端（如 FreeSql `ToList`、EFCore `ToListAsync`）取实体，再用 NCMapper 内存映射转手为 DTO。**该路径不走 `NeedsDegradation` 检测**，是确定性的高性能路径（仅当投影表达式不可翻译才降级，而带映射转手固定转手）。`ToList` / `First` / `ToPagedList` / `ToChunkDto` 等所有终端方法均支持此模式。
-

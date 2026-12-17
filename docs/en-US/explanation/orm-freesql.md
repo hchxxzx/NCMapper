@@ -35,6 +35,8 @@ var dtos = fsql.Select<OrderEntity, CustomerEntity, ProductEntity>()
     .ToList<OrderFullDto>();
 ```
 
+> The multi-table `AsDto` entry is currently capped at three tables — no SQL-side projection for four or more tables (JOINs beyond three tables can degrade query performance). For the two public paths beyond three tables (FreeSql native query + `Mapper.Compose` two-step composition / single-table navigation-nested projection), see [FreeSql Projection (II): Multi-Table Queries](../how-to/orm/freesql-multi-table.md).
+
 By default, mapping proceeds via the **projection expression path**, where FreeSql translates the multi-table field mapping directly into SQL (e.g., `ISelect<T1,T2>.ToList(expr)`). A fallback occurs only when navigation properties cannot be translated to SQL: the query first retrieves `Tuple<T1, T2>` entities, then maps them in-memory using `Mapper.Compose<TTarget>(item1, item2)`.
 
 #### Paginated Queries

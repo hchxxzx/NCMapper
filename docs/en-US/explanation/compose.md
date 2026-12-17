@@ -47,6 +47,7 @@ Additional rules:
 - Non-primary sources only map fields explicitly annotated with `[MapProperty(typeof(ThatSourceType), ...)]`; the primary source automatically maps all fields with matching names.
 - If the primary source is missing, an exception (`MapConfigurationException`) is thrown, with a message clearly identifying which primary-source type is absent.
 - A `null` source is skipped silently and does not affect the processing order of other sources.
+- **No ceiling on source count**: `sources` is a params array, and a single DTO can be composed from any number of source entities (the three-source example in this article is just an example). The three-table limit on the FreeSql multi-table `AsDto` entry is a restriction on the ORM-side entry form and is unrelated to the number of Compose sources (see [FreeSql Projection (II): Multi-Table Queries](../how-to/orm/freesql-multi-table.md))
 - **Duplicate primary sources**: If multiple sources in the array are annotated as primary sources for the same type (i.e., duplicate `[MapFrom]` declarations), `ComposeRuntime` performs two passes — the *first* occurrence creates the DTO, while subsequent duplicates trigger `Update` (overwrite-style updates) on the already-created DTO. Previously, the source generator silently ignored duplicate primary sources; this behavior has now been aligned to match the runtime semantics.
 
 [!code-csharp[Multi-source composition: Primary source may appear anywhere but is always processed first](~/samples/NCMapper.Samples/03-Compose/ComposeScenarios.cs#Compose_BasicCompose)]

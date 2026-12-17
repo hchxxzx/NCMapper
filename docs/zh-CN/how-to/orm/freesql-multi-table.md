@@ -106,9 +106,25 @@ public class ReportDto
 
 **要点**：
 
-- 最多支持 3 表 JOIN（`ISelect<T1, T2, T3>`）
+- 多表 `AsDto` 入口当前最多支持 3 表 JOIN（`ISelect<T1, T2, T3>`）——这是入口上限，不是投影/合成能力的上限，见下方「3 表上限指什么」
 - 每个 `LeftJoin` lambda 的参数顺序与 `Select<T1, T2, T3>` 一致
 - `From<T2>` lambda 参 `ISelectFromExpression<T1>`
+
+### 3 表上限指什么
+
+3 表上限**只适用于本页的多表 `AsDto` 入口**（`Select<T1,T2,T3>().AsDto()`）：4 表及以上的 SQL 直出投影暂不提供——JOIN 超过 3 表后可能造成性能下降，入口因此止步于 3 表。投影构建器为 internal API，调用方无法自行扩展入口。`AsDto` 是 FreeSql / EF Core 两个扩展包共用的投影终端——EF Core 的 `AsDto` 是单源入口，跨表取数靠导航属性自动 Include，不存在这种多表入口上限（见 [EF Core 投影](efcore-projection.md)）。**这不是 NCMapper 投影或合成能力的上限**：
+
+| 场景 | 表/源数 |
+|---|---|
+| 多表 `AsDto` 入口（本页） | 最多 3 表 |
+| EF Core `AsDto`（单源入口） | 无多表入口上限——跨表靠导航属性自动 Include（深度上限 8 层） |
+| 多源合成 `Mapper.Compose<TTarget>(params object[] sources)` | **源数量不限**（主源按 `[MapFrom]` 类型定位，位置不限） |
+| 单表 `AsDto` + DTO 嵌套导航属性 | 自动 LEFT JOIN 跨表取数；嵌套深度上限 FreeSql 3 层 / EF Core 8 层（见[限制篇](../../explanation/limitations.md)） |
+
+**需要超过 3 表时的两条公开路径**：
+
+1. **两步合成**：用 FreeSql 原生多表查询（FreeSql 自身最多支持 16 表）取回各源实体，再 `Mapper.Compose<TTarget>(源1, 源2, …)` 内存合成——源数量不限；代价是两步而非一条 SQL 直出；
+2. **导航直出**：表间有导航关系时，用单表 `AsDto` + 嵌套 DTO（自动 LEFT JOIN，一条 SQL 直出）。
 
 ---
 
@@ -259,7 +275,7 @@ public string? AddressCity { get; set; }
 | 能力 | API | 特性 |
 |---|---|---|
 | 双表查询 | `Select<T1,T2>().LeftJoin(...).AsDto()` | SQL 侧 JOIN |
-| 三表查询 | `Select<T1,T2,T3>().LeftJoin(...)` | 最多 3 表 |
+| 三表查询 | `Select<T1,T2,T3>().LeftJoin(...)` | 入口上限 3 表（见 §2「3 表上限指什么」） |
 | JOIN 类型 | LeftJoin / InnerJoin / RightJoin | 三种 JOIN |
 | 降级路径 | 自动触发 | SQL 全量→内存 Compose |
 | WithSql | `WithSql(sqlT1, sqlT2, param)` | 自定义 SQL，sqlT2 必填 |

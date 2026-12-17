@@ -43,9 +43,9 @@ public class UserDto
 - 非主源仅映射标注了 `[MapProperty(typeof(该源类型), ...)]` 的字段；主源自动映射所有同名字段
 - 主源未找到时抛出异常（`MapConfigurationException`，消息明确指出缺少哪个主源类型）
 - 传入 `null` 的源被跳过，不影响其余源的处理顺序
+- **源数量无上限**：`sources` 为 params 数组，一个 DTO 可由任意个源实体合成（本文三源示例仅为示例）。FreeSql 多表 `AsDto` 入口的 3 表上限是 ORM 侧入口形态限制，与 Compose 源数无关（见 [FreeSql 投影（二）：多表查询](../how-to/orm/freesql-multi-table.md)）
 - **重复主源**：若多个源类型都声明为主源（重复 `[MapFrom]` 主源类型），运行时 `ComposeRuntime` 两遍扫描——第一个主源负责创建 DTO，后续重复主源对其执行 `Update`（覆盖式更新）；源生成器路径此前静默忽略重复主源，现已对齐为相同语义。
 
 [!code-csharp[多源合成：主源可在任意位置，始终第一个处理](~/samples/NCMapper.Samples/03-Compose/ComposeScenarios.cs#Compose_BasicCompose)]
 
 ---
-

@@ -274,7 +274,7 @@ public class CategoryDto
 
 ## Compose 多源投影（双表/三表 AsDto）
 
-FreeSql 多表 JOIN 场景下，NCMapper 提供 `NCMapperFreeSqlComposeExtensions` 的 `AsDto<T1, T2>()` / `AsDto<T1, T2, T3>()` 入口：把 `ISelect<(T1, T2)>` / `ISelect<(T1, T2, T3)>` 多表查询结果映射为合并 DTO。调用 `AsDto()` 后得到 `FreeSqlComposeDtoSelector<T1, T2>`（三元 `FreeSqlComposeDtoSelector3<T1, T2, T3>`）选择器，提供与单表投影同形的终端族（各 8 个：List/First 等形态）。
+FreeSql 多表 JOIN 场景下，NCMapper 提供 `NCMapperFreeSqlComposeExtensions` 的 `AsDto<T1, T2>()` / `AsDto<T1, T2, T3>()` 入口：把 `ISelect<(T1, T2)>` / `ISelect<(T1, T2, T3)>` 多表查询结果映射为合并 DTO。调用 `AsDto()` 后得到 `FreeSqlComposeDtoSelector<T1, T2>`（三元 `FreeSqlComposeDtoSelector3<T1, T2, T3>`）选择器，提供与单表投影同形的终端族（各 8 个：List/First 等形态）。入口当前最多 3 表；超过 3 表的原因与路径见 [FreeSql 投影（二）：多表查询](freesql-multi-table.md)。
 
 [!code-csharp[FreeSql 双表 Join AsDto Compose](~/samples/NCMapper.Samples/05-Orm/FreeSqlScenarios.cs#OrmProjection_MultiTableTwoWay)]
 

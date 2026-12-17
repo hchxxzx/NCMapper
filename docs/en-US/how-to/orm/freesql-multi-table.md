@@ -109,9 +109,25 @@ public class ReportDto
 
 **Key points**:
 
-- Supports up to three tables (`ISelect<T1, T2, T3>`).
+- The multi-table `AsDto` entry currently supports up to three tables (`ISelect<T1, T2, T3>`) — this is an entry-point ceiling, not a ceiling on projection/composition capability; see "What the three-table limit means" below.
 - Parameter order in each `LeftJoin` lambda matches the generic arguments of `Select<T1, T2, T3>`.
 - The `From<T2>` lambda parameter implements `ISelectFromExpression<T1>`.
+
+### What the three-table limit means
+
+The three-table limit applies **only to the multi-table `AsDto` entry on this page** (`Select<T1,T2,T3>().AsDto()`): SQL-side projection for four or more tables is not provided for now — JOINs beyond three tables can degrade query performance, so the entry is capped at three tables. The projection builder is an internal API, so callers cannot extend the entry themselves. `AsDto` is a projection terminal shared by both the FreeSql and EF Core extensions — EF Core's `AsDto` is a single-source entry that reaches across tables via automatic navigation `Include`, so no such multi-table entry ceiling applies there (see [EF Core Projection](efcore-projection.md)). **This is not a ceiling on NCMapper's projection or composition capability**:
+
+| Scenario | Table/source count |
+|---|---|
+| Multi-table `AsDto` entry (this page) | Up to 3 tables |
+| EF Core `AsDto` (single-source entry) | No multi-table entry ceiling — cross-table retrieval via automatic navigation `Include` (depth limit: 8 levels) |
+| Multi-source composition `Mapper.Compose<TTarget>(params object[] sources)` | **No ceiling on source count** (the primary source is identified by its `[MapFrom]` type, regardless of position) |
+| Single-table `AsDto` + nested DTO navigation properties | Cross-table retrieval via automatic LEFT JOIN; nesting depth limit is 3 levels for FreeSql / 8 levels for EF Core (see [Limitations](../../explanation/limitations.md)) |
+
+**Two public paths when more than three tables are needed**:
+
+1. **Two-step composition**: Use FreeSql's native multi-table query (FreeSql itself supports up to 16 tables) to retrieve each source entity, then compose in memory with `Mapper.Compose<TTarget>(source1, source2, …)` — no ceiling on source count; the trade-off is two steps instead of a single SQL projection.
+2. **Navigation projection**: If the tables are connected by navigation properties, use single-table `AsDto` + nested DTOs (automatic LEFT JOIN, single SQL).
 
 ---
 
@@ -262,7 +278,7 @@ public string? AddressCity { get; set; }
 | Capability | API | Feature |
 |---|---|---|
 | Two-table query | `Select<T1,T2>().LeftJoin(...).AsDto()` | JOIN performed on SQL side |
-| Three-table query | `Select<T1,T2,T3>().LeftJoin(...)` | Maximum 3 tables supported |
+| Three-table query | `Select<T1,T2,T3>().LeftJoin(...)` | Entry-point ceiling: 3 tables (see §2) |
 | JOIN types | `LeftJoin` / `InnerJoin` / `RightJoin` | All three standard JOIN types |
 | Degradation path | Automatically triggered | Full SQL load → in-memory Compose |
 | `WithSql` | `WithSql(sqlT1, sqlT2, param)` | Custom SQL; `sqlT2` is mandatory for two-table scenarios |

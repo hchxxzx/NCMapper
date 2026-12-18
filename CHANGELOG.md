@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0-preview5] - 2026-12-18
+
 ### 新增
 
 - **Default 终端（回退常量）双通道：Fluent `.Default(...)` + 特性 `[MapDefault(...)]`**（`REQ-20261209-01` / `PD-20261212-01`）：源属性值为 `null` 时把目标属性写成编译期常量，源值非 `null` 时照常赋源值（含类型转换）。两通道填同一组快照字段（`HasDefault` / `DefaultValue` / `EmptyAsNull`），共用同一发射内核，生成代码零差异（等价对 A-27，fixture `EquivalenceTests.Default.cs`）。

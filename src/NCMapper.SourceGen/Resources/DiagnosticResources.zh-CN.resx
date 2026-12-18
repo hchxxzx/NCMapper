@@ -337,10 +337,10 @@
     <value>标注了映射配置特性但缺少 [MapFrom]——配置无激活路径</value>
   </data>
   <data name="NCMAP019_Message" xml:space="preserve">
-    <value>类型 '{0}' 标注了映射配置特性（[MapProperty]/[Convert]/[ConvertBack]/[MapIgnore]/[BeforeMapping]/[AfterMapping]/[Mask]/[MapWhen]/[MapNoAutoInclude]/[MapFormat]/[MapNoAutoMatch]）但未标 [MapFrom]，该配置无激活路径、将静默失效。请在配置承载侧补标 [MapFrom]，或移除特性（未声明的映射对仍按属性名映射）</value>
+    <value>类型 '{0}' 标注了映射配置特性（[MapProperty]/[Convert]/[ConvertBack]/[MapIgnore]/[BeforeMapping]/[AfterMapping]/[Mask]/[MapWhen]/[MapNoAutoInclude]/[MapFormat]/[MapNoAutoMatch]/[MapDefault]）但未标 [MapFrom]，该配置无激活路径、将静默失效。请在配置承载侧补标 [MapFrom]，或移除特性（未声明的映射对仍按属性名映射）</value>
   </data>
   <data name="NCMAP019_Description" xml:space="preserve">
-    <value>映射配置标注（属性级十一项）仅当所在类型存在映射声明锚（[MapFrom] 或 Fluent For&lt;S,T&gt;() 声明）时生效；无锚配置无激活路径、运行时静默忽略。成对规则编译期强制信号（Error）。</value>
+    <value>映射配置标注（属性级十二项）仅当所在类型存在映射声明锚（[MapFrom] 或 Fluent For&lt;S,T&gt;() 声明）时生效；无锚配置无激活路径、运行时静默忽略。成对规则编译期强制信号（Error）。</value>
   </data>
   <data name="NCMAP020_Title" xml:space="preserve">
     <value>全局映射配置值非法，该项按未设置处理</value>

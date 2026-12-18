@@ -6,7 +6,9 @@ This page covers the decision order, the two-layer exemption structure, and how 
 
 ## Core Principle
 
-**MapIgnore is the highest-priority veto**: no other mapping declaration can override it. On an ignored property, `[Convert]` / `[Mask]` / `[MapFormat]` / `[MapWhen]` / `[MapDefault]` never execute — not "execute then get ignored", but never reached at all.
+**MapIgnore is the highest-priority veto**: no other mapping declaration can override it. On an ignored property, the mapping declarations never execute (both channels: attribute-side `[Convert]` / `[Mask]` / `[MapFormat]` / `[MapWhen]` / `[MapDefault]`, and the Fluent-side equivalents `.Convert()` / `.Mask()` / `.Format()` / `.MapWhen()` / `.Default()`, are all vetoed by `[MapIgnore]` / `.Ignore()`) — not "execute then get ignored", but never reached at all.
+
+> **Channel boundary**: Attribute-level mapping-configuration annotations are consumed only for type pairs carrying a `[MapFrom]` anchor; Fluent-only pairs (no `[MapFrom]`) carry declarations via registry details — attribute-level annotations on the DTO (including `[MapIgnore]`) are not read.
 
 Forms that violate this principle get an explicit diagnostic (`NCMAP056` / `NCMAP057`) rather than passing silently.
 
@@ -29,7 +31,7 @@ A target property passes three gates on its way to a written value. **A veto at 
 2. **Direction-skip gate** — directional ignores (`Direction.ToDto` / `Direction.ToEntity`) stay in the candidate set and are evaluated per mapping direction at code-generation time: a hit on the current direction skips the whole entry (the guard is skipped with it).
 3. **`required` placeholder exception** — C# 11 `required` members must appear in the object initializer, otherwise compilation fails with `CS9035`. So `required` + `[MapIgnore]` **emits a placeholder assignment** (`Prop = default(T)` or `null`), and that placeholder is the final value — it is the minimal action that satisfies the compiler contract, not a mapping write. When the placeholder becomes the final value, `NCMAP048` reports it.
 
-**Constructor-parameter bindings are subject to the same rule**: when `.MapCtorParam` explicitly binds an ignored property, that parameter takes `default` instead of the source value and reports `NCMAP056` (Warning). The record deep-copy constructor path behaves the same way — the constructor and non-constructor paths produce consistent results for the same `[MapIgnore]` property (both land on the default value), so behaviour does not diverge by path.
+**Constructor-parameter bindings are subject to the same rule**: when `.MapCtorParam` explicitly binds an ignored property, that parameter takes the default value instead of the source value — a three-level fallback: the constructor parameter's explicit default (if declared) > `null` for reference types > `default(T)` for value types; and reports `NCMAP056` (Warning). The record deep-copy constructor path behaves the same way — the constructor and non-constructor paths produce consistent results for the same `[MapIgnore]` property (both land on the default value), so behaviour does not diverge by path.
 
 ## MapWhen Family Is Structurally Isomorphic
 

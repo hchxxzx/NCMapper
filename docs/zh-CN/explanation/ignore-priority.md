@@ -6,7 +6,9 @@
 
 ## 总原则
 
-**MapIgnore 是最高优先级否决**：任何其他映射声明都不能覆盖它。标注了忽略的属性，其上的 `[Convert]` / `[Mask]` / `[MapFormat]` / `[MapWhen]` / `[MapDefault]` 等声明一律不执行——不是「先执行再被忽略」，而是根本不进入执行路径。
+**MapIgnore 是最高优先级否决**：任何其他映射声明都不能覆盖它。标注了忽略的属性，其上的映射声明一律不执行（两通道同理：特性通道的 `[Convert]` / `[Mask]` / `[MapFormat]` / `[MapWhen]` / `[MapDefault]` 与 Fluent 通道对应的 `.Convert()` / `.Mask()` / `.Format()` / `.MapWhen()` / `.Default()`，都被 `[MapIgnore]` / `.Ignore()` 否决）——不是「先执行再被忽略」，而是根本不进入执行路径。
+
+> **通道边界**：属性级映射配置标注仅对带 `[MapFrom]` 锚的类型对消费；纯 Fluent 类型对（未标 `[MapFrom]`）经注册明细承载声明，DTO 上的属性级标注（含 `[MapIgnore]`）不被读取。
 
 违反这条原则的形态会有明确诊断（`NCMAP056` / `NCMAP057`），不会静默放过。
 
@@ -29,7 +31,7 @@
 2. **方向跳过门**——方向性忽略（`Direction.ToDto` / `Direction.ToEntity`）的属性保留在候选集里，在代码生成时按当前映射方向判定：命中当前方向则整条跳过（含守卫同跳）。
 3. **required 占位例外**——C# 11 `required` 成员必须出现在对象初始化器里，否则 `CS9035` 编译失败。因此 `required` + `[MapIgnore]` 的组合会**产出占位赋值**（`Prop = default(T)` 或 `null`），占位即终值——它是「满足编译器契约的最小动作」，不代表映射写入。占位成为终值时由 `NCMAP048` 提示。
 
-**构造器形参绑定也受此约束**：`.MapCtorParam` 显式绑定被忽略属性时，该形参落 `default` 而非取源值，并报 `NCMAP056`（Warning）。record 深拷贝的构参路径同理——有构参与无构参两条路径对同一 `[MapIgnore]` 属性给出一致结果（都落默认值），不因路径分叉而行为不同。
+**构造器形参绑定也受此约束**：`.MapCtorParam` 显式绑定被忽略属性时，该形参落默认值而非取源值——三级回落：构造器形参显式默认值（若声明）＞ 引用类型 `null` ＞ 值类型 `default(T)`，并报 `NCMAP056`（Warning）。record 深拷贝的构参路径同理——有构参与无构参两条路径对同一 `[MapIgnore]` 属性给出一致结果（都落默认值），不因路径分叉而行为不同。
 
 ## MapWhen 族原则同构
 

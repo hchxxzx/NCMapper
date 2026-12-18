@@ -337,10 +337,10 @@
     <value>Mapping configuration attributes present without [MapFrom]; the configuration has no activation path</value>
   </data>
   <data name="NCMAP019_Message" xml:space="preserve">
-    <value>Type '{0}' has mapping configuration attributes ([MapProperty]/[Convert]/[ConvertBack]/[MapIgnore]/[BeforeMapping]/[AfterMapping]/[Mask]/[MapWhen]/[MapNoAutoInclude]/[MapFormat]/[MapNoAutoMatch]) but is not annotated with [MapFrom]; the configuration has no activation path and is silently inert. Annotate [MapFrom] on the configuration-owning side, or remove the attributes (undeclared pairs still map by property name).</value>
+    <value>Type '{0}' has mapping configuration attributes ([MapProperty]/[Convert]/[ConvertBack]/[MapIgnore]/[BeforeMapping]/[AfterMapping]/[Mask]/[MapWhen]/[MapNoAutoInclude]/[MapFormat]/[MapNoAutoMatch]/[MapDefault]) but is not annotated with [MapFrom]; the configuration has no activation path and is silently inert. Annotate [MapFrom] on the configuration-owning side, or remove the attributes (undeclared pairs still map by property name).</value>
   </data>
   <data name="NCMAP019_Description" xml:space="preserve">
-    <value>Mapping configuration annotations (eleven attribute-level items) are only effective when the containing type has a mapping declaration anchor ([MapFrom] or a Fluent For&lt;S,T&gt;() declaration). An unanchored configuration has no activation path and is silently ignored at runtime. This is a paired-rule compile-time enforcement (Error).</value>
+    <value>Mapping configuration annotations (twelve attribute-level items) are only effective when the containing type has a mapping declaration anchor ([MapFrom] or a Fluent For&lt;S,T&gt;() declaration). An unanchored configuration has no activation path and is silently ignored at runtime. This is a paired-rule compile-time enforcement (Error).</value>
   </data>
   <data name="NCMAP020_Title" xml:space="preserve">
     <value>Invalid global mapping configuration value; treated as unset</value>

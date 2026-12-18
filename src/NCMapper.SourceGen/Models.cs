@@ -613,8 +613,8 @@ internal enum ConditionShape
         /// <summary>
         /// NCMAP019: 标注映射配置特性但缺少 [MapFrom]（场景①——配置无激活路径，Error）
         /// <para>T1 拆码收窄 + 触发场景 = 类型自身或其属性成员标注
-        /// 映射配置特性（九项家族：[MapProperty]/[Convert]/[ConvertBack]/[MapIgnore]/
-        /// [BeforeMapping]/[AfterMapping]/[Mask]/[MapWhen]/[MapNoAutoInclude]，均属性级）
+        /// 映射配置特性（十二项：[MapProperty]/[Convert]/[ConvertBack]/[MapIgnore]/[BeforeMapping]/
+        /// [AfterMapping]/[Mask]/[MapWhen]/[MapNoAutoInclude]/[MapFormat]/[MapNoAutoMatch]/[MapDefault]，均属性级）
         /// 但未标 [MapFrom]——配置无激活路径、静默失效，成对规则编译期强制信号（Error）。
         /// [MapTree] 为类级树构建定义非映射对，不入本清单。
         /// 场景②（纯 Dto 命名）拆出至 NCMAP042（Info）。</para>

@@ -84,6 +84,8 @@ For each `XxxDto` annotated with `[MapFrom(typeof(XxxEntity))]`, the following e
 | Use Case         | General-purpose / dynamic / non-source-gen paths | Performance-critical hot paths   |
 | Availability     | Always available                  | Requires successful source-gen compilation |
 
+> **Availability guarantee**: `Mapper.Map` is always available — when a source-generated delegate is registered, the call takes the generated-code path; otherwise it automatically falls back to the runtime expression-tree engine (compiled on first call, then cached). Callers do not need to be aware of which path is taken. Generated extension methods (`MapToXxxDto()`) require successful source-gen compilation.
+
 ### 7.4 Toggle Switch
 
 ```xml

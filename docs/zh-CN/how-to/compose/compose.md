@@ -2,16 +2,21 @@
 wiki-id: how-to/compose/compose
 涉及诊断码: NCMAP034
 库版本: v1.0.0+
-更新时间: 2026-09-15
+更新时间: 2026-12-18
 ---
 
 # Compose 多源合成
 
 ## 概述
 
-Compose 将多个源对象（2 个及以上）的字段合成到一个 DTO 中。主源通过 `[MapFrom]` 声明，副源通过 `[MapProperty(typeof(副源), ...)]` 标记。Compose 是 NCMapper 的差异化能力，同类映射库通常不支持多源合成。
+Compose 将多个源对象（2 个及以上）的字段合成到一个 DTO 中。Compose 是 NCMapper 的差异化能力，同类映射库通常不支持多源合成。
 
-除特性通道外，**Fluent 声明式通道**同样提供跨源组合：`For<TSource, TTarget>().FromSource<TSubSource>(...)` 速记与分组块（块内 `Map`/`Convert`）把子源字段跨源绑定到 DTO，运行时经相同的 `Mapper.Compose` 合成（主链面 `Mapper.Map` 该字段保持默认、合成面填充），详见 [fluent/basics](../fluent/basics.md) 的 FromSource 专节。
+**两条通道提供等价的声明入口，同一功能都可达到**：
+
+- **特性通道**：DTO 类上 `[MapFrom(typeof(主源))]` 声明主源，副源字段标 `[MapProperty(typeof(副源), ...)]`；
+- **Fluent 通道**：`For<TSource, TTarget>().FromSource<TSubSource>(...)` 速记与分组块（块内 `Map`/`Convert`）把子源字段跨源绑定到 DTO。
+
+两通道运行时经相同的 `Mapper.Compose` 合成（Fluent 通道的主链面 `Mapper.Map` 对 FromSource 绑定字段保持默认、合成面填充），详见 [fluent/basics](../fluent/basics.md) 的 FromSource 专节。
 
 核心 API：`Mapper.Compose<TTarget>(primarySource, secondarySource, ...)`（源对象数量不设上限）/ `Mapper.Compose<TTarget>(Action<TTarget>, primarySource, secondarySource, ...)`（回调居首）
 

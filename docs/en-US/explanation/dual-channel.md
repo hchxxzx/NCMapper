@@ -5,7 +5,7 @@
 wiki-id: explanation/dual-channel
 Related Diagnostic Codes: NCMAP_F11, NCMAP_F16, NCMAP_F39, NCMAP_F15, NCMAP025, NCMAP050  
 Library Version: v1.0.0+  
-Last Updated: 2026-12-13  
+Last Updated: 2026-12-18  
 ---
 
 # Dual-Channel Architecture Principles
@@ -22,6 +22,8 @@ Both channels declare the *same conceptual mapping* — “how to convert from a
 - How both channels share identical semantics;  
 - Why dual declaration for the same type pair is prohibited;  
 - How declarations from both channels are unified into a single generated code artifact at compile time.
+
+**Behavioral guarantee**: The core functionality of both channels is synchronized — declarations are uniformly translated at compile time into the same internal mapping snapshot (`MappingSnapshot`, see §3), and generated code recognizes only the snapshot, not which channel a declaration came from. Both channels generate completely identical mapping methods for the same type pair, with zero runtime behavioral difference. This synchronization is enforced by equivalence-pair gates: if one side's materialization logic changes without the other side being updated, CI equivalence tests fail. Channel differences are limited to explicitly marked items (see §6 and [Fluent vs. Attribute API Comparison](../reference/api-comparison.md)); apart from marked differences, the two channels are capability-equivalent.
 
 For engine-level responsibilities (source generator vs. expression tree), see [Dual-Engine Architecture](./dual-engine.md). For a detailed side-by-side comparison and selection guide between Fluent and Attribute APIs, see [Fluent vs. Attribute API Comparison](../reference/api-comparison.md). This article focuses exclusively on architectural principles — it does *not* duplicate the comparison table.
 

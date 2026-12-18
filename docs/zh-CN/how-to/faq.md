@@ -37,6 +37,10 @@ NCMapper 运行时引擎使用 ThreadStatic 递归深度计数器（默认 64 �
 
 ### 对比与选型
 
+**Q：Fluent 通道与 Attribute 通道等价吗？**
+
+主体功能同步：两条通道的声明在编译期被统一翻译成同一份内部映射清单（`MappingSnapshot`），生成代码只认清单、不认声明来自哪条通道，为同一类型对生成完全相同的映射方法，运行时行为零差异。该同步由等价对门禁强制保证——一侧物化逻辑变更而未同步另一侧时，CI 等价对测试失败。通道差异仅限明确标明项（见[双 API 面对照](../reference/api-comparison.md)与[双通道架构](../explanation/dual-channel.md) §6），除标明差异外两通道能力等价。多源合成（Compose）两条通道都支持：特性侧 `[MapFrom]` + `[MapProperty]`，Fluent 侧 `FromSource` 跨源声明。
+
 **Q：NCMapper 与 AutoMapper 的核心差异？**
 
 AutoMapper 是纯运行时反射 + 表达式树方案，配置集中在 Profile 类中，首次映射有编译延迟。NCMapper 采用双引擎架构：源生成器在编译期生成全部映射代码（零反射、零首次延迟、AOT 友好），运行时表达式树作为兜底。NCMapper 使用属性标注（`[MapFrom]`）替代 Profile 配置，映射关系与类型定义共存，IDE 可导航、重构友好。此外 NCMapper 内置深拷贝体系、ORM Projection、多源 Compose、映射验证等 AutoMapper 需要额外配置或第三方库才能实现的功能。

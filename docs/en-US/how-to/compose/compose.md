@@ -5,16 +5,21 @@
 wiki-id: how-to/compose/compose
 Diagnostic Code: NCMAP034
 Library Version: v1.0.0+
-Last Updated: 2026-09-15
+Last Updated: 2026-12-18
 ---
 
 # Multi-Source Composition with Compose
 
 ## Overview
 
-`Compose` merges fields from multiple source objects (two or more) into a single DTO. The primary source is declared via `[MapFrom]`, while secondary sources are marked using `[MapProperty(typeof(SecondarySource), ...)]`. Multi-source composition is a distinguishing capability of NCMapper — most comparable mapping libraries do not support it.
+`Compose` merges fields from multiple source objects (two or more) into a single DTO. Multi-source composition is a distinguishing capability of NCMapper — most comparable mapping libraries do not support it.
 
-In addition to the attribute-based configuration, the **Fluent declarative API** also supports cross-source composition: `For<TSource, TTarget>().FromSource<TSubSource>(...)` provides a shorthand and grouping block (within which `Map`/`Convert` calls bind sub-source fields to the DTO across sources). At runtime, these bindings are processed by the same `Mapper.Compose` composition engine (the main pipeline `Mapper.Map` leaves such fields unassigned by default; composition fills them in). For details, see the dedicated *FromSource* section in [fluent/basics](../fluent/basics.md).
+**Both channels provide equivalent declaration entry points — the same functionality is achievable through either**:
+
+- **Attribute channel**: Annotate the DTO class with `[MapFrom(typeof(PrimarySource))]` to declare the primary source; mark secondary-source fields with `[MapProperty(typeof(SecondarySource), ...)]`.
+- **Fluent channel**: `For<TSource, TTarget>().FromSource<TSubSource>(...)` shorthand and grouping blocks (within which `Map`/`Convert` calls bind sub-source fields to the DTO across sources).
+
+At runtime, both channels are composed through the same `Mapper.Compose` engine (on the Fluent channel, the main pipeline `Mapper.Map` leaves FromSource-bound fields at their defaults; composition fills them in). For details, see the dedicated *FromSource* section in [fluent/basics](../fluent/basics.md).
 
 Core APIs:
 - `Mapper.Compose<TTarget>(primarySource, secondarySource, ...)` (unbounded number of source objects)

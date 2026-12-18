@@ -31,7 +31,7 @@ wiki-id: diagnostics/rules
 | NCMAP016 | ℹ️ Info | 源生成深拷贝：类型存在静态不可解析引用边（object/dynamic/接口/virtual 引用属性等），分类为 Unknown，运行时走完整检测 |
 | NCMAP017 | ℹ️ Info | `[MapNoAutoInclude]` 标注在引用导航属性上无意义（导航属性本就由用户显式 Include）                                                                          |
 | NCMAP018 | ⚠️ Warn | 数组 `T[].Contains(T)` 在表达式树 lambda 中绑定 `MemoryExtensions.Contains`（.NET 10 / C# 14 下 FreeSql 无法翻译），建议改为 `AsEnumerable().Contains` |
-| NCMAP019 | ❌ Error | 类型标注了映射配置特性（属性级十一项 `[MapProperty]`/`[Convert]`/`[ConvertBack]`/`[MapIgnore]`/`[BeforeMapping]`/`[AfterMapping]`/`[Mask]`/`[MapWhen]`/`[MapNoAutoInclude]`/`[MapFormat]`/`[MapNoAutoMatch]`）但未标 `[MapFrom]`——配置无激活路径、静默失效，成对规则编译期强制；请在配置承载侧补标 `[MapFrom]` 或移除特性；Fluent 通道声明的目标类型（`cfg.For<S,T>()`）豁免不报；`[MapTree]` 为类级树构建定义（非映射对），不触发本码 |
+| NCMAP019 | ❌ Error | 类型标注了映射配置特性（属性级十二项 `[MapProperty]`/`[Convert]`/`[ConvertBack]`/`[MapIgnore]`/`[BeforeMapping]`/`[AfterMapping]`/`[Mask]`/`[MapWhen]`/`[MapNoAutoInclude]`/`[MapFormat]`/`[MapNoAutoMatch]`/`[MapDefault]`）但未标 `[MapFrom]`——配置无激活路径、静默失效，成对规则编译期强制；请在配置承载侧补标 `[MapFrom]` 或移除特性；Fluent 通道声明的目标类型（`cfg.For<S,T>()`）豁免不报；`[MapTree]` 为类级树构建定义（非映射对），不触发本码 |
 | NCMAP042 | ℹ️ Info | 类型命名符合 DTO 模式（`Dto`/`DTO` 后缀）但未标 `[MapFrom]`，无法生成源生成映射代码，运行时回退反射路径在 AOT/Trimmed 场景不可用；携带映射配置特性的类型改报 NCMAP019（Error）；Fluent 通道声明的目标类型豁免不报 |
 | NCMAP020 | ⚠️ Warn | 全局映射配置值非法（枚举越界、类型全名不可解析、清单超 8 项等），该项按未设置处理，不阻断编译（对标 Mapperly RMG095） |
 | NCMAP021 | ⚠️ Warn | 显式标注（`[MapProperty]`/`[Convert]`/`[ConvertBack]`/`[Mask]`/`[MapFormat]`）命中全局忽略且无 `OverrideIgnore` 时 fail-closed 忽略，消息给双向处置指引 |
@@ -102,7 +102,7 @@ wiki-id: diagnostics/rules
 |------|-----------|--------|
 | P1 通道互斥 | 同一对类型（无论方向）只能由特性通道或 Fluent 通道之一声明；不同类型对可自由混用 | `NCMAP_F11`（双声明互斥）· `NCMAP025`（无序互指） |
 | P2 侧别互斥 | `[MapFrom]` 一个类至多标注一次（重复标注编译期 CS0579）；`For<A, B>` 与 `For<B, A>` 不得同时声明 | `NCMAP025` · CS0579 |
-| P3 配置跟随类锚 | 属性级映射配置标注十一项只在所在类有映射声明锚（`[MapFrom]` 或 `For<S,T>()`）时生效；无锚一律不认 | `NCMAP019`（Error，十一项家族含 `[MapFormat]`/`[MapNoAutoMatch]`）· `NCMAP042`（Info，仅 Dto 命名启发式） |
+| P3 配置跟随类锚 | 属性级映射配置标注十二项只在所在类有映射声明锚（`[MapFrom]` 或 `For<S,T>()`）时生效；无锚一律不认 | `NCMAP019`（Error，十二项家族含 `[MapFormat]`/`[MapNoAutoMatch]`/`[MapDefault]`）· `NCMAP042`（Info，仅 Dto 命名启发式） |
 
 
 ---

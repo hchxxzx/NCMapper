@@ -14,7 +14,7 @@ NCMapper 对映射配置的消费遵循三条置顶原则（白话版；正式�
 1. **没有锚，就视而不见**：如果类型既没有标 `[MapFrom]`、也没有经 Fluent `cfg.For<S,T>()`
    声明为映射对，NCMapper 对该类型上的**任何**映射配置标注（`[MapProperty]`/`[MapIgnore]`/
    `[Mask]`/`[Convert]`/`[ConvertBack]`/`[MapWhen]`/`[MapFormat]`/`[MapNoAutoInclude]`/
-   `[BeforeMapping]`/`[AfterMapping]`/`[MapNoAutoMatch]` 十一项）一律**视而不见**：不消费、不生效，
+   `[BeforeMapping]`/`[AfterMapping]`/`[MapNoAutoMatch]`/`[MapDefault]` 十二项）一律**视而不见**：不消费、不生效，
    映射退化为纯按名匹配。
 2. **编译期给你看**：带上配置标注却无锚的类型不会静默失效，源生成器在编译期报诊断：
    含映射配置标注的报 **NCMAP019（Error）**；仅 Dto 命名启发式命中的报 **NCMAP042（Info）**。

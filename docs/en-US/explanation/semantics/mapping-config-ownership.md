@@ -14,7 +14,7 @@ Last Updated: 2026-10-10
 
 NCMapper adheres to three foundational principles (plain-language version; formal definitions and design intent are detailed in [Mapping Rules (Semantics) §6](mapping-rules.md)) when consuming mapping configurations:
 
-1. **No anchor → no recognition**: If a type is neither annotated with `[MapFrom]` nor declared as a mapping pair via Fluent `cfg.For<S,T>()`, NCMapper **ignores all eleven** mapping configuration attributes applied to that type — including `[MapProperty]`, `[MapIgnore]`, `[Mask]`, `[Convert]`, `[ConvertBack]`, `[MapWhen]`, `[MapFormat]`, `[MapNoAutoInclude]`, `[BeforeMapping]`, `[AfterMapping]`, and `[MapNoAutoMatch]`. Such configurations are neither consumed nor applied; mapping falls back to pure name-based matching.
+1. **No anchor → no recognition**: If a type is neither annotated with `[MapFrom]` nor declared as a mapping pair via Fluent `cfg.For<S,T>()`, NCMapper **ignores all twelve** mapping configuration attributes applied to that type — including `[MapProperty]`, `[MapIgnore]`, `[Mask]`, `[Convert]`, `[ConvertBack]`, `[MapWhen]`, `[MapFormat]`, `[MapNoAutoInclude]`, `[BeforeMapping]`, `[AfterMapping]`, `[MapNoAutoMatch]`, and `[MapDefault]`. Such configurations are neither consumed nor applied; mapping falls back to pure name-based matching.
 
 2. **Compilation-time visibility**: Types bearing mapping configuration attributes but lacking an anchor do *not* fail silently. The source generator emits diagnostics at compile time:  
    - Types containing any mapping configuration attributes trigger **NCMAP019 (Error)**.  

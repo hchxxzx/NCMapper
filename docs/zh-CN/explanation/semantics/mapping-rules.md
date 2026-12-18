@@ -205,7 +205,7 @@ NCMapper 对映射声明的消费遵循三条置顶原则（P1/P2/P3）。所有
 
 - **P1 通道互斥**：同一类型对 (S, T) 只能由**特性通道或 Fluent 通道之一**声明——两通道在编译期汇入同一快照，双声明即所有权冲突，整对生成阻断；不同类型对可自由混用通道。检测器：`NCMAP_F11`（双声明互斥，Error）· `NCMAP025`（无序互指，Error）。
 - **P2 侧别互斥**：映射对在任一侧至多登记一次——`[MapFrom]` 单类至多标注一次（重复标注编译期 CS0579）；`For<A, B>` 与 `For<B, A>` 不得同时声明。检测器：CS0579 · `NCMAP025`。
-- **P3 配置跟随类锚**：属性级映射配置标注十一项（`[MapProperty]` / `[MapIgnore]` / `[Mask]` / `[Convert]` / `[ConvertBack]` / `[MapWhen]` / `[MapNoAutoInclude]` / `[BeforeMapping]` / `[AfterMapping]` / `[MapFormat]` / `[MapNoAutoMatch]`）只在所在类有映射声明锚（`[MapFrom]` 或 `cfg.For<S,T>()` 声明目标）时生效；无锚一律不认——不消费、不生效，映射退化为纯按名匹配。检测器：`NCMAP019`（Error，带配置标注但无锚）· `NCMAP042`（Info，Dto 命名启发式）。
+- **P3 配置跟随类锚**：属性级映射配置标注十二项（`[MapProperty]` / `[MapIgnore]` / `[Mask]` / `[Convert]` / `[ConvertBack]` / `[MapWhen]` / `[MapNoAutoInclude]` / `[BeforeMapping]` / `[AfterMapping]` / `[MapFormat]` / `[MapNoAutoMatch]` / `[MapDefault]`）只在所在类有映射声明锚（`[MapFrom]` 或 `cfg.For<S,T>()` 声明目标）时生效；无锚一律不认——不消费、不生效，映射退化为纯按名匹配。检测器：`NCMAP019`（Error，带配置标注但无锚）· `NCMAP042`（Info，Dto 命名启发式）。
 
 **设计意图**：两通道编译期汇流同一快照，三原则保证每个映射对的声明所有权**唯一**——不存在需要运行时裁决"谁的声明生效"的歧义面。白话版、补锚路径（命中 NCMAP019/042 怎么办）与外部程序集/动态类型的边界见 [映射配置所有权三原则](mapping-config-ownership.md)。
 

@@ -2,7 +2,7 @@
 wiki-id: how-to/deep-copy/deep-copy
 涉及诊断码: （无）
 库版本: v1.0.0+
-更新时间: 2026-09-29
+更新时间: 2026-12-18
 ---
 
 # 深拷贝
@@ -11,10 +11,10 @@ wiki-id: how-to/deep-copy/deep-copy
 
 NCMapper 的深拷贝由 `Mapper.DeepCopy<T>(src)` 驱动，实际执行分为两层，框架按类型自动路由，用户无需手动选择：
 
-- **层 1 · 源生成器优先（最优路径）**：若类型标记了 `[MapFrom]`（源生成器为其生成了深拷贝委托），则直接调用编译期生成的专用委托，**绕过运行时 Provider**，典型 ~179ns/op（net10.0 Linux 口径），是所有路径中最快的。
+- **层 1 · 源生成器优先（最优路径）**：若类型带映射声明（`[MapFrom]` 或 Fluent，源生成器为其生成了深拷贝委托），则直接调用编译期生成的专用委托，**绕过运行时 Provider**，典型 ~179ns/op（net10.0 Linux 口径），是所有路径中最快的。
 - **层 2 · 运行时策略回退**：无源生成委托时，转发到 `DeepCopyProviderBase.Current` 指向的策略 Provider（由 `DeepCopyStrategy` 枚举决定，默认 `Fast`）。
 
-因此"默认策略是 Fast"仅在**类型未带 `[MapFrom]`** 的前提下成立；带 `[MapFrom]` 的类型永远走更快的源生成路径，与 `DeepCopyStrategy` 配置无关。
+因此"默认策略是 Fast"仅在**类型未带映射声明**的前提下成立；带声明（`[MapFrom]` 或 Fluent）的类型永远走更快的源生成路径，与 `DeepCopyStrategy` 配置无关。
 
 核心 API：`Mapper.DeepCopy<T>(src)` / `Mapper.DeepCopy<T>(src, Action)`
 
@@ -62,7 +62,7 @@ NCMapper 的深拷贝由 `Mapper.DeepCopy<T>(src)` 驱动，实际执行分为�
 
 | 枚举值 | 对应 Provider 类型 | 语义 |
 | --- | --- | --- |
-| `DeepCopyStrategy.Fast` | `FastDeepCopyProvider` | 默认（无 `[MapFrom]` 类型时），支持循环引用，Acyclic 零检测快路径 |
+| `DeepCopyStrategy.Fast` | `FastDeepCopyProvider` | 默认（无映射声明类型时），支持循环引用，Acyclic 零检测快路径 |
 | `DeepCopyStrategy.ExpressionTree` | `ExpressionTreeDeepCopyProvider` | 含完整循环引用检测，支持 DAG 共享引用保持 |
 | `DeepCopyStrategy.Json` | `JsonDeepCopyProvider` | JSON 序列化中转兜底，不支持循环引用 |
 
@@ -89,7 +89,7 @@ NCMapper 的深拷贝由 `Mapper.DeepCopy<T>(src)` 驱动，实际执行分为�
 
 - 策略切换是全局的，影响后续所有 `Mapper.DeepCopy` 调用
 - 切换后记得恢复原策略（典型的 try/finally 模式）
-- `FastDeepCopyProvider` 是默认策略（仅对**无 `[MapFrom]` 类型**生效），对类型图进行三值分类（Acyclic/Cyclic/Unknown）条件分发：
+- `FastDeepCopyProvider` 是默认策略（仅对**无映射声明类型**生效），对类型图进行三值分类（Acyclic/Cyclic/Unknown）条件分发：
   - **Acyclic**：零检测快路径（~401ns）；环形缓冲仅作分类假阴性兜底（环长 ≤ 8），正常不命中
   - **Cyclic/Unknown**：转发基类完整检测（CycleCache + record 占位，任意环长）
   - **Fast 现已完整支持循环引用**，无需为"处理自引用/环"而改用 `ExpressionTree`；两者能力差异仅在 DAG 共享引用语义（见下）
@@ -99,7 +99,7 @@ NCMapper 的深拷贝由 `Mapper.DeepCopy<T>(src)` 驱动，实际执行分为�
 
 ```mermaid
 flowchart TD
-    Start["Mapper.DeepCopy<T>(src)"] --> HasGen{"类型带 [MapFrom]<br/>有源生成委托?"}
+    Start["Mapper.DeepCopy<T>(src)"] --> HasGen{"类型带映射声明<br/>有源生成委托?"}
     HasGen -->|是| Gen[源生成器深拷贝 ~179ns<br/>编译期委托，最高优先]
     HasGen -->|否| Cls{Fast 策略下<br/>类型图三值分类}
     Cls -->|Acyclic| FastAcyclic[Fast 零检测快路径 ~401ns]

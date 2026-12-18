@@ -66,7 +66,7 @@ Compose 多表表达式缓存同理（`FreeSqlProjectionBuilder.s_composeCache` 
 
 - **源生成器直调**：源生成器生成 `src.MapToXxxDto()` 等直调方法（扩展方法形态），JIT 内联后零委托开销，是性能最优路径。
 - **API 调用**：通过 `Mapper.Map<S,T>(src)` 泛型 API 调用，经静态缓存查找委托，多一层间接。
-- **运行时表达式树**：无 `[MapFrom]` 标注时自动走表达式树编译，首次有编译延迟，后续走缓存。
+- **运行时表达式树**：无映射声明（`[MapFrom]` 或 Fluent）时自动走表达式树编译，首次有编译延迟，后续走缓存。
 
 #### 深拷贝性能（三框架对比）
 

@@ -5,7 +5,7 @@
 wiki-id: how-to/deep-copy/deep-copy
 Diagnostic codes involved: (none)
 Library version: v1.0.0+
-Last updated: 2026-09-29
+Last updated: 2026-12-18
 ---
 
 # Deep Copy
@@ -14,10 +14,10 @@ Last updated: 2026-09-29
 
 Deep copy in NCMapper is driven by `Mapper.DeepCopy<T>(src)`. The actual execution is split into two layers, with the framework automatically routing based on type — no manual selection required:
 
-- **Layer 1 · Source Generator First (Optimal Path)**: If the type is annotated with `[MapFrom]` (and the source generator has generated a deep-copy delegate for it), the compiled-time-generated dedicated delegate is invoked directly, **bypassing the runtime provider**. Typical performance: ~179 ns/op (net10.0 Linux). This is the fastest path available.
+- **Layer 1 · Source Generator First (Optimal Path)**: If the type carries a mapping declaration (`[MapFrom]` or Fluent; the source generator has generated a deep-copy delegate for it), the compiled-time-generated dedicated delegate is invoked directly, **bypassing the runtime provider**. Typical performance: ~179 ns/op (net10.0 Linux). This is the fastest path available.
 - **Layer 2 · Runtime Strategy Fallback**: When no source-generated delegate exists, the call is forwarded to the strategy provider referenced by `DeepCopyProviderBase.Current`, which is determined by the `DeepCopyStrategy` enum (default: `Fast`).
 
-Thus, “the default strategy is `Fast`” holds **only when the type does *not* carry `[MapFrom]`**; types marked with `[MapFrom]` always take the faster source-generator path, regardless of the `DeepCopyStrategy` configuration.
+Thus, “the default strategy is `Fast`” holds **only when the type does *not* carry a mapping declaration**; types with a declaration (`[MapFrom]` or Fluent) always take the faster source-generator path, regardless of the `DeepCopyStrategy` configuration.
 
 Core APIs: `Mapper.DeepCopy<T>(src)` / `Mapper.DeepCopy<T>(src, Action)`
 
@@ -65,7 +65,7 @@ Deep-copy strategies are defined by the `DeepCopyStrategy` enum, with three valu
 
 | Enum Value | Corresponding Provider Type | Semantics |
 | --- | --- | --- |
-| `DeepCopyStrategy.Fast` | `FastDeepCopyProvider` | Default (for types *without* `[MapFrom]`); supports cyclic references; uses zero-overhead fast path for acyclic graphs |
+| `DeepCopyStrategy.Fast` | `FastDeepCopyProvider` | Default (for types *without* a mapping declaration); supports cyclic references; uses zero-overhead fast path for acyclic graphs |
 | `DeepCopyStrategy.ExpressionTree` | `ExpressionTreeDeepCopyProvider` | Full cyclic-reference detection; preserves shared references in DAGs |
 | `DeepCopyStrategy.Json` | `JsonDeepCopyProvider` | JSON serialization round-trip fallback; **does not support cyclic references** |
 
@@ -92,7 +92,7 @@ Switch globally via `DeepCopyProviderBase.Current`. Alternatively, configure via
 
 - Strategy switching is global and affects all subsequent `Mapper.DeepCopy` calls.
 - Always restore the original strategy after temporary changes (e.g., using `try`/`finally`).
-- `FastDeepCopyProvider` is the default strategy (**applies only to types *without* `[MapFrom]`**) and performs three-valued classification (`Acyclic`/`Cyclic`/`Unknown`) for conditional dispatch:
+- `FastDeepCopyProvider` is the default strategy (**applies only to types *without* a mapping declaration**) and performs three-valued classification (`Acyclic`/`Cyclic`/`Unknown`) for conditional dispatch:
   - **`Acyclic`**: Zero-detection fast path (~401 ns); circular buffer used only as false-negative fallback (cycle length ≤ 8), rarely triggered.
   - **`Cyclic`/`Unknown`**: Delegates to base-class full detection (using `CycleCache` + record placeholders; handles any cycle length).
   - **`Fast` now fully supports cyclic references** — there’s no need to switch to `ExpressionTree` solely to handle self-references or cycles. The sole functional difference lies in DAG shared-reference semantics (see below).
@@ -102,7 +102,7 @@ Switch globally via `DeepCopyProviderBase.Current`. Alternatively, configure via
 
 ```mermaid
 flowchart TD
-    Start["Mapper.DeepCopy<T>(src)"] --> HasGen{"Type has [MapFrom]<br/>and source-generated delegate?"}
+    Start["Mapper.DeepCopy<T>(src)"] --> HasGen{"Type has mapping declaration<br/>and source-generated delegate?"}
     HasGen -->|Yes| Gen[Source-generator deep copy ~179ns<br/>Compile-time delegate, highest priority]
     HasGen -->|No| Cls{Under Fast strategy:<br/>Three-valued type-graph classification}
     Cls -->|Acyclic| FastAcyclic[Fast zero-detection fast path ~401ns]

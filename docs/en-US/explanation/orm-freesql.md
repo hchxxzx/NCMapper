@@ -67,7 +67,7 @@ Pagination is performed entirely on the SQL side (both paths below apply): first
 
 #### Supported Query Patterns and Boundaries
 
-`AsDto()` fundamentally performs **entity-to-DTO property-name mapping**: NCMapper generates an `Expression<Func<TSource, TTarget>>` projection expression based on `[MapFrom]` / `[MapProperty]` declarations, which FreeSql then translates into a SQL `SELECT`. Therefore, any FreeSql query chain that ultimately returns a full entity via `ISelect<TSource>` can freely compose before `.AsDto()`.
+`AsDto()` fundamentally performs **entity-to-DTO property-name mapping**: NCMapper generates an `Expression<Func<TSource, TTarget>>` projection expression based on mapping declarations (attribute-side `[MapFrom]` / `[MapProperty]`; Fluent-channel declarations are equally supported—see the Fluent DTO support section in [freesql-single-table](../how-to/orm/freesql-single-table.md)), which FreeSql then translates into a SQL `SELECT`. Therefore, any FreeSql query chain that ultimately returns a full entity via `ISelect<TSource>` can freely compose before `.AsDto()`.
 
 **Compatible Query Patterns** (arbitrary chaining before `AsDto()`):
 

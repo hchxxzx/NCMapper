@@ -3,7 +3,7 @@
 
 NCMapper 的深拷贝体系是一套**多策略、可替换**的深拷贝引擎：递归复制对象图的所有层级（POCO、record、嵌套对象、集合、字典），生成与源对象完全独立的新实例。支持同类型深拷贝（`DeepCopy<T>`）与异类型深拷贝（`DeepCopy<TSource,TTarget>`，转发到 `Map`）。深拷贝策略在运行时由 `DeepCopyTypeClassifier` 对目标类型做 Acyclic / Cyclic / Unknown 三值分类，据此选择零检测快路径或完整循环引用检测路径（详见 §8.1）。
 
-.NET 原生深拷贝长期缺乏统一方案：`ICloneable` 已废弃且不保证深拷贝；`BinaryFormatter` 因安全问题在 .NET 5+ 被移除；JSON 序列化往返性能差且破坏类型信息；手动逐属性复制样板代码多、易漏字段。NCMapper 提供声明式、高性能、类型安全的深拷贝——`[MapFrom]` 标注后源生成器编译期生成深拷贝代码，运行时再以表达式树编译 + 多级降级兜底。
+.NET 原生深拷贝长期缺乏统一方案：`ICloneable` 已废弃且不保证深拷贝；`BinaryFormatter` 因安全问题在 .NET 5+ 被移除；JSON 序列化往返性能差且破坏类型信息；手动逐属性复制样板代码多、易漏字段。NCMapper 提供声明式、高性能、类型安全的深拷贝——映射声明（`[MapFrom]` 或 Fluent）后源生成器编译期生成深拷贝代码，运行时再以表达式树编译 + 多级降级兜底。
 
 **核心亮点** —
 

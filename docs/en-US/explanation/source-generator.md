@@ -5,7 +5,7 @@
 
 ## 7. Source Generators
 
-**How It Works** — `NCMapper.SourceGen` is a Roslyn **incremental source generator** (`IsRoslynComponent=true`) distributed as an analyzer with the NuGet package. It runs automatically at compile time with zero configuration. During compilation, it scans all DTOs annotated with `[MapFrom]`, extracts mapping rules (source type, property mappings, `[Convert]` converters, etc.), and generates equivalent mapping code: `GeneratedMapper` (core mapping methods) and `GeneratedExtensions` (`MapToXxxDto` extension methods). The generated delegates are automatically registered with `Mapper` at assembly load time via `[ModuleInitializer]`, enabling `Mapper.Map` to preferentially invoke source-generated delegates—falling back to runtime expression trees only when no match is found.
+**How It Works** — `NCMapper.SourceGen` is a Roslyn **incremental source generator** (`IsRoslynComponent=true`) distributed as an analyzer with the NuGet package. It runs automatically at compile time with zero configuration. During compilation, it scans all mapping declarations—DTOs annotated with `[MapFrom]` and Fluent chains inside `[MapperConfig]` configuration classes, each handled by its own extractor and materialized into the same `MappingSnapshot` (see [Dual-Engine Architecture](./dual-engine.md))—extracts mapping rules (source type, property mappings, `[Convert]` converters, etc.), and generates equivalent mapping code: `GeneratedMapper` (core mapping methods) and `GeneratedExtensions` (`MapToXxxDto` extension methods). The generated delegates are automatically registered with `Mapper` at assembly load time via `[ModuleInitializer]`, enabling `Mapper.Map` to preferentially invoke source-generated delegates—falling back to runtime expression trees only when no match is found.
 
 **Significance** —
 
@@ -37,6 +37,8 @@ Roslyn Incremental Pipeline
         └── EmitDiagnostics()                    — Emits diagnostic warnings
 ```
 
+> **Dual-Channel Extraction**: The `ForAttributeWithMetadataName` trigger shown above is the attribute-channel leg; the Fluent channel is extracted by `FluentExtractor` from `[MapperConfig]` configuration classes, and both channels materialize into the same `MappingSnapshot` (see [Dual-Engine Architecture](./dual-engine.md)).
+>
 > **`CancellationToken` Support**: The pipeline checks `CancellationToken` inside loop bodies, supporting IDE cancellation of long-running code generation operations.  
 >   
 > **Automatic Registration via `ModuleInitializer`**: The generated `GeneratedMapperInitializer` class uses the `[ModuleInitializer]` attribute to automatically register all mapping delegates with `Mapper` upon module load—no manual invocation required by users.

@@ -1,7 +1,7 @@
 <!-- 来源：NCMapper 主技术文档 §7 源生成器 -->
 ## 7. 源生成器
 
-**工作原理** — NCMapper.SourceGen 是一个 Roslyn **增量源生成器**（`IsRoslynComponent=true`），作为 analyzer 随 NuGet 包分发，编译期自动运行，零配置。它在编译期扫描所有标注 `[MapFrom]` 的 DTO，提取映射规则（源类型、属性映射、`[Convert]` 转换器等），生成等价的映射代码：`GeneratedMapper`（核心映射方法）与 `GeneratedExtensions`（`MapToXxxDto` 扩展方法）。生成的委托通过 `[ModuleInitializer]` 在程序集加载时自动注册到 `Mapper`，使 `Mapper.Map` 也能优先调用源生成器委托，未命中才回退运行时表达式树。
+**工作原理** — NCMapper.SourceGen 是一个 Roslyn **增量源生成器**（`IsRoslynComponent=true`），作为 analyzer 随 NuGet 包分发，编译期自动运行，零配置。它在编译期扫描所有映射声明——标注 `[MapFrom]` 的 DTO 与 `[MapperConfig]` 配置类内的 Fluent 链（两通道各有一个提取器，物化为同一份 `MappingSnapshot`，见[双引擎架构](./dual-engine.md)），提取映射规则（源类型、属性映射、`[Convert]` 转换器等），生成等价的映射代码：`GeneratedMapper`（核心映射方法）与 `GeneratedExtensions`（`MapToXxxDto` 扩展方法）。生成的委托通过 `[ModuleInitializer]` 在程序集加载时自动注册到 `Mapper`，使 `Mapper.Map` 也能优先调用源生成器委托，未命中才回退运行时表达式树。
 
 **意义** —
 
@@ -33,6 +33,8 @@ Roslyn 增量管线
         └── EmitDiagnostics()                    — 输出诊断警告
 ```
 
+> **双通道提取**：图中 `ForAttributeWithMetadataName` 为特性通道触发腿；Fluent 通道经 `FluentExtractor` 提取 `[MapperConfig]` 配置类声明，两通道物化为同一 `MappingSnapshot`（见[双引擎架构](./dual-engine.md)）。
+>
 > **CancellationToken 支持**：管线在循环体中检查 `CancellationToken`，支持 IDE 取消长时间运行的代码生成操作。
 >
 > **ModuleInitializer 自动注册**：生成的 `GeneratedMapperInitializer` 类使用 `[ModuleInitializer]` 特性，在模块加载时自动注册所有映射委托到 `Mapper`，无需用户手动调用。

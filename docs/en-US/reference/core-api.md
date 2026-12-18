@@ -104,7 +104,7 @@ Usage example (typical test isolation pattern):
 | `Compose`  | `[RequiresDynamicCode]` + `[RequiresUnreferencedCode]` | AOT-compatible when using `RegisterGeneratedCompose`; falls back to runtime expression-tree path (AOT-incompatible) if unregistered |
 | `Validate` | Parameterless `Validate()`: `[Experimental("NCMapper001")]` (API stability) | `Validate()` is AOT-compatible (uses generated validation results, zero reflection); `Validate(params Assembly[])` is annotated with `[RequiresDynamicCode]` + `[RequiresUnreferencedCode]` (relies on reflection-based assembly scanning, AOT-incompatible) |
 
-> In production, prefer using `[MapFrom]` attributes exclusively with source generators to ensure AOT compatibility.
+> In production, prefer declaring every type pair (via `[MapFrom]` or Fluent—either channel) to use the source-generator path and ensure AOT compatibility.
 
 ### 4.6 Mapping Pipeline
 

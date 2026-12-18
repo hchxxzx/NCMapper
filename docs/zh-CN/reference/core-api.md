@@ -99,7 +99,7 @@ Mapper.ResetMetrics();  // 重置
 | `Compose`  | `[RequiresDynamicCode]` + `[RequiresUnreferencedCode]` | 注册源生成 Compose 委托（`RegisterGeneratedCompose`）时 AOT 可用；未注册回退运行时表达式树路径（AOT 下不可用） |
 | `Validate` | `Validate()` 无参版：`[Experimental("NCMapper001")]`（API 稳定性） | `Validate()` AOT 可用（源生成验证结果，零反射）；`Validate(params Assembly[])` 标注 `[RequiresDynamicCode]` + `[RequiresUnreferencedCode]`（反射扫描程序集，AOT 下不可用） |
 
-> 生产环境推荐全部 `[MapFrom]` 标注走源生成器路径以获得 AOT 兼容性。
+> 生产环境推荐为全部类型对补声明（`[MapFrom]` 或 Fluent 任一通道）走源生成器路径以获得 AOT 兼容性。
 
 ### 4.6 映射管道
 

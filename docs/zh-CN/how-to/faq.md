@@ -21,7 +21,7 @@
 
 **Q：DeepCopy 该用哪个策略？**
 
-默认 `FastDeepCopyProvider` 适合绝大多数场景（三值分类条件分发：Acyclic 零检测快路径 ~401ns；Cyclic/Unknown 转发基类完整检测，任意环长）。如果对象图需要**保持 DAG 共享引用**（同一源实例被多处引用，拷贝后仍共享同一实例），切换为 `ExpressionTreeDeepCopyProvider`（~409ns，含完整循环引用检测 + DAG 共享保持）。如果类型已标注 `[MapFrom]`，源生成器路径自动生效（~179ns，最快）。以上均为 net10.0 Linux 实测口径，不同机器实测数值差异较大。注意：record 类型若属性图存在循环引用或静态不可解析边（object/dynamic/接口/virtual 引用属性），源生成器会编译期自动检测并回退到运行时 Provider（发出 NCMAP012，详见[限制与注意事项](../explanation/limitations.md)），用户无需手工切换。
+默认 `FastDeepCopyProvider` 适合绝大多数场景（三值分类条件分发：Acyclic 零检测快路径 ~401ns；Cyclic/Unknown 转发基类完整检测，任意环长）。如果对象图需要**保持 DAG 共享引用**（同一源实例被多处引用，拷贝后仍共享同一实例），切换为 `ExpressionTreeDeepCopyProvider`（~409ns，含完整循环引用检测 + DAG 共享保持）。如果类型已带映射声明（`[MapFrom]` 或 Fluent），源生成器路径自动生效（~179ns，最快）。以上均为 net10.0 Linux 实测口径，不同机器实测数值差异较大。注意：record 类型若属性图存在循环引用或静态不可解析边（object/dynamic/接口/virtual 引用属性），源生成器会编译期自动检测并回退到运行时 Provider（发出 NCMAP012，详见[限制与注意事项](../explanation/limitations.md)），用户无需手工切换。
 
 **Q：`Mapper.Map` 和扩展方法 `MapToXxx()` 有什么区别？**
 

@@ -80,10 +80,10 @@ AsDto 投影由各 ORM 扩展包独立实现，限制因 ORM 翻译能力而异�
 - **Compose**：公共 API 标注 `[RequiresDynamicCode]` + `[RequiresUnreferencedCode]`（AOT 限制标注）。源生成器已注册 `RegisterGeneratedCompose` 委托时 AOT 可用；回退到运行时 `MakeGenericType` 路径时不可用
 - **Validate**：`Validate()` 无参版 AOT 可用（使用源生成器编译时验证结果；标注 `[Experimental("NCMapper001")]` 为 API 稳定性警告，非 AOT 限制）；`Validate(params Assembly[])` 标注 `[RequiresDynamicCode]` + `[RequiresUnreferencedCode]`，AOT 下不可用（反射扫描程序集）
 - **DeepCopy**：源生成器路径 AOT 友好，运行时表达式树路径标注 `[RequiresDynamicCode]` + `[RequiresUnreferencedCode]`
-- **ORM 扩展（FreeSql / EFCore）**：投影路径（`AsDto` → `ToList`/`ToChunkDto` 等）**无条件不可用**——`BuildProjection` 用 `MakeGenericMethod` 构建 SQL 投影表达式树，无源生成器替代（`RegisterGenerated*` 七种不含 Projection）；降级路径（内存 `MapList`/`Compose`）标 `[MapFrom]` 后条件可用，且依赖 ORM 运行时自身的 AOT 兼容性
-- **ORM 扩展（Dapper）**：映射部分标 `[MapFrom]` 走源生成器（AOT 安全）；`Query` 委托编译用 `Expression.Compile()`，AOT 下不可用
-- **通用降级路径**：`NeedsDegradation=true` 时 `Mapper.MapList/Compose`——标 `[MapFrom]` 走源生成器委托（AOT 安全）；未标则回退运行时编译（AOT 不可用）
-- 生产环境推荐全部 `[MapFrom]` 标注走源生成器路径
+- **ORM 扩展（FreeSql / EFCore）**：投影路径（`AsDto` → `ToList`/`ToChunkDto` 等）**无条件不可用**——`BuildProjection` 用 `MakeGenericMethod` 构建 SQL 投影表达式树，无源生成器替代（`RegisterGenerated*` 七种不含 Projection）；降级路径（内存 `MapList`/`Compose`）带映射声明（`[MapFrom]` 或 Fluent）后条件可用，且依赖 ORM 运行时自身的 AOT 兼容性
+- **ORM 扩展（Dapper）**：映射部分带声明（`[MapFrom]` 或 Fluent）走源生成器（AOT 安全）；`Query` 委托编译用 `Expression.Compile()`，AOT 下不可用
+- **通用降级路径**：`NeedsDegradation=true` 时 `Mapper.MapList/Compose`——带声明走源生成器委托（AOT 安全）；未声明则回退运行时编译（AOT 不可用）
+- 生产环境推荐为全部类型对补声明（`[MapFrom]` 或 Fluent）走源生成器路径
 
 **包级 trim 兼容声明**：NCMapper / EFCore / FreeSql / Dapper 四个库的项目文件均同时声明 `<IsAotCompatible>true</IsAotCompatible>` 与 `<IsTrimmable>true</IsTrimmable>`，提供无遮蔽标注的完整包级 trim 兼容声明——启用 trim 分析时不会因缺失标注而误报。
 
@@ -95,7 +95,7 @@ AsDto 投影由各 ORM 扩展包独立实现，限制因 ORM 翻译能力而异�
 - 扩展方法 `MapToXxx()` 是最快路径（零委托，JIT 可内联，~13-27ns）
 - 避免在热路径上使用 Compose（反射开销）
 - 大批量映射使用 `MapList`（内联 for 循环，无逐元素委托）
-- 深拷贝优先使用源生成器路径（~179ns，net10.0 Linux 口径），标注 `[MapFrom]` 自动生成
+- 深拷贝优先使用源生成器路径（~179ns，net10.0 Linux 口径），映射声明（`[MapFrom]` 或 Fluent）自动生成
 - `MetricsEnabled` 默认关闭以避免 Interlocked 开销
 - .NET 10 PGO 对运行时路径有免费提升（-6% ~ -47%），但 DeepCopy 存在 net10 回归风险
 

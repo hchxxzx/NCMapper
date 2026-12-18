@@ -51,7 +51,7 @@ Both paths coexist seamlessly: types annotated with `[MapFrom]` use the source g
   - Acyclic graphs → fast-path with zero cycle detection (~401 ns).
   - Cyclic/Unknown graphs → delegates to base-class full-cycle detection (supports arbitrary cycle lengths).
 - Use `ExpressionTreeDeepCopyProvider` (~409 ns) if your object graph must **preserve DAG shared references** (i.e., multiple references to the same source instance must map to the same destination instance).
-- If the type is annotated with `[MapFrom]`, the source generator path activates automatically (~179 ns — fastest option).
+- If the type carries a mapping declaration (`[MapFrom]` or Fluent), the source generator path activates automatically (~179 ns — fastest option).
 
 All timings above were measured on `net10.0` under Linux. Actual values vary significantly across hardware and OS.
 

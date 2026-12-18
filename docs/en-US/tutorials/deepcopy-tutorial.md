@@ -94,7 +94,7 @@ NCMapper provides multiple deep-copy strategies, switchable at runtime via `Deep
 
 | Strategy | Characteristics | Use case |
 |----------|-----------------|----------|
-| Source Generator (default, preferred) | Compile-time generated; zero first-call overhead | Types registered with `[MapFrom]`; suitable for most scenarios |
+| Source Generator (default, preferred) | Compile-time generated; zero first-call overhead | Types with a mapping declaration (`[MapFrom]` or Fluent); suitable for most scenarios |
 | Fast | Optimized path; *no cycle detection* | Acyclic object graphs; performance-critical paths |
 | ExpressionTree | Full validation, including cycle detection | Cyclic graphs (self-references, parent-child bidirectional links) |
 | JSON | Serialization + deserialization | Cross-assembly scenarios; intermediate filtering/transformation required |

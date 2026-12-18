@@ -63,7 +63,7 @@ var dtos = fsql.Select<OrderEntity, CustomerEntity, ProductEntity>()
 
 #### 适用查询模式与边界
 
-`AsDto()` 的本质是**实体→DTO 属性名映射**：NCMapper 根据 `[MapFrom]` / `[MapProperty]` 声明，生成 `Expression<Func<TSource, TTarget>>` 投影表达式交给 FreeSql 翻译为 SQL SELECT。因此，凡是 FreeSql 查询链最终仍以 `ISelect<TSource>` 形态返回**完整实体**的场景，均可在 `.AsDto()` 之前自由组合。
+`AsDto()` 的本质是**实体→DTO 属性名映射**：NCMapper 根据映射声明（特性侧 `[MapFrom]` / `[MapProperty]`，Fluent 通道声明同样支持，见 [freesql-single-table](../how-to/orm/freesql-single-table.md) 的 Fluent DTO 支持现状节），生成 `Expression<Func<TSource, TTarget>>` 投影表达式交给 FreeSql 翻译为 SQL SELECT。因此，凡是 FreeSql 查询链最终仍以 `ISelect<TSource>` 形态返回**完整实体**的场景，均可在 `.AsDto()` 之前自由组合。
 
 **兼容的查询模式**（AsDto 之前任意链式）：
 

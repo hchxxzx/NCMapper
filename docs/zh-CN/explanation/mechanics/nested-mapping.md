@@ -71,17 +71,17 @@ var dto = Mapper.Map<OrderEntity, OrderDto>(order);
 | 源生成器 | `if (src.Customer != null) dst.Customer = ...;`（条件赋值，null 时跳过） |
 | 运行时  | `Condition(src.Customer != null, mapExpression, null)`（三元表达式）  |
 
-#### [MapFrom] 对嵌套映射的影响
+#### 映射声明对嵌套映射的影响
 
-嵌套目标类型**不要求**标注 `[MapFrom]`，但标注与否影响源生成器的代码生成路径：
+嵌套目标类型**不要求**映射声明，但声明与否（`[MapFrom]` 或 Fluent）影响源生成器的代码生成路径：
 
 | 嵌套目标类型                             | 源生成器生成代码                                                           | 性能        |
 | ---------------------------------- | ------------------------------------------------------------------ | --------- |
-| 有 `[MapFrom(typeof(ChildEntity))]` | `GeneratedMapper.Map_ChildEntity_To_ChildDto(src.Child)` — 编译时方法直调 | 零首次延迟     |
-| 无 `[MapFrom]`                      | `NCMapper.Mapper.Map<ChildEntity, ChildDto>(src.Child)` — 回退运行时    | 首次触发表达式编译 |
+| 有映射声明（`[MapFrom]` 或 Fluent） | `GeneratedMapper.Map_ChildEntity_To_ChildDto(src.Child)` — 编译时方法直调 | 零首次延迟     |
+| 无映射声明                      | `NCMapper.Mapper.Map<ChildEntity, ChildDto>(src.Child)` — 回退运行时    | 首次触发表达式编译 |
 
 ```csharp
-// 推荐：嵌套类型也标注 [MapFrom]，全链路走源生成器
+// 推荐：嵌套类型也补映射声明（[MapFrom] 或 Fluent），全链路走源生成器
 [MapFrom(typeof(CustomerEntity))]
 public class CustomerDto
 {
@@ -120,8 +120,8 @@ public class OrderDto
 
 | 维度            | 源生成器                                    | 运行时引擎                                   |
 | ------------- | --------------------------------------- | --------------------------------------- |
-| 嵌套有 [MapFrom] | 调用 `GeneratedMapper.Map_X_To_Y()` 编译时方法 | 内联 BuildMapBody 或 `MapperBase.Map`      |
-| 嵌套无 [MapFrom] | 回退 `Mapper.Map<S,T>()` → 运行时            | 内联 BuildMapBody 或 `MapperBase.Map`      |
+| 嵌套有映射声明 | 调用 `GeneratedMapper.Map_X_To_Y()` 编译时方法 | 内联 BuildMapBody 或 `MapperBase.Map`      |
+| 嵌套无映射声明 | 回退 `Mapper.Map<S,T>()` → 运行时            | 内联 BuildMapBody 或 `MapperBase.Map`      |
 | 内联优化          | 无内联（总是方法调用）                             | 前 MaxInlineDepth 层内联展开（零委托）             |
 | 循环引用防护        | 无（编译时代码不存在循环引用风险）                       | MaxRecursionDepth(64) 防护                |
 | 首次延迟          | 零（编译时生成）                                | 首次触发 Expression.Compile()               |

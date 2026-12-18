@@ -36,7 +36,7 @@ The caller’s preallocation strategy and per-page population scheduling is demo
 - **Length contract**: `destination.Length >= sources.Count`. Only the first `sources.Count` slots are populated; excess slots retain their original values (C3); insufficient length throws `ArgumentException`; `destination == null` throws `ArgumentNullException` (checked first, C1).
 - `sources == null` returns immediately without populating (C8); `action(src, dst)` is invoked after mapping each element (C10), with semantics identical to `MapList`.
 - Nested reference properties are newly instantiated per iteration (C7): `dst.Address = Map(src.Address)`, not updated in-place. Zero top-level allocation ≠ zero allocation across the entire object graph.
-- Registered types (annotated with `[MapFrom]`) use source-generated batch delegates; unregistered types fall back to runtime expression trees. Both paths fully honor the reuse contract.
+- Registered types (via `[MapFrom]` or Fluent declaration) use source-generated batch delegates; unregistered types fall back to runtime expression trees. Both paths fully honor the reuse contract.
 - Performance (measured on 2026-08-20 under load: 16 threads, median of 3 runs, DATAS disabled): Scaling efficiency 0.66–0.71 (TPS_16T / TPS_1T / 16); 1-thread throughput is 5.2×–5.6× that of `MapList` in the same run. See [Performance](../infrastructure/performance.md) §3 for details.
 
 ## Null Handling Semantics (Process and Rationale)
@@ -81,7 +81,7 @@ This is **data-driven skipping**, not change-driven skipping: no old-vs-new comp
 | Execution Path | Trigger Condition | Per-Element Null Handling |
 |---|---|---|
 | Pipeline inline | Pipeline enabled | `src == null` → retain original (C4); `dst == null` → skip (C5) |
-| Source-generator batch delegate | Type registered with `[MapFrom]` | Fast array path and generic indexed loop both enforce dual null guards (C4/C5) |
+| Source-generator batch delegate | Type registered with `[MapFrom]` or Fluent | Fast array path and generic indexed loop both enforce dual null guards (C4/C5) |
 | `UpdateAction` loop | Generated `Update` method available | `src == null` → retain original (C4); `dst == null` → guarded internally by generated method |
 | `MapperBase` fallback | Unregistered type, runtime path | Defensive `return` + per-element C4/C5 enforcement |
 

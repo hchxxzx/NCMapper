@@ -33,7 +33,7 @@ wiki-id: how-to/mapping/map-list-into
 - 长度契约：`destination.Length >= sources.Count`，仅填充前 sources.Count 个槽位，超量槽位保持原值（C3）；长度不足抛 `ArgumentException`；`destination == null` 抛 `ArgumentNullException`（最先检查，C1）
 - `sources == null` 直接返回不填充（C8）；`action(src, dst)` 在每元素映射完成后调用（C10），语义与 `MapList` 一致
 - 嵌套引用属性每轮新建子对象（C7）：`dst.Address = Map(src.Address)`，非就地更新。顶层零分配不等于全图零分配
-- 已注册类型（[MapFrom]）走源生成器批量委托，未注册类型回退运行时表达式树，两条路径均满足复用契约
+- 已注册类型（`[MapFrom]` 或 Fluent 声明）走源生成器批量委托，未注册类型回退运行时表达式树，两条路径均满足复用契约
 - 性能（20260820 负载实测，16 线程，3 轮中位数，DATAS 关闭）：缩放效率 0.66-0.71（TPS_16T/TPS_1T/16），1T 吞吐为同轮 MapList 的 5.2×-5.6×；详见 [性能](../infrastructure/performance.md) §3
 
 ## null 处理语义（过程与意义）
@@ -78,7 +78,7 @@ wiki-id: how-to/mapping/map-list-into
 | 执行路径 | 触发条件 | 元素级 null 处理 |
 |---|---|---|
 | Pipeline 内联 | Pipeline 开启时 | src null 保持原值（C4）；dst null 跳过（C5） |
-| 源生成器批量委托 | [MapFrom] 已注册类型 | 数组快速路径与通用索引循环均有双重 null 守卫（C4/C5） |
+| 源生成器批量委托 | `[MapFrom]` 或 Fluent 已注册类型 | 数组快速路径与通用索引循环均有双重 null 守卫（C4/C5） |
 | UpdateAction 循环 | 生成 Update 方法可用 | src null 保持原值（C4）；dst null 由生成方法内部防护 |
 | MapperBase 回退 | 未注册类型运行时路径 | 防御性 return + 元素级 C4/C5 |
 

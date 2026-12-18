@@ -75,17 +75,17 @@ var dto = Mapper.Map<OrderEntity, OrderDto>(order);
 | Source Generator | `if (src.Customer != null) dst.Customer = ...;` (conditional assignment; skips if null) |
 | Runtime      | `Condition(src.Customer != null, mapExpression, null)` (ternary expression) |
 
-#### Impact of `[MapFrom]` on Nested Mapping
+#### Impact of Mapping Declarations on Nested Mapping
 
-The nested target type **does not require** `[MapFrom]`, but presence or absence affects the source generator’s code generation path:
+The nested target type **does not require** a mapping declaration, but presence or absence (`[MapFrom]` or Fluent) affects the source generator’s code generation path:
 
 | Nested Target Type                             | Source Generator Code Generated                                           | Performance     |
 | ---------------------------------------------- | -------------------------------------------------------------------------- | ---------------- |
-| Has `[MapFrom(typeof(ChildEntity))]`          | `GeneratedMapper.Map_ChildEntity_To_ChildDto(src.Child)` — compile-time direct method call | Zero first-use latency |
-| No `[MapFrom]`                                 | `NCMapper.Mapper.Map<ChildEntity, ChildDto>(src.Child)` — falls back to runtime | First use triggers expression compilation |
+| Has mapping declaration (`[MapFrom]` or Fluent) | `GeneratedMapper.Map_ChildEntity_To_ChildDto(src.Child)` — compile-time direct method call | Zero first-use latency |
+| No mapping declaration                      | `NCMapper.Mapper.Map<ChildEntity, ChildDto>(src.Child)` — falls back to runtime | First use triggers expression compilation |
 
 ```csharp
-// Recommended: Annotate nested types with [MapFrom] to enable full source-generator pipeline
+// Recommended: Add a mapping declaration ([MapFrom] or Fluent) to nested types to enable full source-generator pipeline
 [MapFrom(typeof(CustomerEntity))]
 public class CustomerDto
 {
@@ -124,8 +124,8 @@ Null elements inside collections are preserved as `null` (index consistency is m
 
 | Dimension            | Source Generator                                    | Runtime Engine                                   |
 | --------------------- | --------------------------------------------------- | ----------------------------------------------- |
-| Nested with `[MapFrom]` | Calls `GeneratedMapper.Map_X_To_Y()` — compile-time method | Inlines `BuildMapBody` or invokes `MapperBase.Map` |
-| Nested without `[MapFrom]` | Falls back to `Mapper.Map<S,T>()` → runtime           | Inlines `BuildMapBody` or invokes `MapperBase.Map` |
+| Nested with mapping declaration | Calls `GeneratedMapper.Map_X_To_Y()` — compile-time method | Inlines `BuildMapBody` or invokes `MapperBase.Map` |
+| Nested without mapping declaration | Falls back to `Mapper.Map<S,T>()` → runtime           | Inlines `BuildMapBody` or invokes `MapperBase.Map` |
 | Inline Optimization     | None (always method call)                              | Inlines first `MaxInlineDepth` levels (zero delegate) |
 | Cyclic Reference Protection | None (no risk at compile time)                         | Protected by `MaxRecursionDepth` (default `64`)     |
 | First-Use Latency       | Zero (generated at compile time)                      | First use triggers `Expression.Compile()`         |

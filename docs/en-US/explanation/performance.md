@@ -70,7 +70,7 @@ Nested objects are inlined within expression trees up to a configurable depth (`
 
 - **Source-Gen Direct Call**: Source generator emits direct-call methods like `src.MapToXxxDto()` (as extension methods); JIT inlining eliminates delegate overhead—the highest-performance path.
 - **API Call**: Invoked via generic `Mapper.Map<S,T>(src)` API; delegates are resolved via static cache lookup, adding one layer of indirection.
-- **Runtime Expression Tree**: Used automatically when no `[MapFrom]` attribute is present; incurs compilation latency on first use, then uses cached compiled delegates.
+- **Runtime Expression Tree**: Used automatically when no mapping declaration (`[MapFrom]` or Fluent) is present; incurs compilation latency on first use, then uses cached compiled delegates.
 
 #### Deep Copy Performance (Three Frameworks Compared)
 

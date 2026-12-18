@@ -84,10 +84,10 @@
 - **Compose**: Public APIs annotated with `[RequiresDynamicCode]` + `[RequiresUnreferencedCode]` (AOT restriction annotations). AOT-compatible when `RegisterGeneratedCompose` delegate is registered by the source generator; falls back to runtime `MakeGenericType` path — which is *not* AOT-compatible.
 - **Validate**: Parameterless `Validate()` is AOT-compatible (uses compile-time validation results from source generator; annotated `[Experimental("NCMapper001")]` indicates API stability warning, *not* AOT restriction). `Validate(params Assembly[])` is annotated `[RequiresDynamicCode]` + `[RequiresUnreferencedCode]`, thus *not* AOT-compatible (relies on reflection-based assembly scanning).
 - **DeepCopy**: Source generator path is AOT-friendly; runtime expression-tree path is annotated `[RequiresDynamicCode]` + `[RequiresUnreferencedCode]`.
-- **ORM Extensions (FreeSql / EF Core)**: Projection path (`AsDto` → `ToList`/`ToChunkDto`, etc.) is **unconditionally unavailable under AOT** — `BuildProjection` uses `MakeGenericMethod` to construct SQL projection expression trees, with *no* source-generator alternative (`RegisterGenerated*` registrations cover seven scenarios, none involving Projection). Degraded path (in-memory `MapList`/`Compose`) is conditionally available *if* annotated with `[MapFrom]`, and further depends on the ORM’s own AOT compatibility at runtime.
-- **ORM Extension (Dapper)**: Mapping portion annotated with `[MapFrom]` uses source generator (AOT-safe); `Query` delegate compilation uses `Expression.Compile()`, which is *not* AOT-compatible.
-- **General degradation path**: When `NeedsDegradation=true`, `Mapper.MapList`/`Compose` — if annotated with `[MapFrom]`, delegates to source-generated code (AOT-safe); otherwise falls back to runtime compilation (AOT-incompatible).
-- Production environments are recommended to annotate *all* mappings with `[MapFrom]` and rely exclusively on the source generator path.
+- **ORM Extensions (FreeSql / EF Core)**: Projection path (`AsDto` → `ToList`/`ToChunkDto`, etc.) is **unconditionally unavailable under AOT** — `BuildProjection` uses `MakeGenericMethod` to construct SQL projection expression trees, with *no* source-generator alternative (`RegisterGenerated*` registrations cover seven scenarios, none involving Projection). Degraded path (in-memory `MapList`/`Compose`) is conditionally available *if* a mapping declaration (`[MapFrom]` or Fluent) is present, and further depends on the ORM’s own AOT compatibility at runtime.
+- **ORM Extension (Dapper)**: Mapping portion with a declaration (`[MapFrom]` or Fluent) uses source generator (AOT-safe); `Query` delegate compilation uses `Expression.Compile()`, which is *not* AOT-compatible.
+- **General degradation path**: When `NeedsDegradation=true`, `Mapper.MapList`/`Compose` — if a declaration (`[MapFrom]` or Fluent) is present, delegates to source-generated code (AOT-safe); otherwise falls back to runtime compilation (AOT-incompatible).
+- Production environments are recommended to declare *all* type pairs (via `[MapFrom]` or Fluent) and rely on the source generator path.
 
 **Package-level trim compatibility declaration**: The project files for `NCMapper`, `EFCore`, `FreeSql`, and `Dapper` libraries all declare both `<IsAotCompatible>true</IsAotCompatible>` and `<IsTrimmable>true</IsTrimmable>`, providing complete, unambiguous package-level trim compatibility declarations — enabling trim analysis without false positives due to missing annotations.
 
@@ -99,7 +99,7 @@
 - Extension methods `MapToXxx()` offer the fastest path (zero delegate overhead, JIT-inlinable, ~13–27 ns).
 - Avoid `Compose` on hot paths (reflection overhead).
 - For bulk mapping, prefer `MapList` (inlined `for` loop, no per-element delegate).
-- Prefer the source generator path for deep copying (~179 ns on .NET 10.0 Linux), auto-generated via `[MapFrom]`.
+- Prefer the source generator path for deep copying (~179 ns on .NET 10.0 Linux), auto-generated via a mapping declaration (`[MapFrom]` or Fluent).
 - `MetricsEnabled` is disabled by default to avoid `Interlocked` overhead.
 - .NET 10 PGO provides free performance gains for runtime paths (−6% to −47%), though `DeepCopy` exhibits regression risk on .NET 10.
 

@@ -44,7 +44,7 @@ Core APIs: `Mapper.Validate()` / `MapValidator.ValidateMapping(srcType, tgtType)
 
 **Key Points**:
 
-- `Validate()` scans all assemblies loaded in the current AppDomain for type pairs annotated with `[MapFrom]`.
+- `Validate()` scans all assemblies loaded in the current AppDomain for declared mapping type pairs (both `[MapFrom]` and Fluent channels).
 - `Validate(params Assembly[])` restricts scanning to specified assemblies.
 - Results are grouped by level: `OK` / `Warning` / `Error`.
 - `ValidateOrThrow()` throws `MapConfigurationException` if any `Error`-level result is present.
